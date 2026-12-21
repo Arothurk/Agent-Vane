@@ -1,0 +1,2953 @@
+{
+  "mode": "device",
+  "status": "completed",
+  "skipped": false,
+  "reason": null,
+  "started_at": "2026-12-22T00:33:17+08:00",
+  "device_id": "4553502d49524953010030eda0f4609e",
+  "features_requested": "v03",
+  "feature_detection": {
+    "supported": true,
+    "markers": [
+      "app_game_runtime.c:av_pulse_draw",
+      "app_game_runtime.c:av_hub_draw",
+      "app_game_runtime.c:av_secondary.h",
+      "app_game_runtime.c:SCREEN_PULSE",
+      "app_game_runtime.c:SCREEN_HUB",
+      "app_game_runtime.c:AV_SCREEN_PULSE",
+      "app_game_runtime.c:AV_SCREEN_HUB"
+    ],
+    "files_checked": [
+      "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\app_game_runtime.c",
+      "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_secondary.c"
+    ],
+    "av_secondary_c_present": true,
+    "method": "runtime source call/reference markers for PULSE/HUB (comments stripped)"
+  },
+  "matrix": [
+    {
+      "name": "claude_normal",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "normal",
+      "file": "device_claude_normal.png",
+      "width": 480,
+      "height": 480,
+      "size": 18716,
+      "sha256": "3d3081b4fb80a607e39d19719c1214f8d8f20c989b53a5980ee4befef0308f81",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "ba5190c2-c2b0-4af2-93b0-71ccc2132504",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:30+08:00",
+      "gesture_log": [],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.81,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_pace",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "pace",
+      "file": "device_claude_pace.png",
+      "width": 480,
+      "height": 480,
+      "size": 18847,
+      "sha256": "eee88312bdd11b2b7fe987b8bfac65a5d1731c89f5607c24b707915ae365eae1",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "908140d4-2821-4c52-9103-aa296c0a299e",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:34+08:00",
+      "gesture_log": [
+        {
+          "seq": 1,
+          "name": "tap",
+          "reason": "claude: normal -> pace",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 859.0,
+          "ok": true,
+          "operation_id": "f5df1168-bcfd-43be-b12e-43c1fafa2406",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 23.33,
+          "stderr_tail": "",
+          "sequence_begin": 1110334016,
+          "sequence_end": 1110334017,
+          "created_ns": 1797870811175522400,
+          "started_ns": 1797870811182000500,
+          "finished_ns": 1797870811205325900
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.91,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_warn80",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "warn80",
+      "file": "device_claude_warn80.png",
+      "width": 480,
+      "height": 480,
+      "size": 20227,
+      "sha256": "7e8772268119277ae5719b5d8f870eec1924f98ad25642d044d5de8500725d65",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "ae696f36-9e8d-407c-87e1-d3cf2c15b912",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:38+08:00",
+      "gesture_log": [
+        {
+          "seq": 2,
+          "name": "tap",
+          "reason": "claude: pace -> warn80",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 844.0,
+          "ok": true,
+          "operation_id": "aed7e8ce-3d67-433a-85d4-5317b420b0bf",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 18.43,
+          "stderr_tail": "",
+          "sequence_begin": 784366720,
+          "sequence_end": 784366721,
+          "created_ns": 1797870815138339000,
+          "started_ns": 1797870815147362100,
+          "finished_ns": 1797870815165787600
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.61,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_crit95",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "crit95",
+      "file": "device_claude_crit95.png",
+      "width": 480,
+      "height": 480,
+      "size": 18136,
+      "sha256": "bb1cb27088206b4a3019a9cb0f5553778403a23b9a605e9d12b4514adf169024",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "9138bea4-f20d-4ad9-a6a3-d4ef8e134b10",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:41+08:00",
+      "gesture_log": [
+        {
+          "seq": 3,
+          "name": "tap",
+          "reason": "claude: warn80 -> crit95",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 875.0,
+          "ok": true,
+          "operation_id": "62da4a9a-080c-4e61-b0c1-bcaf0bd41676",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 19.58,
+          "stderr_tail": "",
+          "sequence_begin": 161399424,
+          "sequence_end": 161399425,
+          "created_ns": 1797870818815577200,
+          "started_ns": 1797870818822065600,
+          "finished_ns": 1797870818841643700
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.75,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_over",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "over",
+      "file": "device_claude_over.png",
+      "width": 480,
+      "height": 480,
+      "size": 24766,
+      "sha256": "5e4535b86001c6bca3da29ba497a59421b22f18398176bd84206f33d6509d7c0",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "2a596eab-204a-4a75-91e8-50c775223d2b",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:45+08:00",
+      "gesture_log": [
+        {
+          "seq": 4,
+          "name": "tap",
+          "reason": "claude: crit95 -> over",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 875.0,
+          "ok": true,
+          "operation_id": "1207d19f-6c51-4b8f-85c1-9f00f5174a50",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 15.71,
+          "stderr_tail": "",
+          "sequence_begin": 4004399424,
+          "sequence_end": 4004399425,
+          "created_ns": 1797870822654575100,
+          "started_ns": 1797870822662770100,
+          "finished_ns": 1797870822678484500
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.72,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_stale",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "stale",
+      "file": "device_claude_stale.png",
+      "width": 480,
+      "height": 480,
+      "size": 19512,
+      "sha256": "dcb97c80d2f8d1caa7087cc9c1f4c5e94792387591717a5516a3e3e023b9395d",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "7657f12a-ad2d-4a0f-88c8-5967cf1c1f8e",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:49+08:00",
+      "gesture_log": [
+        {
+          "seq": 5,
+          "name": "tap",
+          "reason": "claude: over -> stale",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 1047.0,
+          "ok": true,
+          "operation_id": "166bf64c-a033-45fc-a0df-c416327cc572",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 21.81,
+          "stderr_tail": "",
+          "sequence_begin": 3678432128,
+          "sequence_end": 3678432129,
+          "created_ns": 1797870826624225200,
+          "started_ns": 1797870826628177700,
+          "finished_ns": 1797870826649992600
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.94,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "claude_offline",
+      "kind": "matrix",
+      "provider": "claude",
+      "phase": "offline",
+      "file": "device_claude_offline.png",
+      "width": 480,
+      "height": 480,
+      "size": 19123,
+      "sha256": "19baa7768cdedd7f3d28d21bb5b73e90cd8326abec9f2f53e8ffc95638cc8354",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "81781932-c211-4ceb-9a26-64df8ae1ff93",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:53+08:00",
+      "gesture_log": [
+        {
+          "seq": 6,
+          "name": "tap",
+          "reason": "claude: stale -> offline",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 828.0,
+          "ok": true,
+          "operation_id": "99583ac5-801b-4b40-a9af-f090f9189058",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 15.03,
+          "stderr_tail": "",
+          "sequence_begin": 3368464832,
+          "sequence_end": 3368464833,
+          "created_ns": 1797870830610079900,
+          "started_ns": 1797870830614615200,
+          "finished_ns": 1797870830629642700
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.89,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_normal",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "normal",
+      "file": "device_codex_normal.png",
+      "width": 480,
+      "height": 480,
+      "size": 19047,
+      "sha256": "fe3fee14185dac4e15a73774510cf482c98e0c0bc78b3af9c6327b667c9f8a3d",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "8857b981-0e04-4d8b-8e7a-c3d94d71a48d",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:33:59+08:00",
+      "gesture_log": [
+        {
+          "seq": 7,
+          "name": "tap",
+          "reason": "claude: offline -> normal (cycle wrap)",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 860.0,
+          "ok": true,
+          "operation_id": "26ad8ba8-0081-45c0-91f8-7af491935249",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 17.95,
+          "stderr_tail": "",
+          "sequence_begin": 3041497536,
+          "sequence_end": 3041497537,
+          "created_ns": 1797870834575658400,
+          "started_ns": 1797870834581875100,
+          "finished_ns": 1797870834599827100
+        },
+        {
+          "seq": 8,
+          "name": "swipe_right",
+          "reason": "provider claude -> codex (phase stays normal)",
+          "gesture": {
+            "begin": {
+              "x": 2500,
+              "y": 5000
+            },
+            "end": {
+              "x": 8000,
+              "y": 5000
+            },
+            "moves_count": 3,
+            "moves": [
+              {
+                "x": 4000,
+                "y": 5000
+              },
+              {
+                "x": 5500,
+                "y": 5000
+              },
+              {
+                "x": 7000,
+                "y": 5000
+              }
+            ]
+          },
+          "exit_code": 0,
+          "wall_ms": 844.0,
+          "ok": true,
+          "operation_id": "8a2fd5a0-5d7b-453b-bf4a-40f20dfae4d3",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 5,
+          "duration_ms": 24.05,
+          "stderr_tail": "",
+          "sequence_begin": 793530240,
+          "sequence_end": 793530244,
+          "created_ns": 1797870836622576600,
+          "started_ns": 1797870836624337900,
+          "finished_ns": 1797870836648389800
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.78,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_pace",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "pace",
+      "file": "device_codex_pace.png",
+      "width": 480,
+      "height": 480,
+      "size": 18683,
+      "sha256": "68029f47d32efbf87f1e52f9395682a3f608b572ffc084ff7936d5e6748aa425",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "1954edfb-73bc-46d4-b313-6601eb61e226",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:03+08:00",
+      "gesture_log": [
+        {
+          "seq": 9,
+          "name": "tap",
+          "reason": "codex: normal -> pace",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 953.0,
+          "ok": true,
+          "operation_id": "c4719f9b-d660-4496-af39-ffa5955bacbf",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 25.47,
+          "stderr_tail": "",
+          "sequence_begin": 404562944,
+          "sequence_end": 404562945,
+          "created_ns": 1797870840536378900,
+          "started_ns": 1797870840536378900,
+          "finished_ns": 1797870840561845300
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.99,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_warn80",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "warn80",
+      "file": "device_codex_warn80.png",
+      "width": 480,
+      "height": 480,
+      "size": 19808,
+      "sha256": "71d7ead0c24acda7367fe2f7ca1b27c7fecd837355448d3aadeb24db7f3d8abb",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "c51760c2-745b-46c2-9fc4-1ae45912153a",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:08+08:00",
+      "gesture_log": [
+        {
+          "seq": 10,
+          "name": "tap",
+          "reason": "codex: pace -> warn80",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 875.0,
+          "ok": true,
+          "operation_id": "7cd9ca9d-e6fc-4457-b3aa-a016ea40ac6e",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 20.09,
+          "stderr_tail": "",
+          "sequence_begin": 203595648,
+          "sequence_end": 203595649,
+          "created_ns": 1797870844634572200,
+          "started_ns": 1797870844637720300,
+          "finished_ns": 1797870844657814800
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 2.08,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_crit95",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "crit95",
+      "file": "device_codex_crit95.png",
+      "width": 480,
+      "height": 480,
+      "size": 17852,
+      "sha256": "5482ea959d11324757aebad0d19dfdff08fe6c9310251324b653c151bf0a0bfd",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "527a5c9a-b806-4b90-8e29-68268544b85b",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:12+08:00",
+      "gesture_log": [
+        {
+          "seq": 11,
+          "name": "tap",
+          "reason": "codex: warn80 -> crit95",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 844.0,
+          "ok": true,
+          "operation_id": "38cedc47-9ee7-4f78-af08-ad56d982fc2e",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 25.08,
+          "stderr_tail": "",
+          "sequence_begin": 49628352,
+          "sequence_end": 49628353,
+          "created_ns": 1797870848772058400,
+          "started_ns": 1797870848776189200,
+          "finished_ns": 1797870848801271000
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.91,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_over",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "over",
+      "file": "device_codex_over.png",
+      "width": 480,
+      "height": 480,
+      "size": 24634,
+      "sha256": "74ce957dc3e94074f67f63621a8100527370216a09e9075f10b3e7f1cace998d",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "f19a133d-47af-4d74-ad9f-d0fb7d7f00ac",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:15+08:00",
+      "gesture_log": [
+        {
+          "seq": 12,
+          "name": "tap",
+          "reason": "codex: crit95 -> over",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 812.0,
+          "ok": true,
+          "operation_id": "0e081742-286c-4d53-a304-803e7e1c60c8",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 23.25,
+          "stderr_tail": "",
+          "sequence_begin": 4018628352,
+          "sequence_end": 4018628353,
+          "created_ns": 1797870852728660000,
+          "started_ns": 1797870852732495100,
+          "finished_ns": 1797870852755749700
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.8,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_stale",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "stale",
+      "file": "device_codex_stale.png",
+      "width": 480,
+      "height": 480,
+      "size": 19486,
+      "sha256": "52e24bd7e6536f377cf1eb6ff4b55b3cece6580c80a9c6815e4d2ef3349fa737",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "f867fb5b-8c34-44ff-bf01-0146a3783f83",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:19+08:00",
+      "gesture_log": [
+        {
+          "seq": 13,
+          "name": "tap",
+          "reason": "codex: over -> stale",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 812.0,
+          "ok": true,
+          "operation_id": "acc9b78f-9cbf-4e9b-8317-8664a18fc630",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 21.82,
+          "stderr_tail": "",
+          "sequence_begin": 3535661056,
+          "sequence_end": 3535661057,
+          "created_ns": 1797870856563609500,
+          "started_ns": 1797870856563609500,
+          "finished_ns": 1797870856585425300
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.62,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "codex_offline",
+      "kind": "matrix",
+      "provider": "codex",
+      "phase": "offline",
+      "file": "device_codex_offline.png",
+      "width": 480,
+      "height": 480,
+      "size": 19099,
+      "sha256": "2387c07d26abc3f46a1696580f9f1967e3fdc117b0f64534a8952067c56c876f",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "fc27a13c-00ea-4c96-81b7-a14314a1a53c",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:23+08:00",
+      "gesture_log": [
+        {
+          "seq": 14,
+          "name": "tap",
+          "reason": "codex: stale -> offline",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 968.0,
+          "ok": true,
+          "operation_id": "a2f19dfd-ccf4-4235-a0b6-6702181b3aaa",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 21.81,
+          "stderr_tail": "",
+          "sequence_begin": 3021693760,
+          "sequence_end": 3021693761,
+          "created_ns": 1797870860339356900,
+          "started_ns": 1797870860339356900,
+          "finished_ns": 1797870860361165700
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.92,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_normal",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "normal",
+      "file": "device_opencode_normal.png",
+      "width": 480,
+      "height": 480,
+      "size": 18936,
+      "sha256": "8e8f1cd9462ce2c8d92e8771e1fdf57f631a68e09bac0029f7b66dd14127a272",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "11102db2-ec99-48ae-aba3-1aa5276b4bb4",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:29+08:00",
+      "gesture_log": [
+        {
+          "seq": 15,
+          "name": "tap",
+          "reason": "codex: offline -> normal (cycle wrap)",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 859.0,
+          "ok": true,
+          "operation_id": "00c82e2e-64a8-4cbc-94ce-2ecb9a700a78",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 16.48,
+          "stderr_tail": "",
+          "sequence_begin": 2726726464,
+          "sequence_end": 2726726465,
+          "created_ns": 1797870864327347400,
+          "started_ns": 1797870864340868700,
+          "finished_ns": 1797870864357350600
+        },
+        {
+          "seq": 16,
+          "name": "swipe_right",
+          "reason": "provider codex -> opencode (phase stays normal)",
+          "gesture": {
+            "begin": {
+              "x": 2500,
+              "y": 5000
+            },
+            "end": {
+              "x": 8000,
+              "y": 5000
+            },
+            "moves_count": 3,
+            "moves": [
+              {
+                "x": 4000,
+                "y": 5000
+              },
+              {
+                "x": 5500,
+                "y": 5000
+              },
+              {
+                "x": 7000,
+                "y": 5000
+              }
+            ]
+          },
+          "exit_code": 0,
+          "wall_ms": 938.0,
+          "ok": true,
+          "operation_id": "ec40c2ae-9e54-4d2b-97a5-38592bed2bdb",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 5,
+          "duration_ms": 18.6,
+          "stderr_tail": "",
+          "sequence_begin": 556759168,
+          "sequence_end": 556759172,
+          "created_ns": 1797870866461483500,
+          "started_ns": 1797870866467991500,
+          "finished_ns": 1797870866486589300
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.72,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_pace",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "pace",
+      "file": "device_opencode_pace.png",
+      "width": 480,
+      "height": 480,
+      "size": 18552,
+      "sha256": "67c98b4331f2c0f9d082a066f8f04ea74b8eb101226eb1c2ec244d61bf3dde17",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "f92fc995-dd3b-4b5e-806b-20a73434d075",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:33+08:00",
+      "gesture_log": [
+        {
+          "seq": 17,
+          "name": "tap",
+          "reason": "opencode: normal -> pace",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 954.0,
+          "ok": true,
+          "operation_id": "545468fc-2f82-4134-af9c-adbbd59bc87e",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 10.5,
+          "stderr_tail": "",
+          "sequence_begin": 168791872,
+          "sequence_end": 168791873,
+          "created_ns": 1797870870361120400,
+          "started_ns": 1797870870365153500,
+          "finished_ns": 1797870870375654100
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.94,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_warn80",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "warn80",
+      "file": "device_opencode_warn80.png",
+      "width": 480,
+      "height": 480,
+      "size": 19216,
+      "sha256": "1aa92a09a8069b258e187f5fe4a7c5a91580110db7934a7b0af157ee123c6781",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "d816c799-331d-4c10-ae6a-d3546c496c30",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:37+08:00",
+      "gesture_log": [
+        {
+          "seq": 18,
+          "name": "tap",
+          "reason": "opencode: pace -> warn80",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 953.0,
+          "ok": true,
+          "operation_id": "acdc9b78-475e-44e2-9558-2762af3624cd",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 21.39,
+          "stderr_tail": "",
+          "sequence_begin": 4277791872,
+          "sequence_end": 4277791873,
+          "created_ns": 1797870874484310100,
+          "started_ns": 1797870874487308300,
+          "finished_ns": 1797870874508695200
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.89,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_crit95",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "crit95",
+      "file": "device_opencode_crit95.png",
+      "width": 480,
+      "height": 480,
+      "size": 17823,
+      "sha256": "af7ab32f301ae6adeb40c9a9a934ad0bfc3b2198c77e2fd603b6f8d56ed41244",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "177a11e3-92f9-4fa4-b3b2-f307fbf2d0e2",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:41+08:00",
+      "gesture_log": [
+        {
+          "seq": 19,
+          "name": "tap",
+          "reason": "opencode: warn80 -> crit95",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 828.0,
+          "ok": true,
+          "operation_id": "19dbe045-b4fd-46bd-9d37-eea52a55fbd0",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 20.18,
+          "stderr_tail": "",
+          "sequence_begin": 3935824576,
+          "sequence_end": 3935824577,
+          "created_ns": 1797870878432288900,
+          "started_ns": 1797870878437952400,
+          "finished_ns": 1797870878458133800
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.94,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_over",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "over",
+      "file": "device_opencode_over.png",
+      "width": 480,
+      "height": 480,
+      "size": 24870,
+      "sha256": "11d42678adf9865522169779134e5dacecad7a95e73bf5c62665f23070557ef1",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "f554afab-cb83-44dc-9f07-acce59ebd950",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:45+08:00",
+      "gesture_log": [
+        {
+          "seq": 20,
+          "name": "tap",
+          "reason": "opencode: crit95 -> over",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 843.0,
+          "ok": true,
+          "operation_id": "6df7d872-08d3-4b8d-bd8a-2ff61d4b1525",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 22.31,
+          "stderr_tail": "",
+          "sequence_begin": 3624857280,
+          "sequence_end": 3624857281,
+          "created_ns": 1797870882411121200,
+          "started_ns": 1797870882415589500,
+          "finished_ns": 1797870882437903300
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.83,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_stale",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "stale",
+      "file": "device_opencode_stale.png",
+      "width": 480,
+      "height": 480,
+      "size": 19593,
+      "sha256": "412f261938c23bc37f081a6d37cb8b1a4454bc1d77736a0ebb008f2ea6056d8f",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "3c56b499-afb4-4486-8fe4-f8befd0ce833",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:49+08:00",
+      "gesture_log": [
+        {
+          "seq": 21,
+          "name": "tap",
+          "reason": "opencode: over -> stale",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 906.0,
+          "ok": true,
+          "operation_id": "636d8dab-117e-48df-b1f9-e0af95a9451e",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 21.98,
+          "stderr_tail": "",
+          "sequence_begin": 3251889984,
+          "sequence_end": 3251889985,
+          "created_ns": 1797870886338399500,
+          "started_ns": 1797870886342416100,
+          "finished_ns": 1797870886364391800
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.88,
+          "stderr_tail": ""
+        }
+      ]
+    },
+    {
+      "name": "opencode_offline",
+      "kind": "matrix",
+      "provider": "opencode",
+      "phase": "offline",
+      "file": "device_opencode_offline.png",
+      "width": 480,
+      "height": 480,
+      "size": 19206,
+      "sha256": "79b2c3522e0aa64dbe53812c653021ea698e7b79d36db0ae41d48ce431fdafdc",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "boot_id": 16423612950335912255,
+      "boot_id_at_capture": 16423612950335912255,
+      "firmware_mode": "normal",
+      "app_version": "0.3.0",
+      "project_name": "token_dial",
+      "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+      "operation_id": "7256894c-a219-461c-b08e-86ccc29a3dbc",
+      "screenshot_method": "ctl screenshot",
+      "captured_at": "2026-12-22T00:34:53+08:00",
+      "gesture_log": [
+        {
+          "seq": 22,
+          "name": "tap",
+          "reason": "opencode: stale -> offline",
+          "gesture": {
+            "begin": {
+              "x": 5000,
+              "y": 5000
+            },
+            "end": {
+              "x": 5000,
+              "y": 5000
+            },
+            "moves_count": 0,
+            "moves": []
+          },
+          "exit_code": 0,
+          "wall_ms": 922.0,
+          "ok": true,
+          "operation_id": "dd625cec-b968-43e8-8ebc-4bdfd5b4689a",
+          "status": "succeeded",
+          "accepted": true,
+          "points": 2,
+          "duration_ms": 16.83,
+          "stderr_tail": "",
+          "sequence_begin": 2972922688,
+          "sequence_end": 2972922689,
+          "created_ns": 1797870890355452900,
+          "started_ns": 1797870890357813000,
+          "finished_ns": 1797870890374641500
+        }
+      ],
+      "screenshot_attempts": [
+        {
+          "attempt": 1,
+          "method": "ctl screenshot",
+          "ok": true,
+          "exit_code": 0,
+          "elapsed_seconds": 1.94,
+          "stderr_tail": ""
+        }
+      ]
+    }
+  ],
+  "v03": {
+    "requested": "v03",
+    "source_supported": true,
+    "markers": [
+      "app_game_runtime.c:av_pulse_draw",
+      "app_game_runtime.c:av_hub_draw",
+      "app_game_runtime.c:av_secondary.h",
+      "app_game_runtime.c:SCREEN_PULSE",
+      "app_game_runtime.c:SCREEN_HUB",
+      "app_game_runtime.c:AV_SCREEN_PULSE",
+      "app_game_runtime.c:AV_SCREEN_HUB"
+    ],
+    "device_app_version": "0.3.0",
+    "device_version_supported": true,
+    "force_v03": false,
+    "status": "executed",
+    "reason": null,
+    "scenarios": [
+      {
+        "name": "gesture_swipe_down",
+        "gesture_seq": 25,
+        "operation_id": "05843569-7d27-4422-aa82-b51ffef32b24",
+        "screenshot": "device_hub.png",
+        "screenshot_sha256": "69610e32d1f6f31787a17caff20ea423194413317e49338288d59bceea32e64d",
+        "ok": true
+      },
+      {
+        "name": "hub_back",
+        "gesture_seq": 26,
+        "operation_id": "e3010d22-bb3a-41c6-b7af-4124d72dd5c5",
+        "ok": true
+      },
+      {
+        "name": "raw_pointer_long_press",
+        "method": "raw_pointer_rpc_hold",
+        "operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+        "down_operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+        "up_operation_id": "a37bf18a-1b35-46ed-85ab-587d77ac581f",
+        "duration_ms": 8.31,
+        "up_duration_ms": 3.12,
+        "down_wall_ms": 813.0,
+        "up_wall_ms": 1094.0,
+        "hold_seconds_requested": 0.95,
+        "gap_after_down_ms": 953.0,
+        "total_wall_ms": 2860.0,
+        "status": "succeeded",
+        "ok": true,
+        "screenshot": "device_pulse.png",
+        "screenshot_sha256": "9c037304697303cff82256a3489f56be5ad0dc99a75c9be2140cf480e8c0b921"
+      },
+      {
+        "name": "pulse_back",
+        "gesture_seq": 27,
+        "operation_id": "3ba798d5-7220-4717-bf9e-19cbea349a78",
+        "ok": true
+      }
+    ],
+    "screenshots": [
+      {
+        "name": "device_hub",
+        "kind": "v03",
+        "provider": "claude",
+        "phase": "hub",
+        "file": "device_hub.png",
+        "width": 480,
+        "height": 480,
+        "size": 15675,
+        "sha256": "69610e32d1f6f31787a17caff20ea423194413317e49338288d59bceea32e64d",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "boot_id": 16423612950335912255,
+        "boot_id_at_capture": 16423612950335912255,
+        "firmware_mode": "normal",
+        "app_version": "0.3.0",
+        "project_name": "token_dial",
+        "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+        "operation_id": "1ca7a673-243f-4b98-ac2c-9b66555fecba",
+        "screenshot_method": "ctl screenshot",
+        "captured_at": "2026-12-22T00:35:01+08:00",
+        "gesture_log": [
+          {
+            "seq": 25,
+            "name": "swipe_down",
+            "reason": "main -> HUB (swipe down)",
+            "gesture": {
+              "begin": {
+                "x": 5000,
+                "y": 2500
+              },
+              "end": {
+                "x": 5000,
+                "y": 8000
+              },
+              "moves_count": 3,
+              "moves": [
+                {
+                  "x": 5000,
+                  "y": 4000
+                },
+                {
+                  "x": 5000,
+                  "y": 5500
+                },
+                {
+                  "x": 5000,
+                  "y": 7000
+                }
+              ]
+            },
+            "exit_code": 0,
+            "wall_ms": 859.0,
+            "ok": true,
+            "operation_id": "05843569-7d27-4422-aa82-b51ffef32b24",
+            "status": "succeeded",
+            "accepted": true,
+            "points": 5,
+            "duration_ms": 20.77,
+            "stderr_tail": "",
+            "sequence_begin": 2554988096,
+            "sequence_end": 2554988100,
+            "created_ns": 1797870898515611800,
+            "started_ns": 1797870898518148000,
+            "finished_ns": 1797870898538922000
+          }
+        ],
+        "screenshot_attempts": [
+          {
+            "attempt": 1,
+            "method": "ctl screenshot",
+            "ok": true,
+            "exit_code": 0,
+            "elapsed_seconds": 1.53,
+            "stderr_tail": ""
+          }
+        ]
+      },
+      {
+        "name": "device_pulse",
+        "kind": "v03",
+        "provider": "claude",
+        "phase": "pulse",
+        "file": "device_pulse.png",
+        "width": 480,
+        "height": 480,
+        "size": 15395,
+        "sha256": "9c037304697303cff82256a3489f56be5ad0dc99a75c9be2140cf480e8c0b921",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "boot_id": 16423612950335912255,
+        "boot_id_at_capture": 16423612950335912255,
+        "firmware_mode": "normal",
+        "app_version": "0.3.0",
+        "project_name": "token_dial",
+        "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+        "operation_id": "479edb32-713d-4312-a418-01dbe80cea4d",
+        "screenshot_method": "ctl screenshot",
+        "captured_at": "2026-12-22T00:35:08+08:00",
+        "gesture_log": [
+          {
+            "name": "raw_pointer_hold",
+            "reason": "long press MAIN -> PULSE via raw pointer RPC hold",
+            "method": "raw_pointer_rpc",
+            "operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+            "down_operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+            "up_operation_id": "a37bf18a-1b35-46ed-85ab-587d77ac581f",
+            "status": "succeeded",
+            "ok": true,
+            "duration_ms": 2860.0,
+            "hold_seconds_requested": 0.95,
+            "gap_after_down_ms": 953.0,
+            "steps": [
+              {
+                "method": "raw_pointer_rpc",
+                "reason": "long press down (MAIN -> PULSE)",
+                "rpc_service_id": "0x1001",
+                "rpc_method_id": 1,
+                "deadline_ms": 3000,
+                "pointer": {
+                  "phase": 0,
+                  "track": 0,
+                  "x": 239,
+                  "y": 239,
+                  "sequence": 3150020800,
+                  "payload_bytes": 12
+                },
+                "exit_code": 0,
+                "wall_ms": 813.0,
+                "operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+                "action": "rpc.raw",
+                "status": "succeeded",
+                "duration_ms": 8.31,
+                "response_bytes": 12,
+                "response_base64": "AADvAO8AAADAgMG7",
+                "ok": true,
+                "stderr_tail": ""
+              },
+              {
+                "method": "raw_pointer_rpc",
+                "reason": "long press up (MAIN -> PULSE)",
+                "rpc_service_id": "0x1001",
+                "rpc_method_id": 1,
+                "deadline_ms": 3000,
+                "pointer": {
+                  "phase": 2,
+                  "track": 0,
+                  "x": 239,
+                  "y": 239,
+                  "sequence": 3150020801,
+                  "payload_bytes": 12
+                },
+                "exit_code": 0,
+                "wall_ms": 1094.0,
+                "operation_id": "a37bf18a-1b35-46ed-85ab-587d77ac581f",
+                "action": "rpc.raw",
+                "status": "succeeded",
+                "duration_ms": 3.12,
+                "response_bytes": 12,
+                "response_base64": "AgDvAO8AAADBgMG7",
+                "ok": true,
+                "stderr_tail": ""
+              }
+            ]
+          }
+        ],
+        "screenshot_attempts": [
+          {
+            "attempt": 1,
+            "method": "ctl screenshot",
+            "ok": true,
+            "exit_code": 0,
+            "elapsed_seconds": 1.59,
+            "stderr_tail": ""
+          }
+        ]
+      },
+      {
+        "name": "device_countdown_t0",
+        "kind": "v03",
+        "provider": "claude",
+        "phase": "normal",
+        "file": "device_countdown_t0.png",
+        "width": 480,
+        "height": 480,
+        "size": 19117,
+        "sha256": "58bff1e2ab492d2ea8a8689ef5e1480a08a97db4a82476ca04efb09db28f53e8",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "boot_id": 16423612950335912255,
+        "boot_id_at_capture": 16423612950335912255,
+        "firmware_mode": "normal",
+        "app_version": "0.3.0",
+        "project_name": "token_dial",
+        "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+        "operation_id": "3903b529-fd5c-4f0b-8346-a231b4d46a31",
+        "screenshot_method": "ctl screenshot",
+        "captured_at": "2026-12-22T00:35:12+08:00",
+        "gesture_log": [],
+        "screenshot_attempts": [
+          {
+            "attempt": 1,
+            "method": "ctl screenshot",
+            "ok": true,
+            "exit_code": 0,
+            "elapsed_seconds": 1.97,
+            "stderr_tail": ""
+          }
+        ]
+      },
+      {
+        "name": "device_countdown_t1",
+        "kind": "v03",
+        "provider": "claude",
+        "phase": "normal",
+        "file": "device_countdown_t1.png",
+        "width": 480,
+        "height": 480,
+        "size": 19026,
+        "sha256": "6329df1c9cf340de2583a1feae3ac5d7b7ab4fd4e422c67e6f167dcf57feca67",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "boot_id": 16423612950335912255,
+        "boot_id_at_capture": 16423612950335912255,
+        "firmware_mode": "normal",
+        "app_version": "0.3.0",
+        "project_name": "token_dial",
+        "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+        "operation_id": "14e91602-e77c-4589-852b-00b930d5cfa9",
+        "screenshot_method": "ctl screenshot",
+        "captured_at": "2026-12-22T00:35:16+08:00",
+        "gesture_log": [],
+        "screenshot_attempts": [
+          {
+            "attempt": 1,
+            "method": "ctl screenshot",
+            "ok": true,
+            "exit_code": 0,
+            "elapsed_seconds": 1.77,
+            "stderr_tail": ""
+          }
+        ]
+      }
+    ],
+    "raw_long_press": {
+      "ok": true,
+      "method": "raw pointer/v1 RPC hold via ctl rpc-raw (service 0x1001 method 1)",
+      "x": 239,
+      "y": 239,
+      "sequences": [
+        3150020800,
+        3150020801
+      ],
+      "hold_seconds_requested": 0.95,
+      "gap_after_down_ms": 953.0,
+      "total_wall_ms": 2860.0,
+      "steps": [
+        {
+          "method": "raw_pointer_rpc",
+          "reason": "long press down (MAIN -> PULSE)",
+          "rpc_service_id": "0x1001",
+          "rpc_method_id": 1,
+          "deadline_ms": 3000,
+          "pointer": {
+            "phase": 0,
+            "track": 0,
+            "x": 239,
+            "y": 239,
+            "sequence": 3150020800,
+            "payload_bytes": 12
+          },
+          "exit_code": 0,
+          "wall_ms": 813.0,
+          "operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+          "action": "rpc.raw",
+          "status": "succeeded",
+          "duration_ms": 8.31,
+          "response_bytes": 12,
+          "response_base64": "AADvAO8AAADAgMG7",
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "method": "raw_pointer_rpc",
+          "reason": "long press up (MAIN -> PULSE)",
+          "rpc_service_id": "0x1001",
+          "rpc_method_id": 1,
+          "deadline_ms": 3000,
+          "pointer": {
+            "phase": 2,
+            "track": 0,
+            "x": 239,
+            "y": 239,
+            "sequence": 3150020801,
+            "payload_bytes": 12
+          },
+          "exit_code": 0,
+          "wall_ms": 1094.0,
+          "operation_id": "a37bf18a-1b35-46ed-85ab-587d77ac581f",
+          "action": "rpc.raw",
+          "status": "succeeded",
+          "duration_ms": 3.12,
+          "response_bytes": 12,
+          "response_base64": "AgDvAO8AAADBgMG7",
+          "ok": true,
+          "stderr_tail": ""
+        }
+      ],
+      "screenshot": "device_pulse.png",
+      "screenshot_sha256": "9c037304697303cff82256a3489f56be5ad0dc99a75c9be2140cf480e8c0b921"
+    },
+    "countdown": {
+      "ok": true,
+      "t0_file": "device_countdown_t0.png",
+      "t1_file": "device_countdown_t1.png",
+      "t0_sha256": "58bff1e2ab492d2ea8a8689ef5e1480a08a97db4a82476ca04efb09db28f53e8",
+      "t1_sha256": "6329df1c9cf340de2583a1feae3ac5d7b7ab4fd4e422c67e6f167dcf57feca67",
+      "changed_after_2_2s": true,
+      "elapsed_seconds_between": 2.2
+    }
+  },
+  "gesture_log": [
+    {
+      "seq": 1,
+      "name": "tap",
+      "reason": "claude: normal -> pace",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 859.0,
+      "ok": true,
+      "operation_id": "f5df1168-bcfd-43be-b12e-43c1fafa2406",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 23.33,
+      "stderr_tail": "",
+      "sequence_begin": 1110334016,
+      "sequence_end": 1110334017,
+      "created_ns": 1797870811175522400,
+      "started_ns": 1797870811182000500,
+      "finished_ns": 1797870811205325900
+    },
+    {
+      "seq": 2,
+      "name": "tap",
+      "reason": "claude: pace -> warn80",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 844.0,
+      "ok": true,
+      "operation_id": "aed7e8ce-3d67-433a-85d4-5317b420b0bf",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 18.43,
+      "stderr_tail": "",
+      "sequence_begin": 784366720,
+      "sequence_end": 784366721,
+      "created_ns": 1797870815138339000,
+      "started_ns": 1797870815147362100,
+      "finished_ns": 1797870815165787600
+    },
+    {
+      "seq": 3,
+      "name": "tap",
+      "reason": "claude: warn80 -> crit95",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 875.0,
+      "ok": true,
+      "operation_id": "62da4a9a-080c-4e61-b0c1-bcaf0bd41676",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 19.58,
+      "stderr_tail": "",
+      "sequence_begin": 161399424,
+      "sequence_end": 161399425,
+      "created_ns": 1797870818815577200,
+      "started_ns": 1797870818822065600,
+      "finished_ns": 1797870818841643700
+    },
+    {
+      "seq": 4,
+      "name": "tap",
+      "reason": "claude: crit95 -> over",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 875.0,
+      "ok": true,
+      "operation_id": "1207d19f-6c51-4b8f-85c1-9f00f5174a50",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 15.71,
+      "stderr_tail": "",
+      "sequence_begin": 4004399424,
+      "sequence_end": 4004399425,
+      "created_ns": 1797870822654575100,
+      "started_ns": 1797870822662770100,
+      "finished_ns": 1797870822678484500
+    },
+    {
+      "seq": 5,
+      "name": "tap",
+      "reason": "claude: over -> stale",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 1047.0,
+      "ok": true,
+      "operation_id": "166bf64c-a033-45fc-a0df-c416327cc572",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 21.81,
+      "stderr_tail": "",
+      "sequence_begin": 3678432128,
+      "sequence_end": 3678432129,
+      "created_ns": 1797870826624225200,
+      "started_ns": 1797870826628177700,
+      "finished_ns": 1797870826649992600
+    },
+    {
+      "seq": 6,
+      "name": "tap",
+      "reason": "claude: stale -> offline",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 828.0,
+      "ok": true,
+      "operation_id": "99583ac5-801b-4b40-a9af-f090f9189058",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 15.03,
+      "stderr_tail": "",
+      "sequence_begin": 3368464832,
+      "sequence_end": 3368464833,
+      "created_ns": 1797870830610079900,
+      "started_ns": 1797870830614615200,
+      "finished_ns": 1797870830629642700
+    },
+    {
+      "seq": 7,
+      "name": "tap",
+      "reason": "claude: offline -> normal (cycle wrap)",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 860.0,
+      "ok": true,
+      "operation_id": "26ad8ba8-0081-45c0-91f8-7af491935249",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 17.95,
+      "stderr_tail": "",
+      "sequence_begin": 3041497536,
+      "sequence_end": 3041497537,
+      "created_ns": 1797870834575658400,
+      "started_ns": 1797870834581875100,
+      "finished_ns": 1797870834599827100
+    },
+    {
+      "seq": 8,
+      "name": "swipe_right",
+      "reason": "provider claude -> codex (phase stays normal)",
+      "gesture": {
+        "begin": {
+          "x": 2500,
+          "y": 5000
+        },
+        "end": {
+          "x": 8000,
+          "y": 5000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 4000,
+            "y": 5000
+          },
+          {
+            "x": 5500,
+            "y": 5000
+          },
+          {
+            "x": 7000,
+            "y": 5000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 844.0,
+      "ok": true,
+      "operation_id": "8a2fd5a0-5d7b-453b-bf4a-40f20dfae4d3",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 24.05,
+      "stderr_tail": "",
+      "sequence_begin": 793530240,
+      "sequence_end": 793530244,
+      "created_ns": 1797870836622576600,
+      "started_ns": 1797870836624337900,
+      "finished_ns": 1797870836648389800
+    },
+    {
+      "seq": 9,
+      "name": "tap",
+      "reason": "codex: normal -> pace",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 953.0,
+      "ok": true,
+      "operation_id": "c4719f9b-d660-4496-af39-ffa5955bacbf",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 25.47,
+      "stderr_tail": "",
+      "sequence_begin": 404562944,
+      "sequence_end": 404562945,
+      "created_ns": 1797870840536378900,
+      "started_ns": 1797870840536378900,
+      "finished_ns": 1797870840561845300
+    },
+    {
+      "seq": 10,
+      "name": "tap",
+      "reason": "codex: pace -> warn80",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 875.0,
+      "ok": true,
+      "operation_id": "7cd9ca9d-e6fc-4457-b3aa-a016ea40ac6e",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 20.09,
+      "stderr_tail": "",
+      "sequence_begin": 203595648,
+      "sequence_end": 203595649,
+      "created_ns": 1797870844634572200,
+      "started_ns": 1797870844637720300,
+      "finished_ns": 1797870844657814800
+    },
+    {
+      "seq": 11,
+      "name": "tap",
+      "reason": "codex: warn80 -> crit95",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 844.0,
+      "ok": true,
+      "operation_id": "38cedc47-9ee7-4f78-af08-ad56d982fc2e",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 25.08,
+      "stderr_tail": "",
+      "sequence_begin": 49628352,
+      "sequence_end": 49628353,
+      "created_ns": 1797870848772058400,
+      "started_ns": 1797870848776189200,
+      "finished_ns": 1797870848801271000
+    },
+    {
+      "seq": 12,
+      "name": "tap",
+      "reason": "codex: crit95 -> over",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 812.0,
+      "ok": true,
+      "operation_id": "0e081742-286c-4d53-a304-803e7e1c60c8",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 23.25,
+      "stderr_tail": "",
+      "sequence_begin": 4018628352,
+      "sequence_end": 4018628353,
+      "created_ns": 1797870852728660000,
+      "started_ns": 1797870852732495100,
+      "finished_ns": 1797870852755749700
+    },
+    {
+      "seq": 13,
+      "name": "tap",
+      "reason": "codex: over -> stale",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 812.0,
+      "ok": true,
+      "operation_id": "acc9b78f-9cbf-4e9b-8317-8664a18fc630",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 21.82,
+      "stderr_tail": "",
+      "sequence_begin": 3535661056,
+      "sequence_end": 3535661057,
+      "created_ns": 1797870856563609500,
+      "started_ns": 1797870856563609500,
+      "finished_ns": 1797870856585425300
+    },
+    {
+      "seq": 14,
+      "name": "tap",
+      "reason": "codex: stale -> offline",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 968.0,
+      "ok": true,
+      "operation_id": "a2f19dfd-ccf4-4235-a0b6-6702181b3aaa",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 21.81,
+      "stderr_tail": "",
+      "sequence_begin": 3021693760,
+      "sequence_end": 3021693761,
+      "created_ns": 1797870860339356900,
+      "started_ns": 1797870860339356900,
+      "finished_ns": 1797870860361165700
+    },
+    {
+      "seq": 15,
+      "name": "tap",
+      "reason": "codex: offline -> normal (cycle wrap)",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 859.0,
+      "ok": true,
+      "operation_id": "00c82e2e-64a8-4cbc-94ce-2ecb9a700a78",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 16.48,
+      "stderr_tail": "",
+      "sequence_begin": 2726726464,
+      "sequence_end": 2726726465,
+      "created_ns": 1797870864327347400,
+      "started_ns": 1797870864340868700,
+      "finished_ns": 1797870864357350600
+    },
+    {
+      "seq": 16,
+      "name": "swipe_right",
+      "reason": "provider codex -> opencode (phase stays normal)",
+      "gesture": {
+        "begin": {
+          "x": 2500,
+          "y": 5000
+        },
+        "end": {
+          "x": 8000,
+          "y": 5000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 4000,
+            "y": 5000
+          },
+          {
+            "x": 5500,
+            "y": 5000
+          },
+          {
+            "x": 7000,
+            "y": 5000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 938.0,
+      "ok": true,
+      "operation_id": "ec40c2ae-9e54-4d2b-97a5-38592bed2bdb",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 18.6,
+      "stderr_tail": "",
+      "sequence_begin": 556759168,
+      "sequence_end": 556759172,
+      "created_ns": 1797870866461483500,
+      "started_ns": 1797870866467991500,
+      "finished_ns": 1797870866486589300
+    },
+    {
+      "seq": 17,
+      "name": "tap",
+      "reason": "opencode: normal -> pace",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 954.0,
+      "ok": true,
+      "operation_id": "545468fc-2f82-4134-af9c-adbbd59bc87e",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 10.5,
+      "stderr_tail": "",
+      "sequence_begin": 168791872,
+      "sequence_end": 168791873,
+      "created_ns": 1797870870361120400,
+      "started_ns": 1797870870365153500,
+      "finished_ns": 1797870870375654100
+    },
+    {
+      "seq": 18,
+      "name": "tap",
+      "reason": "opencode: pace -> warn80",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 953.0,
+      "ok": true,
+      "operation_id": "acdc9b78-475e-44e2-9558-2762af3624cd",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 21.39,
+      "stderr_tail": "",
+      "sequence_begin": 4277791872,
+      "sequence_end": 4277791873,
+      "created_ns": 1797870874484310100,
+      "started_ns": 1797870874487308300,
+      "finished_ns": 1797870874508695200
+    },
+    {
+      "seq": 19,
+      "name": "tap",
+      "reason": "opencode: warn80 -> crit95",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 828.0,
+      "ok": true,
+      "operation_id": "19dbe045-b4fd-46bd-9d37-eea52a55fbd0",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 20.18,
+      "stderr_tail": "",
+      "sequence_begin": 3935824576,
+      "sequence_end": 3935824577,
+      "created_ns": 1797870878432288900,
+      "started_ns": 1797870878437952400,
+      "finished_ns": 1797870878458133800
+    },
+    {
+      "seq": 20,
+      "name": "tap",
+      "reason": "opencode: crit95 -> over",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 843.0,
+      "ok": true,
+      "operation_id": "6df7d872-08d3-4b8d-bd8a-2ff61d4b1525",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 22.31,
+      "stderr_tail": "",
+      "sequence_begin": 3624857280,
+      "sequence_end": 3624857281,
+      "created_ns": 1797870882411121200,
+      "started_ns": 1797870882415589500,
+      "finished_ns": 1797870882437903300
+    },
+    {
+      "seq": 21,
+      "name": "tap",
+      "reason": "opencode: over -> stale",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 906.0,
+      "ok": true,
+      "operation_id": "636d8dab-117e-48df-b1f9-e0af95a9451e",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 21.98,
+      "stderr_tail": "",
+      "sequence_begin": 3251889984,
+      "sequence_end": 3251889985,
+      "created_ns": 1797870886338399500,
+      "started_ns": 1797870886342416100,
+      "finished_ns": 1797870886364391800
+    },
+    {
+      "seq": 22,
+      "name": "tap",
+      "reason": "opencode: stale -> offline",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 922.0,
+      "ok": true,
+      "operation_id": "dd625cec-b968-43e8-8ebc-4bdfd5b4689a",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 16.83,
+      "stderr_tail": "",
+      "sequence_begin": 2972922688,
+      "sequence_end": 2972922689,
+      "created_ns": 1797870890355452900,
+      "started_ns": 1797870890357813000,
+      "finished_ns": 1797870890374641500
+    },
+    {
+      "seq": 23,
+      "name": "tap",
+      "reason": "opencode: offline -> normal (cycle wrap)",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 875.0,
+      "ok": true,
+      "operation_id": "e3c5be1e-1408-42b6-84a0-7038faa76417",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 22.34,
+      "stderr_tail": "",
+      "sequence_begin": 2708955392,
+      "sequence_end": 2708955393,
+      "created_ns": 1797870894375292300,
+      "started_ns": 1797870894379750500,
+      "finished_ns": 1797870894402093700
+    },
+    {
+      "seq": 24,
+      "name": "swipe_right",
+      "reason": "restore provider opencode -> claude (phase stays normal)",
+      "gesture": {
+        "begin": {
+          "x": 2500,
+          "y": 5000
+        },
+        "end": {
+          "x": 8000,
+          "y": 5000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 4000,
+            "y": 5000
+          },
+          {
+            "x": 5500,
+            "y": 5000
+          },
+          {
+            "x": 7000,
+            "y": 5000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 891.0,
+      "ok": true,
+      "operation_id": "07013fe4-5457-41f9-ba79-fdee28215e80",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 28.16,
+      "stderr_tail": "",
+      "sequence_begin": 460988096,
+      "sequence_end": 460988100,
+      "created_ns": 1797870896431775900,
+      "started_ns": 1797870896437218100,
+      "finished_ns": 1797870896465382400
+    },
+    {
+      "seq": 25,
+      "name": "swipe_down",
+      "reason": "main -> HUB (swipe down)",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 2500
+        },
+        "end": {
+          "x": 5000,
+          "y": 8000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 5000,
+            "y": 4000
+          },
+          {
+            "x": 5000,
+            "y": 5500
+          },
+          {
+            "x": 5000,
+            "y": 7000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 859.0,
+      "ok": true,
+      "operation_id": "05843569-7d27-4422-aa82-b51ffef32b24",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 20.77,
+      "stderr_tail": "",
+      "sequence_begin": 2554988096,
+      "sequence_end": 2554988100,
+      "created_ns": 1797870898515611800,
+      "started_ns": 1797870898518148000,
+      "finished_ns": 1797870898538922000
+    },
+    {
+      "seq": 26,
+      "name": "swipe_up",
+      "reason": "HUB -> main",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 7500
+        },
+        "end": {
+          "x": 5000,
+          "y": 2000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 5000,
+            "y": 6000
+          },
+          {
+            "x": 5000,
+            "y": 4500
+          },
+          {
+            "x": 5000,
+            "y": 3000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 843.0,
+      "ok": true,
+      "operation_id": "e3010d22-bb3a-41c6-b7af-4124d72dd5c5",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 27.05,
+      "stderr_tail": "",
+      "sequence_begin": 1854020800,
+      "sequence_end": 1854020804,
+      "created_ns": 1797870902105744900,
+      "started_ns": 1797870902105744900,
+      "finished_ns": 1797870902132796700
+    },
+    {
+      "seq": 27,
+      "name": "tap",
+      "reason": "PULSE -> main",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 906.0,
+      "ok": true,
+      "operation_id": "3ba798d5-7220-4717-bf9e-19cbea349a78",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 20.67,
+      "stderr_tail": "",
+      "sequence_begin": 498086208,
+      "sequence_end": 498086209,
+      "created_ns": 1797870909345687200,
+      "started_ns": 1797870909348694000,
+      "finished_ns": 1797870909369367800
+    }
+  ],
+  "raw_pointer_log": [
+    {
+      "method": "raw_pointer_rpc",
+      "reason": "long press down (MAIN -> PULSE)",
+      "rpc_service_id": "0x1001",
+      "rpc_method_id": 1,
+      "deadline_ms": 3000,
+      "pointer": {
+        "phase": 0,
+        "track": 0,
+        "x": 239,
+        "y": 239,
+        "sequence": 3150020800,
+        "payload_bytes": 12
+      },
+      "exit_code": 0,
+      "wall_ms": 813.0,
+      "operation_id": "d0e5af76-920c-41e3-aabc-0c3377b852cf",
+      "action": "rpc.raw",
+      "status": "succeeded",
+      "duration_ms": 8.31,
+      "response_bytes": 12,
+      "response_base64": "AADvAO8AAADAgMG7",
+      "ok": true,
+      "stderr_tail": ""
+    },
+    {
+      "method": "raw_pointer_rpc",
+      "reason": "long press up (MAIN -> PULSE)",
+      "rpc_service_id": "0x1001",
+      "rpc_method_id": 1,
+      "deadline_ms": 3000,
+      "pointer": {
+        "phase": 2,
+        "track": 0,
+        "x": 239,
+        "y": 239,
+        "sequence": 3150020801,
+        "payload_bytes": 12
+      },
+      "exit_code": 0,
+      "wall_ms": 1094.0,
+      "operation_id": "a37bf18a-1b35-46ed-85ab-587d77ac581f",
+      "action": "rpc.raw",
+      "status": "succeeded",
+      "duration_ms": 3.12,
+      "response_bytes": 12,
+      "response_base64": "AgDvAO8AAADBgMG7",
+      "ok": true,
+      "stderr_tail": ""
+    }
+  ],
+  "final_restore_gestures": [
+    {
+      "seq": 23,
+      "name": "tap",
+      "reason": "opencode: offline -> normal (cycle wrap)",
+      "gesture": {
+        "begin": {
+          "x": 5000,
+          "y": 5000
+        },
+        "end": {
+          "x": 5000,
+          "y": 5000
+        },
+        "moves_count": 0,
+        "moves": []
+      },
+      "exit_code": 0,
+      "wall_ms": 875.0,
+      "ok": true,
+      "operation_id": "e3c5be1e-1408-42b6-84a0-7038faa76417",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 2,
+      "duration_ms": 22.34,
+      "stderr_tail": "",
+      "sequence_begin": 2708955392,
+      "sequence_end": 2708955393,
+      "created_ns": 1797870894375292300,
+      "started_ns": 1797870894379750500,
+      "finished_ns": 1797870894402093700
+    },
+    {
+      "seq": 24,
+      "name": "swipe_right",
+      "reason": "restore provider opencode -> claude (phase stays normal)",
+      "gesture": {
+        "begin": {
+          "x": 2500,
+          "y": 5000
+        },
+        "end": {
+          "x": 8000,
+          "y": 5000
+        },
+        "moves_count": 3,
+        "moves": [
+          {
+            "x": 4000,
+            "y": 5000
+          },
+          {
+            "x": 5500,
+            "y": 5000
+          },
+          {
+            "x": 7000,
+            "y": 5000
+          }
+        ]
+      },
+      "exit_code": 0,
+      "wall_ms": 891.0,
+      "ok": true,
+      "operation_id": "07013fe4-5457-41f9-ba79-fdee28215e80",
+      "status": "succeeded",
+      "accepted": true,
+      "points": 5,
+      "duration_ms": 28.16,
+      "stderr_tail": "",
+      "sequence_begin": 460988096,
+      "sequence_end": 460988100,
+      "created_ns": 1797870896431775900,
+      "started_ns": 1797870896437218100,
+      "finished_ns": 1797870896465382400
+    }
+  ],
+  "failures": [],
+  "cleanup": {
+    "started_by_us": true,
+    "pid": 45836,
+    "url": "http://127.0.0.1:51075",
+    "session_id": null,
+    "steps": [
+      {
+        "step": "release_device",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "ok": true,
+        "exit_code": 0,
+        "elapsed_seconds": 0.58,
+        "json": {
+          "released": "device:4553502d49524953010030eda0f4609e"
+        },
+        "stderr_tail": ""
+      },
+      {
+        "step": "kill_our_client_tree",
+        "pid": 45836,
+        "killed": true,
+        "method": "taskkill /PID <our-pid> /T /F",
+        "exit_code": 1,
+        "taskkill_exit": 0,
+        "taskkill_output": "�ɹ�: ����ֹ PID 29320 (���� PID 40204 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 40204 (���� PID 24504 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 24504 (���� PID 42008 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 42008 (���� PID 45836 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 45836 (���� PID 50276 �ӽ���)�Ľ��̡�"
+      }
+    ],
+    "clean": true,
+    "idle_wait_seconds": 0.0,
+    "status_after_idle_wait": {
+      "running": false,
+      "session": null,
+      "orphaned_sessions": null
+    },
+    "final_status": {
+      "running": false,
+      "session": null,
+      "orphaned_sessions": null
+    }
+  },
+  "preflight": {
+    "ok": true,
+    "running": false,
+    "session": null,
+    "orphaned_sessions": null,
+    "raw": {
+      "running": false,
+      "session": null
+    },
+    "exit_code": 0,
+    "stderr_tail": ""
+  },
+  "gateway_url": "http://127.0.0.1:51075",
+  "gateway_session_id": null,
+  "device_info": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "boot_id": 16423612950335912255,
+    "boot_id_text": "16423612950335912255",
+    "firmware_mode": "normal",
+    "app_version": "0.3.0",
+    "project_name": "token_dial",
+    "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+    "chip_target": "esp32s31",
+    "layout_id": "mosaico-retained-test-2m-v2",
+    "stale": false,
+    "state": "idle"
+  },
+  "screen_normalization": {
+    "ok": true,
+    "method": "non-black ratio screen probe (main < 0.28 < pulse < 0.47 < hub)",
+    "probe": {
+      "screen": "main",
+      "nonblack_ratio": 0.131723,
+      "green_pixels": 1383
+    },
+    "gestures_needed": 0
+  },
+  "normalization": {
+    "ok": true,
+    "method": "signal-green accent probe (threshold pixels)",
+    "threshold": 400,
+    "taps_needed": 0,
+    "green_pixels_final": 1383
+  },
+  "final_screen_normalization": {
+    "ok": true,
+    "method": "non-black ratio screen probe (main < 0.28 < pulse < 0.47 < hub)",
+    "probe": {
+      "screen": "main",
+      "nonblack_ratio": 0.131979,
+      "green_pixels": 1383
+    },
+    "gestures_needed": 0
+  },
+  "final_normalization": {
+    "ok": true,
+    "method": "signal-green accent probe (threshold pixels)",
+    "threshold": 400,
+    "taps_needed": 0,
+    "green_pixels_final": 1383
+  },
+  "device_info_final": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "boot_id": 16423612950335912255,
+    "boot_id_text": "16423612950335912255",
+    "firmware_mode": "normal",
+    "app_version": "0.3.0",
+    "project_name": "token_dial",
+    "firmware_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+    "chip_target": "esp32s31",
+    "layout_id": "mosaico-retained-test-2m-v2",
+    "stale": false,
+    "state": "idle"
+  },
+  "finished_at": "2026-12-22T00:35:23+08:00"
+}

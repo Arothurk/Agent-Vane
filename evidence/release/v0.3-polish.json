@@ -1,0 +1,53 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.3 Crisp Instrument (installed on device)",
+  "recorded_at": "2026-12-22T00:35:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.3.0",
+    "app_boot_id": "16423612950335912255",
+    "system_update_operation_id": "b408c530-7803-47b7-aee3-5a92875ba0d0",
+    "app_sha256": "942d7241c9bc2e68843218652165e17c1b681a32e6dadf20f5827b3305878591",
+    "elf_sha256": "7b805641c02eb3f6b91109b4ba2818b30bbed00555f8091ee2871631f1d9adaa",
+    "bundle_sha256": "2465470b19360b5b2d86da7b9e99f5a080fb65fc465854db63942703ad03f15b",
+    "bundle_size_bytes": 846370,
+    "firmware_size_bytes": 1540128
+  },
+  "changes": [
+    "OFL typography pipeline: Rajdhani SemiBold/Bold + JetBrains Mono Medium, 32 baked pixel sizes, 103 glyphs incl. arrows/approx/dot symbols; 656 KB packed alpha data",
+    "Analytic anti-aliased vector primitives (ring arcs, round caps, dashed ring, hatch, discs, rounded cards/chips)",
+    "New MAIN renderer with crisp hierarchy, 260 ms cubic-ease arc transition, status colors/hatching/dashed stale/offline",
+    "PULSE detail screen (5H/WK cards, progress bars, OUT/AGE/OVER) and COMMAND DECK 6-row Hub",
+    "Runtime navigation: tap phase, horizontal swipe provider, swipe-up/long-press PULSE, swipe-down Hub; derived per-second countdown",
+    "Version bumped to 0.3.0 (clean sdkconfig regen)"
+  ],
+  "verification": {
+    "build": "mosaico.py game build --project projects/token_dial --target iris: PASS, 1.47 MiB, 0 warnings",
+    "install": "mosaico.py iris system-update --bundle ...: succeeded, healthy=true",
+    "qa_final": "qa_v03.py --device --host --features v03 --replay all --tag final: ok=true (143.12s)",
+    "device_matrix": "21 frames (3 providers x 7 phases) + device_hub.png + device_pulse.png + 2 countdown frames; all 480x480",
+    "long_press_device": "raw pointer RPC hold (phase0 d0e5af76-920c-41e3-aabc-0c3377b852cf, gap 953 ms, phase2 a37bf18a-1b35-46ed-85ab-587d77ac581f): PULSE opened, tap returned MAIN",
+    "host_sim": "PASS 120 frames, host_render_ms=0.6379, 6/6 replays PASS",
+    "visual_metrics": "device colors per frame 240-398 (was 9-10), smooth-edge pixel share 7-9% (was 0.00%)",
+    "cleanup": "gateway released/stopped, no orphan ownership; device left on CLAUDE/NORMAL MAIN"
+  },
+  "evidence": {
+    "qa_final_dir": "evidence/firmware/v0.3/final/",
+    "build_artifact": "evidence/firmware/v0.3/build/token_dial-system-update.irisfw",
+    "design_targets": "design/polish-v0.3/",
+    "design_spec": "docs/polish-v0.3.md",
+    "source_snapshot": "firmware/token_dial/",
+    "font_tools": "tools/build_firmware_fonts.py",
+    "qa_tool": "tools/qa_v03.py"
+  },
+  "notes": [
+    "Firmware data remains demo=true sample table; live Host Bridge, Chinese, LEDGER/LOG/settings subpages, AOD/power, sound/haptics and persistence are next phase (v0.4 / Wave 0).",
+    "Backups from preflash remain in D:\\Mosaico\\backup\\agent-vane-preflash; Homing freeze backup untouched."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "tool": "token_dial/tools/qa_v03.py",
+  "version": "1.0",
+  "started_at": "2026-12-22T00:33:17+08:00",
+  "finished_at": "2026-12-22T00:35:40+08:00",
+  "elapsed_seconds": 143.12,
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\final",
+  "args": {
+    "device": true,
+    "host": true,
+    "analyze": false,
+    "skip_device": false,
+    "features": "v03",
+    "force_v03": false,
+    "device_id": null,
+    "replay": "all",
+    "frames": 120,
+    "gesture_wait": 1.2,
+    "screenshot_method": "ctl",
+    "long_press_hold": 0.95,
+    "hold_settle": 0.7,
+    "tag": "final"
+  },
+  "ok": true,
+  "fatal_failures": [],
+  "device": {
+    "status": "completed",
+    "skipped": false,
+    "reason": null,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "matrix_count": 21,
+    "v03_status": "executed",
+    "failures": [],
+    "cleanup_clean": true,
+    "gateway_started": true
+  },
+  "host": {
+    "status": "pass",
+    "fatal": false,
+    "render_ms": 0.6379,
+    "render_mean_ms": 0.6379,
+    "encode_ms": 44.5769,
+    "frames": 120,
+    "width": 480,
+    "height": 480,
+    "state_hash": "069b0478",
+    "render_budget_ok": true,
+    "replays": [
+      {
+        "scenario": "tap",
+        "status": "pass",
+        "state_hash": "00e1ce67"
+      },
+      {
+        "scenario": "swipe_right",
+        "status": "pass",
+        "state_hash": "0117ea51"
+      },
+      {
+        "scenario": "swipe_left",
+        "status": "pass",
+        "state_hash": "00aa5ce2"
+      },
+      {
+        "scenario": "long_press",
+        "status": "pass",
+        "state_hash": "024fbd22"
+      },
+      {
+        "scenario": "swipe_down",
+        "status": "pass",
+        "state_hash": "00e36794"
+      },
+      {
+        "scenario": "swipe_up",
+        "status": "pass",
+        "state_hash": "00df4c7c"
+      }
+    ],
+    "failures": []
+  },
+  "analysis": {
+    "images": 32,
+    "device_images": 25,
+    "host_images": 7,
+    "warnings": [],
+    "analysis_json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\final\\analysis.json",
+    "summary_md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\final\\summary.md"
+  },
+  "rerun": "python \"D:\\Mosaico\\token_dial\\tools\\qa_v03.py\" --tag \"final\" --device --host --features v03 --replay all"
+}

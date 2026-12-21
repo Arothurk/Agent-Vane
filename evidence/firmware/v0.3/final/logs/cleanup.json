@@ -1,0 +1,40 @@
+{
+  "started_by_us": true,
+  "pid": 45836,
+  "url": "http://127.0.0.1:51075",
+  "session_id": null,
+  "steps": [
+    {
+      "step": "release_device",
+      "device_id": "4553502d49524953010030eda0f4609e",
+      "ok": true,
+      "exit_code": 0,
+      "elapsed_seconds": 0.58,
+      "json": {
+        "released": "device:4553502d49524953010030eda0f4609e"
+      },
+      "stderr_tail": ""
+    },
+    {
+      "step": "kill_our_client_tree",
+      "pid": 45836,
+      "killed": true,
+      "method": "taskkill /PID <our-pid> /T /F",
+      "exit_code": 1,
+      "taskkill_exit": 0,
+      "taskkill_output": "�ɹ�: ����ֹ PID 29320 (���� PID 40204 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 40204 (���� PID 24504 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 24504 (���� PID 42008 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 42008 (���� PID 45836 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 45836 (���� PID 50276 �ӽ���)�Ľ��̡�"
+    }
+  ],
+  "clean": true,
+  "idle_wait_seconds": 0.0,
+  "status_after_idle_wait": {
+    "running": false,
+    "session": null,
+    "orphaned_sessions": null
+  },
+  "final_status": {
+    "running": false,
+    "session": null,
+    "orphaned_sessions": null
+  }
+}

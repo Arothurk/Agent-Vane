@@ -1,4 +1,11 @@
 idf_component_register(SRCS "app_game_runtime.c"
+    "av_draw.c"
+    "av_font.c"
+    "av_font_data_display.c"
+    "av_font_data_display_bold.c"
+    "av_font_data_mono.c"
+    "av_main_screen.c"
+    "av_secondary.c"
     INCLUDE_DIRS "include"
     PRIV_INCLUDE_DIRS "private"
     REQUIRES examples_common

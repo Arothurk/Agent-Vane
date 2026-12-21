@@ -1,0 +1,31 @@
+{
+  "name": "swipe-down",
+  "gesture": {
+    "begin": {
+      "x": 5000,
+      "y": 2200
+    },
+    "moves": [
+      {
+        "x": 5000,
+        "y": 3600
+      },
+      {
+        "x": 5000,
+        "y": 5000
+      },
+      {
+        "x": 5000,
+        "y": 6400
+      }
+    ],
+    "end": {
+      "x": 5000,
+      "y": 7800
+    }
+  },
+  "exit": 0,
+  "output": "{\"operation\":{\"operation_id\":\"d7d63044-630a-48a1-87c8-30f6a9e57a65\",\"device_id\":\"4553502d49524953010030eda0f4609e\",\"actor_type\":\"local\",\"actor_name\":\"Unauthenticated local client\",\"action\":\"input.gesture\",\"status\":\"succeeded\",\"error\":null,\"created_ns\":1797869701699542600,\"started_ns\":1797869701703440300,\"finished_ns\":1797869701722700700,\"queue_position\":0,\"request_fingerprint\":\"sha256:v1:49ca7c6dc26f4bcfb8cb6b3c7c3b5004f8611b745e4da400733d41572f0cdd2c\",\"params\":{\"event\":{\"begin\":{\"x\":5000,\"y\":2200},\"moves\":[{\"x\":5000,\"y\":3600},{\"x\":5000,\"y\":5000},{\"x\":5000,\"y\":6400}],\"end\":{\"x\":5000,\"y\":7800}}},\"result\":{\"accepted\":true,\"points\":5,\"sequence_begin\":4022863680,\"sequence_end\":4022863684},\"progress\":null},\"input\":{\"accepted\":true,\"points\":5,\"sequence_begin\":4022863680,\"sequence_end\":4022863684}}",
+  "stderr": "",
+  "at": 1797869701.8465536
+}

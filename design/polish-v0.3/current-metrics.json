@@ -1,0 +1,148 @@
+{
+  "generated_by": "design/polish-v0.3/render_targets.py",
+  "description": "480x480 design targets vs current device screenshot metrics",
+  "device_current": {
+    "file": "device-current-review.png",
+    "size": [
+      480,
+      480
+    ],
+    "unique_colors": 9,
+    "nonblack_ratio": 0.11521,
+    "luma_mean": 19.255,
+    "edge_gradient_mean": 7.052,
+    "edge_gradient_p95": 71.293,
+    "edge_gradient_p99": 120.062,
+    "off_palette_blend_ratio": 0.0,
+    "max_palette_distance": 7.7
+  },
+  "targets": {
+    "main_normal": {
+      "file": "target_main_normal_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1080,
+      "nonblack_ratio": 0.13871,
+      "luma_mean": 20.44,
+      "edge_gradient_mean": 6.794,
+      "edge_gradient_p95": 68.257,
+      "edge_gradient_p99": 123.762,
+      "off_palette_blend_ratio": 0.00868,
+      "max_palette_distance": 91.2
+    },
+    "main_warn80": {
+      "file": "target_main_warn80_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1150,
+      "nonblack_ratio": 0.13925,
+      "luma_mean": 17.529,
+      "edge_gradient_mean": 6.595,
+      "edge_gradient_p95": 66.415,
+      "edge_gradient_p99": 118.914,
+      "off_palette_blend_ratio": 0.01378,
+      "max_palette_distance": 91.2
+    },
+    "main_crit95": {
+      "file": "target_main_crit95_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1083,
+      "nonblack_ratio": 0.13146,
+      "luma_mean": 12.904,
+      "edge_gradient_mean": 5.323,
+      "edge_gradient_p95": 47.709,
+      "edge_gradient_p99": 118.852,
+      "off_palette_blend_ratio": 0.01075,
+      "max_palette_distance": 91.2
+    },
+    "main_over": {
+      "file": "target_main_over_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1215,
+      "nonblack_ratio": 0.11919,
+      "luma_mean": 11.16,
+      "edge_gradient_mean": 5.536,
+      "edge_gradient_p95": 46.684,
+      "edge_gradient_p99": 117.545,
+      "off_palette_blend_ratio": 0.01397,
+      "max_palette_distance": 91.2
+    },
+    "pulse": {
+      "file": "target_pulse_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1182,
+      "nonblack_ratio": 0.26918,
+      "luma_mean": 16.162,
+      "edge_gradient_mean": 6.832,
+      "edge_gradient_p95": 62.898,
+      "edge_gradient_p99": 118.868,
+      "off_palette_blend_ratio": 0.00953,
+      "max_palette_distance": 91.2
+    },
+    "hub": {
+      "file": "target_hub_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 938,
+      "nonblack_ratio": 0.5908,
+      "luma_mean": 21.808,
+      "edge_gradient_mean": 7.583,
+      "edge_gradient_p95": 70.89,
+      "edge_gradient_p99": 117.352,
+      "off_palette_blend_ratio": 0.00703,
+      "max_palette_distance": 88.3
+    }
+  },
+  "comparison_normal": {
+    "unique_colors": {
+      "current": 9,
+      "target": 1080,
+      "ratio_target_over_current": 120.0
+    },
+    "nonblack_ratio": {
+      "current": 0.11521,
+      "target": 0.13871,
+      "ratio_target_over_current": 1.204
+    },
+    "luma_mean": {
+      "current": 19.255,
+      "target": 20.44,
+      "ratio_target_over_current": 1.062
+    },
+    "edge_gradient_mean": {
+      "current": 7.052,
+      "target": 6.794,
+      "ratio_target_over_current": 0.963
+    },
+    "edge_gradient_p95": {
+      "current": 71.293,
+      "target": 68.257,
+      "ratio_target_over_current": 0.957
+    },
+    "edge_gradient_p99": {
+      "current": 120.062,
+      "target": 123.762,
+      "ratio_target_over_current": 1.031
+    },
+    "off_palette_blend_ratio": {
+      "current": 0.0,
+      "target": 0.00868,
+      "ratio_target_over_current": null
+    }
+  }
+}

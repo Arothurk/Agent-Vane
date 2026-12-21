@@ -1,0 +1,55 @@
+{
+  "tool": "token_dial/tools/qa_v03.py",
+  "version": "1.0",
+  "started_at": "2026-12-22T00:11:50+08:00",
+  "finished_at": "2026-12-22T00:13:36+08:00",
+  "elapsed_seconds": 106.19,
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\v03-features",
+  "args": {
+    "device": true,
+    "host": false,
+    "analyze": false,
+    "skip_device": false,
+    "features": "v03",
+    "force_v03": true,
+    "device_id": null,
+    "replay": null,
+    "frames": 120,
+    "gesture_wait": 1.2,
+    "screenshot_method": "ctl",
+    "tag": "v03-features"
+  },
+  "ok": false,
+  "fatal_failures": [
+    {
+      "stage": "v03",
+      "detail": "gesture long_press failed: {'code': 'device_request_failed', 'message': 'RPC failed with device error 0x00000107'}"
+    }
+  ],
+  "device": {
+    "status": "completed",
+    "skipped": false,
+    "reason": null,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "matrix_count": 21,
+    "v03_status": "failed",
+    "failures": [
+      {
+        "stage": "v03",
+        "detail": "gesture long_press failed: {'code': 'device_request_failed', 'message': 'RPC failed with device error 0x00000107'}"
+      }
+    ],
+    "cleanup_clean": true,
+    "gateway_started": true
+  },
+  "host": null,
+  "analysis": {
+    "images": 21,
+    "device_images": 21,
+    "host_images": 0,
+    "warnings": [],
+    "analysis_json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\v03-features\\analysis.json",
+    "summary_md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.3\\v03-features\\summary.md"
+  },
+  "rerun": "python \"D:\\Mosaico\\token_dial\\tools\\qa_v03.py\" --tag \"v03-features\" --device --features v03"
+}

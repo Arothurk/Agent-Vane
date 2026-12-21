@@ -1,0 +1,44 @@
+{
+  "events": [
+    {
+      "frame": 0,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 120,
+      "pressed": true
+    },
+    {
+      "frame": 1,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 190,
+      "pressed": true
+    },
+    {
+      "frame": 2,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 260,
+      "pressed": true
+    },
+    {
+      "frame": 3,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 330,
+      "pressed": true
+    },
+    {
+      "frame": 4,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 380,
+      "pressed": false
+    }
+  ]
+}

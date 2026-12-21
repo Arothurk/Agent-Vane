@@ -1,0 +1,891 @@
+{
+  "schema": "token-dial/font-report/v1",
+  "generated_at": "2026-12-21T16:01:01+00:00",
+  "generator": {
+    "script": "D:\\Mosaico\\token_dial\\tools\\build_firmware_fonts.py",
+    "version": 1,
+    "elapsed_seconds": 1.058,
+    "pillow": "10.4.0",
+    "freetype": "2.13.2",
+    "rasterization": "Pillow ImageFont.getmask2(mode='L', anchor='ls') at exact px; tightly cropped 8-bit alpha; no runtime scaling",
+    "storage": "lossless PackBits per glyph mask; decoded on the fly by av_font.c with DrawPixel alpha blending"
+  },
+  "source_fonts": [
+    {
+      "file": "Rajdhani-SemiBold.ttf",
+      "name": "Rajdhani SemiBold",
+      "bytes": 390340,
+      "sha256": "94bbd25a18ca665999feb05a537de9fd2b860dcfb78bbe9ca00270825bf235da"
+    },
+    {
+      "file": "Rajdhani-Bold.ttf",
+      "name": "Rajdhani Bold",
+      "bytes": 400680,
+      "sha256": "691470dd3286a14e9677940d0bf75796179841ba5215cbda1a2c8910a3226afd"
+    },
+    {
+      "file": "JetBrainsMono-Medium.ttf",
+      "name": "JetBrains Mono Medium",
+      "bytes": 270316,
+      "sha256": "d16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109"
+    },
+    {
+      "file": "NotoSansSC-VF.ttf",
+      "name": "Noto Sans SC VF",
+      "bytes": 17773244,
+      "sha256": "763146584cf0710223441356b4395e279021b0806c196614377a7a0174ae074a"
+    }
+  ],
+  "supported_sizes": {
+    "display": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      36,
+      40,
+      48,
+      64
+    ],
+    "display_bold": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      40,
+      48,
+      64,
+      88,
+      104,
+      112
+    ],
+    "mono": [
+      12,
+      13,
+      14,
+      16,
+      18,
+      20
+    ]
+  },
+  "supported_faces": {
+    "display": {
+      "enum": "AV_FACE_DISPLAY",
+      "primary_font": "Rajdhani-SemiBold.ttf"
+    },
+    "display_bold": {
+      "enum": "AV_FACE_DISPLAY_BOLD",
+      "primary_font": "Rajdhani-Bold.ttf"
+    },
+    "mono": {
+      "enum": "AV_FACE_MONO",
+      "primary_font": "JetBrainsMono-Medium.ttf"
+    }
+  },
+  "characters": {
+    "ascii": "U+0020..U+007E (95 characters)",
+    "extras": [
+      {
+        "codepoint": "U+00B7",
+        "char": "·",
+        "name": "MIDDLE DOT"
+      },
+      {
+        "codepoint": "U+2013",
+        "char": "–",
+        "name": "EN DASH"
+      },
+      {
+        "codepoint": "U+2014",
+        "char": "—",
+        "name": "EM DASH"
+      },
+      {
+        "codepoint": "U+2192",
+        "char": "→",
+        "name": "RIGHTWARDS ARROW"
+      },
+      {
+        "codepoint": "U+2190",
+        "char": "←",
+        "name": "LEFTWARDS ARROW"
+      },
+      {
+        "codepoint": "U+2248",
+        "char": "≈",
+        "name": "ALMOST EQUAL TO"
+      },
+      {
+        "codepoint": "U+25CF",
+        "char": "●",
+        "name": "BLACK CIRCLE"
+      },
+      {
+        "codepoint": "U+2022",
+        "char": "•",
+        "name": "BULLET"
+      }
+    ],
+    "total_codepoints": 103,
+    "glyphs_per_face_size": 103
+  },
+  "coverage": {
+    "missing_glyphs": [],
+    "missing_in_primary_font": {
+      "display": [
+        {
+          "codepoint": "U+2190",
+          "char": "←",
+          "name": "LEFTWARDS ARROW"
+        },
+        {
+          "codepoint": "U+2192",
+          "char": "→",
+          "name": "RIGHTWARDS ARROW"
+        },
+        {
+          "codepoint": "U+25CF",
+          "char": "●",
+          "name": "BLACK CIRCLE"
+        }
+      ],
+      "display_bold": [
+        {
+          "codepoint": "U+2190",
+          "char": "←",
+          "name": "LEFTWARDS ARROW"
+        },
+        {
+          "codepoint": "U+2192",
+          "char": "→",
+          "name": "RIGHTWARDS ARROW"
+        },
+        {
+          "codepoint": "U+25CF",
+          "char": "●",
+          "name": "BLACK CIRCLE"
+        }
+      ],
+      "mono": []
+    },
+    "fallbacks_used": [
+      {
+        "face": "display",
+        "codepoint": "U+2190",
+        "char": "←",
+        "primary_font": "Rajdhani-SemiBold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      },
+      {
+        "face": "display",
+        "codepoint": "U+2192",
+        "char": "→",
+        "primary_font": "Rajdhani-SemiBold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      },
+      {
+        "face": "display",
+        "codepoint": "U+25CF",
+        "char": "●",
+        "primary_font": "Rajdhani-SemiBold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      },
+      {
+        "face": "display_bold",
+        "codepoint": "U+2190",
+        "char": "←",
+        "primary_font": "Rajdhani-Bold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      },
+      {
+        "face": "display_bold",
+        "codepoint": "U+2192",
+        "char": "→",
+        "primary_font": "Rajdhani-Bold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      },
+      {
+        "face": "display_bold",
+        "codepoint": "U+25CF",
+        "char": "●",
+        "primary_font": "Rajdhani-Bold.ttf",
+        "fallback_font": "JetBrainsMono-Medium.ttf",
+        "reason": "glyph absent from primary font (.notdef detected)"
+      }
+    ]
+  },
+  "font_sizes": [
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 18,
+      "line_height": 24,
+      "ascent": 17,
+      "descent": 7,
+      "cap_height": 11,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 7143,
+      "raw_alpha_bytes": 7762,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 20,
+      "line_height": 26,
+      "ascent": 19,
+      "descent": 7,
+      "cap_height": 13,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 8608,
+      "raw_alpha_bytes": 9620,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 22,
+      "line_height": 29,
+      "ascent": 21,
+      "descent": 8,
+      "cap_height": 14,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 9875,
+      "raw_alpha_bytes": 11315,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 24,
+      "line_height": 32,
+      "ascent": 23,
+      "descent": 9,
+      "cap_height": 15,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 10979,
+      "raw_alpha_bytes": 13331,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 26,
+      "line_height": 34,
+      "ascent": 25,
+      "descent": 9,
+      "cap_height": 16,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 12507,
+      "raw_alpha_bytes": 15508,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 28,
+      "line_height": 37,
+      "ascent": 27,
+      "descent": 10,
+      "cap_height": 18,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 14182,
+      "raw_alpha_bytes": 18129,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 30,
+      "line_height": 39,
+      "ascent": 28,
+      "descent": 11,
+      "cap_height": 19,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 15754,
+      "raw_alpha_bytes": 20519,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 32,
+      "line_height": 42,
+      "ascent": 30,
+      "descent": 12,
+      "cap_height": 20,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 17273,
+      "raw_alpha_bytes": 23142,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 36,
+      "line_height": 47,
+      "ascent": 34,
+      "descent": 13,
+      "cap_height": 23,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 20602,
+      "raw_alpha_bytes": 29692,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 40,
+      "line_height": 52,
+      "ascent": 38,
+      "descent": 14,
+      "cap_height": 26,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 24706,
+      "raw_alpha_bytes": 37135,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 48,
+      "line_height": 62,
+      "ascent": 45,
+      "descent": 17,
+      "cap_height": 32,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 30954,
+      "raw_alpha_bytes": 53150,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display",
+      "face_enum": "AV_FACE_DISPLAY",
+      "px": 64,
+      "line_height": 83,
+      "ascent": 60,
+      "descent": 23,
+      "cap_height": 42,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 41968,
+      "raw_alpha_bytes": 92310,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 18,
+      "line_height": 24,
+      "ascent": 17,
+      "descent": 7,
+      "cap_height": 11,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 7554,
+      "raw_alpha_bytes": 8074,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 20,
+      "line_height": 26,
+      "ascent": 19,
+      "descent": 7,
+      "cap_height": 13,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 9036,
+      "raw_alpha_bytes": 10195,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 22,
+      "line_height": 29,
+      "ascent": 21,
+      "descent": 8,
+      "cap_height": 14,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 10430,
+      "raw_alpha_bytes": 11996,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 24,
+      "line_height": 32,
+      "ascent": 23,
+      "descent": 9,
+      "cap_height": 15,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 11931,
+      "raw_alpha_bytes": 14085,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 26,
+      "line_height": 34,
+      "ascent": 25,
+      "descent": 9,
+      "cap_height": 16,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 13390,
+      "raw_alpha_bytes": 16237,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 28,
+      "line_height": 37,
+      "ascent": 27,
+      "descent": 10,
+      "cap_height": 18,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 15007,
+      "raw_alpha_bytes": 19136,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 32,
+      "line_height": 42,
+      "ascent": 30,
+      "descent": 12,
+      "cap_height": 20,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 18248,
+      "raw_alpha_bytes": 24299,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 36,
+      "line_height": 47,
+      "ascent": 34,
+      "descent": 13,
+      "cap_height": 23,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 21559,
+      "raw_alpha_bytes": 30945,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 40,
+      "line_height": 52,
+      "ascent": 38,
+      "descent": 14,
+      "cap_height": 26,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 24647,
+      "raw_alpha_bytes": 39023,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 48,
+      "line_height": 62,
+      "ascent": 45,
+      "descent": 17,
+      "cap_height": 32,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 30165,
+      "raw_alpha_bytes": 55771,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 64,
+      "line_height": 83,
+      "ascent": 60,
+      "descent": 23,
+      "cap_height": 42,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 40818,
+      "raw_alpha_bytes": 97402,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 88,
+      "line_height": 113,
+      "ascent": 82,
+      "descent": 31,
+      "cap_height": 57,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 56309,
+      "raw_alpha_bytes": 180666,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 104,
+      "line_height": 133,
+      "ascent": 97,
+      "descent": 36,
+      "cap_height": 67,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 66831,
+      "raw_alpha_bytes": 251697,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "display_bold",
+      "face_enum": "AV_FACE_DISPLAY_BOLD",
+      "px": 112,
+      "line_height": 144,
+      "ascent": 105,
+      "descent": 39,
+      "cap_height": 73,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 72127,
+      "raw_alpha_bytes": 291386,
+      "fallback_fonts_used": [
+        "JetBrainsMono-Medium.ttf"
+      ]
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 12,
+      "line_height": 17,
+      "ascent": 13,
+      "descent": 4,
+      "cap_height": 9,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 4969,
+      "raw_alpha_bytes": 5188,
+      "fallback_fonts_used": []
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 13,
+      "line_height": 18,
+      "ascent": 14,
+      "descent": 4,
+      "cap_height": 10,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 5705,
+      "raw_alpha_bytes": 6067,
+      "fallback_fonts_used": []
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 14,
+      "line_height": 20,
+      "ascent": 15,
+      "descent": 5,
+      "cap_height": 10,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 6148,
+      "raw_alpha_bytes": 6626,
+      "fallback_fonts_used": []
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 16,
+      "line_height": 22,
+      "ascent": 17,
+      "descent": 5,
+      "cap_height": 12,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 7725,
+      "raw_alpha_bytes": 8649,
+      "fallback_fonts_used": []
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 18,
+      "line_height": 25,
+      "ascent": 19,
+      "descent": 6,
+      "cap_height": 13,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 9041,
+      "raw_alpha_bytes": 10472,
+      "fallback_fonts_used": []
+    },
+    {
+      "face": "mono",
+      "face_enum": "AV_FACE_MONO",
+      "px": 20,
+      "line_height": 27,
+      "ascent": 21,
+      "descent": 6,
+      "cap_height": 14,
+      "glyph_count": 103,
+      "packed_alpha_bytes": 10249,
+      "raw_alpha_bytes": 12610,
+      "fallback_fonts_used": []
+    }
+  ],
+  "data_bytes": {
+    "packed_alpha_bytes_total": 656440,
+    "raw_alpha_bytes_total": 1432137,
+    "compression_ratio": 0.4584,
+    "packed_alpha_bytes_by_face": {
+      "display": 214551,
+      "display_bold": 398052,
+      "mono": 43837
+    },
+    "raw_alpha_bytes_by_face": {
+      "display": 331613,
+      "display_bold": 1050912,
+      "mono": 49612
+    },
+    "glyph_entries": 3296,
+    "size_tables": 32,
+    "estimated_target_rodata_bytes": 696412,
+    "estimated_target_rodata_note": "packed alpha + 12 B/av_glyph_t on 32-bit target + size/face tables",
+    "generated_files": [
+      {
+        "file": "av_font_data_display.c",
+        "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_font_data_display.c",
+        "bytes": 1432452,
+        "sha256": "dce3b21ad3cfc0e5eef0b71fbf7ccb2a3bdacc2278d2efdbe7f2087be9555dec"
+      },
+      {
+        "file": "av_font_data_display_bold.c",
+        "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_font_data_display_bold.c",
+        "bytes": 2595256,
+        "sha256": "17c18bd1681c8a36679aa0bfc760040f15df239bfbe38dbf2d74eccbf01ca56b"
+      },
+      {
+        "file": "av_font_data_mono.c",
+        "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_font_data_mono.c",
+        "bytes": 318988,
+        "sha256": "2a52c5465a55207c65a53c39924608f90d4f42a278baa6eac353565a397440c7"
+      }
+    ],
+    "generated_c_files_total_bytes": 4346696
+  },
+  "preview": {
+    "file": "font-preview.png",
+    "path": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.3\\fonts\\font-preview.png",
+    "width": 480,
+    "height": 480,
+    "bytes": 21705,
+    "sha256": "012578268c969358071f8aa32c50504fa401d0944f35ca9c724e2d025fa20b98",
+    "note": "Font-only main-screen typography sample drawn with the same generated glyph masks/metrics and integer layout math as av_font.c; not a firmware screenshot.",
+    "samples": [
+      {
+        "label": "topbar-left",
+        "face": "mono",
+        "px": 18,
+        "tracking": 1,
+        "text": "TOKEN DIAL // 01",
+        "x": 28,
+        "y_top": 28
+      },
+      {
+        "label": "topbar-dot",
+        "face": "mono",
+        "px": 18,
+        "tracking": 1,
+        "text": "●",
+        "x": 381,
+        "y_top": 28
+      },
+      {
+        "label": "topbar-demo",
+        "face": "mono",
+        "px": 18,
+        "tracking": 1,
+        "text": " DEMO",
+        "x": 393,
+        "y_top": 28
+      },
+      {
+        "label": "provider",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "text": "CLAUDE CODE · 5H",
+        "x": 153,
+        "y_top": 78
+      },
+      {
+        "label": "hero-digits",
+        "face": "display_bold",
+        "px": 112,
+        "tracking": 0,
+        "text": "64",
+        "x": 162,
+        "y_top": 99
+      },
+      {
+        "label": "hero-percent",
+        "face": "display_bold",
+        "px": 40,
+        "tracking": 0,
+        "text": "%",
+        "x": 288,
+        "y_top": 166
+      },
+      {
+        "label": "left-label",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "text": "LEFT",
+        "x": 221,
+        "y_top": 209
+      },
+      {
+        "label": "eta",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "text": "02:14:08",
+        "x": 190,
+        "y_top": 230
+      },
+      {
+        "label": "status-chip",
+        "face": "display",
+        "px": 20,
+        "tracking": 2,
+        "text": "CRUISE",
+        "x": 206,
+        "y_top": 269
+      },
+      {
+        "label": "subtext",
+        "face": "mono",
+        "px": 12,
+        "tracking": 0,
+        "text": "Keep some in reserve.",
+        "x": 167,
+        "y_top": 306
+      },
+      {
+        "label": "reset-line",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "text": "RESET",
+        "x": 126,
+        "y_top": 350
+      },
+      {
+        "label": "week-percent",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "text": "41%",
+        "x": 165,
+        "y_top": 391
+      },
+      {
+        "label": "week-rest",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "text": " · MON 00:00",
+        "x": 195,
+        "y_top": 391
+      },
+      {
+        "label": "symbol-strip",
+        "face": "mono",
+        "px": 14,
+        "tracking": 1,
+        "text": "· – — → ← ≈ ● •",
+        "x": 173,
+        "y_top": 422
+      },
+      {
+        "label": "hint",
+        "face": "mono",
+        "px": 12,
+        "tracking": 0,
+        "text": "TAP: STATE · SWIPE: SOURCE",
+        "x": 149,
+        "y_top": 455
+      }
+    ]
+  },
+  "limitations": [
+    "Kerning pairs are not applied; advances are integer-rounded per glyph.",
+    "NotoSansSC-VF.ttf is the last-resort fallback and was not needed for this glyph set.",
+    "Preview image composites in 8-bit RGB with Pillow; firmware blends via DrawPixel."
+  ]
+}

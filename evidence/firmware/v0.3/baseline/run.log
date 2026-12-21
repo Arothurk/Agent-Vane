@@ -1,0 +1,106 @@
+[00:02:35] [INFO] Token Dial v0.3 QA harness v1.0 -> D:\Mosaico\token_dial\evidence\firmware\v0.3\baseline
+[00:02:35] [INFO] workspace=D:\Mosaico\agent_vane_ws project=projects/token_dial modes=device=True host=True analyze=False features=v03
+[00:02:35] [INFO] python=D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts\python.EXE iris_python=C:\Users\16super\AppData\Local\esp-mosaico\runtimes\esp-iris\cf153d9cefa30290\py3.12\Scripts\python.exe iris_script=D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py
+[00:02:35] [INFO] preflight iris status: running=False orphaned=False
+[00:02:35] [INFO] starting project gateway: D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts\python.EXE -X utf8 mosaico.py iris run --project projects/token_dial (cwd=D:\Mosaico\agent_vane_ws)
+[00:02:42] [INFO] project gateway ready at http://127.0.0.1:51456 session=unknown
+[00:02:42] [OK] gateway owns device 4553502d49524953010030eda0f4609e
+[00:02:43] [INFO] device metadata: boot_id=12210142247374010710 firmware_mode=normal app_version=0.1.0 project=token_dial
+[00:02:45] [INFO] gesture #1 tap (normalize phase probe 1/7): op=9b1bced0-efb8-4876-b978-6f4c864dd95e duration_ms=16.09 points=2
+[00:02:49] [INFO] gesture #2 tap (normalize phase probe 2/7): op=bfefe1ef-71ba-49b4-b783-9bf5981d773e duration_ms=14.39 points=2
+[00:02:52] [INFO] gesture #3 tap (normalize phase probe 3/7): op=f94952ed-a5b8-460b-87ba-73a78f98012c duration_ms=16.18 points=2
+[00:02:56] [INFO] gesture #4 tap (normalize phase probe 4/7): op=4609cb16-b8eb-4a1b-b3f2-9864bc5a7558 duration_ms=13.86 points=2
+[00:03:00] [INFO] gesture #5 tap (normalize phase probe 5/7): op=b4ea5521-f304-44bc-99e4-7e790969af51 duration_ms=14.42 points=2
+[00:03:03] [INFO] gesture #6 tap (normalize phase probe 6/7): op=3f4ff027-7d11-4dbd-b25e-a4fceb7a273f duration_ms=15.13 points=2
+[00:03:06] [OK] normalized phase to NORMAL with 6 tap(s) (green_pixels=1283)
+[00:03:08] [INFO] screenshot device_claude_normal.png: 480x480 5150B sha256=19f5d17ed40d op=556303be-5161-4873-9958-11acfebfc2ad app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:09] [INFO] gesture #7 tap (claude: normal -> pace): op=b0c5bea3-244b-42b2-8f03-08c8ecbc9618 duration_ms=12.52 points=2
+[00:03:11] [INFO] screenshot device_claude_pace.png: 480x480 4981B sha256=2062121ba08f op=81fa7b07-d9c0-4467-b080-1920a1b62c58 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:12] [INFO] gesture #8 tap (claude: pace -> warn80): op=661af537-0614-4e67-b6b5-c60b064ca9d0 duration_ms=15.05 points=2
+[00:03:15] [INFO] screenshot device_claude_warn80.png: 480x480 5541B sha256=a7cb4b4548d6 op=ba1c1c15-3298-4bc8-98b6-fce979a957d1 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:16] [INFO] gesture #9 tap (claude: warn80 -> crit95): op=61993292-ca67-43dd-b0b5-ded80c94b385 duration_ms=16.77 points=2
+[00:03:18] [INFO] screenshot device_claude_crit95.png: 480x480 5288B sha256=f14e617e8d88 op=6269f393-39e3-417a-b957-46827e66d60f app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:19] [INFO] gesture #10 tap (claude: crit95 -> over): op=b15c173f-6709-424d-91d2-04717f53f63d duration_ms=12.97 points=2
+[00:03:22] [INFO] screenshot device_claude_over.png: 480x480 6534B sha256=15c74b222fb6 op=19ea7986-d553-4260-9990-42e8e25cae9d app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:23] [INFO] gesture #11 tap (claude: over -> stale): op=09c7bb39-f4f9-4bbe-853c-d2632f243ad5 duration_ms=14.62 points=2
+[00:03:25] [INFO] screenshot device_claude_stale.png: 480x480 6014B sha256=824336716579 op=80d81162-be2b-46ff-8da8-963992047cc2 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:26] [INFO] gesture #12 tap (claude: stale -> offline): op=3d6e4777-ad5e-4f13-995c-7726b83ce00b duration_ms=15.28 points=2
+[00:03:29] [INFO] screenshot device_claude_offline.png: 480x480 6056B sha256=3c3ddf67905a op=7607e95c-42ed-4423-aff0-45decf335b05 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:30] [INFO] gesture #13 tap (claude: offline -> normal (cycle wrap)): op=49baf50e-49d5-4d9e-a527-71c3d6d7dced duration_ms=13.61 points=2
+[00:03:32] [INFO] gesture #14 swipe_right (provider claude -> codex (phase stays normal)): op=10d13e4b-cbd2-4c02-b98e-1c13794abb03 duration_ms=18.21 points=5
+[00:03:35] [INFO] screenshot device_codex_normal.png: 480x480 5102B sha256=01cb8d431c35 op=d3af13e3-6b1b-4395-a8f2-ebe2b08cb719 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:35] [INFO] gesture #15 tap (codex: normal -> pace): op=eb853b36-a963-4710-98e4-2d63f3b6ee2e duration_ms=14.27 points=2
+[00:03:38] [INFO] screenshot device_codex_pace.png: 480x480 5024B sha256=fe8c733a788c op=6d3f9096-2166-4658-a8f6-cebcd8f02570 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:39] [INFO] gesture #16 tap (codex: pace -> warn80): op=dba4f0d3-cedc-42d3-9daf-14e68eaba577 duration_ms=14.19 points=2
+[00:03:42] [INFO] screenshot device_codex_warn80.png: 480x480 5309B sha256=3acd095f5b93 op=1a1be764-cd71-4870-b4ac-b89b6ad666f4 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:43] [INFO] gesture #17 tap (codex: warn80 -> crit95): op=2f8e5fd5-85e6-4f77-8dbc-bc143dabf0e1 duration_ms=15.58 points=2
+[00:03:45] [INFO] screenshot device_codex_crit95.png: 480x480 5272B sha256=876f84f0818a op=4183436f-4d5d-4048-a8de-24784f1ec0aa app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:46] [INFO] gesture #18 tap (codex: crit95 -> over): op=1a4157a1-1e55-4266-8f55-2d7a65c1a27e duration_ms=14.47 points=2
+[00:03:49] [INFO] screenshot device_codex_over.png: 480x480 6578B sha256=b5da430348eb op=80ccbac4-6a68-42bf-8b2e-7fe83612a020 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:50] [INFO] gesture #19 tap (codex: over -> stale): op=50ffec53-a5d5-4fff-9695-79b72ca0f9e9 duration_ms=14.49 points=2
+[00:03:52] [INFO] screenshot device_codex_stale.png: 480x480 5808B sha256=dd4df49fbbd1 op=b45ecc8f-7322-4aa0-812f-0cf5ce6b0175 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:53] [INFO] gesture #20 tap (codex: stale -> offline): op=f250902c-b84e-419b-ae78-bbf646d7c0fe duration_ms=14.19 points=2
+[00:03:56] [INFO] screenshot device_codex_offline.png: 480x480 5854B sha256=933f662f9d51 op=f6e8d319-cc1c-4c40-b4a2-b483c9050d02 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:03:56] [INFO] gesture #21 tap (codex: offline -> normal (cycle wrap)): op=b91125b6-a757-430b-b416-c3c6223baac3 duration_ms=17.9 points=2
+[00:03:59] [INFO] gesture #22 swipe_right (provider codex -> opencode (phase stays normal)): op=5319ca7e-9850-4ed7-9861-354e720e2062 duration_ms=14.95 points=5
+[00:04:01] [INFO] screenshot device_opencode_normal.png: 480x480 5091B sha256=54438a530c0c op=9a0f087f-f215-4763-834d-aec1adc34335 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:02] [INFO] gesture #23 tap (opencode: normal -> pace): op=5f26067f-58a1-47ef-82f2-59ba1c2005b3 duration_ms=13.9 points=2
+[00:04:05] [INFO] screenshot device_opencode_pace.png: 480x480 5034B sha256=20c73cd10d95 op=5b94c6ba-c2fb-408f-a65d-ec4c3effe56b app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:06] [INFO] gesture #24 tap (opencode: pace -> warn80): op=b5ff91e8-1b2c-4e20-b655-e39fc68b930f duration_ms=13.51 points=2
+[00:04:08] [INFO] screenshot device_opencode_warn80.png: 480x480 5315B sha256=650bbda90ced op=73e6a467-b104-42e9-ae9f-2fcfd6543ab9 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:09] [INFO] gesture #25 tap (opencode: warn80 -> crit95): op=10e90c68-ab6b-4017-90af-9f85fd8afd7e duration_ms=14.75 points=2
+[00:04:12] [INFO] screenshot device_opencode_crit95.png: 480x480 5296B sha256=2838e63c27d4 op=4d5a3705-dcc2-467e-89a7-b684cd41fe57 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:12] [INFO] gesture #26 tap (opencode: crit95 -> over): op=215b8ebf-aace-4631-9401-69f388a8becb duration_ms=13.2 points=2
+[00:04:15] [INFO] screenshot device_opencode_over.png: 480x480 6612B sha256=58d56478dd1a op=8d0a165c-fa99-49c8-a507-a5ca587e6075 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:16] [INFO] gesture #27 tap (opencode: over -> stale): op=0bf39675-87e1-44d7-8280-73d8c6515e0b duration_ms=14.52 points=2
+[00:04:19] [INFO] screenshot device_opencode_stale.png: 480x480 6002B sha256=35a16d9b5326 op=708aa184-c538-4b85-94bb-2d654f845567 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:20] [INFO] gesture #28 tap (opencode: stale -> offline): op=0bdd5c14-bcae-4b84-8475-d166bc34a130 duration_ms=15.41 points=2
+[00:04:22] [INFO] screenshot device_opencode_offline.png: 480x480 6002B sha256=93b3d7385299 op=0a8c4802-7dcc-423d-9245-07bc526ddec3 app=0.1.0 boot=12210142247374010710 [ctl screenshot]
+[00:04:23] [INFO] gesture #29 tap (opencode: offline -> normal (cycle wrap)): op=62a9b6d8-371d-4d0e-8544-b320466c11fd duration_ms=12.78 points=2
+[00:04:25] [INFO] gesture #30 swipe_right (restore provider opencode -> claude (phase stays normal)): op=cd16e2e7-1b9e-43c6-8986-3aa9331142ed duration_ms=17.6 points=5
+[00:04:26] [OK] device matrix captured 21 frames with 30 gestures
+[00:04:26] [INFO] --features v03: device app_version=0.1.0 is pre-v0.3 (use --force-v03 to override); long-press/swipe-down/countdown scenarios skipped (non-fatal)
+[00:04:29] [INFO] gateway cleanup: release device ok
+[00:04:30] [INFO] gateway cleanup: stopped our iris run client pid=13928 method=taskkill /PID <our-pid> /T /F killed=True
+[00:04:30] [INFO] gateway cleanup: idle shutdown wait 0.0s running=False
+[00:04:30] [OK] gateway cleanup: no live project gateway, no orphan ownership
+[00:04:30] [OK] device result: status=completed matrix=21 v03=expected-unsupported
+[00:04:30] [INFO] host sim: frames=120 project=projects/token_dial cc=D:\Mosaico\agent_vane_ws\.tools\host-cc\bin\cc.cmd cwd=D:\Mosaico\agent_vane_ws
+[00:04:32] [OK] host sim PASS: 480x480 frames=120 render_ms=0.5689 encode_ms=42.0482 state_hash=069b0478 budget_ok=True
+[00:04:33] [OK] replay tap PASS: state_hash=00e1ce67 frame_sha=6c8a7ad09b60
+[00:04:34] [OK] replay swipe_right PASS: state_hash=0117ea51 frame_sha=c540b6c645bc
+[00:04:35] [OK] replay swipe_left PASS: state_hash=00aa5ce2 frame_sha=204b3c9746be
+[00:04:36] [OK] replay long_press PASS: state_hash=024fbd22 frame_sha=fa6abe1b97c3
+[00:04:37] [OK] replay swipe_down PASS: state_hash=00e36794 frame_sha=9a50796fac20
+[00:04:38] [OK] replay swipe_up PASS: state_hash=00df4c7c frame_sha=011149b75fae
+[00:04:38] [OK] host result: pass
+[00:04:42] [INFO] analysis device_claude_crit95.png: 480x480 nonblack=0.112 colors=9 smooth=0.000 diff=0.068
+[00:04:42] [INFO] analysis device_claude_normal.png: 480x480 nonblack=0.115 colors=9 smooth=0.000 diff=0.000
+[00:04:42] [INFO] analysis device_claude_offline.png: 480x480 nonblack=0.121 colors=10 smooth=0.000 diff=0.095
+[00:04:42] [INFO] analysis device_claude_over.png: 480x480 nonblack=0.090 colors=9 smooth=0.000 diff=0.092
+[00:04:42] [INFO] analysis device_claude_pace.png: 480x480 nonblack=0.119 colors=10 smooth=0.000 diff=0.026
+[00:04:42] [INFO] analysis device_claude_stale.png: 480x480 nonblack=0.120 colors=10 smooth=0.000 diff=0.094
+[00:04:42] [INFO] analysis device_claude_warn80.png: 480x480 nonblack=0.118 colors=9 smooth=0.000 diff=0.058
+[00:04:42] [INFO] analysis device_codex_crit95.png: 480x480 nonblack=0.109 colors=9 smooth=0.000 diff=0.085
+[00:04:42] [INFO] analysis device_codex_normal.png: 480x480 nonblack=0.114 colors=9 smooth=0.000 diff=0.030
+[00:04:42] [INFO] analysis device_codex_offline.png: 480x480 nonblack=0.120 colors=10 smooth=0.000 diff=0.105
+[00:04:42] [INFO] analysis device_codex_over.png: 480x480 nonblack=0.089 colors=9 smooth=0.000 diff=0.107
+[00:04:42] [INFO] analysis device_codex_pace.png: 480x480 nonblack=0.119 colors=10 smooth=0.000 diff=0.035
+[00:04:42] [INFO] analysis device_codex_stale.png: 480x480 nonblack=0.119 colors=10 smooth=0.000 diff=0.103
+[00:04:42] [INFO] analysis device_codex_warn80.png: 480x480 nonblack=0.115 colors=9 smooth=0.000 diff=0.085
+[00:04:42] [INFO] analysis device_opencode_crit95.png: 480x480 nonblack=0.109 colors=9 smooth=0.000 diff=0.080
+[00:04:42] [INFO] analysis device_opencode_normal.png: 480x480 nonblack=0.117 colors=9 smooth=0.000 diff=0.025
+[00:04:42] [INFO] analysis device_opencode_offline.png: 480x480 nonblack=0.123 colors=10 smooth=0.000 diff=0.106
+[00:04:42] [INFO] analysis device_opencode_over.png: 480x480 nonblack=0.090 colors=9 smooth=0.000 diff=0.105
+[00:04:42] [INFO] analysis device_opencode_pace.png: 480x480 nonblack=0.117 colors=10 smooth=0.000 diff=0.048
+[00:04:42] [INFO] analysis device_opencode_stale.png: 480x480 nonblack=0.122 colors=10 smooth=0.000 diff=0.105
+[00:04:42] [INFO] analysis device_opencode_warn80.png: 480x480 nonblack=0.115 colors=9 smooth=0.000 diff=0.084
+[00:04:42] [INFO] analysis host/host_sim_frame.png: 480x480 nonblack=0.132 colors=380 smooth=0.075 diff=0.146
+[00:04:42] [INFO] analysis host/replays/replay_long_press_frame.png: 480x480 nonblack=0.357 colors=395 smooth=0.049 diff=0.418
+[00:04:42] [INFO] analysis host/replays/replay_swipe_down_frame.png: 480x480 nonblack=0.546 colors=301 smooth=0.047 diff=0.578
+[00:04:42] [INFO] analysis host/replays/replay_swipe_left_frame.png: 480x480 nonblack=0.131 colors=378 smooth=0.075 diff=0.146
+[00:04:42] [INFO] analysis host/replays/replay_swipe_right_frame.png: 480x480 nonblack=0.129 colors=386 smooth=0.074 diff=0.155
+[00:04:42] [INFO] analysis host/replays/replay_swipe_up_frame.png: 480x480 nonblack=0.357 colors=394 smooth=0.048 diff=0.418
+[00:04:42] [INFO] analysis host/replays/replay_tap_frame.png: 480x480 nonblack=0.134 colors=395 smooth=0.084 diff=0.148
+[00:04:42] [OK] analysis written: D:\Mosaico\token_dial\evidence\firmware\v0.3\baseline\analysis.json and D:\Mosaico\token_dial\evidence\firmware\v0.3\baseline\summary.md
+[00:04:42] [INFO] run finished in 126.67s ok=True device=completed host=pass

@@ -1,0 +1,212 @@
+{
+  "events": [
+    {
+      "frame": 0,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 1,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 2,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 3,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 4,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 5,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 6,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 7,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 8,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 9,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 10,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 11,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 12,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 13,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 14,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 15,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 16,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 17,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 18,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 19,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 20,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 21,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 22,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 23,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 24,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 25,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": false
+    }
+  ]
+}

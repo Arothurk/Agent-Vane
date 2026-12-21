@@ -1,0 +1,2885 @@
+{
+  "main_normal": {
+    "screen": "main_normal",
+    "checks": {
+      "text_clears_ring_band": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "WK row x=36..444 exceeds 56..424 safe area by 20 px/side (brief: 10x 18x14 segments + Mono 16)",
+      "Bottom hint ink y=444..453 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar '//' slashes ink y=42..59 (letters y=44..57, baseline 57); 2 px above y_min=44 is decorative only and clears ring by >=3.8 px"
+    ],
+    "geometry": {
+      "ring": {
+        "cx": 240.0,
+        "cy": 212.0,
+        "r": 146.0,
+        "width": 16.0,
+        "start_deg": 120.0,
+        "sweep_deg": 300.0,
+        "active_start_deg": 120.0,
+        "active_sweep_deg": 192.0,
+        "active_end_deg": 312.0,
+        "arc_color": "bone",
+        "hatch": false
+      },
+      "cap": {
+        "x": 337.69,
+        "y": 103.5,
+        "r": 8.0,
+        "color": "signal"
+      },
+      "text_ring_overlap_px": 0,
+      "chip": {
+        "x": 178,
+        "y": 267,
+        "w": 124,
+        "h": 40,
+        "style": "outline_signal",
+        "label": "CRUISE"
+      },
+      "week_row": {
+        "x0": 36,
+        "x1": 444,
+        "width": 408,
+        "bar_x": 66,
+        "bar_w": 216,
+        "value_x": 294
+      },
+      "reset_row": {
+        "x0": 118,
+        "width": 245,
+        "y_top": 364,
+        "px": 24
+      },
+      "hero": {
+        "x": 161,
+        "num_w": 120,
+        "pct_x": 289,
+        "pct_w": 30,
+        "y_top": 108,
+        "ink_top": 140,
+        "ink_bottom": 213
+      },
+      "hint": {
+        "y_top": 440,
+        "y_ink": [
+          444,
+          453
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "topbar_dot",
+        "kind": "disc",
+        "bbox": [
+          364.0,
+          47.0,
+          372.0,
+          55.0
+        ],
+        "color": "sync",
+        "r": 4
+      },
+      {
+        "name": "chip_box",
+        "kind": "round_rect",
+        "bbox": [
+          178.0,
+          267.0,
+          302.0,
+          307.0
+        ],
+        "radius": 20,
+        "style": "outline_signal",
+        "label": "CRUISE"
+      },
+      {
+        "name": "reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          118.0,
+          364.0,
+          363.0,
+          388.0
+        ],
+        "px": 24
+      },
+      {
+        "name": "week_bar",
+        "kind": "segments",
+        "bbox": [
+          66.0,
+          400.0,
+          282.0,
+          414.0
+        ],
+        "segs": 10,
+        "seg_w": 18,
+        "seg_h": 14,
+        "gap": 4,
+        "filled_pct": 41
+      }
+    ],
+    "texts": [
+      {
+        "name": "topbar_title",
+        "kind": "text",
+        "text": "TOKEN DIAL // 01",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 38,
+        "width": 176,
+        "ink_bbox": [
+          56,
+          42,
+          231,
+          59
+        ]
+      },
+      {
+        "name": "topbar_demo",
+        "kind": "text",
+        "text": "DEMO",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "sync",
+        "align": "right",
+        "x": 380,
+        "y_top": 38,
+        "width": 44,
+        "ink_bbox": [
+          381,
+          44,
+          423,
+          57
+        ]
+      },
+      {
+        "name": "provider",
+        "kind": "text",
+        "text": "CLAUDE CODE · 5H",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 152,
+        "y_top": 106,
+        "width": 175,
+        "ink_bbox": [
+          153,
+          111,
+          326,
+          123
+        ]
+      },
+      {
+        "name": "hero_digits",
+        "kind": "text",
+        "text": "64",
+        "face": "bold",
+        "px": 112,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 161,
+        "y_top": 108,
+        "width": 120,
+        "ink_bbox": [
+          166,
+          140,
+          280,
+          213
+        ]
+      },
+      {
+        "name": "hero_percent",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 289,
+        "y_top": 175,
+        "width": 30,
+        "ink_bbox": [
+          291,
+          187,
+          317,
+          213
+        ]
+      },
+      {
+        "name": "left_label",
+        "kind": "text",
+        "text": "LEFT",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "color": "ash",
+        "align": "center",
+        "x": 221,
+        "y_top": 218,
+        "width": 38,
+        "ink_bbox": [
+          222,
+          223,
+          259,
+          233
+        ]
+      },
+      {
+        "name": "eta",
+        "kind": "text",
+        "text": "OUT ≈ 23m",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "color": "bone",
+        "align": "center",
+        "x": 174,
+        "y_top": 235,
+        "width": 131,
+        "ink_bbox": [
+          175,
+          244,
+          303,
+          263
+        ]
+      },
+      {
+        "name": "chip",
+        "kind": "text",
+        "text": "CRUISE",
+        "face": "display",
+        "px": 20,
+        "tracking": 1,
+        "color": "signal",
+        "align": "center",
+        "x": 208,
+        "y_top": 274,
+        "width": 64,
+        "ink_bbox": [
+          209,
+          280,
+          271,
+          293
+        ]
+      },
+      {
+        "name": "reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 118,
+        "y_top": 364,
+        "width": 60,
+        "ink_bbox": [
+          119,
+          372,
+          179,
+          387
+        ]
+      },
+      {
+        "name": "reset_clock",
+        "kind": "text",
+        "text": " 02:14:08",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 178,
+        "y_top": 364,
+        "width": 88,
+        "ink_bbox": [
+          185,
+          372,
+          265,
+          387
+        ]
+      },
+      {
+        "name": "reset_arrow",
+        "kind": "arrow",
+        "text": null,
+        "face": null,
+        "px": null,
+        "tracking": null,
+        "color": "#F0EEE4",
+        "align": null,
+        "x": null,
+        "y_top": null,
+        "width": null,
+        "ink_bbox": [
+          275,
+          371,
+          300,
+          386
+        ]
+      },
+      {
+        "name": "reset_target",
+        "kind": "text",
+        "text": "22:40",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 308,
+        "y_top": 364,
+        "width": 55,
+        "ink_bbox": [
+          309,
+          372,
+          362,
+          387
+        ]
+      },
+      {
+        "name": "wk_label",
+        "kind": "text",
+        "text": "WK",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 36,
+        "y_top": 396,
+        "width": 20,
+        "ink_bbox": [
+          36,
+          401,
+          55,
+          413
+        ]
+      },
+      {
+        "name": "wk_value",
+        "kind": "text",
+        "text": "41% · MON 00:00",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 294,
+        "y_top": 396,
+        "width": 150,
+        "ink_bbox": [
+          295,
+          401,
+          443,
+          413
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "TAP: STATE  ·  SWIPE: SOURCE",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 128,
+        "y_top": 440,
+        "width": 223,
+        "ink_bbox": [
+          128,
+          444,
+          351,
+          453
+        ]
+      }
+    ]
+  },
+  "main_warn80": {
+    "screen": "main_warn80",
+    "checks": {
+      "text_clears_ring_band": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "WK row x=36..444 exceeds 56..424 safe area by 20 px/side (brief: 10x 18x14 segments + Mono 16)",
+      "Bottom hint ink y=444..453 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar '//' slashes ink y=42..59 (letters y=44..57, baseline 57); 2 px above y_min=44 is decorative only and clears ring by >=3.8 px"
+    ],
+    "geometry": {
+      "ring": {
+        "cx": 240.0,
+        "cy": 212.0,
+        "r": 146.0,
+        "width": 16.0,
+        "start_deg": 120.0,
+        "sweep_deg": 300.0,
+        "active_start_deg": 120.0,
+        "active_sweep_deg": 60.0,
+        "active_end_deg": 180.0,
+        "arc_color": "caution",
+        "hatch": true
+      },
+      "cap": {
+        "x": 94.0,
+        "y": 212.0,
+        "r": 8.0,
+        "color": "signal"
+      },
+      "text_ring_overlap_px": 0,
+      "chip": {
+        "x": 176,
+        "y": 267,
+        "w": 127,
+        "h": 40,
+        "style": "filled_caution",
+        "label": "EASE OFF"
+      },
+      "week_row": {
+        "x0": 36,
+        "x1": 444,
+        "width": 408,
+        "bar_x": 66,
+        "bar_w": 216,
+        "value_x": 294
+      },
+      "reset_row": {
+        "x0": 118,
+        "width": 245,
+        "y_top": 364,
+        "px": 24
+      },
+      "hero": {
+        "x": 164,
+        "num_w": 115,
+        "pct_x": 287,
+        "pct_w": 30,
+        "y_top": 108,
+        "ink_top": 140,
+        "ink_bottom": 213
+      },
+      "hint": {
+        "y_top": 440,
+        "y_ink": [
+          444,
+          453
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "topbar_dot",
+        "kind": "disc",
+        "bbox": [
+          364.0,
+          47.0,
+          372.0,
+          55.0
+        ],
+        "color": "sync",
+        "r": 4
+      },
+      {
+        "name": "chip_box",
+        "kind": "round_rect",
+        "bbox": [
+          176.0,
+          267.0,
+          303.0,
+          307.0
+        ],
+        "radius": 20,
+        "style": "filled_caution",
+        "label": "EASE OFF"
+      },
+      {
+        "name": "reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          118.0,
+          364.0,
+          363.0,
+          388.0
+        ],
+        "px": 24
+      },
+      {
+        "name": "week_bar",
+        "kind": "segments",
+        "bbox": [
+          66.0,
+          400.0,
+          282.0,
+          414.0
+        ],
+        "segs": 10,
+        "seg_w": 18,
+        "seg_h": 14,
+        "gap": 4,
+        "filled_pct": 41
+      }
+    ],
+    "texts": [
+      {
+        "name": "topbar_title",
+        "kind": "text",
+        "text": "TOKEN DIAL // 01",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 38,
+        "width": 176,
+        "ink_bbox": [
+          56,
+          42,
+          231,
+          59
+        ]
+      },
+      {
+        "name": "topbar_demo",
+        "kind": "text",
+        "text": "DEMO",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "sync",
+        "align": "right",
+        "x": 380,
+        "y_top": 38,
+        "width": 44,
+        "ink_bbox": [
+          381,
+          44,
+          423,
+          57
+        ]
+      },
+      {
+        "name": "provider",
+        "kind": "text",
+        "text": "CLAUDE CODE · 5H",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 152,
+        "y_top": 106,
+        "width": 175,
+        "ink_bbox": [
+          153,
+          111,
+          326,
+          123
+        ]
+      },
+      {
+        "name": "hero_digits",
+        "kind": "text",
+        "text": "20",
+        "face": "bold",
+        "px": 112,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 164,
+        "y_top": 108,
+        "width": 115,
+        "ink_bbox": [
+          168,
+          140,
+          273,
+          213
+        ]
+      },
+      {
+        "name": "hero_percent",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "caution",
+        "align": "left",
+        "x": 287,
+        "y_top": 175,
+        "width": 30,
+        "ink_bbox": [
+          289,
+          187,
+          315,
+          213
+        ]
+      },
+      {
+        "name": "left_label",
+        "kind": "text",
+        "text": "LEFT",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "color": "ash",
+        "align": "center",
+        "x": 221,
+        "y_top": 218,
+        "width": 38,
+        "ink_bbox": [
+          222,
+          223,
+          259,
+          233
+        ]
+      },
+      {
+        "name": "eta",
+        "kind": "text",
+        "text": "OUT ≈ 28m",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "color": "caution",
+        "align": "center",
+        "x": 174,
+        "y_top": 235,
+        "width": 132,
+        "ink_bbox": [
+          175,
+          244,
+          304,
+          263
+        ]
+      },
+      {
+        "name": "chip",
+        "kind": "text",
+        "text": "EASE OFF",
+        "face": "display",
+        "px": 20,
+        "tracking": 1,
+        "color": "void",
+        "align": "center",
+        "x": 198,
+        "y_top": 274,
+        "width": 83,
+        "ink_bbox": [
+          199,
+          280,
+          281,
+          293
+        ]
+      },
+      {
+        "name": "subtext",
+        "kind": "text",
+        "text": "Keep some in reserve.",
+        "face": "mono",
+        "px": 13,
+        "tracking": 0,
+        "color": "caution",
+        "align": "center",
+        "x": 156,
+        "y_top": 348,
+        "width": 168,
+        "ink_bbox": [
+          157,
+          351,
+          321,
+          365
+        ]
+      },
+      {
+        "name": "reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 118,
+        "y_top": 364,
+        "width": 60,
+        "ink_bbox": [
+          119,
+          372,
+          179,
+          387
+        ]
+      },
+      {
+        "name": "reset_clock",
+        "kind": "text",
+        "text": " 02:14:08",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 178,
+        "y_top": 364,
+        "width": 88,
+        "ink_bbox": [
+          185,
+          372,
+          265,
+          387
+        ]
+      },
+      {
+        "name": "reset_arrow",
+        "kind": "arrow",
+        "text": null,
+        "face": null,
+        "px": null,
+        "tracking": null,
+        "color": "#F0EEE4",
+        "align": null,
+        "x": null,
+        "y_top": null,
+        "width": null,
+        "ink_bbox": [
+          275,
+          371,
+          300,
+          386
+        ]
+      },
+      {
+        "name": "reset_target",
+        "kind": "text",
+        "text": "22:40",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 308,
+        "y_top": 364,
+        "width": 55,
+        "ink_bbox": [
+          309,
+          372,
+          362,
+          387
+        ]
+      },
+      {
+        "name": "wk_label",
+        "kind": "text",
+        "text": "WK",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 36,
+        "y_top": 396,
+        "width": 20,
+        "ink_bbox": [
+          36,
+          401,
+          55,
+          413
+        ]
+      },
+      {
+        "name": "wk_value",
+        "kind": "text",
+        "text": "41% · MON 00:00",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 294,
+        "y_top": 396,
+        "width": 150,
+        "ink_bbox": [
+          295,
+          401,
+          443,
+          413
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "TAP: STATE  ·  SWIPE: SOURCE",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 128,
+        "y_top": 440,
+        "width": 223,
+        "ink_bbox": [
+          128,
+          444,
+          351,
+          453
+        ]
+      }
+    ]
+  },
+  "main_crit95": {
+    "screen": "main_crit95",
+    "checks": {
+      "text_clears_ring_band": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "WK row x=36..444 exceeds 56..424 safe area by 20 px/side (brief: 10x 18x14 segments + Mono 16)",
+      "Bottom hint ink y=444..453 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar '//' slashes ink y=42..59 (letters y=44..57, baseline 57); 2 px above y_min=44 is decorative only and clears ring by >=3.8 px"
+    ],
+    "geometry": {
+      "ring": {
+        "cx": 240.0,
+        "cy": 212.0,
+        "r": 146.0,
+        "width": 16.0,
+        "start_deg": 120.0,
+        "sweep_deg": 300.0,
+        "active_start_deg": 120.0,
+        "active_sweep_deg": 15.0,
+        "active_end_deg": 135.0,
+        "arc_color": "critical",
+        "hatch": true
+      },
+      "cap": {
+        "x": 136.76,
+        "y": 315.24,
+        "r": 8.0,
+        "color": "signal"
+      },
+      "text_ring_overlap_px": 0,
+      "chip": {
+        "x": 177,
+        "y": 267,
+        "w": 126,
+        "h": 40,
+        "style": "filled_critical",
+        "label": "WRAP UP"
+      },
+      "week_row": {
+        "x0": 36,
+        "x1": 444,
+        "width": 408,
+        "bar_x": 66,
+        "bar_w": 216,
+        "value_x": 294
+      },
+      "reset_row": {
+        "x0": 116,
+        "width": 247,
+        "y_top": 364,
+        "px": 24
+      },
+      "hero": {
+        "x": 192,
+        "num_w": 57,
+        "pct_x": 257,
+        "pct_w": 30,
+        "y_top": 108,
+        "ink_top": 140,
+        "ink_bottom": 213
+      },
+      "hint": {
+        "y_top": 440,
+        "y_ink": [
+          444,
+          453
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "topbar_dot",
+        "kind": "disc",
+        "bbox": [
+          364.0,
+          47.0,
+          372.0,
+          55.0
+        ],
+        "color": "sync",
+        "r": 4
+      },
+      {
+        "name": "chip_box",
+        "kind": "round_rect",
+        "bbox": [
+          177.0,
+          267.0,
+          303.0,
+          307.0
+        ],
+        "radius": 20,
+        "style": "filled_critical",
+        "label": "WRAP UP"
+      },
+      {
+        "name": "reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          116.0,
+          364.0,
+          363.0,
+          388.0
+        ],
+        "px": 24
+      },
+      {
+        "name": "week_bar",
+        "kind": "segments",
+        "bbox": [
+          66.0,
+          400.0,
+          282.0,
+          414.0
+        ],
+        "segs": 10,
+        "seg_w": 18,
+        "seg_h": 14,
+        "gap": 4,
+        "filled_pct": 41
+      }
+    ],
+    "texts": [
+      {
+        "name": "topbar_title",
+        "kind": "text",
+        "text": "TOKEN DIAL // 01",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 38,
+        "width": 176,
+        "ink_bbox": [
+          56,
+          42,
+          231,
+          59
+        ]
+      },
+      {
+        "name": "topbar_demo",
+        "kind": "text",
+        "text": "DEMO",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "sync",
+        "align": "right",
+        "x": 380,
+        "y_top": 38,
+        "width": 44,
+        "ink_bbox": [
+          381,
+          44,
+          423,
+          57
+        ]
+      },
+      {
+        "name": "provider",
+        "kind": "text",
+        "text": "CLAUDE CODE · 5H",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 152,
+        "y_top": 106,
+        "width": 175,
+        "ink_bbox": [
+          153,
+          111,
+          326,
+          123
+        ]
+      },
+      {
+        "name": "hero_digits",
+        "kind": "text",
+        "text": "5",
+        "face": "bold",
+        "px": 112,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 192,
+        "y_top": 108,
+        "width": 57,
+        "ink_bbox": [
+          197,
+          140,
+          244,
+          213
+        ]
+      },
+      {
+        "name": "hero_percent",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "critical",
+        "align": "left",
+        "x": 257,
+        "y_top": 175,
+        "width": 30,
+        "ink_bbox": [
+          259,
+          187,
+          285,
+          213
+        ]
+      },
+      {
+        "name": "left_label",
+        "kind": "text",
+        "text": "LEFT",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "color": "ash",
+        "align": "center",
+        "x": 221,
+        "y_top": 218,
+        "width": 38,
+        "ink_bbox": [
+          222,
+          223,
+          259,
+          233
+        ]
+      },
+      {
+        "name": "eta",
+        "kind": "text",
+        "text": "OUT ≈ 7m",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "color": "critical",
+        "align": "center",
+        "x": 184,
+        "y_top": 235,
+        "width": 113,
+        "ink_bbox": [
+          185,
+          244,
+          295,
+          263
+        ]
+      },
+      {
+        "name": "chip",
+        "kind": "text",
+        "text": "WRAP UP",
+        "face": "display",
+        "px": 20,
+        "tracking": 1,
+        "color": "void",
+        "align": "center",
+        "x": 199,
+        "y_top": 274,
+        "width": 82,
+        "ink_bbox": [
+          199,
+          280,
+          280,
+          293
+        ]
+      },
+      {
+        "name": "subtext",
+        "kind": "text",
+        "text": "Hold the big push.",
+        "face": "mono",
+        "px": 13,
+        "tracking": 0,
+        "color": "critical",
+        "align": "center",
+        "x": 168,
+        "y_top": 348,
+        "width": 144,
+        "ink_bbox": [
+          169,
+          351,
+          309,
+          365
+        ]
+      },
+      {
+        "name": "reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 116,
+        "y_top": 364,
+        "width": 60,
+        "ink_bbox": [
+          117,
+          372,
+          177,
+          387
+        ]
+      },
+      {
+        "name": "reset_clock",
+        "kind": "text",
+        "text": " 00:18:08",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 176,
+        "y_top": 364,
+        "width": 89,
+        "ink_bbox": [
+          183,
+          372,
+          264,
+          387
+        ]
+      },
+      {
+        "name": "reset_arrow",
+        "kind": "arrow",
+        "text": null,
+        "face": null,
+        "px": null,
+        "tracking": null,
+        "color": "#F0EEE4",
+        "align": null,
+        "x": null,
+        "y_top": null,
+        "width": null,
+        "ink_bbox": [
+          274,
+          371,
+          299,
+          386
+        ]
+      },
+      {
+        "name": "reset_target",
+        "kind": "text",
+        "text": "20:44",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 307,
+        "y_top": 364,
+        "width": 56,
+        "ink_bbox": [
+          308,
+          372,
+          363,
+          387
+        ]
+      },
+      {
+        "name": "wk_label",
+        "kind": "text",
+        "text": "WK",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 36,
+        "y_top": 396,
+        "width": 20,
+        "ink_bbox": [
+          36,
+          401,
+          55,
+          413
+        ]
+      },
+      {
+        "name": "wk_value",
+        "kind": "text",
+        "text": "41% · MON 00:00",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 294,
+        "y_top": 396,
+        "width": 150,
+        "ink_bbox": [
+          295,
+          401,
+          443,
+          413
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "TAP: STATE  ·  SWIPE: SOURCE",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 128,
+        "y_top": 440,
+        "width": 223,
+        "ink_bbox": [
+          128,
+          444,
+          351,
+          453
+        ]
+      }
+    ]
+  },
+  "main_over": {
+    "screen": "main_over",
+    "checks": {
+      "text_clears_ring_band": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "WK row x=36..444 exceeds 56..424 safe area by 20 px/side (brief: 10x 18x14 segments + Mono 16)",
+      "Bottom hint ink y=444..453 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar '//' slashes ink y=42..59 (letters y=44..57, baseline 57); 2 px above y_min=44 is decorative only and clears ring by >=3.8 px"
+    ],
+    "geometry": {
+      "ring": {
+        "cx": 240.0,
+        "cy": 212.0,
+        "r": 146.0,
+        "width": 16.0,
+        "start_deg": 120.0,
+        "sweep_deg": 300.0,
+        "active_start_deg": 120.0,
+        "active_sweep_deg": 0.0,
+        "active_end_deg": 120.0,
+        "arc_color": "over",
+        "hatch": "full"
+      },
+      "cap": null,
+      "text_ring_overlap_px": 0,
+      "chip": {
+        "x": 178,
+        "y": 267,
+        "w": 124,
+        "h": 40,
+        "style": "filled_over",
+        "label": "HOLD"
+      },
+      "week_row": {
+        "x0": 36,
+        "x1": 444,
+        "width": 408,
+        "bar_x": 66,
+        "bar_w": 216,
+        "value_x": 294
+      },
+      "reset_row": {
+        "x0": 118,
+        "width": 245,
+        "y_top": 364,
+        "px": 24
+      },
+      "hero": {
+        "x": 191,
+        "num_w": 60,
+        "pct_x": 259,
+        "pct_w": 30,
+        "y_top": 108,
+        "ink_top": 140,
+        "ink_bottom": 213
+      },
+      "hint": {
+        "y_top": 440,
+        "y_ink": [
+          444,
+          453
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "topbar_dot",
+        "kind": "disc",
+        "bbox": [
+          364.0,
+          47.0,
+          372.0,
+          55.0
+        ],
+        "color": "sync",
+        "r": 4
+      },
+      {
+        "name": "chip_box",
+        "kind": "round_rect",
+        "bbox": [
+          178.0,
+          267.0,
+          302.0,
+          307.0
+        ],
+        "radius": 20,
+        "style": "filled_over",
+        "label": "HOLD"
+      },
+      {
+        "name": "reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          118.0,
+          364.0,
+          363.0,
+          388.0
+        ],
+        "px": 24
+      },
+      {
+        "name": "week_bar",
+        "kind": "segments",
+        "bbox": [
+          66.0,
+          400.0,
+          282.0,
+          414.0
+        ],
+        "segs": 10,
+        "seg_w": 18,
+        "seg_h": 14,
+        "gap": 4,
+        "filled_pct": 41
+      }
+    ],
+    "texts": [
+      {
+        "name": "topbar_title",
+        "kind": "text",
+        "text": "TOKEN DIAL // 01",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 38,
+        "width": 176,
+        "ink_bbox": [
+          56,
+          42,
+          231,
+          59
+        ]
+      },
+      {
+        "name": "topbar_demo",
+        "kind": "text",
+        "text": "DEMO",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "sync",
+        "align": "right",
+        "x": 380,
+        "y_top": 38,
+        "width": 44,
+        "ink_bbox": [
+          381,
+          44,
+          423,
+          57
+        ]
+      },
+      {
+        "name": "provider",
+        "kind": "text",
+        "text": "CLAUDE CODE · 5H",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 152,
+        "y_top": 106,
+        "width": 175,
+        "ink_bbox": [
+          153,
+          111,
+          326,
+          123
+        ]
+      },
+      {
+        "name": "hero_digits",
+        "kind": "text",
+        "text": "0",
+        "face": "bold",
+        "px": 112,
+        "tracking": 0,
+        "color": "over",
+        "align": "left",
+        "x": 191,
+        "y_top": 108,
+        "width": 60,
+        "ink_bbox": [
+          196,
+          140,
+          245,
+          213
+        ]
+      },
+      {
+        "name": "hero_percent",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "over",
+        "align": "left",
+        "x": 259,
+        "y_top": 175,
+        "width": 30,
+        "ink_bbox": [
+          261,
+          187,
+          287,
+          213
+        ]
+      },
+      {
+        "name": "left_label",
+        "kind": "text",
+        "text": "LEFT",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "color": "ash",
+        "align": "center",
+        "x": 221,
+        "y_top": 218,
+        "width": 38,
+        "ink_bbox": [
+          222,
+          223,
+          259,
+          233
+        ]
+      },
+      {
+        "name": "eta",
+        "kind": "text",
+        "text": "OVER +4%",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "color": "over",
+        "align": "center",
+        "x": 178,
+        "y_top": 235,
+        "width": 123,
+        "ink_bbox": [
+          179,
+          244,
+          300,
+          263
+        ]
+      },
+      {
+        "name": "chip",
+        "kind": "text",
+        "text": "HOLD",
+        "face": "display",
+        "px": 20,
+        "tracking": 1,
+        "color": "void",
+        "align": "center",
+        "x": 218,
+        "y_top": 274,
+        "width": 45,
+        "ink_bbox": [
+          219,
+          280,
+          262,
+          293
+        ]
+      },
+      {
+        "name": "reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 118,
+        "y_top": 364,
+        "width": 60,
+        "ink_bbox": [
+          119,
+          372,
+          179,
+          387
+        ]
+      },
+      {
+        "name": "reset_clock",
+        "kind": "text",
+        "text": " 02:14:08",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 178,
+        "y_top": 364,
+        "width": 88,
+        "ink_bbox": [
+          185,
+          372,
+          265,
+          387
+        ]
+      },
+      {
+        "name": "reset_arrow",
+        "kind": "arrow",
+        "text": null,
+        "face": null,
+        "px": null,
+        "tracking": null,
+        "color": "#F0EEE4",
+        "align": null,
+        "x": null,
+        "y_top": null,
+        "width": null,
+        "ink_bbox": [
+          275,
+          371,
+          300,
+          386
+        ]
+      },
+      {
+        "name": "reset_target",
+        "kind": "text",
+        "text": "22:40",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 308,
+        "y_top": 364,
+        "width": 55,
+        "ink_bbox": [
+          309,
+          372,
+          362,
+          387
+        ]
+      },
+      {
+        "name": "wk_label",
+        "kind": "text",
+        "text": "WK",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 36,
+        "y_top": 396,
+        "width": 20,
+        "ink_bbox": [
+          36,
+          401,
+          55,
+          413
+        ]
+      },
+      {
+        "name": "wk_value",
+        "kind": "text",
+        "text": "41% · MON 00:00",
+        "face": "mono",
+        "px": 16,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 294,
+        "y_top": 396,
+        "width": 150,
+        "ink_bbox": [
+          295,
+          401,
+          443,
+          413
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "TAP: STATE  ·  SWIPE: SOURCE",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 128,
+        "y_top": 440,
+        "width": 223,
+        "ink_bbox": [
+          128,
+          444,
+          351,
+          453
+        ]
+      }
+    ]
+  },
+  "pulse": {
+    "screen": "pulse",
+    "checks": {
+      "card_text_inside_cards": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "Bottom hint ink y=444..453 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar '//' slashes ink y=42..59 (letters y=44..57, baseline 57); 2 px above y_min=44 is decorative only"
+    ],
+    "geometry": {
+      "header": {
+        "title": "PULSE",
+        "title_y_top": 76,
+        "provider_right": 424
+      },
+      "divider": {
+        "y": 137,
+        "x": [
+          56,
+          424
+        ]
+      },
+      "hero": {
+        "hx": 56,
+        "num_w": 111,
+        "pct_x": 175,
+        "pct_w": 27,
+        "ink_top": 174,
+        "ink_bottom": 241
+      },
+      "chip": {
+        "x": 284,
+        "y": 158,
+        "w": 124,
+        "h": 40
+      },
+      "cards": [
+        {
+          "name": "card_5h",
+          "x": 56,
+          "y": 258,
+          "w": 368,
+          "h": 64,
+          "label": "5H WINDOW",
+          "clock": "02:14:08",
+          "target": "22:40",
+          "pct": "64",
+          "line1_y": 269,
+          "line2_y": 292,
+          "pct_y": 265,
+          "pctsign_y": 282
+        },
+        {
+          "name": "card_wk",
+          "x": 56,
+          "y": 330,
+          "w": 368,
+          "h": 64,
+          "label": "WK WINDOW",
+          "clock": "MON 00:00",
+          "target": null,
+          "pct": "41",
+          "line1_y": 341,
+          "line2_y": 364,
+          "pct_y": 337,
+          "pctsign_y": 354
+        }
+      ],
+      "hint": {
+        "y_top": 440,
+        "y_ink": [
+          444,
+          453
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "topbar_dot",
+        "kind": "disc",
+        "bbox": [
+          364.0,
+          47.0,
+          372.0,
+          55.0
+        ],
+        "color": "sync",
+        "r": 4
+      },
+      {
+        "name": "divider",
+        "kind": "rect",
+        "bbox": [
+          56.0,
+          137.0,
+          424.0,
+          138.0
+        ],
+        "color": "divider"
+      },
+      {
+        "name": "chip_box",
+        "kind": "round_rect",
+        "bbox": [
+          284.0,
+          158.0,
+          408.0,
+          198.0
+        ],
+        "radius": 20,
+        "style": "outline_signal",
+        "label": "CRUISE"
+      },
+      {
+        "name": "card_5h_reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          74.0,
+          292.0,
+          291.0,
+          314.0
+        ],
+        "px": 22
+      },
+      {
+        "name": "card_5h",
+        "kind": "round_rect",
+        "bbox": [
+          56.0,
+          258.0,
+          424.0,
+          322.0
+        ],
+        "radius": 8,
+        "fill": "card",
+        "stroke": "track"
+      },
+      {
+        "name": "card_wk_reset_segment",
+        "kind": "reset_line",
+        "bbox": [
+          74.0,
+          364.0,
+          233.0,
+          386.0
+        ],
+        "px": 22
+      },
+      {
+        "name": "card_wk",
+        "kind": "round_rect",
+        "bbox": [
+          56.0,
+          330.0,
+          424.0,
+          394.0
+        ],
+        "radius": 8,
+        "fill": "card",
+        "stroke": "track"
+      }
+    ],
+    "texts": [
+      {
+        "name": "topbar_title",
+        "kind": "text",
+        "text": "TOKEN DIAL // 01",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 38,
+        "width": 176,
+        "ink_bbox": [
+          56,
+          42,
+          231,
+          59
+        ]
+      },
+      {
+        "name": "topbar_demo",
+        "kind": "text",
+        "text": "DEMO",
+        "face": "mono",
+        "px": 18,
+        "tracking": 0,
+        "color": "sync",
+        "align": "right",
+        "x": 380,
+        "y_top": 38,
+        "width": 44,
+        "ink_bbox": [
+          381,
+          44,
+          423,
+          57
+        ]
+      },
+      {
+        "name": "title",
+        "kind": "text",
+        "text": "PULSE",
+        "face": "bold",
+        "px": 48,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 76,
+        "width": 123,
+        "ink_bbox": [
+          59,
+          89,
+          177,
+          121
+        ]
+      },
+      {
+        "name": "provider",
+        "kind": "text",
+        "text": "CLAUDE CODE",
+        "face": "mono",
+        "px": 16,
+        "tracking": 2,
+        "color": "ash",
+        "align": "right",
+        "x": 294,
+        "y_top": 94,
+        "width": 130,
+        "ink_bbox": [
+          295,
+          99,
+          423,
+          111
+        ]
+      },
+      {
+        "name": "left_label",
+        "kind": "text",
+        "text": "LEFT",
+        "face": "mono",
+        "px": 14,
+        "tracking": 2,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 146,
+        "width": 38,
+        "ink_bbox": [
+          57,
+          151,
+          94,
+          161
+        ]
+      },
+      {
+        "name": "hero_digits",
+        "kind": "text",
+        "text": "64",
+        "face": "bold",
+        "px": 104,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 56,
+        "y_top": 144,
+        "width": 111,
+        "ink_bbox": [
+          61,
+          174,
+          167,
+          241
+        ]
+      },
+      {
+        "name": "hero_percent",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 36,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 175,
+        "y_top": 207,
+        "width": 27,
+        "ink_bbox": [
+          176,
+          218,
+          200,
+          241
+        ]
+      },
+      {
+        "name": "chip",
+        "kind": "text",
+        "text": "CRUISE",
+        "face": "display",
+        "px": 20,
+        "tracking": 1,
+        "color": "signal",
+        "align": "center",
+        "x": 314,
+        "y_top": 165,
+        "width": 64,
+        "ink_bbox": [
+          315,
+          171,
+          377,
+          184
+        ]
+      },
+      {
+        "name": "eta",
+        "kind": "text",
+        "text": "OUT ≈ 23m",
+        "face": "display",
+        "px": 30,
+        "tracking": 0,
+        "color": "bone",
+        "align": "right",
+        "x": 277,
+        "y_top": 207,
+        "width": 131,
+        "ink_bbox": [
+          278,
+          216,
+          406,
+          235
+        ]
+      },
+      {
+        "name": "card_5h_label",
+        "kind": "text",
+        "text": "5H WINDOW",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "left",
+        "x": 74,
+        "y_top": 269,
+        "width": 98,
+        "ink_bbox": [
+          75,
+          274,
+          172,
+          286
+        ]
+      },
+      {
+        "name": "card_5h_reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 22,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 74,
+        "y_top": 292,
+        "width": 56,
+        "ink_bbox": [
+          75,
+          299,
+          130,
+          313
+        ]
+      },
+      {
+        "name": "card_5h_reset_clock",
+        "kind": "text",
+        "text": " 02:14:08",
+        "face": "display",
+        "px": 22,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 130,
+        "y_top": 292,
+        "width": 79,
+        "ink_bbox": [
+          136,
+          299,
+          208,
+          313
+        ]
+      },
+      {
+        "name": "card_5h_reset_arrow",
+        "kind": "arrow",
+        "text": null,
+        "face": null,
+        "px": null,
+        "tracking": null,
+        "color": "#F0EEE4",
+        "align": null,
+        "x": null,
+        "y_top": null,
+        "width": null,
+        "ink_bbox": [
+          216,
+          299,
+          235,
+          312
+        ]
+      },
+      {
+        "name": "card_5h_reset_target",
+        "kind": "text",
+        "text": "22:40",
+        "face": "display",
+        "px": 22,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 241,
+        "y_top": 292,
+        "width": 50,
+        "ink_bbox": [
+          242,
+          299,
+          290,
+          313
+        ]
+      },
+      {
+        "name": "card_5h_pct",
+        "kind": "text",
+        "text": "64",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 346,
+        "y_top": 265,
+        "width": 43,
+        "ink_bbox": [
+          348,
+          277,
+          389,
+          303
+        ]
+      },
+      {
+        "name": "card_5h_pctsign",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 22,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 392,
+        "y_top": 282,
+        "width": 16,
+        "ink_bbox": [
+          393,
+          289,
+          408,
+          303
+        ]
+      },
+      {
+        "name": "card_wk_label",
+        "kind": "text",
+        "text": "WK WINDOW",
+        "face": "mono",
+        "px": 16,
+        "tracking": 1,
+        "color": "ash",
+        "align": "left",
+        "x": 74,
+        "y_top": 341,
+        "width": 98,
+        "ink_bbox": [
+          74,
+          346,
+          172,
+          358
+        ]
+      },
+      {
+        "name": "card_wk_reset_label",
+        "kind": "text",
+        "text": "RESET",
+        "face": "display",
+        "px": 22,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 74,
+        "y_top": 364,
+        "width": 56,
+        "ink_bbox": [
+          75,
+          371,
+          130,
+          385
+        ]
+      },
+      {
+        "name": "card_wk_reset_clock",
+        "kind": "text",
+        "text": " MON 00:00",
+        "face": "display",
+        "px": 22,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 130,
+        "y_top": 364,
+        "width": 103,
+        "ink_bbox": [
+          136,
+          371,
+          232,
+          385
+        ]
+      },
+      {
+        "name": "card_wk_pct",
+        "kind": "text",
+        "text": "41",
+        "face": "bold",
+        "px": 40,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 354,
+        "y_top": 337,
+        "width": 35,
+        "ink_bbox": [
+          355,
+          349,
+          387,
+          375
+        ]
+      },
+      {
+        "name": "card_wk_pctsign",
+        "kind": "text",
+        "text": "%",
+        "face": "bold",
+        "px": 22,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 392,
+        "y_top": 354,
+        "width": 16,
+        "ink_bbox": [
+          393,
+          361,
+          408,
+          375
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "LONG PRESS: BACK",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 176,
+        "y_top": 440,
+        "width": 127,
+        "ink_bbox": [
+          177,
+          444,
+          303,
+          453
+        ]
+      }
+    ]
+  },
+  "hub": {
+    "screen": "hub",
+    "checks": {
+      "row_text_inside_rows": true,
+      "all_text_within_canvas": true,
+      "no_text_ink_overlap": true,
+      "min_font_px_ge_12": true
+    },
+    "min_font_px": 12,
+    "text_overlaps": [],
+    "safe_area_exceptions": [
+      "HUB rows use x=28..452 (28 px margins) per POLISH_V0.3 contract, wider than 56..424 safe area",
+      "Bottom hint ink y=454..463 sits below y=424 safe content area (non-interactive caption)",
+      "Topbar not drawn on HUB: title COMMAND DECK at x=28..264 replaces it (saves vertical space for 6x52 px rows)"
+    ],
+    "geometry": {
+      "title": {
+        "x": 28,
+        "y_top": 42,
+        "ink_y": [
+          53,
+          76
+        ]
+      },
+      "rows": [
+        {
+          "i": 1,
+          "index": "01",
+          "label": "DISPLAY",
+          "summary": "AUTO 60s",
+          "box": [
+            28,
+            92,
+            452,
+            144
+          ]
+        },
+        {
+          "i": 2,
+          "index": "02",
+          "label": "SOUND",
+          "summary": "OFF",
+          "box": [
+            28,
+            152,
+            452,
+            204
+          ]
+        },
+        {
+          "i": 3,
+          "index": "03",
+          "label": "HAPTICS",
+          "summary": "STD",
+          "box": [
+            28,
+            212,
+            452,
+            264
+          ]
+        },
+        {
+          "i": 4,
+          "index": "04",
+          "label": "FOCUS",
+          "summary": "DND 22-08",
+          "box": [
+            28,
+            272,
+            452,
+            324
+          ]
+        },
+        {
+          "i": 5,
+          "index": "05",
+          "label": "SYSTEM",
+          "summary": "LANG EN",
+          "box": [
+            28,
+            332,
+            452,
+            384
+          ]
+        },
+        {
+          "i": 6,
+          "index": "06",
+          "label": "PAIR DEVICE",
+          "summary": "UNPAIRED",
+          "box": [
+            28,
+            392,
+            452,
+            444
+          ]
+        }
+      ],
+      "row_geometry": {
+        "x": 28,
+        "w": 424,
+        "h": 52,
+        "gap": 8,
+        "radius": 8,
+        "first_y": 92,
+        "pitch": 60
+      },
+      "selected": 0,
+      "hint": {
+        "y_top": 450,
+        "y_ink": [
+          454,
+          463
+        ]
+      }
+    },
+    "marks": [
+      {
+        "name": "row1",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          92.0,
+          452.0,
+          144.0
+        ],
+        "radius": 8,
+        "selected": true,
+        "stroke": "signal"
+      },
+      {
+        "name": "row2",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          152.0,
+          452.0,
+          204.0
+        ],
+        "radius": 8,
+        "selected": false,
+        "stroke": "track"
+      },
+      {
+        "name": "row3",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          212.0,
+          452.0,
+          264.0
+        ],
+        "radius": 8,
+        "selected": false,
+        "stroke": "track"
+      },
+      {
+        "name": "row4",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          272.0,
+          452.0,
+          324.0
+        ],
+        "radius": 8,
+        "selected": false,
+        "stroke": "track"
+      },
+      {
+        "name": "row5",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          332.0,
+          452.0,
+          384.0
+        ],
+        "radius": 8,
+        "selected": false,
+        "stroke": "track"
+      },
+      {
+        "name": "row6",
+        "kind": "round_rect",
+        "bbox": [
+          28.0,
+          392.0,
+          452.0,
+          444.0
+        ],
+        "radius": 8,
+        "selected": false,
+        "stroke": "track"
+      }
+    ],
+    "texts": [
+      {
+        "name": "title",
+        "kind": "text",
+        "text": "COMMAND DECK",
+        "face": "bold",
+        "px": 36,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 28,
+        "y_top": 42,
+        "width": 236,
+        "ink_bbox": [
+          29,
+          53,
+          264,
+          76
+        ]
+      },
+      {
+        "name": "page_counter",
+        "kind": "text",
+        "text": "01 / 06",
+        "face": "mono",
+        "px": 14,
+        "tracking": 1,
+        "color": "ash",
+        "align": "right",
+        "x": 390,
+        "y_top": 52,
+        "width": 62,
+        "ink_bbox": [
+          391,
+          55,
+          452,
+          69
+        ]
+      },
+      {
+        "name": "row1_index",
+        "kind": "text",
+        "text": "01",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 56,
+        "y_top": 108,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          113,
+          72,
+          123
+        ]
+      },
+      {
+        "name": "row1_label",
+        "kind": "text",
+        "text": "DISPLAY",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "signal",
+        "align": "left",
+        "x": 86,
+        "y_top": 102,
+        "width": 81,
+        "ink_bbox": [
+          87,
+          110,
+          167,
+          125
+        ]
+      },
+      {
+        "name": "row1_summary",
+        "kind": "text",
+        "text": "AUTO 60s",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "bone",
+        "align": "right",
+        "x": 372,
+        "y_top": 108,
+        "width": 64,
+        "ink_bbox": [
+          372,
+          113,
+          436,
+          123
+        ]
+      },
+      {
+        "name": "row2_index",
+        "kind": "text",
+        "text": "02",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 168,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          173,
+          72,
+          183
+        ]
+      },
+      {
+        "name": "row2_label",
+        "kind": "text",
+        "text": "SOUND",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 86,
+        "y_top": 162,
+        "width": 66,
+        "ink_bbox": [
+          87,
+          170,
+          151,
+          185
+        ]
+      },
+      {
+        "name": "row2_summary",
+        "kind": "text",
+        "text": "OFF",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "right",
+        "x": 412,
+        "y_top": 168,
+        "width": 24,
+        "ink_bbox": [
+          413,
+          173,
+          436,
+          183
+        ]
+      },
+      {
+        "name": "row3_index",
+        "kind": "text",
+        "text": "03",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 228,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          233,
+          72,
+          243
+        ]
+      },
+      {
+        "name": "row3_label",
+        "kind": "text",
+        "text": "HAPTICS",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 86,
+        "y_top": 222,
+        "width": 82,
+        "ink_bbox": [
+          87,
+          230,
+          167,
+          245
+        ]
+      },
+      {
+        "name": "row3_summary",
+        "kind": "text",
+        "text": "STD",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "right",
+        "x": 412,
+        "y_top": 228,
+        "width": 24,
+        "ink_bbox": [
+          412,
+          233,
+          436,
+          243
+        ]
+      },
+      {
+        "name": "row4_index",
+        "kind": "text",
+        "text": "04",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 288,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          293,
+          71,
+          303
+        ]
+      },
+      {
+        "name": "row4_label",
+        "kind": "text",
+        "text": "FOCUS",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 86,
+        "y_top": 282,
+        "width": 63,
+        "ink_bbox": [
+          87,
+          290,
+          148,
+          305
+        ]
+      },
+      {
+        "name": "row4_summary",
+        "kind": "text",
+        "text": "DND 22-08",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "right",
+        "x": 364,
+        "y_top": 288,
+        "width": 72,
+        "ink_bbox": [
+          365,
+          293,
+          436,
+          303
+        ]
+      },
+      {
+        "name": "row5_index",
+        "kind": "text",
+        "text": "05",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 348,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          353,
+          72,
+          363
+        ]
+      },
+      {
+        "name": "row5_label",
+        "kind": "text",
+        "text": "SYSTEM",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 86,
+        "y_top": 342,
+        "width": 77,
+        "ink_bbox": [
+          87,
+          350,
+          162,
+          365
+        ]
+      },
+      {
+        "name": "row5_summary",
+        "kind": "text",
+        "text": "LANG EN",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "right",
+        "x": 380,
+        "y_top": 348,
+        "width": 56,
+        "ink_bbox": [
+          381,
+          353,
+          436,
+          363
+        ]
+      },
+      {
+        "name": "row6_index",
+        "kind": "text",
+        "text": "06",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "left",
+        "x": 56,
+        "y_top": 408,
+        "width": 16,
+        "ink_bbox": [
+          57,
+          413,
+          72,
+          423
+        ]
+      },
+      {
+        "name": "row6_label",
+        "kind": "text",
+        "text": "PAIR DEVICE",
+        "face": "display",
+        "px": 24,
+        "tracking": 0,
+        "color": "bone",
+        "align": "left",
+        "x": 86,
+        "y_top": 402,
+        "width": 119,
+        "ink_bbox": [
+          87,
+          410,
+          204,
+          425
+        ]
+      },
+      {
+        "name": "row6_summary",
+        "kind": "text",
+        "text": "UNPAIRED",
+        "face": "mono",
+        "px": 14,
+        "tracking": 0,
+        "color": "ash",
+        "align": "right",
+        "x": 372,
+        "y_top": 408,
+        "width": 64,
+        "ink_bbox": [
+          373,
+          413,
+          436,
+          423
+        ]
+      },
+      {
+        "name": "hint",
+        "kind": "text",
+        "text": "TAP: SELECT · SWIPE UP: BACK",
+        "face": "mono",
+        "px": 12,
+        "tracking": 1,
+        "color": "ash",
+        "align": "center",
+        "x": 128,
+        "y_top": 450,
+        "width": 223,
+        "ink_bbox": [
+          128,
+          454,
+          351,
+          463
+        ]
+      }
+    ]
+  }
+}

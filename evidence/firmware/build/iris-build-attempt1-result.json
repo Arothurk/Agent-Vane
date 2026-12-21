@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "run_id": "20261221-222641-build-50232",
+  "action": "build",
+  "status": "failed",
+  "exit_code": 2,
+  "duration_seconds": 970.14,
+  "project": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project",
+  "idf_path": "D:\\Mosaico\\esp-idf",
+  "target": "esp32s31",
+  "build_dir": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build",
+  "warnings": 3,
+  "diagnostic": {
+    "category": "compiler",
+    "line": 1941,
+    "message": "D:/Mosaico/agent_vane_ws/projects/token_dial/components/app_game_runtime/app_game_runtime.c:96:9: error: 'DEG2RAD' redefined [-Werror]",
+    "excerpt_start": 1933,
+    "excerpt_end": 1961,
+    "excerpt": "[1403/1515] Building C object esp-idf/esp_http_server/CMakeFiles/__idf_esp_http_server.dir/src/httpd_ws.c.obj\n[1404/1515] Linking C static library esp-idf\\esp_http_server\\libesp_http_server.a\n[1405/1515] Building C object esp-idf/espressif__esp_display_present/CMakeFiles/__idf_espressif__esp_display_present.dir/src/target/present_target.c.obj\n[1406/1515] Linking C static library esp-idf\\esp_hal_cam\\libesp_hal_cam.a\n[1407/1515] Linking C static library esp-idf\\espressif__esp_display_present\\libespressif__esp_display_present.a\n[1408/1515] Building C object esp-idf/app_game_runtime/CMakeFiles/__idf_app_game_runtime.dir/app_game_runtime.c.obj\nFAILED: esp-idf/app_game_runtime/CMakeFiles/__idf_app_game_runtime.dir/app_game_runtime.c.obj \nccache D:\\Mosaico\\esp-idf-tools\\tools\\riscv32-esp-elf\\esp-16.1.0_20260609\\riscv32-esp-elf\\bin\\riscv32-esp-elf-gcc.exe @esp-idf\\app_game_runtime\\CMakeFiles\\__idf_app_game_runtime.dir\\app_game_runtime.c.obj.rsp -MD -MT esp-idf/app_game_runtime/CMakeFiles/__idf_app_game_runtime.dir/app_game_runtime.c.obj -MF esp-idf\\app_game_runtime\\CMakeFiles\\__idf_app_game_runtime.dir\\app_game_runtime.c.obj.d -o esp-idf/app_game_runtime/CMakeFiles/__idf_app_game_runtime.dir/app_game_runtime.c.obj -c D:/Mosaico/agent_vane_ws/projects/token_dial/components/app_game_runtime/app_game_runtime.c\nD:/Mosaico/agent_vane_ws/projects/token_dial/components/app_game_runtime/app_game_runtime.c:96:9: error: 'DEG2RAD' redefined [-Werror]\n   96 | #define DEG2RAD 0.017453292519943295f\n      |         ^~~~~~~\nIn file included from D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/raylib-iris/token_dial-bmgr-e2412caf0226/project/managed_components/espressif2022__raylib-lite-engine/compat/raylib/include/raylib_lite_raylib_impl.h:10,\n                 from D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/raylib-iris/token_dial-bmgr-e2412caf0226/project/managed_components/espressif2022__raylib-lite-engine/compat/raylib/include/raylib_lite_raylib.h:15,\n                 from D:/Mosaico/agent_vane_ws/projects/token_dial/components/app_game_runtime/app_game_runtime.c:18:\nD:/Mosaico/agent_vane_ws/.codex-runs/mosaico/raylib-iris/token_dial-bmgr-e2412caf0226/project/managed_components/espressif2022__raylib-lite-engine/third_party/raylib/src/raylib.h:123:13: note: this is the location of the previous definition\n  123 |     #define DEG2RAD (PI/180.0f)\n      |             ^~~~~~~\ncc1.exe: all warnings being treated as errors\n[1409/1515] Building C object esp-idf/protocomm/CMakeFiles/__idf_protocomm.dir/src/crypto/srp6a/esp_srp_mpi.c.obj\n[1410/1515] Building C object esp-idf/unity/CMakeFiles/__idf_unity.dir/unity_utils_cache.c.obj\n[1411/1515] Building C object esp-idf/cmock/CMakeFiles/__idf_cmock.dir/CMock/src/cmock.c.obj\n[1412/1515] Building C object esp-idf/protocomm/CMakeFiles/__idf_protocomm.dir/src/common/protocomm.c.obj\n[1413/1515] Building C object esp-idf/esp_asrc_adapter/CMakeFiles/__idf_esp_asrc_adapter.dir/esp32s31/asrc_retention.c.obj\n[1414/1515] Building C object esp-idf/esp_driver_gptimer/CMakeFiles/__idf_esp_driver_gptimer.dir/src/gptimer.c.obj\n[1415/1515] Building C object esp-idf/gen_bmgr_codes/CMakeFiles/__idf_gen_bmgr_codes.dir/gen_board_device_config.c.obj\n[1416/1515] Building C object esp-idf/esp_gdbstub/CMakeFiles/__idf_esp_gdbstub.dir/src/packet.c.obj\n[1417/1515] Building C object esp-idf/esp_blockdev_util/CMakeFiles/__idf_esp_blockdev_util.dir/generic_partition.c.obj\n[1418/1515] Building C object esp-idf/esp_blockdev_util/CMakeFiles/__idf_esp_blockdev_util.dir/memory.c.obj\n[1419/1515] Building C object esp-idf/esp_gdbstub/CMakeFiles/__idf_esp_gdbstub.dir/src/port/riscv/rv_decode.c.obj"
+  },
+  "artifacts": [
+    {
+      "path": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build\\ota_data_initial.bin",
+      "size_bytes": 8192
+    }
+  ],
+  "raw_log": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\20261221T142518Z-game-build\\build\\20261221-222641-build-50232\\raw.log",
+  "clean_log": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\20261221T142518Z-game-build\\build\\20261221-222641-build-50232\\clean.log",
+  "result_file": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\20261221T142518Z-game-build\\build\\20261221-222641-build-50232\\result.json"
+}

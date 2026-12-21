@@ -1,0 +1,37 @@
+﻿[
+    {
+        "name":  "doctor.json",
+        "bytes":  2113,
+        "sha256":  "c6b3a1ab838b56176cf409e6afe9400a5b49edf3c976fc71b775f3f49218775e"
+    },
+    {
+        "name":  "host-sim.log",
+        "bytes":  2924,
+        "sha256":  "617a8b7830ec6e036a59da3ebde906686d29f7f0c7e459f940eb2104df6e61a7"
+    },
+    {
+        "name":  "host-sim-state.json",
+        "bytes":  1756,
+        "sha256":  "523f073121c313ea3b53899561cb9197b15594623784ab947795da749444c244"
+    },
+    {
+        "name":  "host-sim-frame.png",
+        "bytes":  12918,
+        "sha256":  "3d051e7a31a8353e99334c58524c15e3f5d95216a36c6a9bcc961ea1d21283e6"
+    },
+    {
+        "name":  "iris-build-attempt1.log",
+        "bytes":  21224,
+        "sha256":  "67c8a9ca84681761320c6508b0d38f11f6d041dd1c1bef0b271fc02e8653d1bb"
+    },
+    {
+        "name":  "iris-build-attempt1-raw.log",
+        "bytes":  235681,
+        "sha256":  "57cabedb829f276252b0d6b9be585d7b1b1e17cca3957bbb1c797ea4c6d31ba0"
+    },
+    {
+        "name":  "iris-build-attempt1-result.json",
+        "bytes":  5130,
+        "sha256":  "bd9f06b08240a5c54df7d33e89bfab7c13741d5c474d9eebe6718f007f99847f"
+    }
+]

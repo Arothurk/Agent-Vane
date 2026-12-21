@@ -12,6 +12,8 @@ bridge/out/
 *.elf
 *.bin
 *.map
+*.exe
+!evidence/**/*.log
 
 # Local env / credentials (never commit)
 .env

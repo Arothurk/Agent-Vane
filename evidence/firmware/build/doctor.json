@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "message": "Python 3.12.13; 3.8 or newer is required",
+      "name": "python",
+      "status": "pass"
+    },
+    {
+      "message": "Host platform: windows",
+      "name": "platform",
+      "status": "pass"
+    },
+    {
+      "message": "State directory is writable: C:\\Users\\16super\\AppData\\Local\\esp-mosaico",
+      "name": "state",
+      "status": "pass"
+    },
+    {
+      "message": "Python 3.12.13 (ESP-IDF requires 3.10 or newer)",
+      "name": "idf-python",
+      "status": "pass"
+    },
+    {
+      "message": "6.2.0 from tools/cmake/version.cmake (required >=6.2.0)",
+      "name": "idf-version",
+      "status": "pass"
+    },
+    {
+      "message": "esp32s31 target is available",
+      "name": "idf-target",
+      "status": "pass"
+    },
+    {
+      "message": "ESP-IDF revision: 7b9cc1ac79f8",
+      "name": "idf-revision",
+      "status": "pass"
+    },
+    {
+      "message": "The pinned ESP-Iris host environment is unavailable: C:\\Users\\16super\\AppData\\Local\\esp-mosaico\\runtimes\\esp-iris\\cf153d9cefa30290\\py3.12\\Scripts\\python.exe",
+      "name": "esp-iris",
+      "status": "fail"
+    }
+  ],
+  "command": "doctor",
+  "exit_code": 3,
+  "host": {
+    "platform": "windows",
+    "python": "3.12.13",
+    "python_supported": true,
+    "state_dir": "C:\\Users\\16super\\AppData\\Local\\esp-mosaico"
+  },
+  "idf": {
+    "constraint": ">=6.2.0",
+    "path": "D:\\Mosaico\\esp-idf",
+    "python": "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.exe",
+    "python_version": "Python 3.12.13",
+    "reported_version": "ESP-IDF v6.2.0",
+    "revision": "7b9cc1ac79f8",
+    "target": "esp32s31",
+    "target_supported": true,
+    "version": "6.2.0",
+    "version_source": "tools/cmake/version.cmake"
+  },
+  "iris": {
+    "devices": [],
+    "error": "The pinned ESP-Iris host environment is unavailable: C:\\Users\\16super\\AppData\\Local\\esp-mosaico\\runtimes\\esp-iris\\cf153d9cefa30290\\py3.12\\Scripts\\python.exe"
+  },
+  "ok": false,
+  "status": "not_ready"
+}

@@ -4,10 +4,10 @@
 >
 > 设计代号：**RUNWAY // 余量开环**  
 > 一句话：`还剩多少，一眼知道。/ Know your runway.`  
-> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + 固件原型进行中**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/`。  
+> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + Host Bridge v0.2 + Token Dial 固件首版（Host 仿真 PASS + Iris `.irisfw` 构建 PASS，未刷机）**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/`。  
 >
-> **发布状态（v0.2 快照 · 非量产）**：公开的设计/原型快照——设计 v0.2 + 交互原型 + 视觉稿 + Bridge 协议与 Mock；Host Bridge 适配器代码开发进行中，固件源码后续跟进。当前**不是量产固件或已发布产品**，真机能力以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
-> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`、`evidence/`、`tools/`）；桥接适配器位于 `bridge/`（Host Bridge，开发进行中/随版本补齐）；固件源码后续位于 `firmware/`（当前快照未包含）。  
+> **发布状态（v0.2 快照 · 非量产）**：公开仓库包含设计/原型、Host Bridge（适配器 + 本地只读 daemon）与 Token Dial 固件首版源码/证据；**设备端尚未刷写验证**，真机能力以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
+> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`）；Host Bridge 位于 `bridge/`；固件源码快照位于 `firmware/token_dial/`（独立官方 Vibe 工作区 `D:\Mosaico\agent_vane_ws` 的构建副本）；构建与 QA 证据位于 `evidence/firmware/`。
 
 ---
 
@@ -147,6 +147,17 @@ token_dial/
 │  ├─ capture_prototype.py                  无头 Chrome 截取 16 张原型图 → evidence/prototype
 │  ├─ verify_prototype.mjs                  CDP 自动审计（33 用例，含 3 来源）→ evidence/verification/prototype-audit.json
 │  └─ verify_deliverables.py                交付物总审计（23 项，含 schema 9/9 与 OpenCode）→ evidence/verification/deliverables-audit.json
+├─ bridge/                                    Host Bridge v0.2：三来源适配器 + 本地只读 daemon
+│  ├─ av_bridge/snapshot.py                    v2 快照构造/派生/主窗选择/可选 Schema 校验
+│  ├─ av_bridge/adapters.py                    Claude Code / Codex / OpenCode 官方归一化 + 本地估算隔离
+│  ├─ av_bridge/daemon.py + __main__.py        127.0.0.1:8765 只读 HTTP（/health、/snapshots、/snapshot/<source>）
+│  ├─ tests/                                  51 个 unittest（适配器 31 + daemon 20）
+│  └─ README.md                               启动、端点、安全与 OpenCode 官方/估算边界
+├─ firmware/token_dial/                       固件首版源码快照（Raylib Lite，480×480 / 30Hz，ASCII 演示主屏）
+│  ├─ components/app_game/                    纯 C 状态模型：3 provider × 7 演示 phase + 样例表 + host 测试
+│  ├─ components/app_game_runtime/            Raylib Lite 渲染器 + 触摸 tap/左右滑手势
+│  ├─ main/、CMakeLists.txt、game.sim.json 等 官方 Vibe blank 模板工程配置
+│  └─ IMPLEMENTATION.md                       本轮实现契约/文件所有权/验收记录
 ├─ assets/fonts/                            Rajdhani / JetBrains Mono / Noto Sans SC + OFL 文本
 └─ evidence/
    ├─ prototype/                            16 张 1440×900/1200×800 标准截图（v0.2 重生成）
@@ -154,6 +165,11 @@ token_dial/
    ├─ verification/prototype-audit.json     33 用例审计结果（ok=true，0 失败）
    ├─ verification/deliverables-audit.json  交付物总审计结果（ok=true，23 项）
    ├─ mockups/                              verification.txt（rev 3）、渲染日志、裁切/放大预览
+   ├─ firmware/
+   │  ├─ build/                             .irisfw 产物、Host 仿真日志、Iris 构建日志与校验和
+   │  ├─ qa/                                verification.json（9/9 PASS）、summary.md、帧/回放证据
+   │  └─ platform-report.md                 平台/构建/刷机预检（含恢复与备份步骤，未执行刷机）
+   ├─ release/github-push.json              公开仓库发布记录与提交 SHA
    └─ brand/                                preview-sheet.png、checks.json、icon-64-zoom4x.png
 ```
 
@@ -179,6 +195,13 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
 - **JSON / Mock**：`mock/` 15 个全部可 `json.load`；`schema.json` Draft 2020-12 校验：9 快照正例 9/9（新增 `snapshot_opencode_normal.json`，三窗口 5H/WK/30D）、负例 6/6 正确拒收；OpenCode 官方 Go 用量 vs `opencode stats` 本地估算已分层；敏感模式扫描 0 命中。
 - **文案**：`copy-matrix.json` 可解析，346 双语词条 + `providers`（含 OPENCODE）/ 11 禁用短语。
 - **原型无外链**：无远程 `src/href`、无远程 CSS `url()`、无 CDN。
+- **Host Bridge**：`cd bridge; python -m unittest discover -s tests` → **51 tests OK**（适配器 31 + daemon 20，含 Windows 405 请求体排空修复）；`python -m av_bridge.adapters --source all --out out` 生成 `snapshot_claude.json` / `snapshot_codex.json` / `snapshot_opencode.json`，均通过 Draft 2020-12 Schema；`python -m av_bridge --once` 返回三来源摘要。OpenCode 官方 `usage/go` → 5H/WK/30D 与 `opencode stats` 本地估算隔离（`estimate_only`、无剩余%/主窗/告警资格）。
+- **Token Dial 固件首版**（2026-12-21，`evidence/firmware/qa/verification.json`，**9/9 PASS**）：
+  - 模型测试 `MODEL_TEST_PASS (338 checks)`：默认 `CLAUDE CODE / NORMAL`、`demo=true`；7 phase 单循环（NORMAL→PACE→WARN80→CRIT95→OVER→STALE→OFFLINE→NORMAL）；3 provider 双向环绕；NULL 安全；样例数值/倒计时/重置时刻自洽。
+  - Host 仿真 `python mosaico.py game sim --project projects/token_dial --headless --frames 120` PASS（480×480，exit 0）；tap / swipe_right / swipe_left 三组回放产生互不相同的 480×480 帧，分别验证 PACE、CODEX、OPENCODE 状态切换。
+  - Iris 构建 PASS：`.irisfw` = `evidence/firmware/build/token_dial-system-update.irisfw`，**468,395 B**，SHA-256 `5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4`；固件 819.5 KiB，0 warnings。首次失败原因为 `DEG2RAD` 重复定义，已加 `#ifndef` 保护后重跑成功。
+  - 当前固件为 **ASCII 演示主屏 + 触摸 tap 切状态 / 横滑切来源**；三来源在固件内以样例表呈现（`demo=true`，顶栏 `● DEMO`，不伪造 `LIVE`）。中文点阵、AOD/电源/设置 Hub/Runway Log 持久化、声音/触觉、Host Bridge 真机传输仍属后续 Wave 0/真机阶段。
+- **构建环境**：官方工作区 `D:\Mosaico\agent_vane_ws`（独立 git，不影响外层仓库），Host 编译器包装器 `.tools/host-cc/bin/cc.cmd`（Zig），ESP-IDF 7b9cc1ac；`.irisfw` 只读校验，**未刷写设备**。
 
 ---
 
@@ -191,9 +214,9 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
 5. **存储/安全**：NAND LittleFS `fsync`/rename 掉电原子语义、P/E 与写放大、日志损坏重建；Host Bridge 的 USB Iris RPC / Wi-Fi TCP 时延与重连、配对时钟同步；v1.1 多来源/BLE 仍未实现。
 6. **渲染/物理规格**：GSP 场景 + Canvas 主表盘真机 30fps/局部重绘；中文 TTF 子集与 Reserved Font Name；QSPI 40MHz 下整帧约 24.3ms 与 AOD/亮度的真机实测；面板 AOD 电流历史值 10mA 仅为待复核线索。
 7. **平台边界**：Vibe 偏好读取（`brightness/lang/timeout/haptics` 只读）与 Vibe Mode 的 DFS/light sleep/AOD 不自动继承；正常应用自行持有 display；平台锁屏/充电 AOD 抢占 display 时让出并等待。
-8. **设备保护**：当前 `D:\Mosaico` 设备运行 homing/Desk/Biscuit 自定义固件，**不要直接 `mosaico.py recover` 或刷写**；真机迁移需用户明确批准、完整备份并验证回滚。
+8. **设备保护 / 真机迁移**：当前设备已从下载态重启回 Homing 应用态（COM8 / PID 1001），**尚未刷写 Token Dial 或官方 Vibe 基线**；不要直接 `mosaico.py recover` 或写入。真机迁移需用户明确批准、完整备份（`backup\agent-vane-preflash\` 尚未创建）并验证回滚；预检步骤见 `evidence/firmware/platform-report.md` 与 `backup\20261221-freeze`。
 
-**原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。
+**原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。**固件首版限制**：ASCII 英文界面、样例数据、仅 tap/横滑演示交互，非实时 Host 数据、无声音/触觉/AOD/设置页/持久化。
 
 ---
 

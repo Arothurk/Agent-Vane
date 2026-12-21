@@ -1,7 +1,7 @@
 {
   "tool": "token_dial/tools/verify_firmware.py",
   "version": "1.0",
-  "generated_at": "2026-12-21T22:52:26+08:00",
+  "generated_at": "2026-12-21T22:55:01+08:00",
   "quick": false,
   "ok": true,
   "project": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
@@ -11,7 +11,7 @@
     "retry_interval": 3.0,
     "attempts": 1,
     "ready": true,
-    "elapsed_seconds": 0.02,
+    "elapsed_seconds": 0.0,
     "last_reason": "contract sources present"
   },
   "environment": {
@@ -155,7 +155,7 @@
       ],
       "cwd": "D:\\Mosaico\\agent_vane_ws",
       "exit_code": 0,
-      "elapsed_seconds": 1.74,
+      "elapsed_seconds": 0.8,
       "log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim.log",
       "state_output": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim_state.json",
       "frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim_frame.png",
@@ -174,9 +174,9 @@
         "height": 480,
         "tick_hz": 30,
         "max_pointers": 1,
-        "host_render_ms": 0.6325,
-        "host_render_mean_ms": 0.6325,
-        "host_encode_ms": 34.8945,
+        "host_render_ms": 0.4262,
+        "host_render_mean_ms": 0.4262,
+        "host_encode_ms": 19.7622,
         "raster": {
           "opaque_copy_calls": 0,
           "opaque_copy_pixels": 0,

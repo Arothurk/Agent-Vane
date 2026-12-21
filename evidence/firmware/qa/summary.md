@@ -1,12 +1,12 @@
 # Token Dial 固件里程碑 QA 验证摘要
 
-- 生成时间：2026-12-21T22:52:26+08:00
+- 生成时间：2026-12-21T22:55:01+08:00
 - 工具：`token_dial/tools/verify_firmware.py`
 - 项目：`D:\Mosaico\agent_vane_ws\projects\token_dial`
 - 输出目录：`D:\Mosaico\token_dial\evidence\firmware\qa`
 - Host C 编译器：`D:\Mosaico\agent_vane_ws\.tools\host-cc\bin\cc.cmd` (kind=gnu)
 - 总判定：**OK** (pass=9, fail=0, pending=0, blocked=0, total=9)
-- 等待/重试：请求 0.0s，轮询 1 次，耗时 0.02s，源码就绪=True
+- 等待/重试：请求 0.0s，轮询 1 次，耗时 0.0s，源码就绪=True
 
 ## 检查结果
 

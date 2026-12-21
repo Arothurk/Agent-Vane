@@ -65,6 +65,38 @@ static inline void av_plot_sdf(int x, int y, float sd, Color color)
     av_plot_coverage(x, y, AV_AA_REACH - sd, color);
 }
 
+/* Plot a pre-computed RGB with an interpolated base alpha scaled by coverage. */
+static inline void av_plot_rgba(int x, int y, unsigned char r, unsigned char g,
+                                unsigned char b, float base_alpha, float coverage)
+{
+    if (!(coverage > 0.0f)) {
+        return;
+    }
+    if (coverage > 1.0f) {
+        coverage = 1.0f;
+    }
+    float alpha = base_alpha * coverage + 0.5f;
+    if (alpha < 1.0f) {
+        return;
+    }
+    if (alpha > 255.0f) {
+        alpha = 255.0f;
+    }
+    Color px = { r, g, b, (unsigned char)alpha };
+    DrawPixel(x, y, px);
+}
+
+static inline unsigned char av_round_u8(float v)
+{
+    if (!(v > 0.0f)) {
+        return 0;
+    }
+    if (v >= 255.0f) {
+        return 255;
+    }
+    return (unsigned char)(v + 0.5f);
+}
+
 /* Clamp continuous geometric bounds to the framebuffer and return the range
  * of integer pixel indices whose centers can be covered. */
 static bool av_pixel_bounds(float minx, float miny, float maxx, float maxy,
@@ -885,6 +917,137 @@ void av_draw_round_rect_stroke(float x, float y, float w, float h,
             if (d < AV_AA_REACH) {
                 av_plot_sdf(px, py, d, color);
             }
+        }
+    }
+}
+
+void av_draw_round_rect_gradient_v(float x, float y, float w, float h,
+                                   float radius, Color top, Color bottom)
+{
+    if (!isfinite(x) || !isfinite(y) || !isfinite(w) || !isfinite(h) ||
+        !isfinite(radius) || !(w > 0.0f) || !(h > 0.0f) ||
+        (top.a == 0 && bottom.a == 0)) {
+        return;
+    }
+    float max_r = 0.5f * (w < h ? w : h);
+    float r = radius;
+    if (!(r > 0.0f)) {
+        r = 0.0f;
+    } else if (r > max_r) {
+        r = max_r;
+    }
+    int x0, y0, x1, y1;
+    if (!av_pixel_bounds(x, y, x + w, y + h, &x0, &y0, &x1, &y1)) {
+        return;
+    }
+    float cx = x + 0.5f * w;
+    float cy = y + 0.5f * h;
+    float qlimit = r + AV_FILTER;
+    float qxbase = 0.5f * w - r;
+    float qybase = 0.5f * h - r;
+    float dr = (float)bottom.r - (float)top.r;
+    float dg = (float)bottom.g - (float)top.g;
+    float db = (float)bottom.b - (float)top.b;
+    float da = (float)bottom.a - (float)top.a;
+
+    for (int py = y0; py <= y1; ++py) {
+        float fy = (float)py + 0.5f;
+        float qy = fabsf(fy - cy) - qybase;
+        if (qy > qlimit) {
+            continue;
+        }
+        /* Vertical gradient parameter at the pixel-center row, clamped 0..1. */
+        float t = (fy - y) / h;
+        if (!(t > 0.0f)) {
+            t = 0.0f;
+        } else if (t > 1.0f) {
+            t = 1.0f;
+        }
+        float base_a = (float)top.a + da * t;
+        if (!(base_a > 0.0f)) {
+            continue;
+        }
+        unsigned char cr = av_round_u8((float)top.r + dr * t);
+        unsigned char cg = av_round_u8((float)top.g + dg * t);
+        unsigned char cb = av_round_u8((float)top.b + db * t);
+        float oy = qy > 0.0f ? qy : 0.0f;
+        for (int px = x0; px <= x1; ++px) {
+            float fx = (float)px + 0.5f;
+            float qx = fabsf(fx - cx) - qxbase;
+            if (qx > qlimit) {
+                continue;
+            }
+            float ox = qx > 0.0f ? qx : 0.0f;
+            float m = qx > qy ? qx : qy;
+            if (m > 0.0f) {
+                m = 0.0f;
+            }
+            float d = sqrtf(ox * ox + oy * oy) + m - r;
+            if (d < AV_AA_REACH) {
+                av_plot_rgba(px, py, cr, cg, cb, base_a, AV_AA_REACH - d);
+            }
+        }
+    }
+}
+
+void av_draw_circle_glow(float cx, float cy, float radius,
+                         float halo_radius, Color color)
+{
+    if (color.a == 0 || !isfinite(cx) || !isfinite(cy) ||
+        !isfinite(radius) || !isfinite(halo_radius) || !(radius >= 0.0f)) {
+        return;
+    }
+    /* No positive halo: degrade to a plain anti-aliased disc of `radius`. */
+    if (!(halo_radius > radius + 1e-4f)) {
+        av_draw_disc(cx, cy, radius, color);
+        return;
+    }
+    int x0, y0, x1, y1;
+    if (!av_pixel_bounds(cx - halo_radius, cy - halo_radius,
+                         cx + halo_radius, cy + halo_radius,
+                         &x0, &y0, &x1, &y1)) {
+        return;
+    }
+    float halo2 = halo_radius * halo_radius;
+    float halo_w = halo_radius - radius;
+    bool has_core = radius > 0.5f;
+    float core2 = has_core ? (radius - 0.5f) * (radius - 0.5f) : 0.0f;
+    float base_alpha = (float)color.a;
+
+    for (int y = y0; y <= y1; ++y) {
+        float dy = ((float)y + 0.5f) - cy;
+        float dy2 = dy * dy;
+        for (int x = x0; x <= x1; ++x) {
+            float dx = ((float)x + 0.5f) - cx;
+            float d2 = dx * dx + dy2;
+            if (d2 >= halo2) {
+                continue;
+            }
+            if (has_core && d2 <= core2) {
+                /* Fully inside the solid core: peak alpha = color.a. */
+                DrawPixel(x, y, color);
+                continue;
+            }
+            float d = sqrtf(d2);
+            float cov;
+            if (d <= radius) {
+                cov = 1.0f;
+            } else {
+                float u = (d - radius) / halo_w;
+                if (u >= 1.0f) {
+                    continue;
+                }
+                float s = 1.0f - u;
+                float halo = s * s;
+                /* Blend the 1px AA fringe of the solid core into the halo
+                 * so a thin halo still has a smooth inner boundary. */
+                float solid = (radius + AV_AA_REACH) - d;
+                if (solid < 0.0f) {
+                    solid = 0.0f;
+                }
+                cov = solid + (1.0f - solid) * halo;
+            }
+            av_plot_rgba(x, y, color.r, color.g, color.b, base_alpha, cov);
         }
     }
 }

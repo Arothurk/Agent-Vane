@@ -7,7 +7,12 @@
 
 /* Glyph table index layout (matches tools/build_firmware_fonts.py):
  *   0..94   ASCII U+0020..U+007E (index = codepoint - 0x20)
- *   95..102 extra symbols in the order listed below. */
+ *   95..102 extra symbols in the order listed below.
+ *
+ * AV_FACE_CJK uses the same 0..102 prefix, followed by every remaining
+ * non-ASCII codepoint from av_ui_cjk_strings.txt in ascending order. The
+ * sorted av_font_cjk_codepoints[] table maps those codepoints to indices
+ * AV_FONT_GLYPH_COUNT + i (binary searched by av_font.c). */
 enum {
     AV_FONT_GLYPH_COUNT = 103,
     AV_GLYPH_MIDDLE_DOT = 95,    /* U+00B7 */
@@ -60,3 +65,9 @@ typedef struct {
 extern const av_font_face_tables_t av_font_data_display;
 extern const av_font_face_tables_t av_font_data_display_bold;
 extern const av_font_face_tables_t av_font_data_mono;
+extern const av_font_face_tables_t av_font_data_cjk;
+
+/* AV_FACE_CJK additional glyph index: sorted non-ASCII codepoints beyond the
+ * fixed 103-glyph prefix (ASCII + eight symbols). Glyph index = 103 + i. */
+extern const uint32_t av_font_cjk_codepoints[];
+extern const uint16_t av_font_cjk_codepoint_count;

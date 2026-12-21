@@ -58,6 +58,28 @@ void av_draw_round_rect_fill(float x, float y, float w, float h,
 void av_draw_round_rect_stroke(float x, float y, float w, float h,
                                float radius, float thickness, Color color);
 
+/* v0.4 material helpers: vertical gradient inside a rounded rect (AA edges),
+ * and a soft radial halo whose alpha fades to zero at halo_radius.
+ *
+ * round_rect_gradient_v: same outer bounds, radius clamp (0..min(w,h)/2) and
+ * SDF coverage as round_rect_fill. Color is evaluated at the pixel-center row:
+ * t = clamp((py - y) / h, 0, 1); RGB and alpha are linearly interpolated
+ * top -> bottom, then alpha is scaled by coverage and blended once through
+ * DrawPixel(). Non-finite inputs, w/h <= 0, or both alphas 0 draw nothing.
+ *
+ * circle_glow: covers the disc r <= radius at full coverage (peak alpha =
+ * color.a, so it can sit under an opaque dot/cap) and fades quadratically
+ * (1 - u)^2 over radius..halo_radius to zero at halo_radius, with the 1px AA
+ * fringe of the core blended in. halo_radius <= radius degrades to
+ * av_draw_disc(cx, cy, radius, color). Non-finite input, radius < 0, or
+ * color.a == 0 draw nothing. Bounding box is clipped to the screen and each
+ * pixel is blended at most once. */
+void av_draw_round_rect_gradient_v(float x, float y, float w, float h,
+                                   float radius, Color top, Color bottom);
+
+void av_draw_circle_glow(float cx, float cy, float radius,
+                         float halo_radius, Color color);
+
 #ifdef __cplusplus
 }
 #endif

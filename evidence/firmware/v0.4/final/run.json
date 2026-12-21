@@ -1,0 +1,105 @@
+{
+  "tool": "token_dial/tools/qa_v04.py",
+  "version": "1.0",
+  "started_at": "2026-12-22T01:12:12+08:00",
+  "finished_at": "2026-12-22T01:17:41+08:00",
+  "elapsed_seconds": 329.02,
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.4\\final",
+  "args": {
+    "device": true,
+    "host": true,
+    "analyze": false,
+    "skip_device": false,
+    "force_v04": false,
+    "subpage_next_swipe": "auto",
+    "device_id": null,
+    "replay": "all",
+    "frames": 120,
+    "gesture_wait": 1.2,
+    "screenshot_method": "ctl",
+    "long_press_hold": 0.95,
+    "hold_settle": 0.7,
+    "tag": "final"
+  },
+  "ok": true,
+  "fatal_failures": [],
+  "device": {
+    "status": "completed",
+    "skipped": false,
+    "reason": null,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "app_version": "0.4.0",
+    "firmware_sha256": "82de02e1a0c6cf74d4d17b21b06cee63bf8efd24b0da3e292bab7ecef45fb455",
+    "screenshots": 30,
+    "required_screenshots": 27,
+    "missing_required_screenshots": [],
+    "steps": 17,
+    "failed_steps": [],
+    "gestures": 93,
+    "raw_long_presses": 13,
+    "failures": [],
+    "warnings": [],
+    "cleanup_clean": true,
+    "gateway_started": true
+  },
+  "host": {
+    "status": "pass",
+    "fatal": false,
+    "render_ms": 0.6578,
+    "render_mean_ms": 0.6578,
+    "encode_ms": 21.8672,
+    "frames": 120,
+    "width": 480,
+    "height": 480,
+    "state_hash": "069b0478",
+    "render_budget_ok": true,
+    "replays": [
+      {
+        "scenario": "tap",
+        "status": "pass",
+        "state_hash": "00e1ce67",
+        "render_ms": 0.7006
+      },
+      {
+        "scenario": "swipe_right",
+        "status": "pass",
+        "state_hash": "0117ea51",
+        "render_ms": 0.7949
+      },
+      {
+        "scenario": "swipe_left",
+        "status": "pass",
+        "state_hash": "00aa5ce2",
+        "render_ms": 0.6177
+      },
+      {
+        "scenario": "long_press",
+        "status": "pass",
+        "state_hash": "024fbd22",
+        "render_ms": 0.9898
+      },
+      {
+        "scenario": "swipe_down",
+        "status": "pass",
+        "state_hash": "00e36794",
+        "render_ms": 1.434
+      },
+      {
+        "scenario": "swipe_up",
+        "status": "pass",
+        "state_hash": "00df4c7c",
+        "render_ms": 1.1537
+      }
+    ],
+    "failures": []
+  },
+  "analysis": {
+    "images": 37,
+    "device_images": 30,
+    "host_images": 7,
+    "warnings": [],
+    "analysis_json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.4\\final\\analysis.json",
+    "summary_md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.4\\final\\summary.md"
+  },
+  "rerun": "python \"D:\\Mosaico\\token_dial\\tools\\qa_v04.py\" --tag \"final\" --device --host"
+}

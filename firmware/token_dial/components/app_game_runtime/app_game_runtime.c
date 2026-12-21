@@ -1,29 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.3 firmware runtime: Raylib Lite Engine adapter, screen state
+ * Token Dial v0.4 firmware runtime: Raylib Lite Engine adapter, screen state
  * machine, touch gesture recognition and derived reset countdown.
  *
- * Rendering lives in av_main_screen.c / av_secondary.c (crisp vector shapes and
- * OFL typography); this file owns ABI glue, input translation, screen routing
- * and per-instance state. The render loop is allocation-free.
+ * Rendering lives in av_main_screen.c / av_detail_screen.c / av_hub_screen.c /
+ * av_power_view.c (crisp vector shapes and OFL typography); this file owns ABI
+ * glue, input translation, screen routing and per-instance state. The render
+ * loop is allocation-free.
  */
 #include <stdio.h>
 #include "include/app_game_runtime.h"
 /* Engine Host accepts source lists, not component include paths. Reference only
  * the model's public header so these translation units work on both targets. */
 #include "../app_game/include/app_game.h"
+#include "av_ui_state.h"
 #include "av_main_screen.h"
-#include "av_secondary.h"
+#include "av_detail_screen.h"
+#include "av_hub_screen.h"
+#include "av_power_view.h"
 #include "av_theme.h"
 #include "private/game_config.h"
 #include "raylib_lite_raylib.h"
-
-/* Screens owned by the runtime state machine. */
-typedef enum {
-    AV_SCREEN_MAIN = 0,
-    AV_SCREEN_PULSE = 1,
-    AV_SCREEN_HUB = 2
-} av_screen_t;
 
 /* Fixed milestone label shown by the screen modules (always demo data). */
 #define AV_MILESTONE_LABEL "DEMO"
@@ -44,9 +41,8 @@ typedef struct {
     /* Monotonic fixed-tick clock used for gesture duration (never wall time). */
     uint32_t clock_ticks;
 
-    /* Active screen and COMMAND DECK selection. */
-    av_screen_t screen;
-    int hub_selected_row;
+    /* v0.4 UI state: screen/tab/hub row/subpage/power preview and settings. */
+    av_ui_state_t ui;
 
     /* Derived countdown anchor. The model's raw reset_seconds is never mutated;
      * the view copy is decremented once per second while a live phase is shown. */
@@ -118,14 +114,25 @@ static void gesture_observe(host_state_t *state, int32_t x, int32_t y)
 
 static void handle_tap(host_state_t *state)
 {
-    switch (state->screen) {
-    case AV_SCREEN_PULSE:
-        state->screen = AV_SCREEN_MAIN;
+    switch (state->ui.screen) {
+    case AV_UI_DETAIL:
+        state->ui.tab =
+            (av_ui_tab_t)(((int)state->ui.tab + 1) % (int)AV_TAB_COUNT);
         break;
-    case AV_SCREEN_HUB:
-        state->hub_selected_row = (state->hub_selected_row + 1) % AV_HUB_ROWS;
+    case AV_UI_HUB: {
+        int row = state->ui.hub_row;
+        if (row < 0 || row >= (int)AV_SUB_COUNT) {
+            row = 0;
+        }
+        state->ui.subpage = (av_ui_subpage_t)row;
+        state->ui.sub_row = 0;
+        state->ui.screen = AV_UI_SUBPAGE;
         break;
-    case AV_SCREEN_MAIN:
+    }
+    case AV_UI_SUBPAGE:
+        av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row, 1);
+        break;
+    case AV_UI_MAIN:
     default:
         av_game_next_phase(state->game);
         break;
@@ -134,37 +141,89 @@ static void handle_tap(host_state_t *state)
 
 static void handle_long_press(host_state_t *state)
 {
-    switch (state->screen) {
-    case AV_SCREEN_PULSE:
-    case AV_SCREEN_HUB:
-        state->screen = AV_SCREEN_MAIN;
+    switch (state->ui.screen) {
+    case AV_UI_DETAIL:
+    case AV_UI_HUB:
+        state->ui.screen = AV_UI_MAIN;
         break;
-    case AV_SCREEN_MAIN:
+    case AV_UI_SUBPAGE:
+        state->ui.screen = AV_UI_HUB;
+        break;
+    case AV_UI_MAIN:
     default:
-        state->screen = AV_SCREEN_PULSE;
+        state->ui.screen = AV_UI_DETAIL;
+        state->ui.tab = AV_TAB_PULSE;
         break;
     }
 }
 
 static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
 {
-    av_game_next_provider(state->game, dx > 0 ? 1 : -1);
+    int dir = dx > 0 ? 1 : -1;
+    switch (state->ui.screen) {
+    case AV_UI_DETAIL: {
+        int tab = (int)state->ui.tab + dir;
+        if (tab < 0) {
+            tab += (int)AV_TAB_COUNT;
+        } else if (tab >= (int)AV_TAB_COUNT) {
+            tab -= (int)AV_TAB_COUNT;
+        }
+        state->ui.tab = (av_ui_tab_t)tab;
+        break;
+    }
+    case AV_UI_HUB: {
+        int row = state->ui.hub_row;
+        if (row < 0 || row >= (int)AV_SUB_COUNT) {
+            row = 0;
+        }
+        row = (row + dir + (int)AV_SUB_COUNT) % (int)AV_SUB_COUNT;
+        state->ui.hub_row = row;
+        break;
+    }
+    case AV_UI_SUBPAGE:
+        av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row, dir);
+        break;
+    case AV_UI_MAIN:
+    default:
+        av_game_next_provider(state->game, dir);
+        break;
+    }
 }
 
 static void handle_vertical_swipe(host_state_t *state, bool downward)
 {
-    if (downward) {
-        /* MAIN/PULSE open the hub and keep the current selection; HUB ignores. */
-        if (state->screen == AV_SCREEN_MAIN || state->screen == AV_SCREEN_PULSE) {
-            state->screen = AV_SCREEN_HUB;
+    switch (state->ui.screen) {
+    case AV_UI_MAIN:
+        if (downward) {
+            state->ui.screen = AV_UI_HUB;
+        } else {
+            state->ui.screen = AV_UI_DETAIL;
+            state->ui.tab = AV_TAB_PULSE;
         }
-        return;
+        break;
+    case AV_UI_DETAIL:
+        if (downward) {
+            state->ui.screen = AV_UI_MAIN;
+        }
+        break;
+    case AV_UI_HUB:
+        state->ui.screen = AV_UI_MAIN;
+        break;
+    case AV_UI_SUBPAGE: {
+        int count = av_ui_setting_count(state->ui.subpage);
+        if (count > 0) {
+            int row = state->ui.sub_row;
+            if (row < 0 || row >= count) {
+                row = 0;
+            }
+            /* Swipe up advances to the next row; swipe down to the previous. */
+            int step = downward ? -1 : 1;
+            state->ui.sub_row = (row + step + count) % count;
+        }
+        break;
     }
-    /* Up swipe: MAIN opens PULSE, HUB returns to MAIN, PULSE ignores. */
-    if (state->screen == AV_SCREEN_MAIN) {
-        state->screen = AV_SCREEN_PULSE;
-    } else if (state->screen == AV_SCREEN_HUB) {
-        state->screen = AV_SCREEN_MAIN;
+    default:
+        break;
     }
 }
 
@@ -184,6 +243,30 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
     int32_t dy = end_y - state->press_y;
     if (dx * dx + dy * dy >= TAP_SLOP_PX * TAP_SLOP_PX) {
         state->moved_far = true;
+    }
+
+    /* While a power preview is visible on the SYSTEM power-mode row, a tap
+     * wakes to ACTIVE while horizontal swipes keep cycling preview modes
+     * (AOD <-> DIM <-> SLEEP -> ACTIVE) so all demos stay reachable. */
+    bool power_row_preview =
+        state->ui.power != AV_POWER_ACTIVE &&
+        state->ui.screen == AV_UI_SUBPAGE &&
+        state->ui.subpage == AV_SUB_SYSTEM &&
+        state->ui.sub_row == 2;
+    if (power_row_preview) {
+        if (!state->gesture_fired) {
+            int32_t adx = dx < 0 ? -dx : dx;
+            int32_t ady = dy < 0 ? -dy : dy;
+            if (adx >= SWIPE_MIN_PX && adx * 2 > ady * 3) {
+                av_ui_setting_adjust(&state->ui, state->ui.subpage,
+                                     state->ui.sub_row, dx > 0 ? 1 : -1);
+            } else {
+                (void)av_ui_power_wake(&state->ui);
+            }
+            state->gesture_fired = true;
+        }
+        state->pointer_down = false;
+        return;
     }
 
     if (!state->gesture_fired) {
@@ -212,12 +295,13 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
 /* ------------------------------------------------------------------------- */
 static void reset_session_state(host_state_t *state)
 {
-    state->screen = AV_SCREEN_MAIN;
-    state->hub_selected_row = 0;
+    av_ui_state_init(&state->ui);
+    state->ui.screen = AV_UI_MAIN;
     state->countdown_raw_reset = -1;
     state->countdown_anchor_tick = state->clock_ticks;
     state->countdown_last_provider = -1;
     state->countdown_last_phase = -1;
+    gesture_clear(state);
     av_main_screen_reset();
 }
 
@@ -279,16 +363,23 @@ static void normalize_view(av_game_view_t *view)
 
 static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *view)
 {
-    switch (state->screen) {
-    case AV_SCREEN_PULSE:
-        av_pulse_draw(view, state->clock_ticks);
+    if (state->ui.power != AV_POWER_ACTIVE) {
+        av_power_draw(&state->ui, view, state->clock_ticks);
+        return;
+    }
+    switch (state->ui.screen) {
+    case AV_UI_DETAIL:
+        av_detail_draw(&state->ui, view, state->clock_ticks);
         break;
-    case AV_SCREEN_HUB:
-        av_hub_draw(state->hub_selected_row, state->clock_ticks);
+    case AV_UI_HUB:
+        av_hub_draw_ui(&state->ui, state->clock_ticks);
         break;
-    case AV_SCREEN_MAIN:
+    case AV_UI_SUBPAGE:
+        av_subpage_draw_ui(&state->ui, state->clock_ticks);
+        break;
+    case AV_UI_MAIN:
     default:
-        av_main_screen_draw(view, state->clock_ticks);
+        av_main_screen_draw_ui(&state->ui, view, state->clock_ticks);
         break;
     }
 }
@@ -330,6 +421,18 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         if (pressed) {
             if (!state->pointer_down) {
                 gesture_begin(state, x, y);
+                /* Any pointer press while a power preview is shown wakes to
+                 * ACTIVE and is swallowed, except on the SYSTEM power-mode row
+                 * where release handling allows cycling previews or waking. */
+                if (state->ui.power != AV_POWER_ACTIVE) {
+                    bool power_row = state->ui.screen == AV_UI_SUBPAGE &&
+                                     state->ui.subpage == AV_SUB_SYSTEM &&
+                                     state->ui.sub_row == 2;
+                    if (!power_row) {
+                        (void)av_ui_power_wake(&state->ui);
+                        state->gesture_fired = true;
+                    }
+                }
             } else {
                 gesture_observe(state, x, y);
             }
@@ -342,7 +445,6 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         case RAYLIB_LITE_GAME_CONTROL_RESUME: app_game_set_paused(state->game, false); break;
         case RAYLIB_LITE_GAME_CONTROL_RESET:
             app_game_reset(state->game);
-            gesture_clear(state);
             reset_session_state(state);
             break;
         default: break;
@@ -350,7 +452,6 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
     } else if (event->type == RAYLIB_LITE_GAME_INPUT_ACTION && event->pressed) {
         if (event->code == GAME_ACTION_RESET) {
             app_game_reset(state->game);
-            gesture_clear(state);
             reset_session_state(state);
         }
         if (event->code == GAME_ACTION_PAUSE) {
@@ -371,6 +472,7 @@ static void update(void *value)
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
     if (state->pointer_down && !state->gesture_fired && !state->moved_far &&
+        state->ui.power == AV_POWER_ACTIVE &&
         state->clock_ticks - state->press_tick >= LONG_PRESS_TICKS) {
         state->gesture_fired = true;
         handle_long_press(state);

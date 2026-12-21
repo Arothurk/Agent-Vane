@@ -12,7 +12,8 @@ extern "C" {
 typedef enum {
     AV_FACE_DISPLAY = 0,      /* Rajdhani SemiBold */
     AV_FACE_DISPLAY_BOLD = 1, /* Rajdhani Bold */
-    AV_FACE_MONO = 2          /* JetBrains Mono Medium */
+    AV_FACE_MONO = 2,         /* JetBrains Mono Medium */
+    AV_FACE_CJK = 3           /* Noto Sans SC (ASCII + symbols + curated CJK subset) */
 } av_font_face_t;
 
 /* All functions are pure lookups over static glyph data (no allocation).

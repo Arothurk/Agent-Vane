@@ -1,0 +1,59 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.4 Showcase Parity (installed on device)",
+  "recorded_at": "2026-12-22T01:23:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.4.0",
+    "install_boot_id": "14791980527522356007",
+    "verified_boot_id": "2760518056946819676",
+    "system_update_operation_id": "b2136f50-493a-47b7-aee3-5a92875ba0d0",
+    "app_sha256": "9e97fcad2ff6d0601ab957389c4b308a328186bb30cc4629a815070ec466587c",
+    "elf_sha256": "82de02e1a0c6cf74d4d17b21b06cee63bf8efd24b0da3e292bab7ecef45fb455",
+    "bundle_sha256": "238efcaa009e821364faaf3225ac91966bdc589c1e8b58b58cce2828969a69ca",
+    "bundle_size_bytes": 1425599,
+    "firmware_size_bytes": 2440800,
+    "crash_count": 0
+  },
+  "changes": [
+    "av_ui_state: full screen/tab/hub/subpage/power/battery/language/settings state model with EN/ZH copy (curated CJK chars)",
+    "Noto Sans SC Medium CJK font (292 glyphs x 12 sizes, 0 missing) + AV_FACE_CJK; old font data byte-identical",
+    "Material FX: vertical gradient rounded cards + radial glow primitive",
+    "MAIN v0.4: EN/ZH, large type, demo battery glyph & low-power strip, signal-cap glow, animated chip gradient, reduce_motion",
+    "DETAIL screen: PULSE / LEDGER / LOG tabs with cards, gradient bars, 7-day peak chart and privacy line",
+    "COMMAND DECK hub + 6 settings subpages (DISPLAY/SOUND/HAPTICS/FOCUS/SYSTEM/PAIR) with live-adjustable demo values",
+    "Power previews: DIM overlay, AOD minimal ring, SLEEP pure black; pointer wake swallowing + preview cycling on power row",
+    "Runtime navigation: tap/swipe/long-press across MAIN/DETAIL/HUB/SUBPAGE; countdown preserved; version 0.4.0",
+    "Design targets: 11 480x480 targets + layout audit + docs/polish-v0.4.md",
+    "QA: qa_v04.py device+host matrix (30 screenshots, 93 gestures, 13 raw-pointer long presses)"
+  ],
+  "verification": {
+    "build": "mosaico.py game build --target iris: PASS, 2.33 MiB, app_version=0.4.0",
+    "install": "iris system-update --bundle: succeeded, healthy=true",
+    "host_sim": "PASS 120 frames, host_render_ms=0.6578, 6/6 replays PASS",
+    "qa_device": "30 480x480 screenshots, 93 gestures, 13 raw pointer long presses; AOD/SLEEP/中文/低电/大字/LEDGER/LOG/HUB/子页出图正常",
+    "qa_script_caveat": "qa_v04.py final-state tracker drifted at the end: final_main_en.png and several subpage_*_en.png were captured in Chinese/WARN80 state. Device was reset with official iris restart --device-id and verified with verified/main_default_en.png (EN, CLAUDE CODE, NORMAL, 64%, CRUISE) and device-status-final.json.",
+    "design_audit": "design/polish-v0.4/layout-audit.json: 11/11 passed (text within safe area, no overlap, min font >=12, CJK from curated set, contrast >=4.5)"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.4/build/token_dial-system-update.irisfw",
+    "qa_final_dir": "evidence/firmware/v0.4/final/",
+    "verified_dir": "evidence/firmware/v0.4/verified/",
+    "design_targets": "design/polish-v0.4/",
+    "design_spec": "docs/polish-v0.4.md",
+    "qa_tool": "tools/qa_v04.py",
+    "font_tool": "tools/build_firmware_fonts.py",
+    "source_snapshot": "firmware/token_dial/"
+  },
+  "notes": [
+    "Firmware remains demo=true sample data; LEDGER/LOG values are static demo samples; power previews and settings are UI-only (no real audio/haptics/backlight/NVS/NAND or live Host Bridge).",
+    "Preflash backups remain in D:\\Mosaico\\backup\\agent-vane-preflash; Homing freeze backup untouched.",
+    "Old v0.3 evidence and release record remain in repository history."
+  ]
+}

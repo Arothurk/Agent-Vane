@@ -1,0 +1,453 @@
+{
+  "generated_by": "design/polish-v0.4/render_targets_v04.py",
+  "description": "480x480 v0.4 targets vs v0.3 actual device screenshots (color richness / smooth-edge ratios)",
+  "device_v03": {
+    "device_claude_normal": {
+      "file": "device_claude_normal.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 380,
+      "nonblack_ratio": 0.13166,
+      "luma_mean": 19.875,
+      "edge_gradient_mean": 6.313,
+      "edge_gradient_p95": 60.259,
+      "edge_gradient_p99": 122.204,
+      "edge_smooth_ratio_le7": 0.07491,
+      "edge_strong_ratio_ge32": 0.67703,
+      "off_palette_blend_ratio": 0.00704,
+      "max_palette_distance": 96.3
+    },
+    "device_claude_over": {
+      "file": "device_claude_over.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 355,
+      "nonblack_ratio": 0.10266,
+      "luma_mean": 8.183,
+      "edge_gradient_mean": 5.515,
+      "edge_gradient_p95": 46.073,
+      "edge_gradient_p99": 90.135,
+      "edge_smooth_ratio_le7": 0.10408,
+      "edge_strong_ratio_ge32": 0.54767,
+      "off_palette_blend_ratio": 0.02539,
+      "max_palette_distance": 107.3
+    },
+    "device_pulse": {
+      "file": "device_pulse.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 393,
+      "nonblack_ratio": 0.35664,
+      "luma_mean": 15.067,
+      "edge_gradient_mean": 6.323,
+      "edge_gradient_p95": 58.784,
+      "edge_gradient_p99": 120.062,
+      "edge_smooth_ratio_le7": 0.04751,
+      "edge_strong_ratio_ge32": 0.6757,
+      "off_palette_blend_ratio": 0.00755,
+      "max_palette_distance": 96.3
+    },
+    "device_hub": {
+      "file": "device_hub.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 300,
+      "nonblack_ratio": 0.54633,
+      "luma_mean": 14.58,
+      "edge_gradient_mean": 6.254,
+      "edge_gradient_p95": 52.597,
+      "edge_gradient_p99": 112.912,
+      "edge_smooth_ratio_le7": 0.04612,
+      "edge_strong_ratio_ge32": 0.6391,
+      "off_palette_blend_ratio": 0.00823,
+      "max_palette_distance": 93.4
+    }
+  },
+  "targets": {
+    "detail_pulse": {
+      "file": "target_detail_pulse_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1890,
+      "nonblack_ratio": 0.43791,
+      "luma_mean": 23.591,
+      "edge_gradient_mean": 7.709,
+      "edge_gradient_p95": 69.167,
+      "edge_gradient_p99": 118.852,
+      "edge_smooth_ratio_le7": 0.4156,
+      "edge_strong_ratio_ge32": 0.3964,
+      "off_palette_blend_ratio": 0.00927,
+      "max_palette_distance": 95.0
+    },
+    "detail_pulse_zh": {
+      "file": "target_detail_pulse_zh_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1864,
+      "nonblack_ratio": 0.43903,
+      "luma_mean": 23.562,
+      "edge_gradient_mean": 7.509,
+      "edge_gradient_p95": 67.403,
+      "edge_gradient_p99": 118.852,
+      "edge_smooth_ratio_le7": 0.41923,
+      "edge_strong_ratio_ge32": 0.39282,
+      "off_palette_blend_ratio": 0.00923,
+      "max_palette_distance": 95.0
+    },
+    "detail_ledger": {
+      "file": "target_detail_ledger_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 2004,
+      "nonblack_ratio": 0.56121,
+      "luma_mean": 24.17,
+      "edge_gradient_mean": 8.088,
+      "edge_gradient_p95": 63.531,
+      "edge_gradient_p99": 116.838,
+      "edge_smooth_ratio_le7": 0.3684,
+      "edge_strong_ratio_ge32": 0.41309,
+      "off_palette_blend_ratio": 0.01047,
+      "max_palette_distance": 91.4
+    },
+    "detail_log": {
+      "file": "target_detail_log_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 2566,
+      "nonblack_ratio": 0.57548,
+      "luma_mean": 29.064,
+      "edge_gradient_mean": 6.778,
+      "edge_gradient_p95": 58.883,
+      "edge_gradient_p99": 111.934,
+      "edge_smooth_ratio_le7": 0.42411,
+      "edge_strong_ratio_ge32": 0.37068,
+      "off_palette_blend_ratio": 0.04222,
+      "max_palette_distance": 113.3
+    },
+    "hub": {
+      "file": "target_hub_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1741,
+      "nonblack_ratio": 0.59651,
+      "luma_mean": 21.898,
+      "edge_gradient_mean": 8.699,
+      "edge_gradient_p95": 74.496,
+      "edge_gradient_p99": 118.852,
+      "edge_smooth_ratio_le7": 0.49593,
+      "edge_strong_ratio_ge32": 0.33029,
+      "off_palette_blend_ratio": 0.01041,
+      "max_palette_distance": 91.4
+    },
+    "subpage_display": {
+      "file": "target_subpage_display_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1523,
+      "nonblack_ratio": 0.51714,
+      "luma_mean": 18.218,
+      "edge_gradient_mean": 6.778,
+      "edge_gradient_p95": 61.892,
+      "edge_gradient_p99": 114.436,
+      "edge_smooth_ratio_le7": 0.50589,
+      "edge_strong_ratio_ge32": 0.3374,
+      "off_palette_blend_ratio": 0.00829,
+      "max_palette_distance": 91.4
+    },
+    "subpage_system": {
+      "file": "target_subpage_system_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1579,
+      "nonblack_ratio": 0.51389,
+      "luma_mean": 17.369,
+      "edge_gradient_mean": 6.431,
+      "edge_gradient_p95": 57.955,
+      "edge_gradient_p99": 114.435,
+      "edge_smooth_ratio_le7": 0.50574,
+      "edge_strong_ratio_ge32": 0.33457,
+      "off_palette_blend_ratio": 0.00732,
+      "max_palette_distance": 91.4
+    },
+    "main_zh": {
+      "file": "target_main_zh_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1621,
+      "nonblack_ratio": 0.13912,
+      "luma_mean": 20.136,
+      "edge_gradient_mean": 6.395,
+      "edge_gradient_p95": 59.971,
+      "edge_gradient_p99": 122.676,
+      "edge_smooth_ratio_le7": 0.19698,
+      "edge_strong_ratio_ge32": 0.59975,
+      "off_palette_blend_ratio": 0.01021,
+      "max_palette_distance": 93.9
+    },
+    "main_low_battery": {
+      "file": "target_main_low_battery_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 2010,
+      "nonblack_ratio": 0.15342,
+      "luma_mean": 20.444,
+      "edge_gradient_mean": 6.513,
+      "edge_gradient_p95": 55.926,
+      "edge_gradient_p99": 122.676,
+      "edge_smooth_ratio_le7": 0.1998,
+      "edge_strong_ratio_ge32": 0.5878,
+      "off_palette_blend_ratio": 0.01513,
+      "max_palette_distance": 104.7
+    },
+    "main_large_type": {
+      "file": "target_main_large_type_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1627,
+      "nonblack_ratio": 0.1442,
+      "luma_mean": 20.955,
+      "edge_gradient_mean": 6.642,
+      "edge_gradient_p95": 64.64,
+      "edge_gradient_p99": 123.918,
+      "edge_smooth_ratio_le7": 0.19989,
+      "edge_strong_ratio_ge32": 0.60844,
+      "off_palette_blend_ratio": 0.01055,
+      "max_palette_distance": 93.9
+    },
+    "aod": {
+      "file": "target_aod_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 339,
+      "nonblack_ratio": 0.02066,
+      "luma_mean": 2.236,
+      "edge_gradient_mean": 0.797,
+      "edge_gradient_p95": 0.0,
+      "edge_gradient_p99": 21.391,
+      "edge_smooth_ratio_le7": 0.13571,
+      "edge_strong_ratio_ge32": 0.50838,
+      "off_palette_blend_ratio": 0.00077,
+      "max_palette_distance": 85.1
+    }
+  },
+  "comparison": {
+    "pulse_v03_vs_v04": {
+      "unique_colors": {
+        "v03_device": 393,
+        "v04_target": 1890,
+        "delta": 1497
+      },
+      "nonblack_ratio": {
+        "v03_device": 0.35664,
+        "v04_target": 0.43791,
+        "delta": 0.08127
+      },
+      "luma_mean": {
+        "v03_device": 15.067,
+        "v04_target": 23.591,
+        "delta": 8.524
+      },
+      "edge_gradient_mean": {
+        "v03_device": 6.323,
+        "v04_target": 7.709,
+        "delta": 1.386
+      },
+      "edge_smooth_ratio_le7": {
+        "v03_device": 0.04751,
+        "v04_target": 0.4156,
+        "delta": 0.36809
+      },
+      "edge_strong_ratio_ge32": {
+        "v03_device": 0.6757,
+        "v04_target": 0.3964,
+        "delta": -0.2793
+      },
+      "edge_gradient_p95": {
+        "v03_device": 58.784,
+        "v04_target": 69.167,
+        "delta": 10.383
+      },
+      "edge_gradient_p99": {
+        "v03_device": 120.062,
+        "v04_target": 118.852,
+        "delta": -1.21
+      },
+      "off_palette_blend_ratio": {
+        "v03_device": 0.00755,
+        "v04_target": 0.00927,
+        "delta": 0.00172
+      }
+    },
+    "hub_v03_vs_v04": {
+      "unique_colors": {
+        "v03_device": 300,
+        "v04_target": 1741,
+        "delta": 1441
+      },
+      "nonblack_ratio": {
+        "v03_device": 0.54633,
+        "v04_target": 0.59651,
+        "delta": 0.05018
+      },
+      "luma_mean": {
+        "v03_device": 14.58,
+        "v04_target": 21.898,
+        "delta": 7.318
+      },
+      "edge_gradient_mean": {
+        "v03_device": 6.254,
+        "v04_target": 8.699,
+        "delta": 2.445
+      },
+      "edge_smooth_ratio_le7": {
+        "v03_device": 0.04612,
+        "v04_target": 0.49593,
+        "delta": 0.44981
+      },
+      "edge_strong_ratio_ge32": {
+        "v03_device": 0.6391,
+        "v04_target": 0.33029,
+        "delta": -0.30881
+      },
+      "edge_gradient_p95": {
+        "v03_device": 52.597,
+        "v04_target": 74.496,
+        "delta": 21.899
+      },
+      "edge_gradient_p99": {
+        "v03_device": 112.912,
+        "v04_target": 118.852,
+        "delta": 5.94
+      },
+      "off_palette_blend_ratio": {
+        "v03_device": 0.00823,
+        "v04_target": 0.01041,
+        "delta": 0.00218
+      }
+    },
+    "main_normal_v03_vs_main_zh_v04": {
+      "unique_colors": {
+        "v03_device": 380,
+        "v04_target": 1621,
+        "delta": 1241
+      },
+      "nonblack_ratio": {
+        "v03_device": 0.13166,
+        "v04_target": 0.13912,
+        "delta": 0.00746
+      },
+      "luma_mean": {
+        "v03_device": 19.875,
+        "v04_target": 20.136,
+        "delta": 0.261
+      },
+      "edge_gradient_mean": {
+        "v03_device": 6.313,
+        "v04_target": 6.395,
+        "delta": 0.082
+      },
+      "edge_smooth_ratio_le7": {
+        "v03_device": 0.07491,
+        "v04_target": 0.19698,
+        "delta": 0.12207
+      },
+      "edge_strong_ratio_ge32": {
+        "v03_device": 0.67703,
+        "v04_target": 0.59975,
+        "delta": -0.07728
+      },
+      "edge_gradient_p95": {
+        "v03_device": 60.259,
+        "v04_target": 59.971,
+        "delta": -0.288
+      },
+      "edge_gradient_p99": {
+        "v03_device": 122.204,
+        "v04_target": 122.676,
+        "delta": 0.472
+      },
+      "off_palette_blend_ratio": {
+        "v03_device": 0.00704,
+        "v04_target": 0.01021,
+        "delta": 0.00317
+      }
+    },
+    "main_normal_v03_vs_main_low_battery_v04": {
+      "unique_colors": {
+        "v03_device": 380,
+        "v04_target": 2010,
+        "delta": 1630
+      },
+      "nonblack_ratio": {
+        "v03_device": 0.13166,
+        "v04_target": 0.15342,
+        "delta": 0.02176
+      },
+      "luma_mean": {
+        "v03_device": 19.875,
+        "v04_target": 20.444,
+        "delta": 0.569
+      },
+      "edge_gradient_mean": {
+        "v03_device": 6.313,
+        "v04_target": 6.513,
+        "delta": 0.2
+      },
+      "edge_smooth_ratio_le7": {
+        "v03_device": 0.07491,
+        "v04_target": 0.1998,
+        "delta": 0.12489
+      },
+      "edge_strong_ratio_ge32": {
+        "v03_device": 0.67703,
+        "v04_target": 0.5878,
+        "delta": -0.08923
+      },
+      "edge_gradient_p95": {
+        "v03_device": 60.259,
+        "v04_target": 55.926,
+        "delta": -4.333
+      },
+      "edge_gradient_p99": {
+        "v03_device": 122.204,
+        "v04_target": 122.676,
+        "delta": 0.472
+      },
+      "off_palette_blend_ratio": {
+        "v03_device": 0.00704,
+        "v04_target": 0.01513,
+        "delta": 0.00809
+      }
+    }
+  }
+}

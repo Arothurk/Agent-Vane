@@ -1,0 +1,282 @@
+[01:12:12] [INFO] Token Dial v0.4 QA harness v1.0 -> D:\Mosaico\token_dial\evidence\firmware\v0.4\final
+[01:12:12] [INFO] workspace=D:\Mosaico\agent_vane_ws project=projects/token_dial modes=device=True host=True analyze=False
+[01:12:12] [INFO] python=D:\Environments\uv-python\cpython-3.12.13-windows-x86_64-none\python.EXE iris_python=C:\Users\16super\AppData\Local\esp-mosaico\runtimes\esp-iris\cf153d9cefa30290\py3.12\Scripts\python.exe iris_script=D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py
+[01:12:12] [INFO] preflight iris status: running=False orphaned=False
+[01:12:12] [INFO] starting project gateway: D:\Environments\uv-python\cpython-3.12.13-windows-x86_64-none\python.EXE -X utf8 mosaico.py iris run --project projects/token_dial (cwd=D:\Mosaico\agent_vane_ws)
+[01:12:18] [INFO] project gateway ready at http://127.0.0.1:55510 session=unknown
+[01:12:18] [OK] gateway owns device 4553502d49524953010030eda0f4609e
+[01:12:19] [INFO] device metadata: boot_id=14791980527522356007 firmware_mode=normal app_version=0.4.0 project=token_dial sha=82de02e1a0c6cf74d4d17b21b06cee63bf8efd24b0da3e292bab7ecef45fb455
+[01:12:19] [INFO] step start_align_main: start
+[01:12:21] [INFO] probe start_probe_0: 480x480 nonblack=0.1335 lum=19.88 colors=477 green=1397
+[01:12:21] [INFO] start alignment: MAIN assumed at probe 1 nonblack=0.1335 lum=19.88
+[01:12:21] [OK] step start_align_main: PASS (1.66s)
+[01:12:21] [INFO] step align_phase_normal: start
+[01:12:22] [INFO] probe phase_scan_0: 480x480 nonblack=0.1332 lum=19.85 colors=472 green=1395
+[01:12:23] [INFO] gesture #1 tap (phase scan 1/6: sample next phase): op=82a69976-7200-4a10-ba62-ac9b3929bb10 duration_ms=20.49 points=2
+[01:12:26] [INFO] probe phase_scan_1: 480x480 nonblack=0.1353 lum=18.41 colors=492 green=263
+[01:12:26] [INFO] gesture #2 tap (phase scan 2/6: sample next phase): op=72f6d3d2-3ca8-407b-8ef9-53a8fc9bc3ab duration_ms=17.67 points=2
+[01:12:29] [INFO] probe phase_scan_2: 480x480 nonblack=0.1320 lum=15.71 colors=443 green=0
+[01:12:30] [INFO] gesture #3 tap (phase scan 3/6: sample next phase): op=52daad08-d835-4be2-bb75-254b6d80e78a duration_ms=22.22 points=2
+[01:12:33] [INFO] probe phase_scan_3: 480x480 nonblack=0.1260 lum=12.14 colors=424 green=0
+[01:12:34] [INFO] gesture #4 tap (phase scan 4/6: sample next phase): op=c00422bc-a1f4-4bd4-8671-ebc91fefc2fd duration_ms=9.67 points=2
+[01:12:36] [INFO] probe phase_scan_4: 480x480 nonblack=0.1027 lum=9.25 colors=387 green=0
+[01:12:37] [INFO] gesture #5 tap (phase scan 5/6: sample next phase): op=2e21cb86-5cad-4dcf-99c4-673c12bb1e26 duration_ms=13.02 points=2
+[01:12:40] [INFO] probe phase_scan_5: 480x480 nonblack=0.1318 lum=10.35 colors=248 green=0
+[01:12:41] [INFO] gesture #6 tap (phase scan 6/6: sample next phase): op=f02217a4-5e88-4d89-8565-039bc473a681 duration_ms=17.78 points=2
+[01:12:43] [INFO] probe phase_scan_6: 480x480 nonblack=0.1324 lum=10.37 colors=245 green=0
+[01:12:44] [INFO] gesture #7 tap (phase align NORMAL (best sample 0) tap 1/1): op=a40c99ad-cdb4-468d-b3eb-2fa0f4a17cef duration_ms=14.73 points=2
+[01:12:47] [INFO] probe phase_verify_normal: 480x480 nonblack=0.1333 lum=19.84 colors=479 green=1396
+[01:12:47] [OK] step align_phase_normal: PASS (26.39s)
+[01:12:47] [INFO] step main_en_phases: start
+[01:12:49] [INFO] screenshot main_normal_en.png: 480x480 19570B sha256=bae207711206 op=dc511edb-cc2b-471f-978b-775398b39220 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:12:49] [INFO] gesture #8 tap (MAIN EN normal -> pace): op=69b06457-bd04-45fb-b400-506d8bd4ce23 duration_ms=7.32 points=2
+[01:12:52] [INFO] screenshot main_pace_en.png: 480x480 19629B sha256=67d3808d7228 op=d76d0e47-df13-4fb0-9e87-5046518b5885 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:12:53] [INFO] gesture #9 tap (MAIN EN pace -> warn80): op=475ad519-4c00-4906-aa1e-f0591835e373 duration_ms=13.84 points=2
+[01:12:56] [INFO] screenshot main_warn80_en.png: 480x480 20778B sha256=1afe11bbf1e3 op=0844a327-2574-449b-9c65-40282d4d2df7 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:12:56] [INFO] gesture #10 tap (MAIN EN warn80 -> crit95): op=8ad18980-00e6-4729-8423-ef57889857d5 duration_ms=25.72 points=2
+[01:12:59] [INFO] screenshot main_crit95_en.png: 480x480 18764B sha256=a1dc2c4dced5 op=ecd75890-2893-433b-b00d-d7756f5c5522 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:00] [INFO] gesture #11 tap (MAIN EN crit95 -> over): op=ab8ff368-4617-483a-93d5-a72d05ec6c12 duration_ms=2.69 points=2
+[01:13:03] [INFO] screenshot main_over_en.png: 480x480 25028B sha256=58cfb4bb15b9 op=ad8b0aef-05e1-4ffc-8b01-d6890b94074b app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:04] [INFO] gesture #12 tap (MAIN EN over -> stale (restore NORMAL wrap)): op=b73aae99-5965-4b25-9b65-286e20286a5c duration_ms=16.04 points=2
+[01:13:06] [INFO] gesture #13 tap (MAIN EN stale -> offline (restore NORMAL wrap)): op=1df78f5a-c81b-4640-a244-a2d2ce991b46 duration_ms=12.87 points=2
+[01:13:08] [INFO] gesture #14 tap (MAIN EN offline -> normal (restore NORMAL wrap)): op=fa903598-b13e-483f-af59-1f4f4cb3db10 duration_ms=21.36 points=2
+[01:13:09] [OK] step main_en_phases: PASS (22.47s)
+[01:13:09] [INFO] step hub_system_enter: start
+[01:13:10] [INFO] gesture #15 swipe_down (MAIN EN -> HUB (row0 default)): op=6c5b6f13-dda3-40c1-949b-eceba06a3985 duration_ms=18.25 points=5
+[01:13:13] [INFO] screenshot hub.png: 480x480 17188B sha256=cd1f1c23f827 op=d5a3c267-1301-4b14-a2f7-8da5810dcf60 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:14] [INFO] gesture #16 swipe_right (HUB row0 -> row1 SOUND): op=46d7f612-33a3-4f53-82cf-cc1924c50c01 duration_ms=20.5 points=5
+[01:13:16] [INFO] gesture #17 swipe_right (HUB row1 -> row2 HAPTICS): op=9685716f-4f51-4030-bbcc-02fc75f81826 duration_ms=19.67 points=5
+[01:13:19] [INFO] screenshot hub_row2.png: 480x480 17331B sha256=70c35224052f op=4c3d7bed-8bdd-453f-9a77-2310f5b38d40 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:19] [INFO] gesture #18 swipe_right (HUB row2 -> row3 FOCUS): op=7ce78633-8999-4b37-812a-1d58fe7135e7 duration_ms=13.9 points=5
+[01:13:21] [INFO] gesture #19 swipe_right (HUB row3 -> row4 SYSTEM): op=121bc159-2355-4eef-83f1-cefb7b4e6ad9 duration_ms=9.9 points=5
+[01:13:23] [INFO] gesture #20 tap (HUB open SYSTEM subpage row0): op=f6424585-4f1f-4172-a1ac-e2d4fd93ebd6 duration_ms=5.96 points=2
+[01:13:26] [INFO] screenshot subpage_system.png: 480x480 13438B sha256=15adc7902e45 op=4f2dbc7f-0cd6-433d-8bd3-6bcdb85c5871 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:27] [INFO] gesture #21 swipe_down (subpage direction calibration swipe_down 1/4): op=ae3fe9ea-e21f-4ca0-b4ae-29ccd15d6b49 duration_ms=16.06 points=5
+[01:13:29] [INFO] probe subpage_cal_step1: 480x480 nonblack=0.4704 lum=14.58 colors=351 green=1585
+[01:13:30] [INFO] gesture #22 swipe_down (subpage direction calibration swipe_down 2/4): op=833b67cc-9aaa-409f-b68c-cc3a5aae0b04 duration_ms=25.61 points=5
+[01:13:33] [INFO] probe subpage_cal_step2: 480x480 nonblack=0.4704 lum=14.66 colors=343 green=1317
+[01:13:34] [INFO] gesture #23 swipe_down (subpage direction calibration swipe_down 3/4): op=b44c5c74-83b4-449d-afdb-d845f115a3b5 duration_ms=13.42 points=5
+[01:13:36] [INFO] gesture #24 swipe_down (subpage direction calibration swipe_down 4/4 (wrap row0)): op=38d543c8-77b2-4a0d-80b4-c4cc5ad49343 duration_ms=15.98 points=5
+[01:13:37] [INFO] subpage row direction calibration: previous (y1=375.64 y2=302.82 method=highlight_centroid)
+[01:13:37] [OK] step hub_system_enter: PASS (27.56s)
+[01:13:37] [INFO] step switch_zh_main: start
+[01:13:38] [INFO] gesture #25 tap (SYSTEM row0 language EN -> ZH): op=9fc94e88-47b9-4056-a236-2acd557bfe63 duration_ms=0.0 points=2
+[01:13:40] [INFO] screenshot subpage_system_zh.png: 480x480 14589B sha256=cafb5844f057 op=2e3d6b1a-2e50-4401-807d-aae139d5efdb app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:41] [INFO] raw pointer phase=0 (SUBPAGE SYSTEM long press -> HUB (raw pointer hold) (down)) x=239 y=239 seq=1321680960: op=301a216d-5abb-4b46-8361-37148c2f2773 wall_ms=765.0 duration_ms=0.0 resp_bytes=12
+[01:13:43] [INFO] raw pointer phase=2 (SUBPAGE SYSTEM long press -> HUB (raw pointer hold) (up)) x=239 y=239 seq=1321680961: op=e4efe7dc-d67e-4fd9-9788-b6070dd7437d wall_ms=813.0 duration_ms=4.05 resp_bytes=12
+[01:13:44] [INFO] raw long press (SUBPAGE SYSTEM long press -> HUB (raw pointer hold)): down_op=301a216d-5abb-4b46-8361-37148c2f2773 up_op=e4efe7dc-d67e-4fd9-9788-b6070dd7437d hold=0.95s gap_ms=953.0 total_wall_ms=2531.0
+[01:13:44] [INFO] gesture #26 swipe_up (HUB -> MAIN (ZH)): op=39d89c27-8571-4298-8d83-6220e65134c6 duration_ms=22.48 points=5
+[01:13:47] [INFO] screenshot main_zh.png: 480x480 21304B sha256=efb5a4379c49 op=37ed2223-3256-46d1-b58d-9bf5910f5a59 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:47] [OK] step switch_zh_main: PASS (9.97s)
+[01:13:47] [INFO] step display_large_main: start
+[01:13:48] [INFO] gesture #27 swipe_down (MAIN ZH -> HUB (row4 SYSTEM retained)): op=602d4af2-15d2-4738-b185-5f0758a70535 duration_ms=16.99 points=5
+[01:13:50] [INFO] gesture #28 swipe_right (DISPLAY: HUB -> row0: hub_row 4->5): op=09f4448c-3402-4a7b-9c69-faf5b26ac2ed duration_ms=20.69 points=5
+[01:13:52] [INFO] gesture #29 swipe_right (DISPLAY: HUB -> row0: hub_row 5->0): op=7824552b-3f99-4484-b7d5-a5f482fc3a51 duration_ms=15.64 points=5
+[01:13:54] [INFO] gesture #30 tap (HUB open DISPLAY row0): op=8be20911-1855-4b87-88ff-cdfc04dfee07 duration_ms=10.76 points=2
+[01:13:56] [INFO] screenshot subpage_display_zh.png: 480x480 13610B sha256=9eb7d99b7c33 op=f02a4c93-e03b-4751-ac73-444fae9bd35c app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:13:57] [INFO] gesture #31 swipe_up (DISPLAY row0 -> row1 (large type row)): op=2fc8241b-6432-41e8-a46c-28f4b2689e2a duration_ms=14.98 points=5
+[01:13:59] [INFO] gesture #32 tap (DISPLAY row1 toggle large_type ON): op=5da5f21e-4464-443a-8d26-ca20f2616698 duration_ms=14.38 points=2
+[01:14:02] [INFO] screenshot subpage_display_large.png: 480x480 13578B sha256=38e5e16d9286 op=71d10b26-93e9-4ae4-bbd5-e36388468066 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:14:03] [INFO] raw pointer phase=0 (SUBPAGE DISPLAY long press -> HUB (down)) x=239 y=239 seq=1299844480: op=92b841a9-8ec7-4992-8ab6-243631d4be52 wall_ms=828.0 duration_ms=2.27 resp_bytes=12
+[01:14:04] [INFO] raw pointer phase=2 (SUBPAGE DISPLAY long press -> HUB (up)) x=239 y=239 seq=1299844481: op=5c51b35c-4fa9-4196-92f8-3eb7fe580103 wall_ms=797.0 duration_ms=13.05 resp_bytes=12
+[01:14:05] [INFO] raw long press (SUBPAGE DISPLAY long press -> HUB): down_op=92b841a9-8ec7-4992-8ab6-243631d4be52 up_op=5c51b35c-4fa9-4196-92f8-3eb7fe580103 hold=0.95s gap_ms=937.0 total_wall_ms=2562.0
+[01:14:06] [INFO] gesture #33 swipe_up (HUB -> MAIN (ZH large type)): op=072aaee8-46b3-46a4-94f4-54cbcd04e6c2 duration_ms=16.61 points=5
+[01:14:08] [INFO] screenshot main_large.png: 480x480 20943B sha256=4c110ce2cad3 op=c90ec212-92bc-47e7-8c0c-38d09d4a159b app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:14:08] [OK] step display_large_main: PASS (21.47s)
+[01:14:08] [INFO] step restore_lowbattery: start
+[01:14:09] [INFO] gesture #34 swipe_down (MAIN ZH large -> HUB (row0 DISPLAY)): op=2b1ce99d-da69-4988-8ca3-4d10b6150fac duration_ms=20.68 points=5
+[01:14:11] [INFO] gesture #35 tap (HUB open DISPLAY row0): op=130b2881-9171-4600-86ea-57f30d7c31bb duration_ms=14.18 points=2
+[01:14:13] [INFO] gesture #36 swipe_up (DISPLAY restore: row0 -> row1: sub_row 0->1): op=a051a3ee-f3bb-4f78-aa77-05ed40bae54f duration_ms=15.41 points=5
+[01:14:15] [INFO] gesture #37 tap (DISPLAY row1 toggle large_type OFF): op=b0c106f2-0d5e-417a-94dd-44f26b6b98f4 duration_ms=23.42 points=2
+[01:14:17] [INFO] raw pointer phase=0 (SUBPAGE DISPLAY long press -> HUB (down)) x=239 y=239 seq=3117942592: op=88b39dd8-52d2-4b80-bc6c-f6ea5eea3532 wall_ms=781.0 duration_ms=6.55 resp_bytes=12
+[01:14:19] [INFO] raw pointer phase=2 (SUBPAGE DISPLAY long press -> HUB (up)) x=239 y=239 seq=3117942593: op=b2fcb8de-0ad7-4b6f-854b-c8a43d080db1 wall_ms=813.0 duration_ms=0.0 resp_bytes=12
+[01:14:20] [INFO] raw long press (SUBPAGE DISPLAY long press -> HUB): down_op=88b39dd8-52d2-4b80-bc6c-f6ea5eea3532 up_op=b2fcb8de-0ad7-4b6f-854b-c8a43d080db1 hold=0.95s gap_ms=953.0 total_wall_ms=2547.0
+[01:14:21] [INFO] gesture #38 swipe_left (battery: HUB -> SYSTEM row4: hub_row 0->5): op=935331b9-a22d-48c9-9fc2-cbdbc487abec duration_ms=16.14 points=5
+[01:14:23] [INFO] gesture #39 swipe_left (battery: HUB -> SYSTEM row4: hub_row 5->4): op=32f2de84-8b84-4af6-bf1d-d114c53f5d72 duration_ms=10.64 points=5
+[01:14:25] [INFO] gesture #40 tap (HUB open SYSTEM row0): op=5f6aee05-0f83-4c8c-bd0f-8c3a60efce89 duration_ms=14.15 points=2
+[01:14:27] [INFO] gesture #41 tap (SYSTEM row0 language ZH -> EN): op=5262458a-92bf-4f50-a12b-4b61ecd32240 duration_ms=10.78 points=2
+[01:14:29] [INFO] gesture #42 swipe_up (battery: SYSTEM row0 -> row1 battery demo: sub_row 0->1): op=c87dae6d-1c6f-4026-9398-43794068f4f1 duration_ms=15.31 points=5
+[01:14:31] [INFO] gesture #43 tap (SYSTEM row1 battery demo tap 1/3 -> 4%): op=6f5ce17b-609e-45ff-9312-0610d026a814 duration_ms=16.16 points=2
+[01:14:33] [INFO] gesture #44 tap (SYSTEM row1 battery demo tap 2/3 -> 4%): op=07a26f70-3465-4a6f-ac0a-035449424c0d duration_ms=13.0 points=2
+[01:14:35] [INFO] gesture #45 tap (SYSTEM row1 battery demo tap 3/3 -> 4%): op=47997fe9-1f51-4b37-b69d-95316afc748c duration_ms=10.52 points=2
+[01:14:37] [INFO] screenshot subpage_system_battery4.png: 480x480 13378B sha256=6de16f78919a op=3bebae04-147b-4d96-8ec4-8ed97d91d236 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:14:38] [INFO] raw pointer phase=0 (SUBPAGE SYSTEM long press -> HUB (battery 4%) (down)) x=239 y=239 seq=2362106112: op=f104c382-37d4-4b22-a701-bf0e3374177c wall_ms=828.0 duration_ms=3.52 resp_bytes=12
+[01:14:40] [INFO] raw pointer phase=2 (SUBPAGE SYSTEM long press -> HUB (battery 4%) (up)) x=239 y=239 seq=2362106113: op=c2241d75-5728-44a8-b359-bf05ed743def wall_ms=797.0 duration_ms=10.62 resp_bytes=12
+[01:14:41] [INFO] raw long press (SUBPAGE SYSTEM long press -> HUB (battery 4%)): down_op=f104c382-37d4-4b22-a701-bf0e3374177c up_op=c2241d75-5728-44a8-b359-bf05ed743def hold=0.95s gap_ms=953.0 total_wall_ms=2578.0
+[01:14:41] [INFO] gesture #46 swipe_up (HUB -> MAIN (EN, battery 4%)): op=cafc6571-6e10-4d5f-bcfe-bb24e6ab0033 duration_ms=13.64 points=5
+[01:14:44] [INFO] screenshot main_lowbattery_4.png: 480x480 20302B sha256=19c335e80494 op=b96d90d7-f8d5-4022-ab68-d821239cdab1 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:14:44] [OK] step restore_lowbattery: PASS (35.61s)
+[01:14:44] [INFO] step power_probe: start
+[01:14:45] [INFO] gesture #47 swipe_down (MAIN EN -> HUB (row4 SYSTEM retained)): op=0c44b334-577f-48f9-ad3c-aa290f841cef duration_ms=22.74 points=5
+[01:14:47] [INFO] gesture #48 tap (HUB open SYSTEM row0): op=ed4f0f6d-bf24-438b-9525-b50e6940088d duration_ms=20.3 points=2
+[01:14:49] [INFO] gesture #49 swipe_up (power: SYSTEM row0 -> row2 power mode: sub_row 0->1): op=6a7c6b60-027e-4dec-b0eb-f71683539f50 duration_ms=14.92 points=5
+[01:14:51] [INFO] gesture #50 swipe_up (power: SYSTEM row0 -> row2 power mode: sub_row 1->2): op=27c608ec-82a2-4e9d-9946-7eecabcf87ed duration_ms=19.2 points=5
+[01:14:54] [INFO] probe power_base_active: 480x480 nonblack=0.4704 lum=14.34 colors=337 green=1311
+[01:14:55] [INFO] gesture #51 tap (SYSTEM row2 power mode probe direction +1): op=12c79169-7fc7-45a2-a29d-1202a2e5fdb1 duration_ms=10.92 points=2
+[01:14:58] [INFO] probe power_probe_plus: 480x480 nonblack=0.0202 lum=2.12 colors=144 green=55
+[01:14:58] [INFO] gesture #52 tap (wake from aod preview after probe dir +1 attempt 1): op=80725567-0a7b-4f44-8d9a-5a282c187eea duration_ms=17.59 points=2
+[01:15:01] [INFO] probe power_wake_plus_1: 480x480 nonblack=0.4704 lum=14.38 colors=342 green=1311
+[01:15:02] [INFO] gesture #53 swipe_left (SYSTEM row2 power mode probe direction -1): op=b49eaab5-fc59-4c52-85fc-a67e2fc41380 duration_ms=15.86 points=5
+[01:15:05] [INFO] probe power_probe_minus: 480x480 nonblack=0.0000 lum=0.00 colors=1 green=0
+[01:15:06] [INFO] gesture #54 tap (wake from sleep preview after probe dir -1 attempt 1): op=2f89bbf4-3df3-4a97-9de6-0a28f161f7f0 duration_ms=17.48 points=2
+[01:15:08] [INFO] probe power_wake_minus_1: 480x480 nonblack=0.4704 lum=14.44 colors=345 green=1311
+[01:15:08] [OK] step power_probe: PASS (24.09s)
+[01:15:08] [INFO] step power_capture_aod: start
+[01:15:10] [INFO] probe pre_aod_check: 480x480 nonblack=0.4704 lum=14.32 colors=344 green=1307
+[01:15:10] [INFO] gesture #55 tap (enter AOD power preview from ACTIVE (dir +1)): op=191cb57d-deb1-4572-bc82-48c7e758deb2 duration_ms=9.85 points=2
+[01:15:13] [INFO] screenshot aod.png: 480x480 4727B sha256=74f7af423d06 op=f3a6652f-941a-4afd-9db0-25f8f55620e6 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:14] [INFO] gesture #56 tap (wake from AOD preview (pointer down swallowed)): op=fcbc8fb3-16b3-4877-b563-eba8836f755f duration_ms=9.21 points=2
+[01:15:17] [INFO] screenshot after_aod_wake.png: 480x480 13345B sha256=069d2ad6c55b op=3d71e117-1edf-402a-8dcc-d4005ae9128f app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:17] [OK] step power_capture_aod: PASS (8.56s)
+[01:15:17] [INFO] step power_capture_sleep: start
+[01:15:18] [INFO] probe pre_sleep_check: 480x480 nonblack=0.4704 lum=14.52 colors=341 green=1319
+[01:15:19] [INFO] gesture #57 swipe_left (enter SLEEP power preview from ACTIVE (dir -1)): op=8684bf17-13f5-41ec-972e-c774327ccc62 duration_ms=15.61 points=5
+[01:15:22] [INFO] screenshot sleep.png: 480x480 749B sha256=5788502112a7 op=b6995e64-8315-45da-9fd8-09b887ad856c app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:23] [INFO] gesture #58 tap (wake from SLEEP preview (pointer down swallowed)): op=eb888fbc-c336-45dc-96a2-6859d4331ab6 duration_ms=4.69 points=2
+[01:15:25] [INFO] screenshot after_sleep_wake.png: 480x480 13457B sha256=69466f0c69da op=7f154930-4c79-46d0-b8eb-bf71dc15385a app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:25] [OK] step power_capture_sleep: PASS (8.7s)
+[01:15:25] [INFO] step power_capture_dim: start
+[01:15:25] [WARN] dim preview optional and not reachable from ACTIVE via +/-1 adjust: {'target': 'dim', 'available': {'aod': 1, 'sleep': -1}, 'probe_classes': {'1': 'aod', '-1': 'sleep'}}
+[01:15:25] [OK] step power_capture_dim: PASS (0.0s)
+[01:15:25] [INFO] step power_restore_battery: start
+[01:15:27] [INFO] probe power_restore_check: 480x480 nonblack=0.4704 lum=14.41 colors=343 green=1311
+[01:15:28] [INFO] gesture #59 swipe_down (power restore: SYSTEM row -> row1 battery demo: sub_row 2->1): op=12c6f3cf-7fd2-4c2d-b28b-67eea1907c8b duration_ms=15.69 points=5
+[01:15:30] [INFO] gesture #60 tap (SYSTEM row1 battery demo restore -> USB attempt 1): op=7c89b27f-f29a-49aa-9f2c-5c98f720a8bb duration_ms=8.97 points=2
+[01:15:32] [INFO] raw pointer phase=0 (SUBPAGE SYSTEM long press -> HUB (power restore) (down)) x=239 y=239 seq=245531264: op=316cfc53-bd97-4f71-a255-baaa47760b37 wall_ms=782.0 duration_ms=0.0 resp_bytes=12
+[01:15:33] [INFO] raw pointer phase=2 (SUBPAGE SYSTEM long press -> HUB (power restore) (up)) x=239 y=239 seq=245531265: op=07351662-5ba9-41b6-91e6-b1c4bf5b026e wall_ms=765.0 duration_ms=0.0 resp_bytes=12
+[01:15:34] [INFO] raw long press (SUBPAGE SYSTEM long press -> HUB (power restore)): down_op=316cfc53-bd97-4f71-a255-baaa47760b37 up_op=07351662-5ba9-41b6-91e6-b1c4bf5b026e hold=0.95s gap_ms=953.0 total_wall_ms=2500.0
+[01:15:35] [INFO] gesture #61 swipe_up (HUB -> MAIN (after power restore)): op=489d2adc-2bb0-48b3-a2fa-5d19f22c8cc3 duration_ms=20.59 points=5
+[01:15:36] [OK] step power_restore_battery: PASS (10.78s)
+[01:15:36] [INFO] step detail_en_tabs: start
+[01:15:37] [INFO] gesture #62 swipe_up (MAIN EN -> DETAIL PULSE): op=c35b9b81-f279-47c3-ab9f-8376c2cfbdb7 duration_ms=20.28 points=5
+[01:15:40] [INFO] screenshot detail_pulse.png: 480x480 15760B sha256=a0fd95dd9292 op=d43c1168-75a6-456c-afe6-ea94f3a2c803 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:41] [INFO] gesture #63 tap (DETAIL PULSE -> LEDGER): op=684f34b4-0aa0-46a9-be68-c059352c8e43 duration_ms=11.68 points=2
+[01:15:43] [INFO] screenshot detail_ledger.png: 480x480 17742B sha256=168b65973c48 op=e1b60379-08cd-4083-8949-95a0dac29abf app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:44] [INFO] gesture #64 tap (DETAIL LEDGER -> LOG): op=b0433add-a493-4bd8-b859-49391e807519 duration_ms=18.79 points=2
+[01:15:46] [INFO] screenshot detail_log.png: 480x480 17261B sha256=37d4d6a15d0e op=e21314b5-95ce-4fdb-95b4-b63ef4f50a79 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:15:46] [OK] step detail_en_tabs: PASS (10.23s)
+[01:15:46] [INFO] step detail_log_zh: start
+[01:15:47] [INFO] gesture #65 swipe_down (DETAIL LOG EN -> MAIN): op=ee7f4b34-1a50-4ba1-a97a-cc3717897737 duration_ms=18.5 points=5
+[01:15:49] [INFO] gesture #66 swipe_down (MAIN EN -> HUB): op=0e1e2cba-724b-4e75-ad87-278a98b8f50d duration_ms=11.75 points=5
+[01:15:51] [INFO] gesture #67 tap (HUB open SYSTEM row0 (zh log)): op=df820df9-5b3d-428f-8aca-e965eddfa5f6 duration_ms=16.39 points=2
+[01:15:53] [INFO] gesture #68 tap (SYSTEM row0 language EN -> ZH): op=968f7d34-3e31-4b94-bbe4-0bf60a2ec8e7 duration_ms=14.11 points=2
+[01:15:55] [INFO] raw pointer phase=0 (SUBPAGE SYSTEM long press -> HUB (zh log) (down)) x=239 y=239 seq=2255694784: op=46dccce1-34d6-49a5-b943-ca458fd720d8 wall_ms=765.0 duration_ms=18.5 resp_bytes=12
+[01:15:57] [INFO] raw pointer phase=2 (SUBPAGE SYSTEM long press -> HUB (zh log) (up)) x=239 y=239 seq=2255694785: op=92a7ddc4-767c-4a02-8350-00e1feab91ea wall_ms=797.0 duration_ms=3.38 resp_bytes=12
+[01:15:58] [INFO] raw long press (SUBPAGE SYSTEM long press -> HUB (zh log)): down_op=46dccce1-34d6-49a5-b943-ca458fd720d8 up_op=92a7ddc4-767c-4a02-8350-00e1feab91ea hold=0.95s gap_ms=953.0 total_wall_ms=2515.0
+[01:15:58] [INFO] gesture #69 swipe_up (HUB -> MAIN (ZH)): op=357b260a-3ae3-4339-bfd6-9dd679af00ab duration_ms=18.59 points=5
+[01:16:00] [INFO] gesture #70 swipe_up (MAIN ZH -> DETAIL PULSE): op=899d6091-c756-46eb-b904-8524f07610ae duration_ms=22.96 points=5
+[01:16:02] [INFO] gesture #71 tap (DETAIL PULSE -> LEDGER): op=b5a01591-ac11-4b23-b6d0-6b5b9d84472b duration_ms=0.0 points=2
+[01:16:04] [INFO] gesture #72 tap (DETAIL LEDGER -> LOG): op=59a3496c-fde6-40ea-8d17-033b854b2fd5 duration_ms=15.38 points=2
+[01:16:07] [INFO] screenshot detail_log_zh.png: 480x480 18586B sha256=9c0f746955b0 op=ce4295f7-a558-4273-aca3-178682489236 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:16:07] [OK] step detail_log_zh: PASS (20.64s)
+[01:16:07] [INFO] step restore_language_en: start
+[01:16:09] [INFO] probe recover_main_19: 480x480 nonblack=0.2104 lum=26.25 colors=473 green=40
+[01:16:09] [INFO] gesture #73 swipe_down (MAIN -> HUB (language restore)): op=d301a5d7-fdca-4875-a2b4-3fbd709908d8 duration_ms=21.92 points=5
+[01:16:11] [INFO] gesture #74 tap (HUB open SYSTEM row0): op=0502ee94-5f10-4605-b0e0-e48c579e6a6e duration_ms=18.19 points=2
+[01:16:13] [INFO] gesture #75 tap (SYSTEM row0 language ZH -> EN): op=76b9393f-c483-4ad6-b64c-efad5cccc8e1 duration_ms=13.93 points=2
+[01:16:15] [INFO] raw pointer phase=0 (SUBPAGE SYSTEM long press -> HUB (language restore) (down)) x=239 y=239 seq=889858304: op=70425ca8-f85a-4564-b6a4-4bf7cacef538 wall_ms=766.0 duration_ms=6.23 resp_bytes=12
+[01:16:17] [INFO] raw pointer phase=2 (SUBPAGE SYSTEM long press -> HUB (language restore) (up)) x=239 y=239 seq=889858305: op=5c6e5e1e-7469-4522-90d3-541f8e828ba7 wall_ms=781.0 duration_ms=0.0 resp_bytes=12
+[01:16:18] [INFO] raw long press (SUBPAGE SYSTEM long press -> HUB (language restore)): down_op=70425ca8-f85a-4564-b6a4-4bf7cacef538 up_op=5c6e5e1e-7469-4522-90d3-541f8e828ba7 hold=0.95s gap_ms=953.0 total_wall_ms=2500.0
+[01:16:19] [INFO] gesture #76 swipe_up (HUB -> MAIN (EN restored)): op=530b90a5-c736-4c63-a270-d635bdc582d1 duration_ms=14.24 points=5
+[01:16:20] [OK] step restore_language_en: PASS (12.66s)
+[01:16:20] [INFO] step subpage_tour_en: start
+[01:16:21] [INFO] probe recover_main_20: 480x480 nonblack=0.3771 lum=15.49 colors=524 green=1243
+[01:16:22] [INFO] gesture #77 swipe_down (tour: ensure MAIN: non-main probe -> MAIN/HUB attempt 1): op=17539e74-508b-4fe6-a208-25fed0adf9a8 duration_ms=15.77 points=5
+[01:16:25] [INFO] probe recover_main_21: 480x480 nonblack=0.1355 lum=16.09 colors=448 green=0
+[01:16:25] [INFO] gesture #78 swipe_down (MAIN EN -> HUB (subpage tour)): op=729db26f-683d-447e-8d76-34ebf1d1c23e duration_ms=19.07 points=5
+[01:16:27] [INFO] gesture #79 swipe_right (tour: HUB -> DISPLAY row0: hub_row 4->5): op=fd49c15a-abcb-40b0-8448-97b6fac4574e duration_ms=15.56 points=5
+[01:16:29] [INFO] gesture #80 swipe_right (tour: HUB -> DISPLAY row0: hub_row 5->0): op=abd37fc5-fadf-474a-be78-6328a07629e6 duration_ms=15.03 points=5
+[01:16:31] [INFO] gesture #81 tap (tour: HUB open display): op=f950f59e-5f43-4370-8390-9b728972232d duration_ms=16.43 points=2
+[01:16:34] [INFO] screenshot subpage_display_en.png: 480x480 13676B sha256=89ecd09f5918 op=cea0f3cb-0ec4-4a04-8746-debf7535eeec app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:16:35] [INFO] raw pointer phase=0 (tour: SUBPAGE display long press -> HUB (down)) x=239 y=239 seq=3381989120: op=a89fd4f4-db76-41d0-8232-2ffadad03586 wall_ms=812.0 duration_ms=0.0 resp_bytes=12
+[01:16:37] [INFO] raw pointer phase=2 (tour: SUBPAGE display long press -> HUB (up)) x=239 y=239 seq=3381989121: op=be7c0e87-19dc-429f-95d2-924b9705a563 wall_ms=765.0 duration_ms=5.5 resp_bytes=12
+[01:16:37] [INFO] raw long press (tour: SUBPAGE display long press -> HUB): down_op=a89fd4f4-db76-41d0-8232-2ffadad03586 up_op=be7c0e87-19dc-429f-95d2-924b9705a563 hold=0.95s gap_ms=954.0 total_wall_ms=2531.0
+[01:16:38] [INFO] gesture #82 swipe_right (tour: HUB row 0 -> row 1 (sound)): op=7bc24e84-e779-45f3-af5c-c22924f42641 duration_ms=11.64 points=5
+[01:16:40] [INFO] gesture #83 tap (tour: HUB open sound): op=df6b9444-5eb4-453a-b82a-f643afec8e8c duration_ms=12.39 points=2
+[01:16:43] [INFO] screenshot subpage_sound_en.png: 480x480 12439B sha256=7c5e5b275f5d op=f1ec6b72-2aec-4644-a8c5-8ab0abf1796b app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:16:44] [INFO] raw pointer phase=0 (tour: SUBPAGE sound long press -> HUB (down)) x=239 y=239 seq=3683054528: op=a342106b-053e-44f0-9f56-55c5ae174bb2 wall_ms=781.0 duration_ms=0.0 resp_bytes=12
+[01:16:46] [INFO] raw pointer phase=2 (tour: SUBPAGE sound long press -> HUB (up)) x=239 y=239 seq=3683054529: op=80965ef1-c2c6-4220-b2ad-21e18c8f1e29 wall_ms=796.0 duration_ms=1.0 resp_bytes=12
+[01:16:46] [INFO] raw long press (tour: SUBPAGE sound long press -> HUB): down_op=a342106b-053e-44f0-9f56-55c5ae174bb2 up_op=80965ef1-c2c6-4220-b2ad-21e18c8f1e29 hold=0.95s gap_ms=969.0 total_wall_ms=2546.0
+[01:16:47] [INFO] gesture #84 swipe_right (tour: HUB row 1 -> row 2 (haptics)): op=a8f4f4b4-c129-4d56-9f71-eea558974365 duration_ms=19.31 points=5
+[01:16:49] [INFO] gesture #85 tap (tour: HUB open haptics): op=13e999d6-d6a0-4eb9-980b-c6d1c438c22f duration_ms=13.4 points=2
+[01:16:52] [INFO] screenshot subpage_haptics_en.png: 480x480 10814B sha256=dd357dd717a9 op=11adc67b-f441-480d-870b-80159cb8b91b app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:16:53] [INFO] raw pointer phase=0 (tour: SUBPAGE haptics long press -> HUB (down)) x=239 y=239 seq=3780119936: op=1cc36516-aec9-4fca-a077-7fbb52fce52d wall_ms=797.0 duration_ms=0.0 resp_bytes=12
+[01:16:54] [INFO] raw pointer phase=2 (tour: SUBPAGE haptics long press -> HUB (up)) x=239 y=239 seq=3780119937: op=aac616ac-4445-4ae2-9dc3-a862013b8106 wall_ms=781.0 duration_ms=3.95 resp_bytes=12
+[01:16:55] [INFO] raw long press (tour: SUBPAGE haptics long press -> HUB): down_op=1cc36516-aec9-4fca-a077-7fbb52fce52d up_op=aac616ac-4445-4ae2-9dc3-a862013b8106 hold=0.95s gap_ms=953.0 total_wall_ms=2531.0
+[01:16:56] [INFO] gesture #86 swipe_right (tour: HUB row 2 -> row 3 (focus)): op=a15b57cf-b970-4db0-94be-c708af3cf46b duration_ms=26.54 points=5
+[01:16:58] [INFO] gesture #87 tap (tour: HUB open focus): op=ffb0bed2-f5f2-431e-8694-f38ae4eb98b0 duration_ms=9.22 points=2
+[01:17:01] [INFO] screenshot subpage_focus_en.png: 480x480 11854B sha256=045329586753 op=a3090c5d-7197-4c4d-9543-6691bb58233c app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:17:01] [INFO] raw pointer phase=0 (tour: SUBPAGE focus long press -> HUB (down)) x=239 y=239 seq=3940185344: op=401c58dc-4faa-4881-aa9f-c87908c681f6 wall_ms=781.0 duration_ms=2.82 resp_bytes=12
+[01:17:03] [INFO] raw pointer phase=2 (tour: SUBPAGE focus long press -> HUB (up)) x=239 y=239 seq=3940185345: op=828b0f72-6b25-4ac0-bf54-8e3aefdf4900 wall_ms=844.0 duration_ms=1.21 resp_bytes=12
+[01:17:04] [INFO] raw long press (tour: SUBPAGE focus long press -> HUB): down_op=401c58dc-4faa-4881-aa9f-c87908c681f6 up_op=828b0f72-6b25-4ac0-bf54-8e3aefdf4900 hold=0.95s gap_ms=969.0 total_wall_ms=2594.0
+[01:17:05] [INFO] gesture #88 swipe_right (tour: HUB row 3 -> row 4 (system)): op=b0304d8f-dac2-4ee7-be08-9013dbe3cbe9 duration_ms=4.99 points=5
+[01:17:07] [INFO] gesture #89 tap (tour: HUB open system): op=75510e41-3441-4625-92b8-2ce18bd3ad07 duration_ms=13.24 points=2
+[01:17:09] [INFO] screenshot subpage_system_en.png: 480x480 14559B sha256=0186aafdad61 op=b02f15d5-3f61-4d54-8d39-f08c373dcf62 app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:17:10] [INFO] raw pointer phase=0 (tour: SUBPAGE system long press -> HUB (down)) x=239 y=239 seq=4131250752: op=b40d55eb-bff9-43e4-80be-9172795049d6 wall_ms=797.0 duration_ms=10.58 resp_bytes=12
+[01:17:12] [INFO] raw pointer phase=2 (tour: SUBPAGE system long press -> HUB (up)) x=239 y=239 seq=4131250753: op=36be19fc-efd5-4a11-884a-adc632a852ed wall_ms=766.0 duration_ms=5.36 resp_bytes=12
+[01:17:13] [INFO] raw long press (tour: SUBPAGE system long press -> HUB): down_op=b40d55eb-bff9-43e4-80be-9172795049d6 up_op=36be19fc-efd5-4a11-884a-adc632a852ed hold=0.95s gap_ms=953.0 total_wall_ms=2516.0
+[01:17:13] [INFO] gesture #90 swipe_right (tour: HUB row 4 -> row 5 (pair)): op=d4599876-a82e-4c39-8633-1f3919d940a8 duration_ms=15.65 points=5
+[01:17:15] [INFO] gesture #91 tap (tour: HUB open pair): op=f78fb381-dc0a-4511-8f12-e4c23af64b4e duration_ms=2.53 points=2
+[01:17:18] [INFO] screenshot subpage_pair_en.png: 480x480 12430B sha256=5d08023b1030 op=d58ee4c2-db46-4dba-9489-0ae1bf8573ba app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:17:19] [INFO] raw pointer phase=0 (tour: SUBPAGE pair long press -> HUB (down)) x=239 y=239 seq=4260316160: op=62d42ce3-c265-4511-91a4-244ddedb2351 wall_ms=781.0 duration_ms=3.0 resp_bytes=12
+[01:17:21] [INFO] raw pointer phase=2 (tour: SUBPAGE pair long press -> HUB (up)) x=239 y=239 seq=4260316161: op=56e2c1ae-0441-4216-96c6-534cde9f29df wall_ms=829.0 duration_ms=0.0 resp_bytes=12
+[01:17:21] [INFO] raw long press (tour: SUBPAGE pair long press -> HUB): down_op=62d42ce3-c265-4511-91a4-244ddedb2351 up_op=56e2c1ae-0441-4216-96c6-534cde9f29df hold=0.95s gap_ms=953.0 total_wall_ms=2563.0
+[01:17:22] [INFO] gesture #92 swipe_right (tour: HUB row5 -> row0 (restore default hub_row)): op=d9fc37e6-5f75-4a18-adde-49ca5db5fa6e duration_ms=13.74 points=5
+[01:17:24] [INFO] gesture #93 swipe_up (tour: HUB -> MAIN): op=599d2a43-6e77-4707-ad35-9cfc42d5e127 duration_ms=7.1 points=5
+[01:17:25] [OK] step subpage_tour_en: PASS (65.56s)
+[01:17:25] [INFO] step final_main_capture: start
+[01:17:27] [INFO] probe recover_main_22: 480x480 nonblack=0.1348 lum=16.02 colors=443 green=0
+[01:17:28] [INFO] screenshot final_main_en.png: 480x480 22468B sha256=2a06acb807f3 op=58e26391-3c72-4baf-8854-fbf85955c35d app=0.4.0 boot=14791980527522356007 [ctl screenshot]
+[01:17:28] [OK] step final_main_capture: PASS (2.91s)
+[01:17:29] [OK] v0.4 device flow completed: 30 screenshots, 93 gestures, 13 raw-pointer long presses
+[01:17:30] [INFO] gateway cleanup: release device ok
+[01:17:30] [INFO] gateway cleanup: stopped our iris run client pid=36556 method=taskkill /PID <our-pid> /T /F killed=True
+[01:17:30] [INFO] gateway cleanup: idle shutdown wait 0.0s running=False
+[01:17:30] [OK] gateway cleanup: no live project gateway, no orphan ownership
+[01:17:30] [INFO] host sim v0.4: frames=120 project=projects/token_dial cc=D:\Mosaico\agent_vane_ws\.tools\host-cc\bin\cc.cmd cwd=D:\Mosaico\agent_vane_ws
+[01:17:31] [OK] host sim v0.4 PASS: 480x480 frames=120 render_ms=0.6578 mean_ms=0.6578 encode_ms=21.8672 state_hash=069b0478 budget_ok=True
+[01:17:32] [OK] replay tap PASS: state_hash=00e1ce67 frame_sha=bffc4de3f996
+[01:17:33] [OK] replay swipe_right PASS: state_hash=0117ea51 frame_sha=3d2b2cb02e3a
+[01:17:34] [OK] replay swipe_left PASS: state_hash=00aa5ce2 frame_sha=545a627c91c8
+[01:17:34] [OK] replay long_press PASS: state_hash=024fbd22 frame_sha=79a119fceefa
+[01:17:35] [OK] replay swipe_down PASS: state_hash=00e36794 frame_sha=f0fee87fdb2c
+[01:17:36] [OK] replay swipe_up PASS: state_hash=00df4c7c frame_sha=392c3bc09410
+[01:17:41] [INFO] analysis after_aod_wake.png: 480x480 nonblack=0.4704 colors=338 smooth=0.216 strong=0.560
+[01:17:41] [INFO] analysis after_sleep_wake.png: 480x480 nonblack=0.4704 colors=345 smooth=0.221 strong=0.556
+[01:17:41] [INFO] analysis aod.png: 480x480 nonblack=0.0202 colors=144 smooth=0.130 strong=0.504
+[01:17:41] [INFO] analysis detail_ledger.png: 480x480 nonblack=0.5235 colors=407 smooth=0.189 strong=0.495
+[01:17:41] [INFO] analysis detail_log.png: 480x480 nonblack=0.2099 colors=477 smooth=0.285 strong=0.544
+[01:17:41] [INFO] analysis detail_log_zh.png: 480x480 nonblack=0.2104 colors=485 smooth=0.284 strong=0.555
+[01:17:41] [INFO] analysis detail_pulse.png: 480x480 nonblack=0.3755 colors=449 smooth=0.190 strong=0.525
+[01:17:41] [INFO] analysis final_main_en.png: 480x480 nonblack=0.1352 colors=448 smooth=0.116 strong=0.628
+[01:17:41] [INFO] analysis host/host_sim_frame.png: 480x480 nonblack=0.1332 colors=473 smooth=0.124 strong=0.642
+[01:17:41] [INFO] analysis host/replays/replay_long_press_frame.png: 480x480 nonblack=0.3755 colors=450 smooth=0.189 strong=0.525
+[01:17:41] [INFO] analysis host/replays/replay_swipe_down_frame.png: 480x480 nonblack=0.5478 colors=329 smooth=0.227 strong=0.523
+[01:17:41] [INFO] analysis host/replays/replay_swipe_left_frame.png: 480x480 nonblack=0.1328 colors=466 smooth=0.131 strong=0.637
+[01:17:41] [INFO] analysis host/replays/replay_swipe_right_frame.png: 480x480 nonblack=0.1308 colors=465 smooth=0.129 strong=0.653
+[01:17:41] [INFO] analysis host/replays/replay_swipe_up_frame.png: 480x480 nonblack=0.3755 colors=432 smooth=0.186 strong=0.528
+[01:17:41] [INFO] analysis host/replays/replay_tap_frame.png: 480x480 nonblack=0.1355 colors=492 smooth=0.141 strong=0.612
+[01:17:41] [INFO] analysis hub.png: 480x480 nonblack=0.5478 colors=330 smooth=0.224 strong=0.525
+[01:17:41] [INFO] analysis hub_row2.png: 480x480 nonblack=0.5478 colors=333 smooth=0.228 strong=0.523
+[01:17:41] [INFO] analysis main_crit95_en.png: 480x480 nonblack=0.1262 colors=424 smooth=0.135 strong=0.573
+[01:17:41] [INFO] analysis main_large.png: 480x480 nonblack=0.1455 colors=469 smooth=0.116 strong=0.657
+[01:17:41] [INFO] analysis main_lowbattery_4.png: 480x480 nonblack=0.1560 colors=561 smooth=0.151 strong=0.624
+[01:17:41] [INFO] analysis main_normal_en.png: 480x480 nonblack=0.1331 colors=469 smooth=0.120 strong=0.644
+[01:17:41] [INFO] analysis main_over_en.png: 480x480 nonblack=0.1027 colors=387 smooth=0.104 strong=0.580
+[01:17:41] [INFO] analysis main_pace_en.png: 480x480 nonblack=0.1354 colors=492 smooth=0.138 strong=0.614
+[01:17:41] [INFO] analysis main_warn80_en.png: 480x480 nonblack=0.1320 colors=443 smooth=0.115 strong=0.622
+[01:17:41] [INFO] analysis main_zh.png: 480x480 nonblack=0.1363 colors=481 smooth=0.121 strong=0.649
+[01:17:41] [INFO] analysis sleep.png: 480x480 nonblack=0.0000 colors=1 smooth=0.000 strong=0.000
+[01:17:41] [INFO] analysis subpage_display_en.png: 480x480 nonblack=0.4692 colors=334 smooth=0.237 strong=0.535
+[01:17:41] [INFO] analysis subpage_display_large.png: 480x480 nonblack=0.4692 colors=306 smooth=0.234 strong=0.537
+[01:17:41] [INFO] analysis subpage_display_zh.png: 480x480 nonblack=0.4692 colors=337 smooth=0.232 strong=0.538
+[01:17:41] [INFO] analysis subpage_focus_en.png: 480x480 nonblack=0.3772 colors=312 smooth=0.220 strong=0.567
+[01:17:41] [INFO] analysis subpage_haptics_en.png: 480x480 nonblack=0.2943 colors=311 smooth=0.208 strong=0.619
+[01:17:41] [INFO] analysis subpage_pair_en.png: 480x480 nonblack=0.2979 colors=349 smooth=0.186 strong=0.638
+[01:17:41] [INFO] analysis subpage_sound_en.png: 480x480 nonblack=0.4695 colors=321 smooth=0.238 strong=0.537
+[01:17:41] [INFO] analysis subpage_system.png: 480x480 nonblack=0.4704 colors=320 smooth=0.217 strong=0.559
+[01:17:41] [INFO] analysis subpage_system_battery4.png: 480x480 nonblack=0.4704 colors=337 smooth=0.222 strong=0.553
+[01:17:41] [INFO] analysis subpage_system_en.png: 480x480 nonblack=0.4700 colors=334 smooth=0.221 strong=0.552
+[01:17:41] [INFO] analysis subpage_system_zh.png: 480x480 nonblack=0.4700 colors=335 smooth=0.220 strong=0.552
+[01:17:41] [OK] analysis written: D:\Mosaico\token_dial\evidence\firmware\v0.4\final\analysis.json
+[01:17:41] [INFO] run finished in 329.02s ok=True device=completed host=pass

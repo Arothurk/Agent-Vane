@@ -1,0 +1,40 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "visibility": "public",
+  "default_branch": "main",
+  "branch": "main",
+  "commit_sha": "d596a4f491917e41c402023125413c7564754144",
+  "commit_message": "feat(firmware): Token Dial v0.2 firmware milestone + Host Bridge + QA evidence",
+  "commit_date": "2026-12-21T14:54:26Z",
+  "changed_files": 74,
+  "tracked_files_after_commit": 201,
+  "snapshot_bytes": 41397278,
+  "push_method": "git push origin main (HTTPS + Git Credential Manager); verified via git ls-remote origin and GitHub MCP search_repositories",
+  "verified_at": "2026-12-21T14:54:42Z",
+  "contents": {
+    "firmware": "firmware/token_dial/ + firmware/README.md (Raylib Lite source snapshot; 32 files)",
+    "host_bridge": "bridge/ (adapters.py, snapshot.py, daemon.py, __main__.py, tests, README.md)",
+    "qa_tool": "tools/verify_firmware.py",
+    "evidence": "evidence/firmware/build + evidence/firmware/qa + evidence/firmware/platform-report.md",
+    "irisfw": {
+      "path": "evidence/firmware/build/token_dial-system-update.irisfw",
+      "size_bytes": 468395,
+      "sha256": "5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4"
+    },
+    "readme": "README.md updated with Host Bridge, firmware source snapshot, verification results and unflashed-device status"
+  },
+  "verification": {
+    "bridge_unittest": "51 tests OK (adapters 31 + daemon 20), 3 consecutive runs PASS",
+    "firmware_qa": "9/9 PASS (model 338 checks; host sim 120 frames; tap/swipe_right/swipe_left replays; .irisfw checksum)",
+    "device_write_performed": false,
+    "device_flash_status": "Not flashed; device currently running Homing firmware on COM8 (PID 1001). No Homing/Desk files modified."
+  },
+  "notes": [
+    "Initial design/prototype snapshot remains at d9daee31e0c8abc1fb4ffdffae331efe46535c73 (recorded in evidence/release/github-push.json).",
+    "bridge/ and firmware/ were absent from the first snapshot and are included here.",
+    "evidence logs are re-included via .gitignore exception; host test executables, __pycache__, bridge/out and build directories are excluded.",
+    "Secret-pattern scan over untracked text files returned 0 matches; no credentials committed.",
+    "No force push used."
+  ]
+}

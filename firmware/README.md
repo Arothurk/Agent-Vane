@@ -42,7 +42,8 @@ QA/证据复核：`python D:\Mosaico\token_dial\tools\verify_firmware.py`（9 �
 - `evidence/firmware/build/token_dial-system-update.irisfw`：468,395 B，
   SHA-256 `5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4`。
 - 构建日志与失败修复记录：`evidence/firmware/build/iris-build-attempt1*.log`（`DEG2RAD` 重定义）、`attempt2.log`（PASS）。
-- 刷机记录：**备份已做；官方 `recover` 两次在写入前失败（`write_completed=false`），未写入设备，设备仍运行 Homing（COM8，HTTP 200）**。详见 `evidence/firmware/device/device-report.md`；需要物理 BOOT 配合或官方工具修复后再试。刷机预检见 `evidence/firmware/platform-report.md`。
+- **已安装到设备（2026-12-21）**：官方 `mosaico.py recover` 安装 Vibe Mode `0.5.1`，`iris system-update --bundle` 安装 Token Dial `0.1.0`；真机 480×480 截图确认默认 `CLAUDE CODE · 5H 64% CRUISE`，tap → `52% EASE OFF`，右滑 → `CODEX 59% EASE OFF`，再右滑 → `OPENCODE 45% EASE OFF`；重启后恢复默认截图。完整记录与备份说明见 `D:\Mosaico\token_dial\evidence\firmware\device\device-report.md`（本目录仅保留固件源码快照与入口说明）。
+- 刷机记录详见 `evidence/firmware/device/device-report.md` 与 `evidence/firmware/platform-report.md`；刷前 NOR/NAND 备份位于 `D:\Mosaico\backup\agent-vane-preflash\`。
 
 ## 未验证 / 后续
 

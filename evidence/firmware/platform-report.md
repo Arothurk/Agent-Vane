@@ -325,3 +325,11 @@ python mosaico.py iris system-update --project projects/token_dial `
 - 已执行 `doctor --json`（通过，esp-iris 就绪）与 `recover --dry-run --json`（通过，reviewed `0.5.1`）。
 - §5.4 `mosaico.py recover` 尝试 2 次：均在 `mosaico-recover-flash` 的 `esptool --before=default-reset --after=hard-reset` 自动复位/连接阶段失败（`exit 5`、`write_completed=false`；先 `OSError 22` 后 `ClearCommError PermissionError 13`），设备均自动回到 Homing 应用态 COM8（HTTP 200），**未写入 flash**。§5.5 未执行。
 - 详细记录：`evidence/firmware/device/device-report.md` 与 `evidence/firmware/device/logs/`。
+
+## 执行补记 2（2026-12-21 23:26，最终成功）
+
+- 用户在手动 ROM 下载态再次配合后，`recover` 带 `--hardware-mac` 仍失败一次（`operation_id=a3f37717-e8ca-4de0-814f-c128591b41fe`，`write_completed=false`）。根因定位为：带 `--hardware-mac` 会触发独立 `esptool read-mac` 探测，而关闭该会话会把 S31 复位出 ROM 下载态（ESP-Iris `iris_usb_flash/ports.py:193` 注释）。
+- **省略 `--hardware-mac`** 重跑 `python mosaico.py recover --project projects/token_dial --json` **成功**：Vibe Mode `0.5.1`，`operation_id=952fd935-ba91-4bf4-b9b9-34081678762d`，`boot_id=12983791668097764639`。
+- `python mosaico.py iris system-update --bundle "D:\Mosaico\token_dial\evidence\firmware\build\token_dial-system-update.irisfw" --json` 成功（`--bundle` 不能与 `--project` 同用）：Token Dial `0.1.0`，`operation_id=082fb2d8-94d8-4dea-abf6-9d54857ffe5b`，应用 839,120 B，bundle SHA 与 `.irisfw` 一致，`boot_id=7486431823420515508`。
+- 真机 `iris device-status` 确认同一 Device ID、normal app、`crash_count=0`；三张真机交互截图确认 tap（52% EASE OFF）与两次右滑（CODEX 59%、OPENCODE 45%）；`iris restart` 后截图与初始基线字节相同（默认 CLAUDE CODE 64% CRUISE）。
+- 完整证据：`evidence/firmware/device/device-report.md`、`device-main.png`、`device-after-tap.png`、`device-after-swipe-right*.png`、`device-after-restart.png`、`device-status*.json`、`logs/`。

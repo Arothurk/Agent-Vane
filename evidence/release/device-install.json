@@ -1,0 +1,61 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "recorded_at": "2026-12-21T23:27:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "board_id": "esp-mosaico"
+  },
+  "installed": {
+    "vibe_mode": "0.5.1",
+    "recover_operation_id": "952fd935-ba91-4bf4-b9b9-34081678762d",
+    "vibe_mode_boot_id": "12983791668097764639",
+    "app_project": "token_dial",
+    "app_version": "0.1.0",
+    "system_update_operation_id": "082fb2d8-94d8-4dea-abf6-9d54857ffe5b",
+    "app_boot_id": "7486431823420515508",
+    "app_sha256": "7cd2835a5b01d1653a55d0b784878feda70d9f0d5ec9c94d44b3a100d93a8ab9",
+    "elf_sha256": "f6f57996f0ebc72698c6b08a3d90598173945269efbbd92ed04ac3a53264f6e3",
+    "bundle_sha256": "5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4",
+    "restart_boot_id": "12210142247374010710",
+    "restart_reconnected": true
+  },
+  "evidence": {
+    "device_report": "evidence/firmware/device/device-report.md",
+    "screenshots": [
+      "evidence/firmware/device/device-main.png",
+      "evidence/firmware/device/device-after-tap.png",
+      "evidence/firmware/device/device-after-swipe-right.png",
+      "evidence/firmware/device/device-after-swipe-right-2.png",
+      "evidence/firmware/device/device-after-restart.png"
+    ],
+    "device_status": "evidence/firmware/device/device-status-final.json",
+    "preflash_manifest": "evidence/firmware/device/preflash-manifest.json"
+  },
+  "preflash_backup": {
+    "nor": "D:\\Mosaico\\backup\\agent-vane-preflash\\nor-16mb-preflash.bin",
+    "nor_size_bytes": 16777216,
+    "nor_sha256": "c35ca83e186dc2597a2bd68e7590f4ad78513abb0970fb084c396a73e99882a8",
+    "nand": "D:\\Mosaico\\backup\\agent-vane-preflash\\nand\\",
+    "nand_files": 80,
+    "existing_freeze": "D:\\Mosaico\\backup\\20261221-freeze (untouched)"
+  },
+  "verification_summary": {
+    "tap": "CLAUDE CODE 52% EASE OFF OUT 40m RESET 03:10:08 -> 23:36",
+    "swipe_right": "CODEX 59% EASE OFF OUT 45m RESET 03:40:08 -> 00:06 WK 67%",
+    "swipe_right_2": "OPENCODE 45% EASE OFF OUT 33m RESET 02:40:08 -> 23:06 WK 70%",
+    "restart_default": "screenshot identical to baseline CLAUDE CODE 64% CRUISE",
+    "device_write_performed": true,
+    "device_install_verified": true,
+    "touch_injection": "ESP-Iris pointer RPC (ctl input); physical finger touch not separately tested",
+    "firmware_data": "demo sample table (demo=true); live Host Bridge not wired to firmware yet"
+  },
+  "notes": [
+    "recover must omit --hardware-mac in this environment; the extra esptool read-mac probe resets the S31 out of ROM download mode on close.",
+    "system-update --bundle cannot be combined with --project/--skip-build; call without --project.",
+    "Test harness gateway was cleaned up via official mosaico.py iris reconcile; no other project Gateway was stopped."
+  ]
+}

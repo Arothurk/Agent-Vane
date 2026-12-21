@@ -1,57 +1,76 @@
-# Token Dial 真机刷机记录（2026-12-21）
+# Token Dial 真机安装与验证记录（2026-12-21）
 
-> **结论：未写入设备；`recover` 两次在 `mosaico-recover-flash` 的自动复位阶段失败（`write_completed=false`）。设备现运行原有 Homing 固件（COM8 / VID 303A PID 1001，HTTP 200）。备份已完成，Token Dial `.irisfw` 已构建。**
+> **最终结论：成功。** 官方 `mosaico.py recover` 安装 Vibe Mode `0.5.1` 基线，`iris system-update --bundle` 安装 Token Dial `0.1.0`；真机运行正常，三张交互截图与重启恢复截图验证通过。设备当前运行 Token Dial 默认主屏（`CLAUDE CODE · 5H / NORMAL / 64%`）。
 
-## 1. 设备与前置备份（已完成）
+## 1. 设备与刷前备份
 
 | 项 | 值 |
 | --- | --- |
-| MAC | `30:ed:a0:f4:60:9e` |
-| 下载态 | COM7（303A:0020），由 `D:\Mosaico\tools\usb_enter_download.py --port COM8` 进入 |
-| 运行态（刷机尝试后） | COM8（303A:1001），Homing HTTP `192.168.50.106/api/status` → 200 |
-| NOR 备份 | `D:\Mosaico\backup\agent-vane-preflash\nor-16mb-preflash.bin`，**16,777,216 B**，SHA-256 `c35ca83e186dc2597a2bd68e7590f4ad78513abb0970fb084c396a73e99882a8` |
-| NOR 备份日志 | `flash-id.log`（c8/4018/16MB）、`read-mac.log`、`read-flash.log`（303.5 s） |
-| NAND 备份 | `D:\Mosaico\backup\agent-vane-preflash\nand\`，80 个文件 / 2,616,287 B；`router_rules/router_rules.json`、`desk/**`、`apps/desk_clock/**`、`homing/**` 均在 |
-| NAND 备份异常 | 1 个文件 404：`/music/HAPPY MUSIC - Simon More - Happy Vibes.mp3`；其余 80 文件成功 |
-| 清单 | `D:\Mosaico\backup\agent-vane-preflash\preflash-manifest.json`（副本：`evidence/firmware/device/preflash-manifest.json`） |
+| Device ID | `4553502d49524953010030eda0f4609e` |
+| 硬件 MAC | `30:ed:a0:f4:60:9e` |
+| 初次下载态 | COM7（303A:0020），由手动进入下载模式（后续失败排查见 §3） |
+| NOR 备份（刷前） | `D:\Mosaico\backup\agent-vane-preflash\nor-16mb-preflash.bin`，16,777,216 B，SHA-256 `c35ca83e186dc2597a2bd68e7590f4ad78513abb0970fb084c396a73e99882a8` |
+| NAND 备份（刷前） | `D:\Mosaico\backup\agent-vane-preflash\nand\`，80 文件 / 2,616,287 B；含 `router_rules/router_rules.json`、`desk/**`、`apps/desk_clock/**`、`homing/**`；1 个音乐文件 404 |
+| 清单 | `preflash-manifest.json`（`D:\Mosaico\backup\agent-vane-preflash\` 与 `evidence/firmware/device/` 各一份） |
 | 既有冻结包 | `D:\Mosaico\backup\20261221-freeze\` 未改动 |
-| 写入操作 | **无**（仅只读备份、进入下载态复位、官方 `recover` 尝试） |
+| 环境 | `doctor --json` 通过（ESP-IDF 7b9cc1ac / esp32s31 / ESP-Iris host 依赖 ready） |
 
-`doctor --json` 已通过（esp-iris 环境就绪）；`recover --dry-run --json` 通过（reviewed bundle `0.5.1` 已验证，Recovery ABI 兼容，`hardware_mac` 校验匹配）。
+## 2. 安装结果
 
-## 2. `recover` 尝试
+### 2.1 Vibe Mode 基线（官方 `recover`）
+- 命令：`python -X utf8 mosaico.py recover --project projects/token_dial --json`（**不传 `--hardware-mac`**，见 §3）
+- 结果：`exit 0`, `ok=true`, `status=succeeded`, `recovery_version=0.5.1`, `source=reviewed`, `bundle_verified=true`
+- operation_id：`952fd935-ba91-4bf4-b9b9-34081678762d`
+- 写入前 Vibe Mode boot_id：`12983791668097764639`
+- 证据：`recover-attempt4.log`（此前失败尝试日志 `recover.log` / `recover-attempt2.log` / `recover-attempt3.log` 仍保留）
 
-### 尝试 1
-- 命令：`python -X utf8 mosaico.py recover --project projects/token_dial --hardware-mac 30:ed:a0:f4:60:9e --json`
-- 结果：`exit_code=5`，`error="operation_failed"`，`write_completed=false`
-- operation_id：`aafb8cdf-3410-4093-ab46-205ff61e13e6`
-- 证据：`recover.log`、`logs/recover-attempt1-raw.log`
-- 过程：ROM 探测成功（读取 MAC 匹配）；`mosaico-recover-flash` 执行
-  `esptool --chip esp32s31 -p COM7 --before=default-reset --after=hard-reset --no-stub write-flash ... --skip-flashed`
-  时打开/连接 COM7 失败：`OSError(22, 'device does not exist')`；设备已重新枚举为 Homing 应用态 COM8。
+### 2.2 Token Dial 应用（官方 `iris system-update`）
+- 命令：`python -X utf8 mosaico.py iris system-update --bundle "D:\Mosaico\token_dial\evidence\firmware\build\token_dial-system-update.irisfw" --json`
+  - 注意：`iris system-update` 的 `--bundle` 不能与 `--project`/`--skip-build` 同用；首次带 `--project` 被 `selection_error` 拒绝（未写设备），去掉后成功。
+- 结果：`exit 0`, `ok=true`, `status=succeeded`，应用 `token_dial` `0.1.0`
+- operation_id：`082fb2d8-94d8-4dea-abf6-9d54857ffe5b`
+- bundle：`partition-table.bin`（4096 B，sha256 `8d28cdde…59a6`）+ `ota_0.bin`（839,120 B，sha256 `7cd2835a…8ab9`）；bundle archive sha256 `5d913e58…54d4`（与 `.irisfw` 一致）；Application validation 通过（ELF sha256 `f6f57996…f6e3`）
+- 安装后 boot_id：`7486431823420515508`（新于 Vibe Mode boot_id）
+- 证据：`system-update-attempt2.log`、`logs/system-update-attempt2-raw.log`
 
-### 尝试 2
-- 重新执行 `usb_enter_download.py --port COM8` → COM7（303A:0020）后重试
-- 结果：`exit_code=5`，`error="operation_failed"`，`write_completed=false`
-- operation_id：`a4985a09-1475-4181-aa96-c5769c5cd8b2`
-- 证据：`recover-attempt2.log`、`logs/recover-attempt2-raw.log`、`logs/recover-attempt2-flash-stderr.log`、`logs/recover-attempt2-flash-stdout.log`
-- 过程：探测再次成功；`mosaico-recover-flash` 阶段 `ClearCommError failed (PermissionError(13, '设备不识别此命令'))`，同样在写入前失败；设备回到 COM8 / Homing HTTP 200。
+### 2.3 设备状态（`iris device-status --json`）
+- 同一 Device ID `4553502d49524953010030eda0f4609e`，`firmware_mode=normal`，`project_name=token_dial`，`app_version=0.1.0`，`firmware_sha256=f6f57996f0ebc72698c6b08a3d90598173945269efbbd92ed04ac3a53264f6e3`
+- `chip_target=esp32s31`，`layout_id=mosaico-retained-test-2m-v2`，`recovery_abi=2`，`crash_count=0`，`free_spiram≈14.6 MB`，`state=idle`
+- 证据：`device-status.json`、`device-status-final.json`
 
-## 3. 判断与未执行项
+## 3. 失败排查（为何前三次 `recover` 失败）
 
-- 两次失败均发生在官方 CMake/esptool 目标的自动复位/连接阶段，**未进入写 flash 阶段**，`write_completed=false`；随后设备回到原 Homing 固件并正常提供 HTTP 200，NOR 备份为原始状态对照。
-- 文档 `docs/mosaico-tech/software/native-app-and-flash.md:559` 已记录同类环境现象：本机 IDF CMake/esptool 的刷前自动复位会把设备踢出下载模式（与 Homing 工具链文档一致）。`recover` 的 `mosaico-recover-flash` 使用 `--before=default-reset --after=hard-reset`，对当前“有效 Homing 应用 + 软件进入下载态”的设备复位后回到 Homing，COM7 消失。
-- 未采取绕过官方 CLI 的直接 esptool 写入（工具/AGENTS 规则禁止）；未执行 `erase-flash`、未格式化 NAND、未 `iris system-update`（前置 Vibe Mode 未建立）。
-- **下一步需要**（任一）：
-  1. 按官方手册在设备旁配合物理 BOOT 按键（GPIO61）保持/进入下载态后再跑 `mosaico.py recover`，或在 Gateway 允许手动恢复时按其提示完成物理步骤；
-  2. 等待/更新官方工具对 Windows 软件下载态 `--before=no-reset` 的兼容修复后重试 `recover`；
-  3. 若需先回到原本地 Homing 设备状态：当前已经在 Homing 运行态，无需恢复；如需使用冻结包重刷，按 `D:\Mosaico\backup\20261221-freeze\README.md`（另行明确授权）。
+- 尝试 1–3（均带 `--hardware-mac 30:ed:a0:f4:60:9e`，其中前两次用 `usb_enter_download.py` 软件进入下载态、第三次手动下载态）：
+  - 均在 `mosaico-recover-flash` 阶段失败（`exit 5`、`operation_failed`、`write_completed=false`），错误先为 `OSError(22, device does not exist)`，后为 `ClearCommError failed (PermissionError(13, …))`；未写入 flash。
+  - operation_id：`aafb8cdf-3410-4093-ab46-205ff61e13e6`、`a4985a09-1475-4181-aa96-c5769c5cd8b2`、`a3f37717-e8ca-4de0-814f-c128591b41fe`。
+  - 根因：带 `--hardware-mac` 会触发一次独立的 `esptool read-mac` 探测；ESP-Iris 文档注释（`components/esp_iris/tools/iris_usb_flash/ports.py:193`）明确说明 **关闭独立的 esptool read-mac 会话会把 S31 从 ROM 下载态复位出去**（即使 `--after=no-reset`），随后写入目标无法再打开 COM7。
+- 尝试 4（手动下载态 + **省略 `--hardware-mac`**，由工具自动识别单一 ROM 口）：跳过独立 read-mac 探测，直接进入写入目标，`recover` 成功。
+- 结论：在此环境/固件下，`mosaico.py recover` 应**省略 `--hardware-mac`**，避免额外的 esptool 探测复位下载态。
 
-## 4. 后续安装命令（待 Vibe Mode 建立后）
+## 4. 真机交互验证（ESP-Iris pointer RPC → 应用触摸输入）
 
-```powershell
-python -X utf8 mosaico.py iris system-update --project projects/token_dial `
-  --bundle "D:\Mosaico\token_dial\evidence\firmware\build\token_dial-system-update.irisfw" --json
-```
+通过本地 Gateway `ctl input` 注入标准化 begin/moves/end 手势（与真实触摸共用 pointer RPC 路径），并逐次用 `iris screenshot` 抓取 480×480 设备帧：
 
-验收仍需：`iris device-status --json`、`iris logs`、`iris screenshot`，确认同一 Device ID 正常进入 Vibe Mode → 安装 Token Dial → 启动并截图，再人工验证 tap 切 7 阶段与左右滑切 3 来源。当前 `evidence/firmware/qa/verification.json` 为 Host 仿真 + `.irisfw` 校验，不含真机刷写。
+| 操作 | 设备画面结果 | 证据文件 |
+| --- | --- | --- |
+| 初始/基线 | `TOKEN DIAL // 01`、`● DEMO`、`CLAUDE CODE · 5H`、**64%**、`OUT ≈ 23m`、`CRUISE`、`RESET 02:14:08 -> 22:40`、`WK 41% · MON 00:00` | `device-main.png`（5,150 B，SHA-256 `19f5d17e…4689`） |
+| tap（中心） | `CLAUDE CODE · 5H`、**52%**、`OUT ≈ 40m`、`EASE OFF`、`RESET 03:10:08 -> 23:36` | `device-after-tap.png`、`gesture-tap.json` |
+| 右滑 | `CODEX · 5H`、**59%**、`OUT ≈ 45m`、`EASE OFF`、`RESET 03:40:08 -> 00:06`、`WK 67%` | `device-after-swipe-right.png`、`gesture-swipe-right.json` |
+| 再右滑 | `OPENCODE · 5H`、**45%**、`OUT ≈ 33m`、`EASE OFF`、`RESET 02:40:08 -> 23:06`、`WK 70%` | `device-after-swipe-right-2.png`、`gesture-swipe-right-2.json` |
+
+- 三来源 + 阶段切换均在真实 480×480 屏幕帧中确认；`.irisfw` 内的样例表与渲染结果一致。
+- 测试过程中因测试脚本强制结束了自建 `iris run` Gateway，留下 orphaned ownership；已用官方 `mosaico.py iris reconcile --device-id 4553502d49524953010030eda0f4609e --project projects/token_dial --json` 清理（`{"reconciled":"device:4553502d49524953010030eda0f4609e"}`），随后 `screenshot` 正常；证据 `reconcile.json`、`device-after-reconcile.png`。未触碰其他项目 Gateway。
+
+## 5. 重启恢复默认状态
+
+- 命令：`mosaico.py iris restart --project projects/token_dial --json`
+- 结果：`exit 0`, `status=succeeded`, `reconnected=true`，boot_id `7486431823420515508` → `12210142247374010710`
+- 重启后截图 `device-after-restart.png` 与初始基线 `device-main.png` 字节级相同（同 SHA-256 `19f5d17e…4689`，均为 5,150 B），确认应用重新启动、模型恢复默认 `CLAUDE CODE / NORMAL / 64%`；`device-status-final.json` 确认同一 Device ID、应用健康、`crash_count=0`。
+- 证据：`restart.json`、`screenshot-after-restart.json`、`logs/restart-raw.log`
+
+## 6. 当前设备状态与限制
+
+- 设备当前运行 **Token Dial `0.1.0`**（normal app），Vibe Mode `0.5.1` 保留在 `vibe_mode`；原 Homing 固件/分区已按预检说明被替换，可在需要时用 NOR 备份或 `backup\20261221-freeze` 回滚（另行明确批准）。
+- 刷机流程未执行整片擦除、未主动格式化/写入 NAND 文件；NAND 备份保留。
+- 已验证范围：固件启动/渲染、tap 切 phase、横滑切来源（右滑两次覆盖三来源）、重启恢复默认、截图/状态/重启日志。
+- 仍属后续阶段（未实现或未验证）：实时 Host Bridge 数据输入（当前为固件演示样例表）、中文点阵、AOD/DIM/SLEEP/DND、设置 Hub、Runway Log 持久化、BQ27220 电量/低电条、声音/触觉、物理手指触摸与功耗/烧屏/温度等 Wave 0 项目。触摸验证走 ESP-Iris pointer RPC 注入，未替代物理触摸/面板实测。

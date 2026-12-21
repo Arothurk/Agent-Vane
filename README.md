@@ -4,10 +4,10 @@
 >
 > 设计代号：**RUNWAY // 余量开环**  
 > 一句话：`还剩多少，一眼知道。/ Know your runway.`  
-> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + Host Bridge v0.2 + Token Dial 固件首版（Host 仿真 PASS + Iris `.irisfw` 构建 PASS；备份完成，真机 `recover` 两次在写入前失败，设备仍运行原 Homing 固件）**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/`。  
+> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + Host Bridge v0.2 + Token Dial 固件首版（Host 仿真 PASS + Iris `.irisfw` 构建 PASS；已通过官方 `recover` 安装 Vibe Mode `0.5.1` + `iris system-update` 安装 Token Dial `0.1.0`；真机截图、tap/横滑交互与重启恢复验证 PASS）**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/` 源码。  
 >
-> **发布状态（v0.2 快照 · 非量产）**：公开仓库包含设计/原型、Host Bridge（适配器 + 本地只读 daemon）与 Token Dial 固件首版源码/证据；**设备端尚未安装 Token Dial**（Vibe Mode 基线写入未成功，`write_completed=false`），真机能力以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
-> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`）；Host Bridge 位于 `bridge/`；固件源码快照位于 `firmware/token_dial/`（独立官方 Vibe 工作区 `D:\Mosaico\agent_vane_ws` 的构建副本）；构建、QA、备份清单与刷机尝试证据位于 `evidence/firmware/`。
+> **发布状态（v0.2 快照 · 非量产）**：公开仓库包含设计/原型、Host Bridge（适配器 + 本地只读 daemon）、Token Dial 固件首版源码/证据，以及真机安装与验证证据。真机当前运行 Token Dial `0.1.0` 演示固件（`demo=true`，样例数据，未接实时 Host 数据）；真机能力仍以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
+> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`）；Host Bridge 位于 `bridge/`；固件源码快照位于 `firmware/token_dial/`（独立官方 Vibe 工作区 `D:\Mosaico\agent_vane_ws` 的构建副本）；构建、QA、备份清单、刷机与真机验证证据位于 `evidence/firmware/`。
 
 ---
 
@@ -168,7 +168,7 @@ token_dial/
    ├─ firmware/
    │  ├─ build/                             .irisfw 产物、Host 仿真日志、Iris 构建日志与校验和
    │  ├─ qa/                                verification.json（9/9 PASS）、summary.md、帧/回放证据
-   │  ├─ device/                            刷机前 NOR/NAND 备份清单、recover 尝试日志与 device-report.md
+   │  ├─ device/                            刷前 NOR/NAND 备份清单、真机安装记录与本机 480×480 设备截图/交互/重启证据
    │  └─ platform-report.md                 平台/构建/刷机预检（含恢复与备份步骤）
    ├─ release/github-push.json              公开仓库发布记录与提交 SHA
    └─ brand/                                preview-sheet.png、checks.json、icon-64-zoom4x.png
@@ -202,8 +202,14 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
   - Host 仿真 `python mosaico.py game sim --project projects/token_dial --headless --frames 120` PASS（480×480，exit 0）；tap / swipe_right / swipe_left 三组回放产生互不相同的 480×480 帧，分别验证 PACE、CODEX、OPENCODE 状态切换。
   - Iris 构建 PASS：`.irisfw` = `evidence/firmware/build/token_dial-system-update.irisfw`，**468,395 B**，SHA-256 `5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4`；固件 819.5 KiB，0 warnings。首次失败原因为 `DEG2RAD` 重复定义，已加 `#ifndef` 保护后重跑成功。
   - 当前固件为 **ASCII 演示主屏 + 触摸 tap 切状态 / 横滑切来源**；三来源在固件内以样例表呈现（`demo=true`，顶栏 `● DEMO`，不伪造 `LIVE`）。中文点阵、AOD/电源/设置 Hub/Runway Log 持久化、声音/触觉、Host Bridge 真机传输仍属后续 Wave 0/真机阶段。
-- **构建环境**：官方工作区 `D:\Mosaico\agent_vane_ws`（独立 git，不影响外层仓库），Host 编译器包装器 `.tools/host-cc/bin/cc.cmd`（Zig），ESP-IDF 7b9cc1ac；`.irisfw` 只读校验，**未刷写设备**。
-- **真机刷机尝试（2026-12-21）**：已完成刷前备份——NOR 16 MiB（`backup/agent-vane-preflash/nor-16mb-preflash.bin`，SHA-256 `c35ca83e…82a8`）与 NAND 80 文件（含 `router_rules/router_rules.json`、`desk/**`，1 个音乐文件 404）；`doctor` 通过、reviewed Vibe Mode `0.5.1` dry-run 通过。随后官方 `mosaico.py recover` **两次均失败于 `mosaico-recover-flash` 自动复位阶段**（`exit 5`、`operation_failed`、`write_completed=false`：先 `OSError 22` 后 `ClearCommError PermissionError 13`），设备每次自动回到 Homing 应用态 COM8（HTTP 200）。未执行直接 esptool 写入/整片擦除/NAND 格式化；设备仍运行原 Homing 固件。详见 `evidence/firmware/device/device-report.md`。
+- **构建环境**：官方工作区 `D:\Mosaico\agent_vane_ws`（独立 git，不影响外层仓库），Host 编译器包装器 `.tools/host-cc/bin/cc.cmd`（Zig），ESP-IDF 7b9cc1ac；`.irisfw` 校验和见上。
+- **真机安装与验证（2026-12-21，最终成功）**：
+  - 刷前备份：NOR 16 MiB（`backup/agent-vane-preflash/nor-16mb-preflash.bin`，SHA-256 `c35ca83e…82a8`）与 NAND 80 文件（含 `router_rules/router_rules.json`、`desk/**`，1 个音乐文件 404）；`backup/20261221-freeze` 未动。
+  - `mosaico.py recover` 前三次带 `--hardware-mac` 时均在 `mosaico-recover-flash` 写入前失败（`write_completed=false`：独立 `esptool read-mac` 探测关闭时会复位 S31 出下载态）；**省略 `--hardware-mac`** 的第四次成功：Vibe Mode `0.5.1`，operation `952fd935-ba91-4bf4-b9b9-34081678762d`，boot_id `12983791668097764639`。
+  - `mosaico.py iris system-update --bundle …` 成功（`--bundle` 不能与 `--project` 同用）：Token Dial `0.1.0`，operation `082fb2d8-94d8-4dea-abf6-9d54857ffe5b`，应用 839,120 B，bundle SHA 与 `.irisfw` 一致；新 boot_id `7486431823420515508`；`iris device-status` 确认同一 Device ID、`firmware_mode=normal`、`crash_count=0`。
+  - 真机交互（ESP-Iris pointer RPC 注入 + `iris screenshot` 抓帧）：初始 `CLAUDE CODE · 5H 64% CRUISE` → tap 后 `52% EASE OFF RESET 03:10:08 -> 23:36` → 右滑 `CODEX · 5H 59% EASE OFF RESET 03:40:08 -> 00:06 WK 67%` → 再右滑 `OPENCODE · 5H 45% EASE OFF RESET 02:40:08 -> 23:06 WK 70%`。
+  - `mosaico.py iris restart` 成功（新 boot_id `12210142247374010710`，`reconnected=true`），重启后截图与初始基线字节级一致（SHA-256 `19f5d17e…4689`），确认默认状态恢复；设备现运行 Token Dial。
+  - 证据与完整记录：`evidence/firmware/device/`（`device-report.md`、`device-main.png`、`device-after-tap.png`、`device-after-swipe-right*.png`、`device-after-restart.png`、`device-status*.json`、`system-update-attempt2.log`、`restart.json`、`logs/`）。
 
 ---
 
@@ -216,9 +222,9 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
 5. **存储/安全**：NAND LittleFS `fsync`/rename 掉电原子语义、P/E 与写放大、日志损坏重建；Host Bridge 的 USB Iris RPC / Wi-Fi TCP 时延与重连、配对时钟同步；v1.1 多来源/BLE 仍未实现。
 6. **渲染/物理规格**：GSP 场景 + Canvas 主表盘真机 30fps/局部重绘；中文 TTF 子集与 Reserved Font Name；QSPI 40MHz 下整帧约 24.3ms 与 AOD/亮度的真机实测；面板 AOD 电流历史值 10mA 仅为待复核线索。
 7. **平台边界**：Vibe 偏好读取（`brightness/lang/timeout/haptics` 只读）与 Vibe Mode 的 DFS/light sleep/AOD 不自动继承；正常应用自行持有 display；平台锁屏/充电 AOD 抢占 display 时让出并等待。
-8. **设备保护 / 真机迁移**：当前设备仍运行 Homing 应用固件（COM8 / PID 1001，HTTP 200）；**Token Dial 尚未安装到设备**。已做 NOR/NAND 备份，但官方 `recover` 两次在写入前因自动复位丢失 COM7 而失败（`write_completed=false`，详见 `evidence/firmware/device/device-report.md`）。后续需按官方手册配合物理 BOOT（GPIO61）进入/保持下载态，或待官方工具修复 Windows 软件下载态复位兼容后再试；不要直接 `esptool write-flash` 绕过、不要 `erase-flash` 或格式化 NAND；既有 `backup\20261221-freeze` 保持不动。
+8. **设备状态 / 回滚**：设备已安装 **Vibe Mode `0.5.1` + Token Dial `0.1.0`**（原 Homing 固件/分区布局已被替换，/nand 文件未由本流程主动写入）。刷前 16 MiB NOR 备份位于 `D:\Mosaico\backup\agent-vane-preflash\nor-16mb-preflash.bin`（SHA-256 `c35ca83e…82a8`），既有 `backup\20261221-freeze` 保持不动；如需回滚到 Homing 须另行明确批准并按 `evidence/firmware/platform-report.md` §5.7 执行（不要 `erase-flash` 或格式化 NAND）。真机 `recover` 在此环境应**省略 `--hardware-mac`**（额外的 `esptool read-mac` 探测会复位 S31 出下载态，导致写入前失败）；详见 `evidence/firmware/device/device-report.md`。
 
-**原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。**固件首版限制**：ASCII 英文界面、样例数据、仅 tap/横滑演示交互，非实时 Host 数据、无声音/触觉/AOD/设置页/持久化。
+**原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。**固件首版限制**：ASCII 英文界面、样例数据、仅 tap/横滑演示交互；非实时 Host Bridge 数据，无中文点阵/声音/触觉/AOD/设置页/持久化；真机触摸验证通过 ESP-Iris pointer RPC 注入完成，物理手指触摸、功耗、烧屏与温度尚未实测（Wave 0）。
 
 ---
 

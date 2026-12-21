@@ -1,0 +1,171 @@
+{
+  "generated_by": "tools/make_brand_assets.py",
+  "mark": {
+    "name": "余量开环 / RUNWAY open dial",
+    "geometry": {
+      "viewBox": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "center": [
+        256.0,
+        256.0
+      ],
+      "ring_radius": 150.0,
+      "ring_stroke": 44.0,
+      "arc_degrees": 300.0,
+      "arc_start_deg": 120.0,
+      "arc_end_deg": 60.0,
+      "gap_center_deg": 90.0,
+      "signal_dot_radius": 16.0,
+      "ticks": [
+        {
+          "angle_deg": 270.0,
+          "r_inner": 190.0,
+          "r_outer": 208.0,
+          "width": 9.0,
+          "color": "#F0EEE4"
+        },
+        {
+          "angle_deg": 180.0,
+          "r_inner": 192.0,
+          "r_outer": 206.0,
+          "width": 7.0,
+          "color": "#8A8F98"
+        },
+        {
+          "angle_deg": 0.0,
+          "r_inner": 192.0,
+          "r_outer": 206.0,
+          "width": 7.0,
+          "color": "#8A8F98"
+        }
+      ],
+      "icon_mark_scale": 0.8648
+    },
+    "palette": {
+      "void": "#000000",
+      "carbon": "#14171A",
+      "bone": "#F0EEE4",
+      "ash": "#8A8F98",
+      "track": "#2A2E35",
+      "signal": "#C7FF3A"
+    },
+    "originality_notes": [
+      "300-degree open ring with a single 60-degree bottom gap and a signal bead inside the gap.",
+      "No vertical legs, no letters, no monogram; three minimal compass ticks (W/N/E) only.",
+      "Not derived from Marathon, ARC Raiders or Cyberpunk logos; lime signal #C7FF3A is used only on the bead and wordmark slashes."
+    ]
+  },
+  "icon_64": {
+    "width": 64,
+    "height": 64,
+    "bit_depth": 8,
+    "color_type": 6,
+    "color_model": "RGBA",
+    "interlace": 0,
+    "bytes": 2465,
+    "sha256": "f6d54a4cedb4454b7006eb6c2e401173139f8e82239ec61eb1afbafcd003e1f7",
+    "requirements": {
+      "width": 64,
+      "height": 64,
+      "png_bit_depth": 8,
+      "png_color_type": 6,
+      "interlace": 0,
+      "max_bytes": 65536
+    },
+    "pass": true
+  },
+  "icon_512_preview": {
+    "width": 512,
+    "height": 512,
+    "bit_depth": 8,
+    "color_type": 6,
+    "color_model": "RGBA",
+    "interlace": 0,
+    "bytes": 27361,
+    "sha256": "37e27ff37fb933759d8d32de879ed3b78f5f4246836098ed8c2ba517617e56e8"
+  },
+  "files": {
+    "design/brand/icon-512.png": {
+      "width": 512,
+      "height": 512,
+      "bit_depth": 8,
+      "color_type": 6,
+      "color_model": "RGBA",
+      "interlace": 0,
+      "bytes": 27361,
+      "sha256": "37e27ff37fb933759d8d32de879ed3b78f5f4246836098ed8c2ba517617e56e8",
+      "relative_path": "design/brand/icon-512.png"
+    },
+    "design/brand/icon-64.png": {
+      "width": 64,
+      "height": 64,
+      "bit_depth": 8,
+      "color_type": 6,
+      "color_model": "RGBA",
+      "interlace": 0,
+      "bytes": 2465,
+      "sha256": "f6d54a4cedb4454b7006eb6c2e401173139f8e82239ec61eb1afbafcd003e1f7",
+      "relative_path": "design/brand/icon-64.png"
+    },
+    "design/brand/mark-512.png": {
+      "width": 512,
+      "height": 512,
+      "bit_depth": 8,
+      "color_type": 6,
+      "color_model": "RGBA",
+      "interlace": 0,
+      "bytes": 26041,
+      "sha256": "278100af3c45fb368909d3e363ecd0287bc195a3350cbd46e6f26dc5bcc24656",
+      "relative_path": "design/brand/mark-512.png"
+    },
+    "design/brand/wordmark.png": {
+      "width": 548,
+      "height": 163,
+      "bit_depth": 8,
+      "color_type": 6,
+      "color_model": "RGBA",
+      "interlace": 0,
+      "bytes": 26928,
+      "sha256": "ec45940e2ac3625f031c495076b286207f8277717f0e4a038ab66f381a4fd318",
+      "relative_path": "design/brand/wordmark.png"
+    },
+    "evidence/brand/icon-64-zoom4x.png": {
+      "width": 320,
+      "height": 320,
+      "bit_depth": 8,
+      "color_type": 6,
+      "color_model": "RGBA",
+      "interlace": 0,
+      "bytes": 5020,
+      "sha256": "b95cbe1954e31a4dce759a93c7714c260140597111b08ec8905a06cb07de74c9",
+      "relative_path": "evidence/brand/icon-64-zoom4x.png"
+    },
+    "evidence/brand/preview-sheet.png": {
+      "width": 1400,
+      "height": 1190,
+      "bit_depth": 8,
+      "color_type": 2,
+      "color_model": "RGB",
+      "interlace": 0,
+      "bytes": 171922,
+      "sha256": "0b9149040c3c59a2cfd6e40d66fafbb990b7c11920f8dde4de25234e0de65821",
+      "relative_path": "evidence/brand/preview-sheet.png"
+    }
+  },
+  "wordmark": {
+    "text": [
+      "TOKEN DIAL",
+      "// 配额罗盘"
+    ],
+    "fonts": [
+      "Rajdhani Bold (OFL) — TOKEN DIAL",
+      "JetBrains Mono Medium (OFL) — //",
+      "Noto Sans SC SemiBold via VF weight 600 (OFL) — 配额罗盘"
+    ],
+    "svg_text_note": "SVG wordmarks use live <text> with font-family fallbacks; PNG previews use bundled fonts and are the portable visual reference."
+  }
+}

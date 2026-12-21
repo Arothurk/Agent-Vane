@@ -1,0 +1,652 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-dial.local/schema/bridge-snapshot-v2.json",
+  "title": "Token Dial Host Bridge Snapshot v2",
+  "description": "Host Bridge -> device read-only quota snapshot for Token Dial (protocol 2.0 / schema_version 2). Supports up to 4 configured sources (one source per snapshot, never merged), 1-3 quota windows per source, official/local_estimate/cached provenance, pace/ETA gates, freshness/clock trust, and strict field whitelisting. No credentials, tokens, prompts, project names, paths, emails, session titles, code or raw logs may appear. Demo fixtures use demo=true/source=demo and are isolated from cache, Runway Log and alerts. The optional 'derived' block is a fixture-only rendering aid; the device recomputes the same strings at runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "snapshot_id",
+    "sequence",
+    "state",
+    "provider",
+    "agent_label",
+    "source_id",
+    "source",
+    "raw_source",
+    "observed_at",
+    "expires_at",
+    "utc_offset_minutes",
+    "clock_trust",
+    "master_window_id",
+    "overage_pct",
+    "windows",
+    "pace",
+    "ledger",
+    "bridge"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2,
+      "description": "Breaking schema version. Devices reject any value other than 2 and keep the last valid snapshot/stale display."
+    },
+    "protocol_version": {
+      "const": "2.0",
+      "description": "Bridge protocol major.minor. Major != 2 is rejected; minor changes are additive and must not alter existing field meaning."
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Idempotency key for this snapshot content/revision. Re-delivery with the same snapshot_id and sequence is a duplicate."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic per-session message sequence from the bridge. Device discards frames with sequence <= last accepted sequence (except full resync after reconnect)."
+    },
+    "state": {
+      "enum": [
+        "normal",
+        "pace",
+        "warn80",
+        "crit95",
+        "over",
+        "stale",
+        "offline",
+        "demo"
+      ],
+      "description": "Expected L1 visual/alert state. Device recomputes it from canonical fields plus clock/link freshness; unpaired/expired/missing are device-local states, not host-sent."
+    },
+    "provider": {
+      "enum": [
+        "claude_code",
+        "codex",
+        "local_jsonl",
+        "opencode"
+      ],
+      "description": "Adapter family for this source: claude_code, codex, opencode, or local_jsonl. local_jsonl is estimate-only and never becomes remaining %. OpenCode official quota comes from OpenCode Go /api/experimental/usage/limits or the Go usage endpoint (rolling/weekly/monthly); opencode stats is local-estimate only."
+    },
+    "agent_label": {
+      "enum": [
+        "CLAUDE CODE",
+        "CODEX",
+        "AGENT 2",
+        "AGENT 3",
+        "AGENT 4",
+        "OPENCODE"
+      ],
+      "description": "Display label only, fixed enum (CLAUDE CODE, CODEX, OPENCODE, AGENT 2..4; max 4 configured sources). Never accepts account names, emails, paths or arbitrary titles."
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Stable id of one configured source (max 4 on host). Only the current source is present in this snapshot; sources are never merged."
+    },
+    "source": {
+      "enum": [
+        "official",
+        "local_estimate",
+        "cached",
+        "demo"
+      ],
+      "description": "Top-level provenance. Real snapshots use official | local_estimate | cached; demo is allowed only when demo=true. Official always wins for remaining %, master selection, ETA and alerts."
+    },
+    "raw_source": {
+      "enum": [
+        "claude_statusline.rate_limits",
+        "codex_rollout.token_count.rate_limits",
+        "local_jsonl_estimate",
+        "host_demo_fixture",
+        "opencode_go.usage",
+        "opencode_stats.local_estimate"
+      ],
+      "description": "Host-side adapter origin before normalization (diagnostic only): claude_statusline.rate_limits, codex_rollout.token_count.rate_limits, opencode_go.usage, opencode_stats.local_estimate, local_jsonl_estimate, host_demo_fixture. Never a path, log line or raw payload."
+    },
+    "observed_at": {
+      "$ref": "#/$defs/datetime",
+      "description": "UTC instant at which the source values were observed. Host must not freshen this on re-send without a new observation."
+    },
+    "expires_at": {
+      "$ref": "#/$defs/datetime",
+      "description": "observed_at + snapshot_ttl_s (1800 s) as computed by the host. Device enforces the same rule with calibrated monotonic time; observed_at older than 30 min => STALE."
+    },
+    "evaluated_at": {
+      "$ref": "#/$defs/datetime",
+      "description": "Fixture-only evaluation clock for deterministic stale/offline screenshots; omitted on live snapshots where 'now' is the device clock."
+    },
+    "utc_offset_minutes": {
+      "type": "integer",
+      "minimum": -720,
+      "maximum": 840,
+      "description": "Host local offset east of UTC in minutes (e.g. 480 for UTC+08:00), used only to format reset HH:MM. No timezone name/region is carried."
+    },
+    "clock_trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trusted",
+        "source"
+      ],
+      "description": "Device clock trust flag. When trusted=false the device shows WAIT CLOCK / --:-- and suppresses countdowns and ETA instead of fabricating a countdown.",
+      "properties": {
+        "trusted": {
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "iris_time_sync",
+            "ntp",
+            "host_bridge",
+            "demo",
+            "none"
+          ]
+        },
+        "synced_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/datetime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_error_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 60000
+        }
+      }
+    },
+    "master_window_id": {
+      "$ref": "#/$defs/windowId",
+      "description": "Most constrained official window selected by the device: over/blocked > earliest reliable ETA > lowest remaining, with 60 s hysteresis. Mock pins the expected selection; must reference an id in windows[] with unexpired official data."
+    },
+    "overage_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Separate overage field for the master window: max(0, used_pct - 100), e.g. used 104 => overage_pct 4 (+4%). Zero when not over."
+    },
+    "windows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "description": "Quota windows for this single source (1-3): primary (5H), weekly (WK), optional extra (model/special cycle). Missing data is represented by omitting the window or by a separate unavailable marker, never by used_pct=0.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "label",
+          "minutes",
+          "used_pct",
+          "resets_at",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/windowId",
+            "description": "Normalized id: five_hour (300 min primary), seven_day (10080 min weekly), or extra_<slug> for a model/special window."
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "weekly",
+              "extra"
+            ],
+            "description": "Semantic role label. primary = main 5H-style window; weekly = long cycle; extra = optional third window (e.g. model-specific weekly)."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "pattern": "^[A-Z0-9]{1,8}$",
+            "description": "Short ASCII display label (5H, WK, OPUS, ...). No free-form project/account text."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 44640,
+            "description": "Raw window length in minutes as reported by the source (300 for 5H, 10080 for WK, Codex window_minutes otherwise)."
+          },
+          "used_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "Used percentage from the source. May exceed 100 (e.g. 104); never negative. Missing data must not be encoded as 0. blocked=true keeps the raw value here."
+          },
+          "resets_at": {
+            "$ref": "#/$defs/datetime",
+            "description": "Reset instant (ISO 8601 UTC; explicit offset also accepted by the datetime pattern). Codex epoch seconds are normalized to this string. When resets_at <= now the window is hard-expired immediately."
+          },
+          "source": {
+            "enum": [
+              "official",
+              "local_estimate",
+              "cached",
+              "demo"
+            ],
+            "description": "Per-window provenance. official = live provider rate_limits; cached = last official value retained for offline display (never alerts); local_estimate = independent local JSONL estimate, never converted to remaining %; demo only when demo=true."
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Provider reports usage blocked. Treated as limit reached (0% available / over) while preserving raw used_pct even if used_pct < 100."
+          }
+        }
+      }
+    },
+    "pace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "burn_pp_per_h",
+        "eta_minutes",
+        "reliable",
+        "gap_pp",
+        "sample_count",
+        "sample_span_min"
+      ],
+      "description": "Pace and ETA computed by the Host Bridge from official snapshot samples only. G = U - 100 * (1 - C / L); EASE OFF entry G > +5 pp, release G <= +2 pp. ETA gate: >=3 official points spanning >=10 min for 5H (<=360 min windows) or >=120 min for WK/long windows; reliable only when gate met and ETA < C - 5 min. rounded display: <60m to 1 min, >=60m to 5 min; raw eta_minutes stays unrounded and is null when used_pct >= 100, blocked, unreliable or not applicable.",
+      "properties": {
+        "status": {
+          "enum": [
+            "cruise",
+            "ease_off",
+            "hold",
+            "unknown"
+          ],
+          "description": "Pace lane state. UI may still show WRAP UP from used_pct >= 95 or HOLD from over/blocked."
+        },
+        "burn_pp_per_h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Recent burn rate in percentage points per hour fitted from official samples; 0 when not computed."
+        },
+        "eta_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10080,
+          "description": "Raw unrounded ETA in minutes. null when used_pct >= 100, blocked, reliable=false or no projection."
+        },
+        "reliable": {
+          "type": "boolean",
+          "description": "True only when the sample threshold is met AND eta_minutes < C - 5 min. Display 'OUT —' otherwise."
+        },
+        "gap_pp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "G in percentage points; null when clock or window length is unavailable."
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Official snapshot points used by the ETA fit (minimum 3 for reliability)."
+        },
+        "sample_span_min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Time span covered by sample_count in minutes (>=10 for 5H, >=120 for WK)."
+        }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokens",
+        "cost_usd_est",
+        "estimated",
+        "period"
+      ],
+      "description": "L2 LEDGER aggregate only. Never raw logs, prompts, per-project rows or account identifiers. Cost is always marked EST. 非账单 / estimate, not a bill.",
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Aggregate token count for the current window/period."
+        },
+        "cost_usd_est": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Estimated USD cost, not a bill."
+        },
+        "estimated": {
+          "const": true,
+          "description": "Cost is always an estimate."
+        },
+        "period": {
+          "enum": [
+            "five_hour",
+            "seven_day",
+            "session"
+          ],
+          "description": "Aggregation period."
+        }
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bridge_id",
+        "transport",
+        "heartbeat_interval_s",
+        "last_heartbeat_at",
+        "missed_heartbeats",
+        "online"
+      ],
+      "description": "Host Bridge link health. Heartbeat every 5 s; 3 consecutive missed heartbeats => device declares OFFLINE (~15-20 s incl. scheduler margin). USB ESP-Iris RPC is primary, Wi-Fi TCP 19772/19773 backup; demo uses transport=demo.",
+      "properties": {
+        "bridge_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "transport": {
+          "enum": [
+            "usb",
+            "tcp",
+            "demo"
+          ]
+        },
+        "heartbeat_interval_s": {
+          "const": 5
+        },
+        "last_heartbeat_at": {
+          "$ref": "#/$defs/datetime"
+        },
+        "missed_heartbeats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Consecutive missed heartbeats, capped at 3."
+        },
+        "online": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "age_s",
+        "snapshot_ttl_s"
+      ],
+      "description": "Stale/offline evaluator output. snapshot age > 1800 s => stale (snapshot_age); 3 missed heartbeats => missed_heartbeats; resets_at <= now => reset_passed (hard expiry: discard old values immediately and wait for a new reading).",
+      "properties": {
+        "reason": {
+          "enum": [
+            "snapshot_age",
+            "missed_heartbeats",
+            "reset_passed"
+          ]
+        },
+        "age_s": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seconds between observed_at and evaluated_at (fixture) / device now."
+        },
+        "snapshot_ttl_s": {
+          "const": 1800
+        },
+        "missed_heartbeats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "demo": {
+      "type": "boolean",
+      "description": "True only for host-injected sample fixtures. Requires source=demo, isolated_cache_key, alerts.enabled=false and source=demo on every window; demo never writes Runway Log/ACK keys and never escalates or alerts."
+    },
+    "isolated_cache_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Demo-only cache partition key; must never touch the real cached snapshot, Runway Log or ACK keys."
+    },
+    "alerts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "stale",
+            "offline",
+            "demo",
+            "clock_untrusted",
+            "quiet_hours",
+            "haptics_off",
+            "face_down",
+            "user_disabled",
+            "none"
+          ]
+        }
+      }
+    },
+    "derived": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Fixture-only display strings matching docs/DESIGN_BRIEF.md and docs/DECISIONS.md. The device computes the same strings at runtime; never treat as canonical data.",
+      "properties": {
+        "provider_label": {
+          "type": "string"
+        },
+        "window_label": {
+          "type": "string"
+        },
+        "hero_window_label": {
+          "type": "string"
+        },
+        "left_label": {
+          "type": "string"
+        },
+        "left_pct": {
+          "type": "string"
+        },
+        "eta_label": {
+          "type": "string"
+        },
+        "overage_label": {
+          "type": "string"
+        },
+        "status_chip": {
+          "type": "string"
+        },
+        "status_line_en": {
+          "type": "string"
+        },
+        "status_line_zh": {
+          "type": "string"
+        },
+        "subline_en": {
+          "type": "string"
+        },
+        "subline_zh": {
+          "type": "string"
+        },
+        "reset_countdown": {
+          "type": "string"
+        },
+        "reset_local": {
+          "type": "string"
+        },
+        "reset_in_copy": {
+          "type": "string"
+        },
+        "reset_line": {
+          "type": "string"
+        },
+        "week_left_pct": {
+          "type": "string"
+        },
+        "week_countdown": {
+          "type": "string"
+        },
+        "week_line": {
+          "type": "string"
+        },
+        "live_time": {
+          "type": "string"
+        },
+        "obs_time": {
+          "type": "string"
+        },
+        "theme": {
+          "enum": [
+            "normal",
+            "pace",
+            "warn80",
+            "crit95",
+            "over",
+            "stale",
+            "offline",
+            "demo"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "demo": {
+            "const": true
+          }
+        },
+        "required": [
+          "demo"
+        ]
+      },
+      "then": {
+        "required": [
+          "isolated_cache_key",
+          "alerts"
+        ],
+        "properties": {
+          "source": {
+            "const": "demo"
+          },
+          "state": {
+            "const": "demo"
+          },
+          "isolated_cache_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "alerts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "enabled",
+              "reason"
+            ],
+            "properties": {
+              "enabled": {
+                "const": false
+              },
+              "reason": {
+                "const": "demo"
+              }
+            }
+          },
+          "windows": {
+            "items": {
+              "properties": {
+                "source": {
+                  "const": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "demo": {
+              "const": true
+            }
+          },
+          "required": [
+            "demo"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "enum": [
+              "official",
+              "local_estimate",
+              "cached"
+            ]
+          },
+          "isolated_cache_key": false,
+          "windows": {
+            "items": {
+              "properties": {
+                "source": {
+                  "enum": [
+                    "official",
+                    "local_estimate",
+                    "cached"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO 8601 instant with seconds and explicit UTC (Z) or numeric offset; canonical fixtures use UTC Z."
+    },
+    "windowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Normalized lowercase window identifier (five_hour, seven_day, extra_<slug>)."
+    }
+  }
+}

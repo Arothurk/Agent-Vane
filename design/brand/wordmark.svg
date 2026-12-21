@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" width="900" height="230" role="img" aria-label="Token Dial // 配额罗盘 wordmark">
+  <title>Token Dial // 配额罗盘</title>
+  <desc>Live text wordmark. Fonts: Rajdhani Bold, JetBrains Mono Medium, Noto Sans SC SemiBold (OFL). Fallbacks are declared in font-family; see docs/technical-spec.md for portability notes.</desc>
+<g transform="translate(24 18)">
+  <text x="0" y="103.28" font-family="Rajdhani, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="104" letter-spacing="5.2" fill="#F0EEE4">TOKEN DIAL</text>
+  <text x="4" y="159.52" font-size="38" letter-spacing="5.32"><tspan font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace" font-weight="500" fill="#C7FF3A">//</tspan><tspan dx="15.96" font-family="'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif" font-weight="600" fill="#F0EEE4">配额罗盘</tspan></text>
+</g>
+</svg>

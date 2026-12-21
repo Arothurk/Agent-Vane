@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Local run / build artifacts
+bridge/out/
+.codex-runs/
+*.log
+*.o
+*.obj
+*.elf
+*.bin
+*.map
+
+# Local env / credentials (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,205 @@
+# Agent Vane · Token Dial — 配额罗盘（ESP-Mosaico）设计交付包 v0.2.0
+
+> **项目代号：Agent Vane**（GitHub 公开仓库 [`Arothurk/Agent-Vane`](https://github.com/Arothurk/Agent-Vane)）。首款产品是 **Token Dial / 配额罗盘**：一台为 ESP-Mosaico 打造的硬件融合配额仪表。
+>
+> 设计代号：**RUNWAY // 余量开环**  
+> 一句话：`还剩多少，一眼知道。/ Know your runway.`  
+> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + 固件原型进行中**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/`。  
+>
+> **发布状态（v0.2 快照 · 非量产）**：公开的设计/原型快照——设计 v0.2 + 交互原型 + 视觉稿 + Bridge 协议与 Mock；Host Bridge 适配器代码开发进行中，固件源码后续跟进。当前**不是量产固件或已发布产品**，真机能力以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
+> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`、`evidence/`、`tools/`）；桥接适配器位于 `bridge/`（Host Bridge，开发进行中/随版本补齐）；固件源码后续位于 `firmware/`（当前快照未包含）。  
+
+---
+
+## 1. 先看什么
+
+| 想做什么 | 打开这个 |
+| --- | --- |
+| **体验交互原型 v0.2**（推荐） | 双击 `prototype/index.html`（Chrome/Edge，1440×900 或 1200×800） |
+| 看 v0.2 全貌 | `design/mockups/24_v2_feature_sheet.png`（1920×3080，23 格总览；`00_overview.png` / `contact-sheet.png` 同版） |
+| 看新增单屏稿 | `design/mockups/14`–`23`：大字、低电、AOD、SLEEP+DND、Runway Log、设置 Hub 与 DISPLAY/SOUND/SYSTEM/FOCUS |
+| 看硬件融合结论 | `docs/hardware-fusion.md` + `docs/hardware-capability-matrix.json` |
+| 看功能与设置全集 | `docs/feature-settings-v2.md` |
+| 看 Bridge 协议与数据 | `docs/bridge-protocol-v2.md` + `mock/`（schema + 9 快照 + 5 本地状态样例） |
+| 看最终冲突裁定 | **`docs/DECISIONS.md`（D1–D12，冲突以它为准）** |
+| 看主设计规范 / 调研文案 | `docs/design-spec.md`、`docs/research-and-copy.md`、`docs/copy-matrix.json` |
+
+原型为单文件 HTML（约 262 KB），**无 CDN、无外链、无外部图片**，仅相对引用 `assets/fonts/` 的 OFL 字体。
+
+### 原型操作速览
+
+- **设备内**：点环 → PULSE；详情/账本/LOG 三标签；下滑 → 设置 Hub；Hub 内 6 行进入 DISPLAY / SOUND / HAPTICS / FOCUS / SYSTEM / PAIR DEVICE；AI 键短按/双击/长按 1.2s；面朝下/睡眠熄屏；AOD/DIM 预览。
+- **右侧 INSPECTOR**：
+  - `STATE` 9 状态：NORMAL / PACE / 80% / 95% / OVER / STALE / OFFLINE / UNPAIRED / DEMO（键盘 `1–9`）
+  - `SCREEN`：MAIN / PULSE / LEDGER / LOG / DECK / PAIR，以及 HUB / DISPLAY / SOUND / HAPTICS / FOCUS / SYSTEM 跳转
+  - `06 POWER / MODE`：`USB / BAT 82% / BAT 12% / CHG 4% / BAT 4%` + `ACTIVE / DIM / AOD / SLEEP`
+  - 设备：亮度、语言 中文/EN、LARGE TYPE、AOD、RM OFF、提示音、触觉、免打扰 22–08、面朝下 DND
+- **URL 参数**（用于固定演示/截图）：`state`、`screen`、`tab`、`agent`、`lang`、`face`、`faceDnd`、`powerMode|mode`、`aod`、`power`、`soc`、`charging`、`large`、`bright`、`sound`、`volume`、`tone`、`adaptive`、`haptics`、`vibe`、`pulse`、`quiet`、`rm`、`bridge`、`lead`。示例：
+  - `?state=normal&screen=main&lang=zh&large=1`
+  - `?state=normal&screen=main&lang=zh&power=battery&soc=12&charging=0`
+  - `?state=normal&screen=main&lang=zh&powerMode=aod&aod=1`
+  - `?state=normal&screen=log&lang=zh`
+- 原型时钟为模拟值（本地 2026-12-24 20:25:52 起走）；数值均为演示样本；电池/振动/提示音为前端模拟，不请求麦克风。
+
+---
+
+## 2. v0.2 新增了什么（硬件融合重点）
+
+### 2.1 电源感知与低电
+
+| 项 | 设计（最终口径以 `DECISIONS.md` D8 为准） |
+| --- | --- |
+| 供电定位 | **USB 桌面常电仪器**；65 mAh 电池只作短时兜底，不显示“还能用 X 分钟/小时”，不主动调用关机 |
+| 主屏电池 glyph | 仅**确认电池放电**时显示在顶栏右侧（18×10 图标 + SOC）；确认 USB 供电/充电时隐藏；不改变环心、主数字、状态章 |
+| 低电分级 | `SOC≤15%` 且未充电：glyph 转 caution + `12% LOW`，进入省电（亮度上限约 30%、停装饰动效、关 AOD/自适应提示、非关键告警静默）；`SOC≤5%` 转 over，主屏下方出现克制低电条 `LOW POWER · 4% · 请插电`（非模态）；`>20%` 滞回退出 |
+| 真实读数 | BQ27220（0x55）；5s 采样、充电三拍约 15s 锁存、无公开 VBUS API；电量计不可用显示 `—` 并隐藏 glyph；USB 插拔不唤醒/不切页（真机时序 Wave 0 验证，原型为即时模拟） |
+| SYSTEM 页 | `PWR · 电池 12% · 未充电`、`LOW POWER · 插电`、语言、RUNWAY LOG 清除（长按 2s）、UNPAIR、FACTORY RESET（长按 2s + 再次确认）、隐私句 |
+
+### 2.2 电源/交互模式（显示态 + 正交 MUTE）
+
+| 模式 | 触发/行为 |
+| --- | --- |
+| **ACTIVE** | 正常亮屏；按 Vibe 只读亮度 ≤60% 为上限；过渡 ≤30fps，稳态静止 |
+| **DIM** | 60s 无触摸/AI 后，约 30% 亮度、停一切动效；触摸/AI 回 ACTIVE 并给 10s 提亮窗口 |
+| **AOD（条件能力 / v0.2 原型预览）** | **默认 OFF**；仅 `timeout=0` 且 Wave 0 通过（CO5300 AOD 序列可逆、≤15 mA、8h 无烧屏/残影、唤醒恢复亮度）才允许启用，否则回退 DIM/SLEEP。视觉：纯黑，居中 `(240,240)`、`R=84`、8px、300° 细环 + 极小 `5H` + 36px `64%`；20% 亮度、≤1fps、每 10 分钟整组跳移 2px；无 ETA/reset/底条/LIVE |
+| **SLEEP + DND** | 面朝下连续 0.8s、手动睡眠或空闲达阈值；**全黑熄屏（不显示 AOD 内容）**，全静默；翻回/触摸/AI 唤醒，首次输入只唤醒不执行动作；不补播离线/睡眠期间告警 |
+| **MUTE**（正交） | 仅抑制声音+触感，屏幕照常；手动静音/免打扰时段 22:00–08:00/时钟不可信时显示顶栏斜线喇叭 glyph（AOD 不显示） |
+| 优先级 | 面朝下/手动睡眠 > AOD/DIM/ACTIVE；≤15% 省电压过 AOD；MUTE 仅压输出；平台/锁屏接管期间让出 display，不抢不闪回 |
+
+### 2.3 大字模式 / 简化模式
+
+- 主屏：hero **112px + 40px `%`**、ETA 34、状态章高 44/字 22、重置行 26、周条 20/22；实测仍保留 provider 行、`LEFT · 剩余` 与 `3d04h` 在安全区，**仅隐藏 80%/95% 环内短副文与 DEMO 小字**。
+- 子页/账本：字号与行高提升，命中区只增不减，可纵向滚动。
+- 入口：DISPLAY 子页 / Inspector / URL `large=1`。
+
+### 2.4 Runway Log · 本地 30 天聚合
+
+- 详情页第三标签 **LOG**（`PULSE | LEDGER | LOG`）：7 天 `DAILY PEAK USED %` 柱图（>80% 柱用 caution 斜纹），摘要 `RESETS 4 · WORST 95% · NAND LOCAL`，隐私说明“仅每日聚合 · 不存提示词 / Daily aggregates only · no prompts or logs”。
+- 只存每日聚合（`date, peak_5h_used_pct, peak_wk_used_pct, resets_5h, alerts_count`）于 `/nand/token_dial/`，30 天环形覆盖，约 1KB 量级（保留 8 KiB 余量），原子写入；坏槽/坏头只降级 LOG/System，不影响主屏/告警；清除/恢复出厂需 2s 长按确认。
+- 不存 token 明细、费用、提示词、项目名、邮箱或会话标题；无 streak/排行/彩带/抽卡。
+
+### 2.5 COMMAND DECK 2.0 · 设置中心
+
+- **单屏 6 行 Hub（视觉稿 52px / 原型 56px 行高，间距 8px，整行命中含间距 ≥60px）**：`DISPLAY / SOUND / HAPTICS / FOCUS / SYSTEM / PAIR DEVICE`，每行带实时摘要。
+- **DISPLAY**：亮度 20–100、LARGE TYPE、AOD ON/OFF（能力不可用显示 UNAVAILABLE）、REDUCE MOTION、60s DIM 只读、超时来自 Vibe 只读。
+- **SOUND**：SOUND 默认 OFF、音量 20–100（默认 35%）、TONE `RELAY / SOFT`、ADAPTIVE CHIME 默认 OFF（仅事件提示前约 150ms 采样环境噪底，只留标量、不录音不上传、不请求麦克风）、TEST。
+- **HAPTICS**：跟随 Vibe `haptics=0` 时显示 `VIBE OFF` 并禁用；强度 `LIGHT / STANDARD`；TEST 脉冲；ACK 20ms/30%、轻 60ms、95% 2×60ms、OVER 260ms。
+- **FOCUS**：免打扰 22:00–08:00（默认 ON）、面朝下 DND（默认 ON）、告警预算 `once per window/level`、ACK 当前提醒（仅静默当前周期，不改环/数字/状态章/去重账本）。
+- **SYSTEM**：语言 中文/EN、供电/电量、RUNWAY LOG 清除（长按 2s）、UNPAIR（二次确认）、FACTORY RESET（长按 2s + 再次确认；仅清 `token_dial` 私有 NVS/日志/配对，保留 Vibe 全局偏好）、关于与隐私句 `额度在这里，凭证留在主机。/ Quota here. Credentials stay home.`。
+- **字体/口径**：Vibe `brightness/lang/timeout/haptics` 只读；不写 Vibe 命名空间；应用偏好写私有 NVS/host 只读镜像，不云同步。
+
+### 2.6 多来源与多窗口范围
+
+- v0.2 原型可切 **Claude Code / Codex / OpenCode 三个预制来源**（Inspector 三按钮、左右滑/方向键/双击 AI 循环切换；真实应用一次只显示一个活动来源）；不合并不同来源数据；每来源独立快照/日志/告警去重。
+- **OpenCode（第三预置来源，详见 `DECISIONS.md` D12）**：`provider=opencode`、`agent_label=OPENCODE`、`source_id=opencode-main`（已加入 schema）；OpenCode Go 官方额度走 `GET /api/experimental/usage/limits` 或 Go usage endpoint（`rolling`→5H、`weekly`→WK、`monthly`→第三窗口 `30D/extra`，最多 3 窗）；`opencode stats --json` 只是本地会话估算，仅以 `local_estimate` 出现在 LEDGER，**不得**换算成剩余%进入主环/ETA/告警/LOG；Console/Go 凭证只留 Host。
+- 协议 v2 支持最多 4 个来源配置与每来源 1–3 个窗口（`5H(300m)` / `WK(10080m)` / `EXTRA`）；v0.2 预置 3 来源 + 最多 3 窗口；>3 来源管理/SOURCES 页/四来源完整切换为 **v1.1**。原型以 5H/WK 演示，OpenCode 30D 窗口见 `mock/snapshot_opencode_normal.json` 与 PULSE 规范。
+- 主窗口自动选择：`blocked/used≥100` > 最早可靠 ETA 耗尽 > 最低剩余；同级 `5H > WK > EXTRA`；60s 滞回（触顶立即抢占）；底条只放次优窗口。
+
+---
+
+## 3. 设计系统与已裁定口径
+
+- **主视觉 RUNWAY // 余量开环**：黑底、300° 开环（R146、16px、圆心 240,212）、亮弧=剩余、8px 信号帽、骨白/琥珀/橙/红语义色；配色见 `design/tokens.json`。
+- **主屏**：顶栏无时钟，仅 `TOKEN DIAL // 01` + 状态；环内 `{CLAUDE CODE | CODEX | OPENCODE} · {5H | WK | EXTRA}`；示意基准本地 20:25:52，Claude 5H `02:14:08 → 22:40`、95% `00:18:00 → 20:44`、离线最后同步 `20:22`；OpenCode 样例 5H `03:05:08 → 23:31`；周窗 `3d04h → MON 00:00`。
+- **ETA 取整**：`<60m` 按 1 分钟（`≈23m` 合法）；`≥60m` 按 5 分钟；不可靠 `—`。
+- **STALE**：年龄 `>30min (1800s)`；原型样例 **32m**（观测 19:53:52）；`resets_at` 已过直接 `— / 等新读数`；时钟不可信显示 `WAITING CLOCK · 等待对时`，不显示假倒计时。
+- **触感/告警**：OVER 260ms；默认静音；95% 短副文 L1 `留把劲，等重置 / Hold the big push.`；告警每级每周期一次，回差 +2pp。
+- **文案**：`docs/copy-matrix.json` 共 346 个双语词条（旧 198 + v2 148，20 个前缀分组）+ 4 个来源显示名，禁用短语 11 条。
+
+---
+
+## 4. 文件地图（v0.2）
+
+```text
+token_dial/
+├─ README.md                              ← 本文件
+├─ docs/
+│  ├─ DESIGN_BRIEF.md                      初版共享设计 Brief + 一致性补丁
+│  ├─ DECISIONS.md                         D1–D12 最终冲突裁定（优先）
+│  ├─ design-spec.md                       初版视觉/交互规范（v0.1.1 头部已标注补丁）
+│  ├─ research-and-copy.md                 6 路调研、参考转译与初版双语文案
+│  ├─ feature-settings-v2.md                v0.2 功能/设置/模式/大字/日志/ACK/首启/验收（504 行）
+│  ├─ hardware-fusion.md                    Mosaico 硬件融合研究 + 17 项 Wave 0（400 行）
+│  ├─ hardware-capability-matrix.json       16 模块 × {证/测/缺} × 阶段归属
+│  ├─ bridge-protocol-v2.md                 Host Bridge 协议 v2（245 行）
+│  ├─ technical-spec.md                     GSP+Canvas/Raylib、数据源、安全、发布基线
+│  └─ copy-matrix.json                      346 双语词条 + providers 显示名 + 11 禁用短语
+├─ design/
+│  ├─ tokens.json / tokens.css              色板/字体/几何/时长 Token
+│  ├─ brand/                                mark/wordmark/lockup/icon（64×64 RGBA 2,465 B）+ PNG 预览
+│  └─ mockups/                              28 PNG：24 张 480×480（含 17b studio 与 25 OpenCode）+ 4 张总览/联系表
+│      ├─ 01–07、13 主屏状态（normal/pace/80/95/over/offline/demo/unpaired）
+│      ├─ 08–11 详情 / 账本 / 指令舱 / 配对
+│      ├─ 14 main_large_type / 15 main_low_battery / 16 AOD / 17 sleep（纯黑）+ 17b studio
+│      ├─ 18 ledger_log / 19 command_deck_hub
+│      ├─ 20 display / 21 sound / 22 system_power / 23 focus_haptics
+│      ├─ 25_main_opencode_zh.png（OpenCode 第三来源样例：OPENCODE · 5H，62%，reset 03:05:08 → 23:31，WK 70%）
+│      └─ 00_overview / 12_states_contact_sheet / contact-sheet / 24_v2_feature_sheet（23 格总览，OpenCode 单稿为 25）
+├─ prototype/
+│  └─ index.html                           单文件交互原型 v0.2（约 262 KB，内联 CSS/JS/SVG；无外链）
+├─ mock/                                    15 JSON：schema.json + 9 快照（含 OpenCode）+ 5 本地状态/配置样例
+│  ├─ schema.json                            Draft 2020-12，schema_version 2；provider 含 opencode，agent_label 含 OPENCODE
+│  ├─ snapshot_{claude_normal, codex_pace, opencode_normal, warn80, crit95, over, stale, offline, demo}.json
+│  └─ {sources,device_power,history_runway_log,settings,alert_ack}_example.json（sources 含 OPENCODE 5H/WK/30D）
+├─ tools/
+│  ├─ generate_mockups.py                   重生成全量视觉稿 + 汇总板 + 字形/拟合/电池 glyph/OpenCode 校验
+│  ├─ make_brand_assets.py                  重生成品牌 SVG/PNG
+│  ├─ capture_prototype.py                  无头 Chrome 截取 16 张原型图 → evidence/prototype
+│  ├─ verify_prototype.mjs                  CDP 自动审计（33 用例，含 3 来源）→ evidence/verification/prototype-audit.json
+│  └─ verify_deliverables.py                交付物总审计（23 项，含 schema 9/9 与 OpenCode）→ evidence/verification/deliverables-audit.json
+├─ assets/fonts/                            Rajdhani / JetBrains Mono / Noto Sans SC + OFL 文本
+└─ evidence/
+   ├─ prototype/                            16 张 1440×900/1200×800 标准截图（v0.2 重生成）
+   ├─ prototype-v2/                         20 张 v0.2 功能专项截图（含 19/20 OpenCode 主屏与 PULSE）
+   ├─ verification/prototype-audit.json     33 用例审计结果（ok=true，0 失败）
+   ├─ verification/deliverables-audit.json  交付物总审计结果（ok=true，23 项）
+   ├─ mockups/                              verification.txt（rev 3）、渲染日志、裁切/放大预览
+   └─ brand/                                preview-sheet.png、checks.json、icon-64-zoom4x.png
+```
+
+---
+
+## 5. 复现与验证
+
+```powershell
+python D:\Mosaico\token_dial\tools\generate_mockups.py        # 视觉稿 28 PNG + 校验（含 OpenCode）
+python D:\Mosaico\token_dial\tools\make_brand_assets.py       # 品牌 SVG/PNG + checks
+python D:\Mosaico\token_dial\tools\capture_prototype.py       # 16 张标准截图
+node   D:\Mosaico\token_dial\tools\verify_prototype.mjs       # 33 用例 CDP 审计
+python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审计（23 项）
+```
+
+最近一次验证（2026-12-21，本机实际执行）：
+
+- **原型审计**：`PROTOTYPE_AUDIT_PASS (33 cases)`，0 未捕获异常、0 横向溢出、3 套字体加载正常；覆盖 9 状态、PULSE/LEDGER/LOG、Deck/配对、低电 12%、极低电 4%+低电条、充电隐藏 glyph、AOD/DIM/SLEEP/面朝下、大字模式、LOG 7 柱、5 个设置子页，以及 **Claude Code / Codex / OpenCode 三来源**（含 OpenCode 主屏 62% 与 PULSE 标题）。证据：`evidence/verification/prototype-audit.json`。
+- **交付物总审计**：`verify_deliverables.py` → ok=true，23 项全过（JSON 可读、Schema 9/9、mockup 28、证据截图、品牌、无外链、OpenCode 等）；证据：`evidence/verification/deliverables-audit.json`。
+- **原型截图**：`evidence/prototype/` 16 张（全部重截为 v0.2）+ `evidence/prototype-v2/` 20 张功能截图（含 `19_opencode_main_zh.png`、`20_opencode_pulse_zh.png`）。
+- **视觉稿**：`generate_mockups.py` 成功；`MISSING GLYPHS=[]`；**185 条拟合/几何检查 0 异常**；24 张 480×480（含 17b、25 OpenCode）+ 4 张总览/联系表；`17_sleep_dnd_zh.png` 非黑像素 0；`15` 低电 glyph 仅改动顶栏 56×16 px，环/数字/章/周条零位移；AOD/主屏平均亮度比约 0.101。证据：`evidence/mockups/verification.txt`。
+- **品牌**：`icon-64.png` 64×64、8-bit RGBA、2,465 B（≤64 KiB）；见 `evidence/brand/checks.json`。
+- **JSON / Mock**：`mock/` 15 个全部可 `json.load`；`schema.json` Draft 2020-12 校验：9 快照正例 9/9（新增 `snapshot_opencode_normal.json`，三窗口 5H/WK/30D）、负例 6/6 正确拒收；OpenCode 官方 Go 用量 vs `opencode stats` 本地估算已分层；敏感模式扫描 0 命中。
+- **文案**：`copy-matrix.json` 可解析，346 双语词条 + `providers`（含 OPENCODE）/ 11 禁用短语。
+- **原型无外链**：无远程 `src/href`、无远程 CSS `url()`、无 CDN。
+
+---
+
+## 6. 未验证 / 仍属 Wave 0（不得当作既成事实）
+
+1. **AOD 条件能力**：CO5300 AOD 模块序列 `FE 00→51 0x33→39` 可逆性、唤醒恢复亮度、平均 ≤15 mA、8h 无可见烧屏/残影；失败则 AOD 永久默认 OFF 并回退 DIM/SLEEP。
+2. **电源计**：BQ27220 5s 采样、充电三拍 15s 锁存、无 VBUS API；BSP 默认 80mAh CEDV profile 与 65mAh 电芯偏差；低 SOC/温度精度；满电浮充方向；误差下只显示“—”并按 USB 处理。
+3. **输入与触感**：触摸实际同时触点数/角区手势；AI 键 30ms 去抖、280ms 双击窗、1.2s 长按、开机按键屏蔽；BMI270 法向轴/0.8s 翻面/唤醒；马达脉宽误差。
+4. **声学**：ES8311 环境噪底分档/采样时延/回声；3W 喇叭最大不削波音量/PA pop；自适应提示音量 v1.1 默认关，原型只用 WebAudio 模拟，不请求麦克风。
+5. **存储/安全**：NAND LittleFS `fsync`/rename 掉电原子语义、P/E 与写放大、日志损坏重建；Host Bridge 的 USB Iris RPC / Wi-Fi TCP 时延与重连、配对时钟同步；v1.1 多来源/BLE 仍未实现。
+6. **渲染/物理规格**：GSP 场景 + Canvas 主表盘真机 30fps/局部重绘；中文 TTF 子集与 Reserved Font Name；QSPI 40MHz 下整帧约 24.3ms 与 AOD/亮度的真机实测；面板 AOD 电流历史值 10mA 仅为待复核线索。
+7. **平台边界**：Vibe 偏好读取（`brightness/lang/timeout/haptics` 只读）与 Vibe Mode 的 DFS/light sleep/AOD 不自动继承；正常应用自行持有 display；平台锁屏/充电 AOD 抢占 display 时让出并等待。
+8. **设备保护**：当前 `D:\Mosaico` 设备运行 homing/Desk/Biscuit 自定义固件，**不要直接 `mosaico.py recover` 或刷写**；真机迁移需用户明确批准、完整备份并验证回滚。
+
+**原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。
+
+---
+
+## 7. 来源与许可
+
+- 官方依据：`esp-mosaico/esp-mosaico-vibe`（README、docs/game-development.md、vibe-settings.md、mosaico-cli.md、device-modes.md、mosaico-power skills）、`espressif2022/raylib-lite-engine`、ESP-GSP、ESP-Mosaico BSP/ESP-Iris 文档；IDEA 社区项目与参考游戏/字体资料见 `docs/research-and-copy.md` 与 `docs/bridge-protocol-v2.md` 来源段。
+- 字体：Rajdhani、JetBrains Mono、Noto Sans SC，均为 SIL OFL 1.1，许可文本随 `assets/fonts/*OFL.txt`；发布前需按 Wave 0 做子集化与 Reserved Font Name 核对。
+- 视觉参考只取设计原则（Marathon / ARC Raiders / Cyberpunk 2077），所有 Logo/图形/文案/图标为原创；不得在发布物中出现参考游戏名称作为背书或复刻素材。
+- OpenCode 数据源依据（2026-12-21 公开页面）：OpenCode Go 控制台文档 <https://opencode.ai/docs/console/go>（usage endpoint 返回 `rolling`/`weekly`/`monthly` 的 `status/percent/resetsAt`）与本地 `opencode stats --json` 会话统计；官方额度与本地估算的边界见 `DECISIONS.md` D12，接入细节需 Wave 0 验证（401/403/429、Console 登录与字段漂移）。

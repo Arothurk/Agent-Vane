@@ -1,0 +1,130 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "artifact_kind": "sources_config_example",
+  "example_only": true,
+  "description": "Up to 4 configured sources on the host (CLAUDE CODE, CODEX, OPENCODE, local estimate). The main screen shows only current_source_id; sources are never merged. OpenCode official quota comes from OpenCode Go usage limits (rolling 5h / weekly / monthly=extra 30D); opencode stats without a Console/Go subscription is local_estimate only and never feeds remaining %, ETA, alerts or the master window.",
+  "limits": {
+    "max_sources": 4,
+    "windows_per_source_min": 1,
+    "windows_per_source_max": 3
+  },
+  "current_source_id": "claude-code-main",
+  "sources": [
+    {
+      "source_id": "claude-code-main",
+      "agent_label": "CLAUDE CODE",
+      "provider": "claude_code",
+      "adapter": "claude_statusline_rate_limits",
+      "enabled": true,
+      "credential_storage": "host_bridge_only",
+      "windows": [
+        {
+          "id": "five_hour",
+          "role": "primary",
+          "label": "5H",
+          "minutes": 300,
+          "source": "official"
+        },
+        {
+          "id": "seven_day",
+          "role": "weekly",
+          "label": "WK",
+          "minutes": 10080,
+          "source": "official"
+        }
+      ],
+      "last_observed_at": "2026-12-24T12:25:52Z",
+      "last_state": "normal"
+    },
+    {
+      "source_id": "codex-main",
+      "agent_label": "CODEX",
+      "provider": "codex",
+      "adapter": "codex_rollout_token_count_rate_limits",
+      "enabled": true,
+      "credential_storage": "host_bridge_only",
+      "windows": [
+        {
+          "id": "five_hour",
+          "role": "primary",
+          "label": "5H",
+          "minutes": 300,
+          "source": "official"
+        },
+        {
+          "id": "seven_day",
+          "role": "weekly",
+          "label": "WK",
+          "minutes": 10080,
+          "source": "official"
+        }
+      ],
+      "last_observed_at": "2026-12-24T12:25:52Z",
+      "last_state": "pace"
+    },
+    {
+      "source_id": "opencode-main",
+      "agent_label": "OPENCODE",
+      "provider": "opencode",
+      "adapter": "opencode_go_usage_limits",
+      "enabled": true,
+      "credential_storage": "host_bridge_only",
+      "windows": [
+        {
+          "id": "five_hour",
+          "role": "primary",
+          "label": "5H",
+          "minutes": 300,
+          "source": "official"
+        },
+        {
+          "id": "seven_day",
+          "role": "weekly",
+          "label": "WK",
+          "minutes": 10080,
+          "source": "official"
+        },
+        {
+          "id": "extra_monthly",
+          "role": "extra",
+          "label": "30D",
+          "minutes": 43200,
+          "source": "official"
+        }
+      ],
+      "last_observed_at": "2026-12-24T12:25:52Z",
+      "last_state": "normal"
+    },
+    {
+      "source_id": "agent-3-local",
+      "agent_label": "AGENT 3",
+      "provider": "local_jsonl",
+      "adapter": "local_jsonl_estimate",
+      "enabled": true,
+      "credential_storage": "host_bridge_only",
+      "official_capable": false,
+      "estimate_only": true,
+      "display_eligible_for_l1_remaining": false,
+      "windows": [
+        {
+          "id": "local_5h",
+          "role": "primary",
+          "label": "5H",
+          "minutes": 300,
+          "source": "local_estimate"
+        }
+      ],
+      "last_observed_at": "2026-12-24T12:25:00Z",
+      "last_state": null
+    }
+  ],
+  "invariants": {
+    "one_current_source_on_l1": true,
+    "never_merge_across_sources": true,
+    "official_overrides_cached_and_estimate": true,
+    "local_estimate_never_remaining_pct": true,
+    "agent_label_enum_only": true,
+    "no_credentials_in_payload_or_device": true
+  }
+}

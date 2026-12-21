@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "artifact_kind": "device_power_example",
+  "example_only": true,
+  "demo": true,
+  "owner": "device_local",
+  "not_from_host": true,
+  "description": "Illustrative device-local power samples (USB/PMIC + BQ27220 fuel gauge). Never sent by the Host Bridge and never part of the snapshot payload.",
+  "field_notes": {
+    "source": "usb | battery",
+    "soc_pct": "integer 0-100 battery state-of-charge (example values only; not measured)",
+    "charging": "boolean",
+    "charging_state": "charging | discharging | full | not_charging",
+    "voltage_mv": "optional integer millivolts from fuel gauge"
+  },
+  "samples": [
+    {
+      "sample_id": "usb_desk",
+      "source": "usb",
+      "soc_pct": 82,
+      "charging": true,
+      "charging_state": "charging",
+      "voltage_mv": 4120
+    },
+    {
+      "sample_id": "battery_82",
+      "source": "battery",
+      "soc_pct": 82,
+      "charging": false,
+      "charging_state": "discharging",
+      "voltage_mv": 3950
+    },
+    {
+      "sample_id": "battery_12_not_charging",
+      "source": "battery",
+      "soc_pct": 12,
+      "charging": false,
+      "charging_state": "not_charging",
+      "voltage_mv": 3660
+    },
+    {
+      "sample_id": "charging_4",
+      "source": "battery",
+      "soc_pct": 4,
+      "charging": true,
+      "charging_state": "charging",
+      "voltage_mv": 3620
+    }
+  ]
+}

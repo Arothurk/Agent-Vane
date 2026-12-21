@@ -1,0 +1,1064 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "title": "Token Dial 硬件能力矩阵（Wave 0）",
+    "date": "2026-12-21",
+    "scope": "ESP-Mosaico V1.2 / ESP32-S31 上 Token Dial 的硬件能力、v1/v1.1/P2/不用裁定、模式与 Wave 0 验证映射；不写固件、不改代码、不刷设备。",
+    "evidence_legend": {
+      "verified": "【证】官方公开文档、官方源码/BSP 头文件或本仓库真机记录明确",
+      "test": "【测】设计已定但必须真机量测、校准或验收",
+      "missing": "【缺】官方未提供、当前不可得或仍未知"
+    },
+    "phase_legend": {
+      "v1": "首个可发布固件（现有文档 v0.2 范围）",
+      "v1.1": "首个增量，条件能力通过后启用",
+      "P2": "研究/后续，不进 v1 发布承诺",
+      "excluded": "明确排除"
+    },
+    "v02_role_legend": {
+      "core": "v1 核心能力",
+      "optional": "v1.1 可选/条件能力（或 v1 可选但默认关）",
+      "deferred": "P2 研究/后置",
+      "rejected": "明确不用"
+    },
+    "usage_notes": [
+      "所有未标记 verified 的结论不得在 UI、README、发布页写成既成事实或续航承诺。",
+      "Token Dial 是 USB 桌面仪器，不是可穿戴/电池常亮设备；v1 不计算或展示电池剩余分钟数。",
+      "设备永不存云 token、cookie、提示词、项目名或邮箱；配对密钥留在 ESP-Iris NVS，Host 持全部凭证。",
+      "Vibe Mode 是独立维护固件，Vibe 的 AOD/DFS/light sleep 不被其他应用自动继承；普通 Token Dial 应用自行实现并验证显示/电源状态机。",
+      "design/tokens.json 的 480×480、R60、配色、动效/触觉时长仍为视觉基线；本矩阵只补充硬件融合约束与阶段裁定。"
+    ],
+    "related_docs": [
+      "docs/DESIGN_BRIEF.md",
+      "docs/DECISIONS.md",
+      "docs/technical-spec.md",
+      "docs/hardware-fusion.md",
+      "design/tokens.json"
+    ]
+  },
+  "modules": [
+    {
+      "id": "display",
+      "name_zh": "屏幕 / AMOLED 显示",
+      "facts": [
+        {
+          "claim": "480×480 方形 QSPI AMOLED，CO5300 驱动，RGB565；面板帧率 60 Hz；物理四角圆角 R60，安全区按 tokens.json。",
+          "level": "verified",
+          "source": "S8,S9,S10,S17"
+        },
+        {
+          "claim": "BSP 提供 bsp_display_brightness_set(0–100)（CO5300 0x51，面板百分比而非 RGB 增益）、bsp_display_off（0x28+0x10）、bsp_display_on、deep standby（需复位/重初始化）；亮度临时改变必须恢复用户有效值。",
+          "level": "verified",
+          "source": "S2,S10,S11"
+        },
+        {
+          "claim": "TE_SYNC 路径每次 present 推整帧 460,800 B，40 MHz 实测约 24.3 ms（≈19.1 MB/s），TE 开启时无部分刷新；50 MHz 为 CO5300 规格上限，80 MHz 属超规格实验，不作发布基线。",
+          "level": "verified",
+          "source": "S17,S18"
+        },
+        {
+          "claim": "BSP 无公开 AOD API；CO5300 模块级 AOD 参考序列为 FE 00→51 xx→39（20%=0x33），恢复 FE 00→38 再恢复用户亮度；AOD 不保证原渐变/灰度，需测可读性。",
+          "level": "test",
+          "source": "S6,S10"
+        },
+        {
+          "claim": "AOD 平均电流目标 ≤15 mA（官方历史记录约 10 mA，条件不完整待复核）；默认 60% 亮度下 ACTIVE/DIM/AOD/SLEEP 实际电流与 8 h 烧屏/残影未在 Token Dial 上实测。",
+          "level": "missing",
+          "source": "S7,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 核心显示；AOD 面板态为 v1.1 条件项（需 H3/H4/H5）",
+      "design_use": "纯黑底、少量亮像素；稳态零帧或 ≤1 Hz，过渡 ≤30 fps；静态内容每 10 min 整数平移 ±2 px；默认有效亮度 min(B_vibe, 60%)，触摸 10 s boost 到 B_vibe；AOD 仅在 timeout=0 且通过验证后显示极简 300° 细弧/整数剩余%/极小状态点。",
+      "fallback": "花屏/超时回 40 MHz 与 TE 路径或降低过渡帧；AOD 不通过则关闭 AOD，保持 DIM 30% 静态或按 timeout 熄屏；字体失败走 Raylib 预烘字模变体，不同时混用 presenter。",
+      "spike_ids": ["H1", "H2", "H3", "H4", "H5"]
+    },
+    {
+      "id": "touch",
+      "name_zh": "电容触摸（CST9220 驱动 / CST9217 命名漂移）",
+      "facts": [
+        {
+          "claim": "BSP 使用 esp_lcd_touch_cst9220 驱动，I²C 地址 0x5A，INT=GPIO6；官方手册称 CST9220 系列，BSP README/示例称 CST9217。",
+          "level": "verified",
+          "source": "S9,S10,S17"
+        },
+        {
+          "claim": "Raylib Lite Action Mapper 当前实现容量为 2 触点，这是实现容量而非设备硬件上限；Token Dial 仅承诺单指主操作与 ≥64 px 触控目标。",
+          "level": "verified",
+          "source": "S16,S18"
+        },
+        {
+          "claim": "硬件实际同时触点数、触摸芯片低功耗/休眠命令以及 light sleep 下触摸唤醒行为未确认；R60 边角命中与滑动阈值未标定。",
+          "level": "missing",
+          "source": "S6,S16,S17"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1",
+      "design_use": "单指 tap、水平滑、下滑、滑条；L1 点环→PULSE、下滑→Deck；DIM/AOD 首次触摸按 Vibe 语义可执行当前动作，SLEEP+DND 首次触摸只唤醒并抑制 300 ms 幽灵点击。",
+      "fallback": "触摸失效或误触率高时，AI 键覆盖页面导航；滑动阈值加严或缩减为 tap+下滑；不依赖双指/多指完成任何必要流程。",
+      "spike_ids": ["H6", "H1"]
+    },
+    {
+      "id": "ai_button",
+      "name_zh": "AI / Function 键（GPIO7）",
+      "facts": [
+        {
+          "claim": "AI/Function 键接 GPIO7，低电平有效；BSP bsp_iot_button_create 暴露 press down/up、single/double click、long press 等事件，但未固定产品级双击/长按时长。",
+          "level": "verified",
+          "source": "S9,S10,S11,S12"
+        },
+        {
+          "claim": "BOOT 键为 GPIO61，仅用于 ROM 下载模式，且在 ESP32-S31 上不是 RTC IO；POWER 键由 SAM8108 控制开关机；二者都不是应用运行时输入。",
+          "level": "verified",
+          "source": "S3,S10,S12,S17"
+        },
+        {
+          "claim": "上电时按住 AI 键会由 bootloader 选择 vibe_mode，进入 Vibe Mode；此时 Token Dial 不运行。应用启动后仍需忽略初始已按住的 AI 状态，释放后重新按下才计数。",
+          "level": "verified",
+          "source": "S3"
+        },
+        {
+          "claim": "产品时序 30 ms 去抖、280 ms 双击窗、1.2 s 长按、2×3 s 重置确认（两次间隔 ≤10 s）及 1500 ms 启动屏蔽均为设计初值，需真机标定与误触统计。",
+          "level": "test",
+          "source": "S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1",
+      "design_use": "全状态矩阵：L1 单击 PULSE/双击切 Agent 或主窗口/长按 1.2 s 打开 Deck；L2 单击下一页签/双击切页签/长按返回；L3 单击确认/双击无动作/长按退出；DIM/AOD 首次 AI 只唤醒当前页；SLEEP 首次 AI 只唤醒；Pair/About 2×3 s 确认清除配对。",
+      "fallback": "误识别率高时加宽双击窗/加长确认、给重置二次确认页；极端降级为单击+长按；永不把 BOOT/POWER 注册为应用输入。",
+      "spike_ids": ["H7"]
+    },
+    {
+      "id": "imu",
+      "name_zh": "BMI270 六轴 IMU",
+      "facts": [
+        {
+          "claim": "BMI270 I²C 0x69，BSP 默认 accel/gyro 100 Hz、±4 g/±2000 dps；提供 bsp_imu_init/start/get_accel/get_gyro/stop/deinit；共享传感器中断 GPIO2 与 BMM150 二极管或连接。",
+          "level": "verified",
+          "source": "S9,S10,S11,S17"
+        },
+        {
+          "claim": "官方 imu_gesture 示例以 40 ms 轮询、az≤−0.70 g 判 flip、累计晃动/倾角规则与 600 ms 冷却做演示；该示例证明可分类，不是桌面翻面误触发验收。",
+          "level": "verified",
+          "source": "S12"
+        },
+        {
+          "claim": "旧 claw 平台记录 BMI270 相对屏幕安装旋转 90°，并对 pitch/roll 做传感器到屏幕坐标变换；Token Dial 直接读 BSP accel 时必须重新标定屏幕法向轴。",
+          "level": "verified",
+          "source": "S15"
+        },
+        {
+          "claim": "拿起/敲击/摇动没有官方高级 API；0.8 s 翻面连续判定、低通/去抖、唤醒后再武装窗口、SLEEP 中停 IMU 的功耗收益需真机校准。",
+          "level": "missing",
+          "source": "S17"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 仅做翻面→SLEEP+DND；拿起/敲击/摇动为 P2 研究",
+      "design_use": "ACCEL 低通后判屏幕法向持续朝下 ≥0.8 s → SLEEP+DND（不是 AOD），同时强制熄屏、静音、取消未开始音/振动；触摸或 AI 唤醒；唤醒后回正稳定 ≥0.5 s 并等待约 1.2 s 再武装。",
+      "fallback": "传感器缺失/I²C 错误/初始化 5 s 重试仍失败时关闭翻面功能并记日志，只保留 DIM/timeout 休眠；误触发高则提高阈值/加长确认或禁用翻面；SLEEP 中可停 IMU，唤醒后再启动。",
+      "spike_ids": ["H8", "H9"]
+    },
+    {
+      "id": "magnetometer",
+      "name_zh": "双 BMM150 磁力计",
+      "facts": [
+        {
+          "claim": "两颗 BMM150，I²C 0x11/0x12；BSP 提供 bsp_magnetometer_init/init_all/read 等接口；官方磁交互示例与组件带拓扑/校准能力。",
+          "level": "verified",
+          "source": "S9,S10,S11"
+        },
+        {
+          "claim": "BSP README 明示已提交的磁校准 profile 只对应测试机械结构；更换磁体、传感器方向、外壳或装配公差后需重新标定。旧记录提示喇叭磁钢/电池邻近与共享 I²C 干扰。",
+          "level": "verified",
+          "source": "S9,S15,S17"
+        },
+        {
+          "claim": "没有官方磁吸底座/翻盖配件、装配基准与单机现场标定流程；桌面金属/磁铁误触发率与是否值得做磁吸底座/合盖未验证。",
+          "level": "missing",
+          "source": "S9,S17"
+        }
+      ],
+      "v02_role": "deferred",
+      "phase": "P2 研究；v1 明确不用（不初始化、不读取）",
+      "design_use": "v1 不占用共享 I²C，不做电子罗盘/磁力玩具/磁吸底座/翻盖检测。仅当未来出现明确磁吸配件与可重复标定流程时，再评估“磁吸收纳/合盖进入休眠”的 P2 原型。",
+      "fallback": "不适用（v1 未启用）；任何磁力功能若未来启用，漂移或误触发即回退到触摸/AI 键与 IMU 翻面。",
+      "spike_ids": []
+    },
+    {
+      "id": "microphone",
+      "name_zh": "板载麦克风（ES8311 ADC）",
+      "facts": [
+        {
+          "claim": "ES8311（0x19）单声道音频 codec 带 ADC 与 DAC，板载麦克风接 ES8311；BSP audio_loopback 示例默认 48 kHz/16-bit/stereo，设麦克风增益 30 dB、喇叭音量 50。",
+          "level": "verified",
+          "source": "S9,S10,S11,S12"
+        },
+        {
+          "claim": "Vibe/Vibe-0.2 应用侧音频服务与 Token Dial 的绑定细节、环境噪底分档阈值、codec 开闭时延/功耗、全双工回声与削波风险均未验证。",
+          "level": "missing",
+          "source": "S17,S18"
+        },
+        {
+          "claim": "若启用自适应提示音量，设计限定仅在可选提示音播放前采约 150 ms（≤200 ms）环境 RMS，只保留瞬时标量，不录音、不落盘、不上传；安静时段永不采样；默认关闭。",
+          "level": "test",
+          "source": "S18"
+        }
+      ],
+      "v02_role": "optional",
+      "phase": "v1.1 可选（默认关）；v1 不使用",
+      "design_use": "仅当声音与“环境音量适配”都显式开启且即将播放可选提示音时：保持 PA 静音，打开 ES8311 ADC，采约 150 ms 计算 RMS（dBFS），关闭释放；安静档降低提示音 6–9 dB，正常档按额定低音量，嘈杂档不提高音量而改为仅视觉/可选触觉。",
+      "fallback": "采样超时/失败/被占用或安静时段、面朝下、SLEEP、STALE/OFFLINE/UNPAIRED/DEMO 时跳过采样并按静音/固定低音量或仅视觉触觉处理；常开麦克风/唤醒词/录音/ASR 一律不做。",
+      "spike_ids": ["H10", "H17"]
+    },
+    {
+      "id": "speaker",
+      "name_zh": "3 W 扬声器（ES8311 + NS4150B）",
+      "facts": [
+        {
+          "claim": "ES8311 DAC + NS4150B 3 W 单声道 D 类功放驱动板载扬声器；PA_CTRL=GPIO45，BSP 通过 esp_codec_dev 提供 speaker/mic 句柄；建议仅播放期间开启 PA。",
+          "level": "verified",
+          "source": "S9,S10,S11,S17"
+        },
+        {
+          "claim": "Raylib Lite 音频后端固定 24 kHz、单声道、native-endian S16，支持短写、超时与可重试 stop，允许 NULL 后端；音效打包 ≥1 s 走 IMA-ADPCM（约 12 KB/s），<1 s 默认 PCM16（约 48 KB/s）。",
+          "level": "verified",
+          "source": "S16"
+        },
+        {
+          "claim": "官方 audio_loopback 示例用 30 dB mic 增益与音量 50 只证明通路；Token Dial 提示音的干净最大音量、无 pop/削波、与麦克风/马达 PWM 的声学耦合需要真机听测/录音。",
+          "level": "missing",
+          "source": "S12,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 核心音频通路（提示音默认关、可选开启）",
+      "design_use": "仅状态跃迁可选单次提示音（≤1 s，24 kHz 单声道 S16 合成短音）；低音量、5–10 ms 软起落、软限幅；仅播放时开 PA，播完立即静音关 PA；默认 sound off，安静时段/面朝下/SLEEP/stale/offline/unpaired/demo/导航不发声；无背景音乐。",
+      "fallback": "开音失败、爆音、破音或 PA 异常时关闭提示音，仅保留视觉（及允许时的触觉）；不降级为持续发声或高音量。",
+      "spike_ids": ["H10", "H17"]
+    },
+    {
+      "id": "motor",
+      "name_zh": "振动马达（GPIO8）",
+      "facts": [
+        {
+          "claim": "振动马达由 GPIO8 高电平开启，BSP 用 LEDC 5 kHz / 10-bit PWM 驱动；bsp_motor_set_strength(percent) 只接受 0–100，>100 返回错误；BSP 不提供时长参数。",
+          "level": "verified",
+          "source": "S9,S10,S11"
+        },
+        {
+          "claim": "脉冲持续时间必须由软件定时器（如 esp_timer）在真实经过时间后强制关断；官方 native_feedback 示例即用定时器，超时/退出需 stop。",
+          "level": "verified",
+          "source": "S16,S18"
+        },
+        {
+          "claim": "实测脉宽误差（目标 ≤20 ms）、强度档位主观差异、电流瞬态跌落、5 kHz PWM 可闻啸叫/声噪均未测。",
+          "level": "test",
+          "source": "S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1",
+      "design_use": "触觉语法：ACK 20 ms/30%、LIGHT 60 ms/约50%、CRIT95 2×60 ms 间隔 80 ms、OVER 1×260 ms/约80%；所有脉冲软件计时结束；状态退出、翻面、SLEEP、MUTE、安静时段、haptics=0、stale/offline/unpaired/demo 立即 stop 且不触发；仅向上跃迁边沿一次，同级间隔 ≥60 s、每 15 min ≤6 次、每小时 ≤12 次。",
+      "fallback": "马达不可用或误震/超标时降低强度或只用 ACK，最终静默降级为视觉；禁止连续振动/强度斜坡。",
+      "spike_ids": ["H9"]
+    },
+    {
+      "id": "battery_gauge",
+      "name_zh": "BQ27220 电量计（0x55）",
+      "facts": [
+        {
+          "claim": "BQ27220 位于 I²C0 0x55，由 BSP bsp_battery_init/read 提供电压、瞬时/平均电流、平均功率、SOC、SOH、剩余/满充/设计容量、循环计数、预计放空/充满时间、状态字等字段。",
+          "level": "verified",
+          "source": "S9,S10,S11"
+        },
+        {
+          "claim": "旧 claw 平台每 5 s 采样；充电判定结合 DSG 状态与电流 ≥8 mA，连续 3 拍（约 15 s）锁存；<10%/<2% 发系统提示，<2% 连续 3 拍请求 GPIO57 关机；发布 AverageCurrent 而非瞬时电流以减少抖动。",
+          "level": "verified",
+          "source": "S13,S14"
+        },
+        {
+          "claim": "BSP 默认 CEDV profile 注释为在 80 mAh 电芯/25°C 标定的临时 profile，而整机电池与旧 claw board yaml 均为 65 mAh；低 SOC/温度/负载下的 SOC 精度与充电方向判定需重新核对。",
+          "level": "missing",
+          "source": "S11,S13,S15"
+        },
+        {
+          "claim": "满电+USB 浮充时 DSG/电流可能表现为未充电；无专用 VBUS 插入事件 API；Token Dial v1 不主动请求关机，只做展示与低电 glyph。",
+          "level": "missing",
+          "source": "S13,S14,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 只读展示/低电 glyph；不主动关机",
+      "design_use": "5 s 周期读取、校验类型/范围（电压合理区间、SOC≤100、非法样本拒绝）；3 拍锁存充/放电方向；L2/L3 显示 SOC/充电态与诊断；L1 glyph 默认隐藏，确认放电或 SOC≤15% 显示，进入 ≤15、退出 >20（滞回），不可用显示 — 且 L1 隐藏；不显示预计放空分钟或续航承诺。",
+      "fallback": "读失败/非法/超时显示“电池 —”且不触发低电告警；若 H11 证实满电+USB 被误报为放电，退回“仅 SOC≤15% 显示 glyph”的保守规则；不调用 bsp_power_set_shutdown。",
+      "spike_ids": ["H11", "H4", "H15"]
+    },
+    {
+      "id": "charging_usbc",
+      "name_zh": "USB-C 供电与充电（TP4057 / HUSB320 / SAM8108）",
+      "facts": [
+        {
+          "claim": "整机 3.7 V / 65 mAh 锂电池，TP4057 额定充电电流 65 mA；USB-C 5 V 供电，HUSB320 负责 CC 逻辑与供电方向，SAM8108 + POWER 键控制开关机；V1.2 充电 LED 橙色表示充电中、白色表示充满（硬件指示，不受应用控制）。",
+          "level": "verified",
+          "source": "S9,S11,S17"
+        },
+        {
+          "claim": "VCC_3V3 / GPIO60 低电平有效，控制屏幕供电及 3.3 V/5 V 输出（BSP 默认 50 ms 软启动斜坡）；POWER_SWITCH=GPIO57 为开漏输出，拉低请求关机；应用不得擅动电源轨。",
+          "level": "verified",
+          "source": "S10,S11,S17"
+        },
+        {
+          "claim": "BSP 无公开 VBUS 插入/移除检测 API，HUSB320 不在 I2C0 公开器件表；65 mAh 不支持宣传电池常亮/可穿戴续航。",
+          "level": "missing",
+          "source": "S10,S17,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 供电/USB 数据通路，不用作即时插拔事件",
+      "design_use": "以 USB 桌面常电、USB-Iris 常连为 v1 主形态；充电态仅由 BQ27220 滞回派生；USB 插拔不自动导航、不唤醒屏幕、不改锁屏/页面，只在 next tick 更新 glyph/充电态。",
+      "fallback": "无法可靠区分满电浮充/拔电时，glyph 规则退回仅 SOC≤15% 显示或隐藏；不提供电池寿命或小时数承诺；不通过 HUSB320/GPIO57 做应用级电源控制。",
+      "spike_ids": ["H11", "H13"]
+    },
+    {
+      "id": "usb_iris",
+      "name_zh": "USB 2.0 HS + ESP-Iris 主通道",
+      "facts": [
+        {
+          "claim": "Vibe 0.2 正常应用默认将 HS USB 交给 ESP-Iris（CDC0 控制台/control、CDC1 数据/data）；Gateway/CLI 支持 iris system-update/app-update/list/logs/rpc/screenshot/device-status 等操作；应用更新/恢复由官方工具链管理。",
+          "level": "verified",
+          "source": "S1,S4,S17,S19"
+        },
+        {
+          "claim": "ESP-Iris TCP 配对需先经 USB 数据接口完成挑战-HMAC（64 位小写十六进制 token）；TCP 仅认证不加密；6 位应用配对码由 Host 生成/校验、120 s 有效，不等同于 ESP-Iris 64-hex 凭证。",
+          "level": "verified",
+          "source": "S18"
+        },
+        {
+          "claim": "Token Dial 快照 RPC 注册、USB 端到端 p95（目标 ≤500 ms）、5 s 心跳/3 次丢失 OFFLINE、断连/重连 100 次循环与 30 min STALE 行为需目标 Vibe 0.2 固件真机验证。",
+          "level": "test",
+          "source": "S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 主通道",
+      "design_use": "Host Bridge 持全部凭证并推归一化只读快照（白名单字段），设备只显示、不回写配额、不提供 shell/远程审批；5 s 心跳，3 次丢失判 OFFLINE；STALE/OFFLINE 保留旧值并标年龄；USB 不可用时才切 Wi-Fi TCP 备通道。",
+      "fallback": "USB 链路失败切 Wi-Fi TCP（同一时间只保留一条活动流）；两者均不可用进入 OFFLINE 不报警；显示/渲染层失败切 Raylib 变体定位，不混用 presenter。",
+      "spike_ids": ["H13", "H15", "H16"]
+    },
+    {
+      "id": "wifi",
+      "name_zh": "Wi-Fi 6（2.4 GHz）+ TCP 备通道",
+      "facts": [
+        {
+          "claim": "ESP32-S31 支持 2.4 GHz Wi-Fi 6；Vibe 提供只读 NVS 约定 shared/wifi_ssid 与 shared/wifi_password，但保存的凭据不会自动应用到其他应用，应用必须自建网络服务并校验空密码/长度/错误。",
+          "level": "verified",
+          "source": "S2,S17"
+        },
+        {
+          "claim": "ESP-Iris TCP 默认 19772 控制 / 19773 数据，mDNS _esp-iris._tcp.local.；挑战-HMAC 认证但仅认证不加密，因此只适用于本机可信 LAN。",
+          "level": "verified",
+          "source": "S4,S18"
+        },
+        {
+          "claim": "Vibe 0.2 正常应用下 Wi-Fi 重连、功耗、mDNS 发现、凭据读取错误回退与长时间稳定性未验证。",
+          "level": "missing",
+          "source": "S2,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 备用通道（仅可信 LAN）",
+      "design_use": "仅当 USB 不可用且 shared 凭据已配置时连接 Wi-Fi；只在网络适配层按需读取凭据，校验长度/空密码/错误，绝不打印或写入日志/快照；监听/连接 19772/19773 并认证数据流；连接失败不阻塞本地显示。",
+      "fallback": "Wi-Fi 失败回 USB 或 OFFLINE；TCP 降级为手动重连；不做 BLE 替代、不跨不可信网络、不把凭据显示到设备 UI。",
+      "spike_ids": ["H14", "H13", "H16"]
+    },
+    {
+      "id": "ble",
+      "name_zh": "Bluetooth 5.4（硬件 LE + BR/EDR）",
+      "facts": [
+        {
+          "claim": "ESP32-S31 硬件支持 Bluetooth 5.4（LE + BR/EDR）与 802.15.4；官方 V1.2 手册列出该能力。",
+          "level": "verified",
+          "source": "S9,S17"
+        },
+        {
+          "claim": "Vibe 0.2 传输基线是 USB-Iris 与 TCP，未提供 BLE 传输/只读快照 API；旧 claw 固件配置为 BR/EDR only（BLE 关闭），Lua 无 BLE binding。",
+          "level": "verified",
+          "source": "S17"
+        },
+        {
+          "claim": "BLE 配网、配对、认证/加密、与 A2DP/音频共存及功耗均无实施方案与实测；新增 BLE 会扩大安全与维护面。",
+          "level": "missing",
+          "source": "S17,S18"
+        }
+      ],
+      "v02_role": "deferred",
+      "phase": "P2 研究/后置；v1 不用",
+      "design_use": "v1 不启用 BLE 广播、连接或 HID；不承诺 BLE 传额度、BLE 配网或 proximity 解锁；传输只走 USB-Iris 主 / Wi-Fi TCP 备。",
+      "fallback": "不适用；未来如立项需独立安全/共存/功耗研究，不进 v1 发布包与宣传。",
+      "spike_ids": []
+    },
+    {
+      "id": "nand",
+      "name_zh": "128 MB SPI NAND / LittleFS（/nand）",
+      "facts": [
+        {
+          "claim": "板载 1 Gbit（128 MB）SPI NAND，LittleFS 挂载于 /nand；BSP mosaico_nand_storage 默认 QIO、128 KiB PSRAM 读缓存、写为同步、挂载失败不格式化、format 时预留 2% 坏块容量（低于 FTL 容量）。",
+          "level": "verified",
+          "source": "S9,S10,S12,S17"
+        },
+        {
+          "claim": "旧 claw 的挂载代码曾存在 mount 失败自动格式化风险，Vibe 路线应以新的 mosaico_nand_storage 行为为准；storage.get_free_space() 在旧 Lua /nand 上不可靠。",
+          "level": "verified",
+          "source": "S15,S17"
+        },
+        {
+          "claim": "NAND P/E 周期、写放大系数、LittleFS fsync/rename 掉电瞬间原子语义、坏页/只读/满盘降级、30 天日志实际写入量未实测。",
+          "level": "missing",
+          "source": "S12,S18"
+        }
+      ],
+      "v02_role": "core",
+      "phase": "v1 核心（日志 + 小偏好存 NVS）",
+      "design_use": "在 /nand/token_dial/ 保存 30 天 Runway Log：按日文件 runway-YYYYMMDD.bin，32 B 对齐记录仅含 provider/window/state/used_pct/source/offset/observed_at/resets_at/seq/CRC；写入时机仅状态向上/向下跃迁去重后 + 每 provider/window 每 15 min 至多一条 + 日切；批量 fsync，尾部回扫 CRC 恢复，绝不原地截断活跃文件；保留 30 天，目标 ≤16 KB/日、≤1 MiB 目录。",
+      "fallback": "挂载失败/只读/坏页/写失败时不格式化 /nand，禁用日志并显示“本地记录不可用”，显示/配对/只读快照继续；若实测写放大 >设计值 5 倍则降频/合并/关闭日志；清日志/恢复默认只删 token_dial 自己的文件/NVS。",
+      "spike_ids": ["H15", "H16", "H12"]
+    },
+    {
+      "id": "expansion",
+      "name_zh": "扩展排针 / 模块槽（左右 2×10P）",
+      "facts": [
+        {
+          "claim": "BaseBoard 有左右两组 2×10P、2.54 mm 排针/插槽；引出 5V_IN/5V_OUT/3.3V（由 GPIO60 控制）、外部 I2C1（模块 EEPROM 0x50 左 / 0x51 右）、UART/GPIO/USB Serial-JTAG；右侧 5 个引脚与 ES8311 I2S 复用；左槽 H2 为摄像头模块专用并占用 GPIO14。",
+          "level": "verified",
+          "source": "S9,S10,S17"
+        },
+        {
+          "claim": "旧 claw 的扩展模块引脚未桥接到 Lua/能力层；两槽共享 I2C 与其他复用资源，模块驱动需独占声明；Token Dial 没有必须接入的扩展外设。",
+          "level": "verified",
+          "source": "S9,S15,S17"
+        },
+        {
+          "claim": "外接旋钮/静音键/光感等件的引脚、供电与固件驱动均未验证；任何接入都可能与音频 I2S 或摄像头复用冲突。",
+          "level": "missing",
+          "source": "S17"
+        }
+      ],
+      "v02_role": "deferred",
+      "phase": "v1 不占用（deferred）；一切扩展件 P2 另立研究",
+      "design_use": "v1 不声明、不初始化、不占用扩展槽与排针；保留未来物理静音键/桌面底座的研究位，不进入当前设计稿与发布范围。",
+      "fallback": "不适用；若未来接入，必须独占声明并避开音频/摄像头复用引脚，且不得影响 v1 已验证的显示/音频/休眠路径。",
+      "spike_ids": []
+    },
+    {
+      "id": "camera",
+      "name_zh": "左槽摄像头模块（OV3640 / SC101IOT）",
+      "facts": [
+        {
+          "claim": "主板不带摄像头；仅左槽 H2 可插 OV3640/SC101IOT DVP 摄像头模块，占用 GPIO14 并暂停左槽 EEPROM；BSP 说明部分摄像头信号与 USB Serial/JTAG 冲突，需通过 UART 刷写/监控。",
+          "level": "verified",
+          "source": "S9,S17"
+        },
+        {
+          "claim": "旧 claw/本地刷机资料记录摄像头与 USB 下载/刷机冲突（占用 GPIO33=USB D−），刷机前必须拔除摄像头；摄像头仅在左槽。",
+          "level": "verified",
+          "source": "S15,S17"
+        },
+        {
+          "claim": "摄像头对只读配额仪表无核心价值，且引入隐私、功耗、引脚冲突与额外验证面；Token Dial 不投入验证。",
+          "level": "verified",
+          "source": "S18"
+        }
+      ],
+      "v02_role": "rejected",
+      "phase": "明确不用",
+      "design_use": "永不初始化摄像头、不申请槽位/电源、不采集/存储/上传图像；代码与隐私文案均不包含拍照、识图、扫码或安防入口。",
+      "fallback": "不适用；若系统误检测到模块也不启用；H16 隐私扫描确认无 camera 调用。",
+      "spike_ids": ["H16"]
+    }
+  ],
+  "modes": [
+    {
+      "id": "active",
+      "name": "ACTIVE / 活跃",
+      "kind": "display_power",
+      "v02_role": "core",
+      "phase": "v1",
+      "trigger": "触摸/AI 操作、启动完成、任意态被唤醒、需要展示的状态跃迁；激活 10 s BOOST（触摸后临时把亮度提到 B_vibe，不是独立状态）。",
+      "brightness": "稳态 min(B_vibe, brightness_cap)，默认 cap 60%；触摸后 10 s BOOST 到 B_vibe 再回落；临时值不落盘、不写 Vibe。",
+      "refresh": "事件驱动；过渡 ≤30 fps；稳态零帧或 ≤1 Hz 状态点；分钟边界只重绘必要文本；静态每 10 min 平移 ±2 px。",
+      "sound": "默认静音；仅用户开启声音后按跃迁边沿可选单次提示音（≤1 s、低音量、24 kHz 单声道 S16）；导航/刷新不发声。",
+      "haptic": "按 §4.4 语法与预算：ACK 20 ms/30%（可选）、LIGHT 60 ms、CRIT95 2×60 ms、OVER 260 ms；受 haptics=0/安静时段/MUTE 抑制。",
+      "wake": "本态无需唤醒；从 SLEEP+DND 首次触摸/AI 只唤醒并消费；从 DIM/AOD 首次触摸可执行、首次 AI 只回当前页。",
+      "content": "完整 L1/L2/L3；DEMO 带青色标记；不显示凭证/项目名/prompt；不显示伪造的 0% 或续航分钟。",
+      "power_target": "记录基线与各亮度阶梯实测；不声称电池时长。",
+      "vibe_boundary": "普通 Vibe 0.2 应用自持 display/power；Vibe 的 15 s/AOD 20%/DFS/light sleep 策略不被继承。",
+      "transition_rules": "60 s 无触摸/AI（路由/心跳/数据刷新不重置）→ DIM（若 timeout=0 或 timeout>60）；timeout>0 且 timeout≤60 可直达 SLEEP；面朝下 0.8 s → SLEEP。"
+    },
+    {
+      "id": "dim",
+      "name": "DIM / 低亮静态",
+      "kind": "display_power",
+      "v02_role": "core",
+      "phase": "v1",
+      "trigger": "ACTIVE 无触摸/AI 达 60 s，且 timeout=0 或 timeout>60；或 AOD 不可用/未启用时长期空闲。",
+      "brightness": "约 30%（若 B_vibe<60 取更低但 ≥10%），不 BOOST；恢复时回有效 ACTIVE 亮度。",
+      "refresh": "只随数据/分钟变化重绘，≤1 Hz，无过渡动画；静态每 10 min 平移 ±2 px。",
+      "sound": "可选提示音仍按跃迁预算与静音条件；无导航声音；MUTE 条件命中则全静音。",
+      "haptic": "向上跃迁边沿按预算；MUTE/安静时段/haptics=0 全抑制。",
+      "wake": "触摸→按当前页执行并回 ACTIVE；首次 AI→只唤醒当前页并消费；面朝下 0.8 s → SLEEP+DND。",
+      "content": "保持当前页/环内容但静态；不因常规快照刷新回 ACTIVE；未配对/无读数按错误态规则显示。",
+      "power_target": "以 H4 实测记录；不套用历史测量作为验收。",
+      "vibe_boundary": "DIM 是 Token Dial 本地软件态，通过面板亮度 0x51 实现；不写 sysmeta。",
+      "transition_rules": "timeout>0 且空闲到 timeout → SLEEP；timeout=0 且总空闲 ≥240 s 且 AOD 已验证启用 → AOD，否则保持 DIM。"
+    },
+    {
+      "id": "aod",
+      "name": "AOD / 条件常显（v1.1 条件项）",
+      "kind": "display_power",
+      "v02_role": "optional",
+      "phase": "v1.1 条件项（必须通过 H3/H4/H5；否则不启用）",
+      "trigger": "仅 timeout=0、DIM 后总空闲 ≥240 s、非面朝下、AOD 已验证启用；无配对/无读数显示极简 —/状态点。",
+      "brightness": "面板 20%（官方参考序列 FE 00→51 0x33→39）；恢复 FE 00→38 后还原有效 ACTIVE 亮度；临时值不落盘。",
+      "refresh": "≤1 Hz；极简 300° 细弧/段 + 整数剩余% + 极小状态点；不画大数字/秒倒计时/周条；2 px/10 min 平移。",
+      "sound": "不发声；除 95%/OVER 向上沿可按预算短唤醒到 ACTIVE 外不因刷新唤醒；安静时段/静音条件仍优先。",
+      "haptic": "AOD 内不振动；95%/OVER 向上沿短唤醒到 ACTIVE 后按 MUTE/预算决定。",
+      "wake": "触摸→回 ACTIVE 执行；首次 AI→仅回 ACTIVE 当前页并消费；面朝下→SLEEP；timeout 改为 >0 按新值休眠。",
+      "content": "仅余量/极小状态与低电（≤15%）glyph；未配对不显示配对码；DEMO 带标记；不显示 Provider/项目/费用。",
+      "power_target": "平均 ≤15 mA（条件目标；官方历史约 10 mA 待复核，非承诺）。",
+      "vibe_boundary": "Vibe Mode/旧 claw Hub 锁屏内不能自定义 AOD；普通 Token Dial 应用需自建薄板级适配并验证，BSP 无公开 AOD API。",
+      "fallback": "H3/H4/H5 任一失败则关闭 AOD，退回 DIM 30% 静态或按用户 timeout 熄屏；不引用 0x39 序列。"
+    },
+    {
+      "id": "sleep_dnd",
+      "name": "SLEEP+DND / 熄屏免打扰",
+      "kind": "display_power",
+      "v02_role": "core",
+      "phase": "v1",
+      "trigger": "面朝下连续 0.8 s；timeout>0 且空闲达 timeout；AOD 回退的熄屏策略。",
+      "brightness": "屏熄（CO5300 0x28→0x10 / BSP display_off；不用需复位的 deep standby 作日常休眠）。",
+      "refresh": "零重绘；停动画与页面更新；USB-Iris 心跳可继续，不进入 MCU deep sleep。",
+      "sound": "全部静音；新告警不在屏熄中发声。",
+      "haptic": "全部不振动；未播放音/脉冲立即取消/stop。",
+      "wake": "仅触摸按下或 AI 按下唤醒到 ACTIVE 当前页；不执行动作；300 ms 幽灵点击抑制；不因数据刷新/插拔电/声音/振动唤醒。",
+      "content": "无画面；L1 glyph 隐藏；后台保留最后快照/年龄，唤醒后按 STALE/OFFLINE 规则显示。",
+      "power_target": "以 H4 实测屏熄电流；不宣称电池续航或 AOD 等效。",
+      "vibe_boundary": "软件休眠（MCU 运行保 USB-Iris 心跳）；硬件 light/deep sleep 与 USB 唤醒协同为 P2 研究。",
+      "transition_rules": "触摸/AI 唤醒 → ACTIVE；面朝下时若触摸拖动中，等释放后重新计满 0.8 s 再休眠。"
+    },
+    {
+      "id": "mute",
+      "name": "MUTE / 正交静音层",
+      "kind": "overlay",
+      "v02_role": "core",
+      "phase": "v1",
+      "trigger": "默认声音关/L3 声音关；安静时段 22:00–08:00（本机时间有效时）；Vibe haptics=0 或本地触觉关；面朝下/SLEEP；STALE/OFFLINE/UNPAIRED/DEMO；时间未同步的保守静音。",
+      "brightness": "不改变当前显示态亮度。",
+      "refresh": "不改变当前刷新策略。",
+      "sound": "强制 0 输出；不开 PA、不播提示音。",
+      "haptic": "强制 0 振动；正在执行的脉冲立即 stop。",
+      "wake": "不影响唤醒规则，不阻塞触摸/AI；只抑制声音与振动。",
+      "content": "不改变画面；L3 可提示当前静音原因。",
+      "power_target": "无独立功耗目标；通过关闭 PA/马达避免额外消耗。",
+      "vibe_boundary": "Vibe 偏好 haptics=0 为一票否决；本地只能再关不能覆盖为开；安静时段可用本机时间计算（需同步），未知时保守静音。",
+      "orthogonal_to": ["active", "dim", "aod", "sleep_dnd"]
+    }
+  ],
+  "orthogonal_flags": [
+    {
+      "id": "boost",
+      "name": "BOOST（触摸 10 s 提亮）",
+      "rule": "任意非 SLEEP 显示态的触摸后，临时将亮度提升到 B_vibe 并保持 10 s；随后回落有效 ACTIVE 亮度；不是独立状态，不落盘、不写 Vibe。"
+    },
+    {
+      "id": "dnd",
+      "name": "DND（休眠免打扰）",
+      "rule": "与 SLEEP 组合：屏熄期间不因新告警发声/振动/点亮；触摸或 AI 唤醒后再按状态展示。"
+    },
+    {
+      "id": "quiet_hours",
+      "name": "安静时段",
+      "rule": "默认 22:00–08:00；期间声音/振动/麦克风采样全部为 0；时间未同步时保守静音；L3 可本地调整。"
+    }
+  ],
+  "wave0_checklist": [
+    {
+      "id": "H1",
+      "name": "显示/帧率/撕裂基线",
+      "purpose": "验证 GSP Scene+Canvas 与 Raylib 回退的帧提交、过渡上限与 TE 整帧成本。",
+      "method": "GSP Scene+Canvas 跑静态 L1 + 20 次转场；TE_SYNC 40 MHz；记录 render/present 与日志；对比 Raylib 回退。",
+      "pass_criteria": "稳态零/≤1 present/s；过渡 p95 ≤33.3 ms（目标 ≤40 ms）；无花屏/撕裂；内存稳定。",
+      "fallback": "降过渡帧/减转场；切 Raylib 预烘字模变体（不同时混用 presenter）。",
+      "source_refs": ["S16", "S17", "S18"]
+    },
+    {
+      "id": "H2",
+      "name": "亮度阶梯/可读性/中文字符",
+      "purpose": "确认 60% 默认上限、面板亮度台阶、中文字体/字形与 R60 安全区。",
+      "method": "30/50/60/80/100% 面板亮度拍 L1/L2/L3 双语；测最小字号/对角弧/安全区；对比度按 tokens。",
+      "pass_criteria": "关键中文 ≥18 px、全部文案无缺字/裁切；黑底不刺眼、亮度可区分；R60 圆角不遮内容。",
+      "fallback": "降低默认 cap/放大关键文本；GSP 字体失败→静态字模/Raylib。",
+      "source_refs": ["S8", "S18"]
+    },
+    {
+      "id": "H3",
+      "name": "AOD 面板序列与恢复",
+      "purpose": "验证 CO5300 AOD 参考序列是否可逆、可读、能恢复用户亮度。",
+      "method": "用 FE00→51 0x33→39 进 AOD，FE00→38+恢复亮度；测触摸/AI 唤醒与 0/100 亮度恢复；低电量/高温重复。",
+      "pass_criteria": "画面保留、极简内容可读；唤醒 100 次恢复原有效亮度；无挂死/需复位。",
+      "fallback": "AOD 关闭；v1 仅 DIM 30% + 熄屏；不引用 0x39 序列。",
+      "source_refs": ["S6", "S10"]
+    },
+    {
+      "id": "H4",
+      "name": "功耗与 AOD/熄屏电流",
+      "purpose": "实测各电源态电流并决定 AOD 是否满足 ≤15 mA 条件目标。",
+      "method": "USB 功率计 + BQ27220 1 min 采样；分别 ACTIVE/DIM/AOD/SLEEP 10 min；记录供电/亮度/温升/固件哈希。",
+      "pass_criteria": "记录各态均值/范围；AOD 平均 ≤15 mA（历史约 10 mA 待复核）；SLEEP 稳定无异常；不据此宣称电池续航。",
+      "fallback": "降亮度/减 AOD 亮像素/缩短 timeout；AOD 降级或取消；优化后重测。",
+      "source_refs": ["S7", "S18"]
+    },
+    {
+      "id": "H5",
+      "name": "8 h 烧屏/残影/偏移",
+      "purpose": "验证长期静态 L1/DIM/AOD 的烧屏风险与 2 px/10 min 像素偏移有效性。",
+      "method": "L1 静态 + DIM/AOD 连续 8 h；2 px/10 min 平移；前/中/后固定灰卡拍照与像素统计；同时观察崩溃/堆。",
+      "pass_criteria": "无可辨烧屏/残影；无堆单调下降/看门狗；像素偏移可见且坐标正确。",
+      "fallback": "降低亮度/增加偏移频率或幅度/精简亮区；仍失败则缩短亮屏/取消 AOD。",
+      "source_refs": ["S18"]
+    },
+    {
+      "id": "H6",
+      "name": "触摸/边角/唤醒/触点数",
+      "purpose": "验证单指手势、R60 边角命中、DIM/AOD/SLEEP 首触语义与实际触点计数。",
+      "method": "100 次 tap/滑动（含 R60 角落/环边/滑条）；DIM/AOD 首触是否执行、SLEEP 首触是否只唤醒；双指记录触点数/追踪 ID。",
+      "pass_criteria": "单指识别 ≥99%；边角目标 64 px+ 可点；首触/首 AI 语义符合 §4.2；幽灵点击 0；实际触点数记录。",
+      "fallback": "加严滑动阈值/缩小手势集/放大热区；触摸失效时 AI 键覆盖导航。",
+      "source_refs": ["S8", "S16"]
+    },
+    {
+      "id": "H7",
+      "name": "AI 键时序/开机冲突",
+      "purpose": "标定单击/双击/1.2 s 长按/2×3 s 重置与开机 AI 进 Vibe Mode 的隔离。",
+      "method": "100 次单/双击/1.2 s 长按/2×3 s 重置；记录按下-释放时间与动作；上电按住 AI 进 Vibe Mode 后释放重按；BOOT 键验证无应用响应。",
+      "pass_criteria": "单/双/长按识别 ≥99%，长按误差 ±100 ms 内；双击误单/单误双 0/100；启动按住不触发 Deck；BOOT 无动作。",
+      "fallback": "调整 280 ms/1.2 s 窗口或加长按确认提示；极端则降低为单击+长按。",
+      "source_refs": ["S3", "S12"]
+    },
+    {
+      "id": "H8",
+      "name": "BMI270 翻面/轴映射/误触发",
+      "purpose": "标定屏幕法向轴与 0.8 s 翻面窗口，确认桌面/手拿误触发与唤醒再武装。",
+      "method": "标定屏幕法向轴；100 次翻面（含慢放/翻转/桌面轻碰/倾斜/扬声器振动）；测 0.8 s 判定、SLEEP、唤醒再武装；记录 I²C 错。",
+      "pass_criteria": "翻面识别 ≥99%、误触发 0/100、动作落在 0.8–1.2 s 内；唤醒后不立即复睡；传感器缺失时降级可用。",
+      "fallback": "提高阈值/加长确认窗/禁用翻面；缺传感器时仅 DIM/timeout 休眠。",
+      "source_refs": ["S11", "S12", "S15"]
+    },
+    {
+      "id": "H9",
+      "name": "振动脉冲/强度/静音",
+      "purpose": "验证软件定时脉冲精度、强度档、强制 stop 与全部静音规则。",
+      "method": "用加速度计/激光或录屏+电流探头测 20/60/2×60/260 ms 与强度；触发退出/翻面/SLEEP 看强制 stop；矩阵测 haptics=0/安静时段。",
+      "pass_criteria": "时长误差 ≤20 ms；退出/静音/翻面/睡眠 100% 抑制；无持续震动/余振。",
+      "fallback": "降低强度/只用 ACK 或仅视觉；马达失效静默。",
+      "source_refs": ["S10", "S16", "S18"]
+    },
+    {
+      "id": "H10",
+      "name": "提示音与自适应麦克风",
+      "purpose": "验证提示音安全性、麦克风 150 ms 采样分档、安静时间禁采与零落盘。",
+      "method": "安静/正常/嘈杂三档各 30 次：测提示音时长 ≤1 s、无 pop/削波；测 150 ms 采样窗口、分档切换、安静时间永不开麦、无文件/无上传。",
+      "pass_criteria": "提示音 ≤1 s、PA 播后关闭、无爆音；三档动作符合阈值；安静时间 0 次采样；全程无音频落盘。",
+      "fallback": "关闭环境适配，固定低音量提示音或仅视觉/触觉；默认静音不动摇。",
+      "source_refs": ["S12", "S16"]
+    },
+    {
+      "id": "H11",
+      "name": "BQ27220 电量/充电/低电与 glyph",
+      "purpose": "验证电量采样校验、充电锁存、低电滞回与 glyph 规则，确定满电浮充策略。",
+      "method": "5 s 采样；已知负载/充电/拔电/满电浮充；跑 15%/20% 滞回与 <10%/<2%；注入非法电压/SOC/读错；对比 BSP 与 claw 适配。",
+      "pass_criteria": "无非法值被展示；低电 glyph 只在规则内出现；充电锁存 ≤15 s 且不因负瞬时电流误清；不可用显示 —；满电 USB 行为记录并定策略。",
+      "fallback": "若无法区分放电/满电浮充→glyph 退为仅≤15%；只保留 L2/L3 电量诊断。",
+      "source_refs": ["S10", "S11", "S13"]
+    },
+    {
+      "id": "H12",
+      "name": "Vibe 偏好只读与恢复",
+      "purpose": "验证 Vibe 偏好读取/校验/回退与临时亮度恢复，确认 sysmeta 零写入。",
+      "method": "遍历 brightness 20/30/60/80/100/缺失/非法；lang 1/2/缺失；timeout 0/30/60/300/600/非法；rotate/haptics 0/1；每次读前后比对 sysmeta 哈希；测试 DIM/AOD/退出恢复。",
+      "pass_criteria": "合法值正确生效、非法回退；sysmeta 哈希 0 变化；退出/恢复有效亮度还原；不写 Vibe 命名空间。",
+      "fallback": "使用文档回退值并在诊断提示；若读取异常则只用本地默认值，不改 sysmeta。",
+      "source_refs": ["S2"]
+    },
+    {
+      "id": "H13",
+      "name": "USB-Iris 主桥接",
+      "purpose": "验证 Vibe 0.2 下 USB-Iris 快照 RPC、心跳、离线/过期与重连稳定性。",
+      "method": "iris 设备识别/状态/日志/截图；Host 推只读快照 5 s 心跳；100 次插拔/重启/切会话；注入 3 次心跳丢失与 30 min 旧快照；测 p95。",
+      "pass_criteria": "设备身份/Boot ID 正确；USB 端到端 p95 ≤500 ms；OFFLINE/STALE 判定正确；100 循环无卡死/句柄泄漏。",
+      "fallback": "放宽重连退避/降刷新；USB 失败仅走 TCP 备；显示层回退 Raylib 定位。",
+      "source_refs": ["S4", "S18", "S19"]
+    },
+    {
+      "id": "H14",
+      "name": "Wi-Fi TCP 备通道与凭据",
+      "purpose": "验证 TCP 19772/19773 备通道、认证、重连与凭据不泄露；明确仅可信 LAN。",
+      "method": "只读 shared 凭据连接同 LAN，跑 19772/19773 认证+快照；测 p95/重连/断网；扫描日志/包确认无密码/Token 泄露；验证非加密通道仅可信 LAN。",
+      "pass_criteria": "TCP 端到端 p95 ≤1 s；重连 ≤10 s；凭据不出现在日志/快照；拒绝不可信网络和错误密码。",
+      "fallback": "仅保留 USB 主通道；TCP 降为手动重连；不实现 BLE 替代。",
+      "source_refs": ["S2", "S4", "S18"]
+    },
+    {
+      "id": "H15",
+      "name": "NAND 日志写入/原子提交/掉电",
+      "purpose": "验证 30 天 Runway Log 的容量、掉电原子性、损坏恢复与写放大。",
+      "method": "正常 24 h 记录 + 加速 30 天轮转；写满/只读/坏页/挂载失败；在追加、fsync、日切、删旧文件时各注入共 100 次断电；读回最后有效记录。",
+      "pass_criteria": "每次恢复到最后一条 CRC 有效记录，无半条被信任/启动挂死；30 天目录 ≤30 文件且 ≤约 1 MiB；记录实测日写入/擦除与放大。",
+      "fallback": "降频至 30 min/仅状态跃迁；改为单文件双槽；降级为日志关闭但显示正常。",
+      "source_refs": ["S12", "S18"]
+    },
+    {
+      "id": "H16",
+      "name": "隐私/清除/恢复/出厂边界",
+      "purpose": "验证设备端零凭证/提示词/摄像头调用，清除/解绑/恢复默认不越界。",
+      "method": "对 NAND/NVS/日志/USB/TCP 抓包/发布包做敏感模式扫描；测试清日志、恢复默认、解除配对、重新配对；确认相机/扩展槽未初始化；确认不改 /router_rules、desk_clock。",
+      "pass_criteria": "敏感模式 0 命中；清除/解绑后旧数据不可读、新配对正常；无 camera/shell/配额执行路径；sysmeta/Desk 未变。",
+      "fallback": "移除泄露字段/关闭日志；配对/清除流程需二次确认并留人工恢复路径。",
+      "source_refs": ["S18", "S19"]
+    },
+    {
+      "id": "H17",
+      "name": "并发/声学/热/长稳",
+      "purpose": "验证多子系统并发、温升、堆/看门狗与马达/喇叭/麦克风声学耦合。",
+      "method": "30 min–2 h 混合：数据刷新+触摸+AI+IMU+可选音/振动+USB 保持+（若联网）Wi-Fi；观察温升/堆/看门狗；手机录马达 5 kHz 啸叫、麦克风-喇叭回声。",
+      "pass_criteria": "无重启/看门狗/堆泄漏；温升可接受无器件过热；无可闻持续啸叫/明显破音；UI 交互不卡死。",
+      "fallback": "降亮度/限功能频率/关闭可选音或环境适配；马达降强度/改视觉；限制 Wi-Fi 占空。",
+      "source_refs": ["S12", "S18"]
+    }
+  ],
+  "excluded_features": [
+    {
+      "id": "X1",
+      "name": "常开麦克风 / 唤醒词 / 拍手声控 / 连续环境分贝",
+      "decision": "rejected",
+      "reason": "持续采集破坏隐私与信任、常开 ADC/模型分区占资源与功耗；无官方 Vibe 0.2 语音模型集成承诺；65 mAh 不支撑。",
+      "alternative": "仅 v1.1 可选提示音前 150 ms 环境噪底采样，默认关，安静时间永不开麦。"
+    },
+    {
+      "id": "X2",
+      "name": "双 BMM150 磁吸底座 / 翻盖检测 / 电子罗盘 / 磁力玩具",
+      "decision": "P2研究，v1不用",
+      "reason": "无官方磁吸配件与装配基准；校准 profile 随磁体/外壳/装配漂移；喇叭磁钢/电池/桌面金属干扰；共享 I²C 争用；与“余量仪表”核心价值无关。",
+      "alternative": "用触摸/AI/IMU 翻面实现可靠休眠；未来有配件再单独立项并做误触发测试。"
+    },
+    {
+      "id": "X3",
+      "name": "左槽摄像头 / 拍照识图 / 安防 / 扫码",
+      "decision": "rejected",
+      "reason": "主板不带摄像头；左槽模块占 GPIO14/暂停 EEPROM，与 USB 刷机/Serial-JTAG 冲突；隐私敏感度与功耗不匹配。",
+      "alternative": "槽位空置、零初始化、无 camera 调用；隐私扫描确认。"
+    },
+    {
+      "id": "X4",
+      "name": "BLE 传额度 / BLE 配网 / 接近解锁 / HID",
+      "decision": "P2后置",
+      "reason": "Vibe 0.2 基线是 USB-Iris/TCP；BLE API/安全/共存均未验证；旧固件 BLE 关闭且 BR/EDR 与音频竞争。",
+      "alternative": "USB 主、Wi-Fi 备；BLE 不进 v1 包与宣传。"
+    },
+    {
+      "id": "X5",
+      "name": "电池续航跑分 / 剩余分钟承诺 / 拔电可用小时数",
+      "decision": "rejected",
+      "reason": "65 mAh 且负载/亮度/网络影响巨大；BSP 80 mAh CEDV profile 与 65 mAh 电芯不一致；低 SOC/温度精度未知；无 VBUS 检测；历史/第三方数据不一致。",
+      "alternative": "明示 USB 桌面常电；只显示 SOC/充电态（不可用显示 —）；AOD/功耗目标只作实测验收指标。"
+    },
+    {
+      "id": "X6",
+      "name": "全屏常亮 60 fps / 常驻动画 / 满屏亮色主题",
+      "decision": "rejected",
+      "reason": "AMOLED 烧屏与 78–160 mA 级显示功耗；40 MHz QSPI 整帧 24.3 ms 喂不满 60 Hz，TE 下无部分刷新；静态仪表不需要。",
+      "alternative": "纯黑底、静态稳态、过渡 ≤30 fps、2 px/10 min 平移；AOD 仅 20% 极简内容。"
+    },
+    {
+      "id": "X7",
+      "name": "摇动/敲击/拿起唤醒、触屏+IMU+AI 组合手势、多指手势",
+      "decision": "rejected/P2",
+      "reason": "桌面敲击/拿起误触发高，无官方 tap/pickup API；组合手势不可发现且与翻面休眠/开机 AI 冲突；2 触点实现容量不是多指 UI 的理由。",
+      "alternative": "单指 + AI 三手势 + 翻面；状态切换可预测。"
+    },
+    {
+      "id": "X8",
+      "name": "电池跑 AOD/常亮、硬件 light/deep sleep 同时保 USB-Iris 心跳",
+      "decision": "rejected（v1）/P2",
+      "reason": "light sleep 需主机 USB 挂起/TinyUSB 协同、停 Wi-Fi/排空外设，Vibe 文档也说明未接自动空闲释放；deep sleep 重启丢会话；不能把省电当已实现。",
+      "alternative": "v1 屏熄 + MCU 运行保心跳；硬件 light sleep 仅 P2 研究，功耗目标用 H4 实测。"
+    }
+  ],
+  "fact_conflicts_or_caveats": [
+    {
+      "id": "C1",
+      "topic": "触摸控制器命名",
+      "detail": "BSP 驱动为 esp_lcd_touch_cst9220，CST9217 出现在 BSP README/示例，官方手册称 CST9220 系列；设计只承诺单指，实际触点数与休眠命令需 H6 验证。",
+      "source": "S9,S10,S17"
+    },
+    {
+      "id": "C2",
+      "topic": "BMI270 地址与安装轴",
+      "detail": "最新官方 BSP 头/手册为 0x69；旧 claw board yaml/生产测试记录出现 0x68；旧 claw 平台还记录了相对屏幕旋转 90° 的变换，Token Dial 必须重标定。",
+      "source": "S10,S15"
+    },
+    {
+      "id": "C3",
+      "topic": "BQ27220 CEDV 与电池容量",
+      "detail": "BSP 默认 CEDV 注释为 80 mAh 电芯/25°C 临时 profile，官方整机电池与旧 claw board yaml 为 65 mAh；SOC 精度、低电阈值、满电浮充方向需 H11 实测。",
+      "source": "S11,S13,S15,S17"
+    },
+    {
+      "id": "C4",
+      "topic": "旧 claw USB/固件事实不适用于 Vibe 0.2",
+      "detail": "旧 claw 固件正常运行时 USB 只供电不枚举、无 BLE、无 OTA；Vibe 0.2 正常应用默认将 HS USB 交给 ESP-Iris，使用 Vibe 0.2 发布/更新链。不要把旧 claw 限制写成 Token Dial/Vibe 0.2 的限制。",
+      "source": "S1,S4,S15,S17"
+    },
+    {
+      "id": "C5",
+      "topic": "Vibe 偏好不是稳定公共 API",
+      "detail": "vibe-settings.md 说明这些是既有存储约定，升级时需对照对应固件源码核对类型/范围并做只读校验；禁止写入/擦除/格式化 sysmeta。",
+      "source": "S2"
+    },
+    {
+      "id": "C6",
+      "topic": "AOD 无公开 BSP API",
+      "detail": "sleep-peripherals.md 给出 CO5300 模块级 AOD 命令序列，但 BSP 只有亮度/off/on；在 Vibe Mode 或旧 claw Hub 锁屏内无法自定义 AOD；普通应用需自建薄适配并验证。",
+      "source": "S6,S10,S17"
+    }
+  ],
+  "data_gaps": [
+    {
+      "id": "G1",
+      "gap": "AOD 面板序列实际刷写/恢复稳定性、AOD 平均电流（历史约 10 mA 条件不全）、20% 可读性、8 h 烧屏/残影",
+      "level": "test",
+      "verification": ["H3", "H4", "H5"]
+    },
+    {
+      "id": "G2",
+      "gap": "触摸实际同时触点数、触摸休眠/低功耗唤醒命令、R60 角区命中与手势阈值",
+      "level": "missing",
+      "verification": ["H6"]
+    },
+    {
+      "id": "G3",
+      "gap": "BMI270 屏幕法向轴标定、0.8 s 翻面/唤醒再武装阈值、SLEEP 停 IMU 功耗收益；双 BMM150 磁吸配件基准/误触发率",
+      "level": "test",
+      "verification": ["H8"]
+    },
+    {
+      "id": "G4",
+      "gap": "ES8311 麦克风环境噪底分档、采样/关闭时延、全双工回声、喇叭最大不削波音量/PA pop、马达脉宽误差与 5 kHz 声噪",
+      "level": "test",
+      "verification": ["H9", "H10", "H17"]
+    },
+    {
+      "id": "G5",
+      "gap": "BQ27220 BSP 80 mAh CEDV 与 65 mAh 电池 SOC 偏差、低 SOC/温度/负载精度、满电浮充 DSG/电流方向、USB 插拔与充电锁存时延；无 VBUS 专用 API",
+      "level": "missing",
+      "verification": ["H11", "H4"]
+    },
+    {
+      "id": "G6",
+      "gap": "NAND P/E 周期、写放大、LittleFS fsync/rename 掉电原子语义、坏块/挂载失败降级、30 天日志实际写入量",
+      "level": "missing",
+      "verification": ["H15"]
+    },
+    {
+      "id": "G7",
+      "gap": "Vibe 0.2 下 Token Dial 只读快照 RPC 注册、USB/TCP 时延与重连、Wi-Fi 重连/功耗/mDNS、TCP 仅认证不加密威胁模型",
+      "level": "test",
+      "verification": ["H13", "H14"]
+    },
+    {
+      "id": "G8",
+      "gap": "BLE 传输/配网/安全/共存无实现；Vibe 偏好字段范围与发布参数存在文档漂移（minimum_recovery_version/.irisfw 组件上限等）",
+      "level": "missing",
+      "verification": ["H12", "H16"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "ESP-Mosaico Vibe README",
+      "kind": "official_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/README.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S2",
+      "title": "Reusing Vibe Mode settings in applications",
+      "kind": "official_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/docs/vibe-settings.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S3",
+      "title": "Device modes (Vibe Mode / ROM Download Mode)",
+      "kind": "official_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/docs/device-modes.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S4",
+      "title": "mosaico.py command reference",
+      "kind": "official_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/docs/mosaico-cli.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S5",
+      "title": "ESP 电源模式与设置（mosaico-power runtime-modes）",
+      "kind": "official_skill_reference",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/.agents/skills/mosaico-power/references/runtime-modes.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S6",
+      "title": "各模块功耗设置（mosaico-power sleep-peripherals）",
+      "kind": "official_skill_reference",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/.agents/skills/mosaico-power/references/sleep-peripherals.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S7",
+      "title": "功耗数据速查（mosaico-power measurements）",
+      "kind": "official_skill_reference",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/.agents/skills/mosaico-power/references/measurements.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S8",
+      "title": "Mosaico UI skill（R60、安全区、模拟器边界）",
+      "kind": "official_skill",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-vibe/blob/main/.agents/skills/mosaico-ui/SKILL.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S9",
+      "title": "ESP-Mosaico BSP README",
+      "kind": "official_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-bsp/blob/master/README.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S10",
+      "title": "ESP-Mosaico BSP 公共头文件（display/audio/imu/button/motor/battery/power/magnetometer/nand_flash/esp_mosaico）",
+      "kind": "official_header",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-bsp/tree/master/components/esp-mosaico-bsp/include/bsp",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S11",
+      "title": "ESP-Mosaico BSP 板级源码（display/battery/audio/sensors/esp_mosaico）",
+      "kind": "official_source",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-bsp/tree/master/components/esp-mosaico-bsp/onboard",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S12",
+      "title": "Mosaico NAND storage README 与 BSP 外设示例（button_led_test/audio_loopback/imu_gesture/low_power_wakeup/hmi_demo）",
+      "kind": "official_doc_and_example",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-bsp/blob/master/components/mosaico_nand_storage/README.md",
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S13",
+      "title": "旧 claw 电量平台与 fuel gauge Lua 文档（只读参考）",
+      "kind": "local_repo_reference",
+      "local": [
+        "esp-mosaico-claw/main/platform/mosaic_battery_platform.c",
+        "esp-mosaico-claw/boards/esp_mosaico/setup_battery_monitor.c",
+        "esp-mosaico-claw/third-party/esp-claw/components/lua_modules/lua_module_fuel_gauge/lib/lib_fuel_gauge.md"
+      ],
+      "notes": "旧固件实现仅作参考，不代表 Vibe 0.2 公共 API 或验收；旧 claw 设备不在本轮改动范围。"
+    },
+    {
+      "id": "S14",
+      "title": "旧 claw Hub/UI 电池显示逻辑（只读参考）",
+      "kind": "local_repo_reference",
+      "local": [
+        "esp-mosaico-claw/components/mosaic_ui/hub/mosaic_hub_app.c",
+        "esp-mosaico-claw/components/mosaic_ui/mosaic_ui.c"
+      ],
+      "notes": "用于参考充电 glyph 显隐与低电提示阈值；锁屏/充电页归 Hub 持有的旧行为不作为 Token Dial 运行方案。"
+    },
+    {
+      "id": "S15",
+      "title": "旧 claw 板级 YAML、IMU 平台与本地硬件/刷机笔记（只读参考）",
+      "kind": "local_repo_notes",
+      "local": [
+        "esp-mosaico-claw/boards/esp_mosaico/board_devices.yaml",
+        "esp-mosaico-claw/main/platform/mosaic_imu_platform.c",
+        "docs/notes/2026-10-22-device-capability-map.md",
+        "docs/mosaico-tech/design/hardware-and-runtime-facts.md",
+        "docs/mosaico-tech/software/native-app-and-flash.md",
+        "docs/notes/2026-10-21-display-levers.md"
+      ],
+      "notes": "记录旧固件限制（USB 只供电/无 BLE/摄像头冲突/旧 Hub 占屏）与旧板级数值；采用前必须对照目标 Vibe 0.2 重新验证。"
+    },
+    {
+      "id": "S16",
+      "title": "Raylib Lite Engine（pinned 040b84e）公共 API/头文件/设计文档/Mosaico Board 适配器",
+      "kind": "official_doc_and_header",
+      "url": "https://github.com/espressif2022/raylib-lite-engine/tree/040b84e75640c325bca45515a4135f4b1640fd82",
+      "local_online_files": [
+        "API.md",
+        "include/raylib_lite/raylib_lite_action.h",
+        "include/raylib_lite/raylib_lite_input.h",
+        "include/raylib_lite/raylib_lite_audio.h",
+        "include/raylib_lite/raylib_lite_save.h",
+        "docs/audio-design.EN.md",
+        "docs/reference-designs.EN.md",
+        "docs/game-development.EN.md",
+        "examples/boards/esp-mosaico/README.md",
+        "examples/common_components/examples_common/native_feedback.c"
+      ],
+      "accessed": "2026-12-21",
+      "notes": "Raylib 音频后端固定 24 kHz 单声道 S16；Action Mapper 2 触点为实现容量；Save 单键 ≤256 B 且 Host 不覆盖 Scene/UI/save/audio。"
+    },
+    {
+      "id": "S17",
+      "title": "ESP-Mosaico V1.2 官方用户指南与本地技术基线",
+      "kind": "official_doc_and_local_notes",
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/esp32s31/esp-mosaico/user_guide.html",
+      "local": [
+        "docs/mosaico-tech/hardware/v1.2-user-guide.md",
+        "docs/mosaico-tech/design/hardware-and-runtime-facts.md",
+        "docs/notes/2026-10-21-display-levers.md"
+      ],
+      "accessed": "2026-12-21"
+    },
+    {
+      "id": "S18",
+      "title": "Token Dial 项目基线（DESIGN_BRIEF / DECISIONS / technical-spec）",
+      "kind": "project_doc",
+      "local": [
+        "token_dial/docs/DESIGN_BRIEF.md",
+        "token_dial/docs/DECISIONS.md",
+        "token_dial/docs/technical-spec.md",
+        "token_dial/design/tokens.json"
+      ],
+      "notes": "本轮硬件融合设计与这些基线对齐；如有冲突，视觉/时间口径以 DECISIONS 为准，硬件能力以官方文档+Wave 0 真机证据为准。"
+    },
+    {
+      "id": "S19",
+      "title": "ESP-Mosaico utils Recovery/产品契约与 Ideas 发布文档",
+      "kind": "official_header_and_doc",
+      "url": "https://github.com/esp-mosaico/esp-mosaico-utils/blob/6dd96954673960832a04c0d0b315a72cff4a69e6/mosaico-tools/include/mosaico_recovery_contract.h",
+      "referenced_docs": [
+        "docs/ideas-file-release/README.md",
+        "docs/publishing.md",
+        "mosaico-tools/docs/recovery.md"
+      ],
+      "accessed": "2026-12-21"
+    }
+  ]
+}

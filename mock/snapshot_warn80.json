@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "claude-warn80-01",
+  "sequence": 103,
+  "state": "warn80",
+  "provider": "claude_code",
+  "agent_label": "CLAUDE CODE",
+  "source_id": "claude-code-main",
+  "source": "official",
+  "raw_source": "claude_statusline.rate_limits",
+  "observed_at": "2026-12-24T12:25:52Z",
+  "expires_at": "2026-12-24T12:55:52Z",
+  "evaluated_at": "2026-12-24T12:25:52Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "iris_time_sync",
+    "synced_at": "2026-12-24T12:00:00Z",
+    "max_error_ms": 50
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 80,
+      "resets_at": "2026-12-24T14:40:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 59,
+      "resets_at": "2026-12-27T16:00:00Z",
+      "source": "official",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "ease_off",
+    "burn_pp_per_h": 42.9,
+    "eta_minutes": 28,
+    "reliable": true,
+    "gap_pp": 24.71,
+    "sample_count": 5,
+    "sample_span_min": 15
+  },
+  "ledger": {
+    "tokens": 1360000,
+    "cost_usd_est": 4.12,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-01",
+    "transport": "usb",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-24T12:25:52Z",
+    "missed_heartbeats": 0,
+    "online": true
+  },
+  "derived": {
+    "provider_label": "CLAUDE CODE",
+    "window_label": "5H",
+    "hero_window_label": "5H WINDOW",
+    "left_label": "LEFT ? ??",
+    "left_pct": "20",
+    "eta_label": "OUT ? 28m",
+    "status_chip": "? EASE OFF ? ??",
+    "status_line_en": "20% left ? resets 22:40",
+    "status_line_zh": "?? 20% ? 22:40 ??",
+    "subline_en": "Wrap it up.",
+    "subline_zh": "????????",
+    "reset_countdown": "02:14:08",
+    "reset_local": "22:40",
+    "reset_in_copy": "2h14m",
+    "reset_line": "RESET 02:14:08 ? 22:40",
+    "week_left_pct": "41",
+    "week_countdown": "3d04h",
+    "week_line": "WK 41% ? 3d04h",
+    "live_time": "20:25",
+    "obs_time": "20:25:52",
+    "theme": "warn80"
+  }
+}

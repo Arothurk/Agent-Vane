@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "opencode-normal-01",
+  "sequence": 103,
+  "state": "normal",
+  "provider": "opencode",
+  "agent_label": "OPENCODE",
+  "source_id": "opencode-main",
+  "source": "official",
+  "raw_source": "opencode_go.usage",
+  "observed_at": "2026-12-24T12:25:52Z",
+  "expires_at": "2026-12-24T12:55:52Z",
+  "evaluated_at": "2026-12-24T12:25:52Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "iris_time_sync",
+    "synced_at": "2026-12-24T12:00:00Z",
+    "max_error_ms": 50
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 38,
+      "resets_at": "2026-12-24T15:31:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 30,
+      "resets_at": "2026-12-27T16:00:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "extra_monthly",
+      "role": "extra",
+      "label": "30D",
+      "minutes": 43200,
+      "used_pct": 24,
+      "resets_at": "2027-01-23T16:00:00Z",
+      "source": "official",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "cruise",
+    "burn_pp_per_h": 90.7,
+    "eta_minutes": 41,
+    "reliable": true,
+    "gap_pp": -0.33,
+    "sample_count": 4,
+    "sample_span_min": 12
+  },
+  "ledger": {
+    "tokens": 318000,
+    "cost_usd_est": 0.74,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-01",
+    "transport": "usb",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-24T12:25:52Z",
+    "missed_heartbeats": 0,
+    "online": true
+  },
+  "derived": {
+    "provider_label": "OPENCODE",
+    "window_label": "5H",
+    "hero_window_label": "5H WINDOW",
+    "left_label": "LEFT ? ??",
+    "left_pct": "62",
+    "eta_label": "OUT ? 41m",
+    "status_chip": "CRUISE ? ??",
+    "status_line_en": "LEFT 62% ? RESET 3h05m",
+    "status_line_zh": "?? 62% ? 3 ?? 5 ????",
+    "subline_en": "",
+    "subline_zh": "",
+    "reset_countdown": "03:05:08",
+    "reset_local": "23:31",
+    "reset_in_copy": "3h05m",
+    "reset_line": "RESET 03:05:08 ? 23:31",
+    "week_left_pct": "70",
+    "week_countdown": "3d04h",
+    "week_line": "WK 70% ? 3d04h",
+    "live_time": "20:25",
+    "obs_time": "20:25:52",
+    "theme": "normal"
+  }
+}

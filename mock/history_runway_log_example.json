@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "artifact_kind": "runway_log_example",
+  "example_only": true,
+  "owner": "device_local",
+  "not_from_host": true,
+  "description": "Runway Log: 30-day daily aggregate history stored locally on device NAND. Shows the first 7 sample days of the 30-day retention ring. Aggregate-only: daily counts/peaks only, no raw content or identifiers.",
+  "storage": {
+    "path": "/nand/token_dial/runway_log.json",
+    "previous_copy": "/nand/token_dial/runway_log.prev.json",
+    "format": "json",
+    "retention_days": 30,
+    "max_daily_records": 30,
+    "max_file_bytes": 8192,
+    "atomic": true,
+    "aggregate_only": true,
+    "reserved_budget_bytes": 32768
+  },
+  "total_retention_days": 30,
+  "sample_days": 7,
+  "days": [
+    {
+      "date": "2026-12-18",
+      "peak_5h_used_pct": 72,
+      "peak_wk_used_pct": 41,
+      "resets_5h": 3,
+      "alerts_count": 0
+    },
+    {
+      "date": "2026-12-19",
+      "peak_5h_used_pct": 88,
+      "peak_wk_used_pct": 46,
+      "resets_5h": 2,
+      "alerts_count": 1
+    },
+    {
+      "date": "2026-12-20",
+      "peak_5h_used_pct": 54,
+      "peak_wk_used_pct": 48,
+      "resets_5h": 3,
+      "alerts_count": 0
+    },
+    {
+      "date": "2026-12-21",
+      "peak_5h_used_pct": 104,
+      "peak_wk_used_pct": 52,
+      "resets_5h": 2,
+      "alerts_count": 2
+    },
+    {
+      "date": "2026-12-22",
+      "peak_5h_used_pct": 63,
+      "peak_wk_used_pct": 54,
+      "resets_5h": 3,
+      "alerts_count": 0
+    },
+    {
+      "date": "2026-12-23",
+      "peak_5h_used_pct": 91,
+      "peak_wk_used_pct": 57,
+      "resets_5h": 2,
+      "alerts_count": 1
+    },
+    {
+      "date": "2026-12-24",
+      "peak_5h_used_pct": 42,
+      "peak_wk_used_pct": 59,
+      "resets_5h": 1,
+      "alerts_count": 0
+    }
+  ],
+  "aggregate_only": true,
+  "daily_fields_only": true
+}

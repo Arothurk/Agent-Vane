@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "artifact_kind": "alert_ack_example",
+  "example_only": true,
+  "owner": "device_local",
+  "not_from_host": true,
+  "description": "Device-local alert ACK cycle keys (app NVS only, never Vibe namespaces, never written for demo/stale/offline/untrusted). Example keys come from different fixture snapshots; a live device keeps only the current cycle per window.",
+  "storage": {
+    "store": "token_dial_nvs",
+    "max_keys": 12,
+    "vibe_namespace_written": false
+  },
+  "dedup_key_format": "ack:{source_id}:{window_id}:{resets_at_epoch_s}:{level}",
+  "levels": [
+    "pace",
+    "warn80",
+    "crit95",
+    "over"
+  ],
+  "rules": {
+    "priority": [
+      "over",
+      "crit95",
+      "warn80",
+      "pace"
+    ],
+    "same_level_min_interval_s": 60,
+    "pace_cooldown_s": 600,
+    "rearm_hysteresis_pp": 2,
+    "silent_states": [
+      "stale",
+      "offline",
+      "unpaired",
+      "demo",
+      "clock_untrusted"
+    ],
+    "silence_overrides": [
+      "quiet_hours",
+      "haptics_off",
+      "face_down",
+      "user_disabled"
+    ],
+    "demo_never_acked": true,
+    "prune_when_reset_epoch_not_current_cycle": true
+  },
+  "keys": [
+    {
+      "key": "ack:claude-code-main:five_hour:1798123200:warn80",
+      "source_id": "claude-code-main",
+      "window_id": "five_hour",
+      "resets_at": "2026-12-24T14:40:00Z",
+      "resets_at_epoch_s": 1798123200,
+      "level": "warn80",
+      "acked_at_utc": "2026-12-24T12:26:10Z"
+    },
+    {
+      "key": "ack:claude-code-main:five_hour:1798116240:crit95",
+      "source_id": "claude-code-main",
+      "window_id": "five_hour",
+      "resets_at": "2026-12-24T12:44:00Z",
+      "resets_at_epoch_s": 1798116240,
+      "level": "crit95",
+      "acked_at_utc": "2026-12-24T12:25:55Z"
+    },
+    {
+      "key": "ack:codex-main:five_hour:1798126680:pace",
+      "source_id": "codex-main",
+      "window_id": "five_hour",
+      "resets_at": "2026-12-24T15:38:00Z",
+      "resets_at_epoch_s": 1798126680,
+      "level": "pace",
+      "acked_at_utc": "2026-12-24T12:25:58Z",
+      "cooldown_until_utc": "2026-12-24T12:35:58Z"
+    }
+  ]
+}

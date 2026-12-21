@@ -1,0 +1,171 @@
+{
+  "version": "0.2.0",
+  "checks": {
+    "required_docs": {
+      "ok": true,
+      "detail": {
+        "found": 10,
+        "missing": []
+      }
+    },
+    "readme": {
+      "ok": true,
+      "detail": 20538
+    },
+    "prototype_file": {
+      "ok": true,
+      "detail": 268070
+    },
+    "json_parse": {
+      "ok": true,
+      "detail": {
+        "files": 18,
+        "errors": []
+      }
+    },
+    "mock_schema": {
+      "ok": true,
+      "detail": {
+        "snapshots": 9,
+        "valid": 9,
+        "errors": []
+      }
+    },
+    "mock_normal_values": {
+      "ok": true,
+      "detail": {
+        "observed_at": "2026-12-24T12:25:52Z",
+        "windows": {
+          "five_hour": 36,
+          "seven_day": 59
+        }
+      }
+    },
+    "mock_stale_age": {
+      "ok": true,
+      "detail": {
+        "age_s": 1808
+      }
+    },
+    "mock_opencode_source": {
+      "ok": true,
+      "detail": {
+        "has_snapshot": true
+      }
+    },
+    "mock_power_examples": {
+      "ok": true,
+      "detail": {
+        "keys": [
+          "schema_version",
+          "protocol_version",
+          "artifact_kind",
+          "example_only",
+          "demo",
+          "owner",
+          "not_from_host",
+          "description"
+        ]
+      }
+    },
+    "prototype_no_external": {
+      "ok": true,
+      "detail": {
+        "src_href": 0,
+        "css": 0
+      }
+    },
+    "prototype_fonts_exist": {
+      "ok": true,
+      "detail": {
+        "referenced": [
+          "../assets/fonts/Rajdhani-Bold.ttf",
+          "../assets/fonts/Rajdhani-SemiBold.ttf",
+          "../assets/fonts/JetBrainsMono-Medium.ttf",
+          "../assets/fonts/NotoSansSC-VF.ttf"
+        ],
+        "missing": []
+      }
+    },
+    "prototype_no_legacy_l1Provider": {
+      "ok": true,
+      "detail": null
+    },
+    "prototype_no_legacy_LIVE 20:25": {
+      "ok": true,
+      "detail": null
+    },
+    "prototype_no_legacy_14:02:11": {
+      "ok": true,
+      "detail": null
+    },
+    "prototype_hub_and_log": {
+      "ok": true,
+      "detail": null
+    },
+    "prototype_opencode": {
+      "ok": true,
+      "detail": {
+        "agent_buttons": 3
+      }
+    },
+    "mock_opencode_source_ui": {
+      "ok": true,
+      "detail": "copy-matrix providers OPENCODE"
+    },
+    "prototype_audit": {
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cases": 33,
+        "failures": 0
+      }
+    },
+    "mockups_count": {
+      "ok": true,
+      "detail": {
+        "count": 28
+      }
+    },
+    "evidence_screenshots": {
+      "ok": true,
+      "detail": {
+        "prototype": 16,
+        "prototype_v2": 20
+      }
+    },
+    "brand_icon_64": {
+      "ok": true,
+      "detail": {
+        "size": [
+          64,
+          64
+        ],
+        "mode": "RGBA",
+        "bytes": 2465
+      }
+    },
+    "copy_matrix_v2": {
+      "ok": true,
+      "detail": {
+        "v2_leaf_pairs": 148,
+        "forbidden": 11
+      }
+    },
+    "hardware_matrix": {
+      "ok": true,
+      "detail": {
+        "top_keys": [
+          "meta",
+          "modules",
+          "modes",
+          "orthogonal_flags",
+          "wave0_checklist",
+          "excluded_features"
+        ]
+      }
+    }
+  },
+  "failures": [],
+  "ok": true
+}

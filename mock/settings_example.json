@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "artifact_kind": "settings_example",
+  "example_only": true,
+  "owner": "device_local",
+  "not_from_host": true,
+  "description": "Device-local Token Dial preferences defaults (aligned with docs/design-spec.md section 6.4 and docs/DESIGN_BRIEF.md). Not received from the Host Bridge; never writes Vibe namespaces.",
+  "supported_languages": [
+    "zh-CN",
+    "en"
+  ],
+  "persistence": {
+    "prefs_store": "token_dial_nvs",
+    "vibe_readonly_mirror": [
+      "brightness",
+      "lang",
+      "timeout",
+      "haptics"
+    ],
+    "vibe_namespace_written": false,
+    "clear_runway_log_removes": [
+      "/nand/token_dial/runway_log.json",
+      "/nand/token_dial/runway_log.prev.json"
+    ],
+    "clear_runway_log_keeps": [
+      "prefs",
+      "pairing",
+      "alert_ack",
+      "sysmeta/vibe_prefs"
+    ],
+    "factory_reset_removes": [
+      "token_dial_nvs",
+      "alert_ack",
+      "pairing_refs",
+      "runway_log",
+      "demo_cache"
+    ],
+    "factory_reset_preserves": [
+      "sysmeta/vibe_prefs",
+      "shared/wifi_settings"
+    ],
+    "demo_mode_persisted": false
+  },
+  "settings": {
+    "language": "zh-CN",
+    "brightness_pct": 60,
+    "brightness_range": {
+      "min": 20,
+      "max": 100,
+      "step": 10
+    },
+    "large_text": false,
+    "aod_enabled": false,
+    "reduced_motion": false,
+    "sound_enabled": false,
+    "volume_pct": 40,
+    "tone": "soft_click",
+    "tone_options": [
+      "soft_click",
+      "relay_click",
+      "low_thud"
+    ],
+    "adaptive_chime": true,
+    "haptics_enabled": true,
+    "haptics_note": "forced off when Vibe haptics=0",
+    "quiet_hours": {
+      "enabled": true,
+      "start": "22:00",
+      "end": "08:00",
+      "fixed_phase_one": true
+    },
+    "face_down_dnd": true,
+    "runway_log_enabled": true,
+    "runway_log_retention_days": 30,
+    "demo_mode": false
+  }
+}

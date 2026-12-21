@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "claude-demo-01",
+  "sequence": 108,
+  "state": "demo",
+  "provider": "claude_code",
+  "agent_label": "CLAUDE CODE",
+  "source_id": "demo-sample",
+  "source": "demo",
+  "raw_source": "host_demo_fixture",
+  "observed_at": "2026-12-24T12:25:52Z",
+  "expires_at": "2026-12-24T12:55:52Z",
+  "evaluated_at": "2026-12-24T12:25:52Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "demo",
+    "synced_at": "2026-12-24T12:25:52Z",
+    "max_error_ms": 0
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 36,
+      "resets_at": "2026-12-24T14:40:00Z",
+      "source": "demo",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 59,
+      "resets_at": "2026-12-27T16:00:00Z",
+      "source": "demo",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "cruise",
+    "burn_pp_per_h": 167.0,
+    "eta_minutes": 23,
+    "reliable": true,
+    "gap_pp": -19.29,
+    "sample_count": 4,
+    "sample_span_min": 12
+  },
+  "ledger": {
+    "tokens": 612000,
+    "cost_usd_est": 1.86,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-demo",
+    "transport": "demo",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-24T12:25:52Z",
+    "missed_heartbeats": 0,
+    "online": true
+  },
+  "demo": true,
+  "isolated_cache_key": "token-dial-demo-v2",
+  "alerts": {
+    "enabled": false,
+    "reason": "demo"
+  },
+  "derived": {
+    "provider_label": "CLAUDE CODE",
+    "window_label": "5H",
+    "hero_window_label": "5H WINDOW",
+    "left_label": "LEFT ? ??",
+    "left_pct": "64",
+    "eta_label": "OUT ? 23m",
+    "status_chip": "DEMO ? 64% ? sample data ? ????",
+    "status_line_en": "DEMO ? sample data ? tap to exit",
+    "status_line_zh": "???? ? ????",
+    "subline_en": "Isolated cache; never alerts.",
+    "subline_zh": "??????????",
+    "reset_countdown": "02:14:08",
+    "reset_local": "22:40",
+    "reset_in_copy": "2h14m",
+    "reset_line": "RESET 02:14:08 ? 22:40",
+    "week_left_pct": "41",
+    "week_countdown": "3d04h",
+    "week_line": "WK 41% ? 3d04h",
+    "live_time": "20:25",
+    "obs_time": "20:25:52",
+    "theme": "demo"
+  }
+}

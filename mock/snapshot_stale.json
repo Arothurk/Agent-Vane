@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "claude-stale-01",
+  "sequence": 106,
+  "state": "stale",
+  "provider": "claude_code",
+  "agent_label": "CLAUDE CODE",
+  "source_id": "claude-code-main",
+  "source": "official",
+  "raw_source": "claude_statusline.rate_limits",
+  "observed_at": "2026-12-24T11:57:52Z",
+  "expires_at": "2026-12-24T12:27:52Z",
+  "evaluated_at": "2026-12-24T12:28:00Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "iris_time_sync",
+    "synced_at": "2026-12-24T12:00:00Z",
+    "max_error_ms": 50
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 36,
+      "resets_at": "2026-12-24T14:40:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 59,
+      "resets_at": "2026-12-27T16:00:00Z",
+      "source": "official",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "unknown",
+    "burn_pp_per_h": 0.0,
+    "eta_minutes": null,
+    "reliable": false,
+    "gap_pp": null,
+    "sample_count": 0,
+    "sample_span_min": 0
+  },
+  "ledger": {
+    "tokens": 612000,
+    "cost_usd_est": 1.86,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-01",
+    "transport": "usb",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-24T12:28:00Z",
+    "missed_heartbeats": 0,
+    "online": true
+  },
+  "stale": {
+    "reason": "snapshot_age",
+    "age_s": 1808,
+    "snapshot_ttl_s": 1800,
+    "missed_heartbeats": 0
+  },
+  "alerts": {
+    "enabled": false,
+    "reason": "stale"
+  },
+  "derived": {
+    "provider_label": "CLAUDE CODE",
+    "window_label": "5H",
+    "hero_window_label": "5H WINDOW",
+    "left_label": "LEFT ? ??",
+    "left_pct": "~64",
+    "eta_label": "?",
+    "status_chip": "? STALE ? ???? 19:57",
+    "status_line_en": "STALE ? last sample 19:57",
+    "status_line_zh": "???? ? ?? 19:57 ????",
+    "subline_en": "Last known values; no alerts.",
+    "subline_zh": "????????????",
+    "reset_countdown": "02:42:08",
+    "reset_local": "22:40",
+    "reset_in_copy": "2h42m",
+    "reset_line": "RESET 02:42:08 ? 22:40",
+    "week_left_pct": "~41",
+    "week_countdown": "3d04h",
+    "week_line": "WK ~41% ? 3d04h",
+    "live_time": "20:28",
+    "obs_time": "19:57:52",
+    "theme": "stale"
+  }
+}

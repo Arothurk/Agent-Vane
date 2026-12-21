@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "claude-crit95-01",
+  "sequence": 104,
+  "state": "crit95",
+  "provider": "claude_code",
+  "agent_label": "CLAUDE CODE",
+  "source_id": "claude-code-main",
+  "source": "official",
+  "raw_source": "claude_statusline.rate_limits",
+  "observed_at": "2026-12-24T12:25:52Z",
+  "expires_at": "2026-12-24T12:55:52Z",
+  "evaluated_at": "2026-12-24T12:25:52Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "iris_time_sync",
+    "synced_at": "2026-12-24T12:00:00Z",
+    "max_error_ms": 50
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 95,
+      "resets_at": "2026-12-24T12:44:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 59,
+      "resets_at": "2026-12-27T16:00:00Z",
+      "source": "official",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "cruise",
+    "burn_pp_per_h": 42.9,
+    "eta_minutes": 7,
+    "reliable": true,
+    "gap_pp": 1.04,
+    "sample_count": 5,
+    "sample_span_min": 15
+  },
+  "ledger": {
+    "tokens": 1615000,
+    "cost_usd_est": 4.89,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-01",
+    "transport": "usb",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-24T12:25:52Z",
+    "missed_heartbeats": 0,
+    "online": true
+  },
+  "derived": {
+    "provider_label": "CLAUDE CODE",
+    "window_label": "5H",
+    "hero_window_label": "5H WINDOW",
+    "left_label": "LEFT ? ??",
+    "left_pct": "5",
+    "eta_label": "OUT ? 7m",
+    "status_chip": "?? WRAP UP ? ??",
+    "status_line_en": "5% left ? resets in 18m",
+    "status_line_zh": "?? 5% ? 18 ?????",
+    "subline_en": "Hold the big push.",
+    "subline_zh": "???????",
+    "reset_countdown": "00:18:08",
+    "reset_local": "20:44",
+    "reset_in_copy": "18m",
+    "reset_line": "RESET 00:18:08 ? 20:44",
+    "week_left_pct": "41",
+    "week_countdown": "3d04h",
+    "week_line": "WK 41% ? 3d04h",
+    "live_time": "20:25",
+    "obs_time": "20:25:52",
+    "theme": "crit95"
+  }
+}

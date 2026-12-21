@@ -1,0 +1,1605 @@
+{
+  "meta": {
+    "name": {
+      "en": "Token Dial",
+      "zh": "配额罗盘"
+    },
+    "direction": "RUNWAY // 余量开环",
+    "version": "0.1.0",
+    "updated": "2026-12-21",
+    "source": "docs/DESIGN_BRIEF.md",
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default_locale": "zh-CN",
+    "field_format": "Every field is an object with en and zh; canonical mixed-language chips/banners add bilingual. en uses uppercase mono micro-labels where the Design Brief specifies; zh is Chinese-first. Numeric examples use the canonical sample snapshot from DESIGN_BRIEF.",
+    "number_rules": {
+      "l1_percent": "remaining = 100 - used; integer 0-100; state triggers in DESIGN_BRIEF refer to used",
+      "eta_rounding_minutes": 5,
+      "eta_unreliable": "—",
+      "reset_under_1h": "Xm",
+      "reset_over_1h": "XhYYm",
+      "reset_over_1d": "XdHHh",
+      "reset_absolute_local_time": "HH:MM",
+      "missing_value": "—",
+      "stale_value_prefix": "~",
+      "stale_value_opacity": 0.55
+    },
+    "invariants": [
+      "Missing data is never shown as 0%; show — or waiting-for-first-snapshot copy.",
+      "Stale/offline values keep the last known figure with ~ and 55% opacity, plus age or last-sync time.",
+      "Every state uses at least three channels: color + shape/texture + text.",
+      "No exclamation marks; no anthropomorphic guilt; optional sound is off by default.",
+      "Cost is always labelled EST. 非账单 / estimate, not a bill.",
+      "ETA uses ≈ and appears only when the reliability threshold is met; otherwise show —.",
+      "Device stores no credentials, prompts, project names, or raw logs.",
+      "Demo mode never escalates into alerts and never writes to the real cache."
+    ]
+  },
+  "templates": {
+    "percent_left": {
+      "en": "{percent}% left",
+      "zh": "剩余 {percent}%"
+    },
+    "resets_in": {
+      "en": "resets in {duration}",
+      "zh": "{duration} 后重置"
+    },
+    "resets_at": {
+      "en": "resets {clock}",
+      "zh": "{clock} 重置"
+    },
+    "eta_out": {
+      "en": "out in ≈{eta}",
+      "zh": "约 {eta} 后用尽"
+    },
+    "eta_unknown": {
+      "en": "OUT —",
+      "zh": "用尽 —"
+    },
+    "as_of": {
+      "en": "as of {clock}",
+      "zh": "截至 {clock}"
+    },
+    "last_sync": {
+      "en": "last sync {clock}",
+      "zh": "{clock} 最后同步"
+    },
+    "over_limit": {
+      "en": "+{over}% over limit",
+      "zh": "超出上限 +{over}%"
+    },
+    "valid_for": {
+      "en": "Valid for {seconds}s",
+      "zh": "{seconds} 秒内有效"
+    }
+  },
+  "states": {
+    "normal": {
+      "label": {
+        "en": "Normal / cruise",
+        "zh": "正常 / 巡航"
+      },
+      "chip": {
+        "en": "CRUISE",
+        "zh": "巡航",
+        "bilingual": "CRUISE · 巡航"
+      },
+      "main_line": {
+        "en": "64% left · resets in 2h 14m",
+        "zh": "剩余 64% · 2 小时 14 分后重置"
+      },
+      "sub_line": {
+        "en": "RESET 02:14:08 → 22:40",
+        "zh": "重置 02:14:08 → 22:40"
+      }
+    },
+    "pace": {
+      "label": {
+        "en": "Pace warning",
+        "zh": "节奏预警"
+      },
+      "chip": {
+        "en": "▲ EASE OFF",
+        "zh": "▲ 收油",
+        "bilingual": "▲ EASE OFF · 收油"
+      },
+      "main_line": {
+        "en": "52% left · out in ≈40m",
+        "zh": "剩余 52% · 约 40 分钟后用尽"
+      },
+      "sub_line": {
+        "en": "OUT ≈ 40m",
+        "zh": "≈ 40 分钟后用尽"
+      }
+    },
+    "warn80": {
+      "label": {
+        "en": "80% used warning",
+        "zh": "已用 80% 预警"
+      },
+      "chip": {
+        "en": "▲ EASE OFF",
+        "zh": "▲ 收油",
+        "bilingual": "▲ EASE OFF · 收油"
+      },
+      "main_line": {
+        "en": "20% left · resets 22:40",
+        "zh": "余量 20% · 22:40 重置"
+      },
+      "sub_line": {
+        "en": "Wrap it up.",
+        "zh": "收个尾，留点余量。"
+      }
+    },
+    "crit95": {
+      "label": {
+        "en": "95% used critical",
+        "zh": "已用 95% 临界"
+      },
+      "chip": {
+        "en": "▲▲ WRAP UP",
+        "zh": "▲▲ 收尾",
+        "bilingual": "▲▲ WRAP UP · 收尾"
+      },
+      "main_line": {
+        "en": "5% left · resets in 18m",
+        "zh": "余量 5% · 18 分钟后重置"
+      },
+      "sub_line": {
+        "en": "Save the big push for reset.",
+        "zh": "只做收尾，重活等重置。"
+      }
+    },
+    "over": {
+      "label": {
+        "en": "Over limit",
+        "zh": "已超限"
+      },
+      "chip": {
+        "en": "✕ HOLD",
+        "zh": "✕ 停火",
+        "bilingual": "✕ HOLD · 停火"
+      },
+      "main_line": {
+        "en": "Limit reached · back at 22:40",
+        "zh": "已触顶 · 22:40 回满"
+      },
+      "sub_line": {
+        "en": "0% left · resets 22:40",
+        "zh": "余量 0% · 22:40 重置"
+      },
+      "overage_line": {
+        "en": "+x% over limit",
+        "zh": "超出上限 +x%"
+      }
+    },
+    "stale": {
+      "label": {
+        "en": "Stale snapshot",
+        "zh": "快照过期"
+      },
+      "chip": {
+        "en": "◌ STALE",
+        "zh": "◌ 快照过期",
+        "bilingual": "◌ STALE · 快照过期"
+      },
+      "chip_line": {
+        "en": "◌ STALE · snapshot expired 14:02",
+        "zh": "◌ 快照过期 14:02",
+        "bilingual": "◌ STALE · 快照过期 14:02"
+      },
+      "main_line": {
+        "en": "Last known 58% · as of 14:02",
+        "zh": "上次读数 58% · 截至 14:02"
+      },
+      "sub_line": {
+        "en": "Snapshot older than 30 min",
+        "zh": "快照已超过 30 分钟"
+      },
+      "hard_expiry_line": {
+        "en": "Window already reset · waiting for new reading",
+        "zh": "窗口已重置 · 等新读数"
+      }
+    },
+    "offline": {
+      "label": {
+        "en": "Bridge offline",
+        "zh": "桥接离线"
+      },
+      "chip": {
+        "en": "◌ OFFLINE",
+        "zh": "◌ 桥接离线",
+        "bilingual": "◌ OFFLINE · 桥接离线"
+      },
+      "chip_line": {
+        "en": "◌ OFFLINE · bridge offline 14:05",
+        "zh": "◌ 桥接离线 14:05",
+        "bilingual": "◌ OFFLINE · 桥接离线 14:05"
+      },
+      "main_line": {
+        "en": "Bridge offline · last sync 14:05",
+        "zh": "桥接离线 · 14:05 最后同步"
+      },
+      "sub_line": {
+        "en": "Last known 12% · as of 14:05",
+        "zh": "上次读数 12% · 截至 14:05"
+      }
+    },
+    "unpaired": {
+      "label": {
+        "en": "Unpaired",
+        "zh": "未配对"
+      },
+      "chip": {
+        "en": "UNPAIRED",
+        "zh": "未配对",
+        "bilingual": "未配对 · 打开 Token Dial Bridge"
+      },
+      "chip_line": {
+        "en": "UNPAIRED · Open Token Dial Bridge",
+        "zh": "未配对 · 打开 Token Dial Bridge",
+        "bilingual": "未配对 · 打开 Token Dial Bridge"
+      },
+      "main_line": {
+        "en": "Open Token Dial Bridge",
+        "zh": "打开 Token Dial Bridge"
+      },
+      "sub_line": {
+        "en": "Enter code 482 197 · valid for 120s",
+        "zh": "输入配对码 482 197 · 120 秒内有效"
+      }
+    },
+    "demo": {
+      "label": {
+        "en": "Demo / sample data",
+        "zh": "演示 / 示例数据"
+      },
+      "chip": {
+        "en": "DEMO",
+        "zh": "演示",
+        "bilingual": "DEMO · 演示"
+      },
+      "banner": {
+        "en": "DEMO · 64% · sample data · tap to exit",
+        "zh": "DEMO · 64% · sample data · 轻点退出"
+      },
+      "main_line": {
+        "en": "64% left · sample data",
+        "zh": "剩余 64% · 示例数据"
+      },
+      "sub_line": {
+        "en": "Sample data. No alerts.",
+        "zh": "示例数据，不会告警。"
+      }
+    }
+  },
+  "screens": {
+    "main": {
+      "title": {
+        "en": "L1 Main",
+        "zh": "L1 主屏"
+      },
+      "fields": {
+        "top_left": {
+          "en": "TOKEN DIAL // 01",
+          "zh": "TOKEN DIAL // 01"
+        },
+        "live": {
+          "en": "● LIVE 14:02",
+          "zh": "● 实时 14:02"
+        },
+        "stale": {
+          "en": "◌ STALE 14:02",
+          "zh": "◌ 快照过期 14:02"
+        },
+        "offline": {
+          "en": "◌ OFFLINE",
+          "zh": "◌ 桥接离线"
+        },
+        "demo": {
+          "en": "DEMO",
+          "zh": "演示"
+        },
+        "provider_window": {
+          "en": "CLAUDE CODE · 5H",
+          "zh": "CLAUDE CODE · 5 小时"
+        },
+        "provider_window_weekly": {
+          "en": "CLAUDE CODE · WK",
+          "zh": "CLAUDE CODE · 周"
+        },
+        "window_now": {
+          "en": "5H WINDOW",
+          "zh": "5 小时窗口"
+        },
+        "left_label": {
+          "en": "LEFT",
+          "zh": "剩余",
+          "bilingual": "LEFT · 剩余"
+        },
+        "eta": {
+          "en": "OUT ≈ 23m",
+          "zh": "≈ 23 分钟后用尽"
+        },
+        "eta_unavailable": {
+          "en": "OUT —",
+          "zh": "用尽 —"
+        },
+        "reset_line": {
+          "en": "RESET 02:14:08 → 22:40",
+          "zh": "重置 02:14:08 → 22:40"
+        },
+        "weekly_strip": {
+          "en": "WK 41% · 3d04h",
+          "zh": "周 41% · 3d04h"
+        },
+        "stale_banner": {
+          "en": "◌ STALE · snapshot expired 14:02",
+          "zh": "◌ STALE · 快照过期 14:02",
+          "bilingual": "◌ STALE · 快照过期 14:02"
+        },
+        "offline_banner": {
+          "en": "◌ OFFLINE · bridge offline · last sync 14:05",
+          "zh": "◌ OFFLINE · 桥接离线 · 14:05 最后同步",
+          "bilingual": "◌ OFFLINE · 桥接离线 14:05"
+        },
+        "unpaired_banner": {
+          "en": "UNPAIRED · Open Token Dial Bridge",
+          "zh": "未配对 · 打开 Token Dial Bridge",
+          "bilingual": "未配对 · 打开 Token Dial Bridge"
+        },
+        "hold_line": {
+          "en": "Limit reached · back at 22:40",
+          "zh": "已触顶 · 22:40 回满"
+        },
+        "missing_value": {
+          "en": "—",
+          "zh": "—"
+        }
+      }
+    },
+    "pulse": {
+      "title": {
+        "en": "L2 PULSE",
+        "zh": "L2 脉搏详情"
+      },
+      "fields": {
+        "header": {
+          "en": "PULSE // CLAUDE CODE",
+          "zh": "PULSE // CLAUDE CODE"
+        },
+        "tab_pulse": {
+          "en": "[PULSE]",
+          "zh": "[PULSE]"
+        },
+        "tab_ledger": {
+          "en": "[LEDGER]",
+          "zh": "[LEDGER]"
+        },
+        "row_5h": {
+          "en": "5H",
+          "zh": "5 小时"
+        },
+        "row_wk": {
+          "en": "WK",
+          "zh": "周"
+        },
+        "left": {
+          "en": "LEFT",
+          "zh": "剩余"
+        },
+        "reset": {
+          "en": "RESET",
+          "zh": "重置"
+        },
+        "burn": {
+          "en": "BURN",
+          "zh": "消耗速度"
+        },
+        "eta": {
+          "en": "ETA",
+          "zh": "预计用尽"
+        },
+        "burn_line": {
+          "en": "BURN 14.2k/m · ETA ≈ 23m",
+          "zh": "消耗 14.2k/分 · 约 23 分钟后用尽"
+        },
+        "eta_unreliable": {
+          "en": "ETA — · sample too small",
+          "zh": "预计用尽 — · 样本不足"
+        },
+        "source_official": {
+          "en": "SOURCE OFFICIAL · OBS 14:02:11",
+          "zh": "来源 官方 · 观测 14:02:11"
+        },
+        "source_local": {
+          "en": "SOURCE LOCAL EST. · OBS 14:02:11",
+          "zh": "来源 本地估算 · 观测 14:02:11"
+        },
+        "back_hint": {
+          "en": "Swipe down to go back",
+          "zh": "下滑返回"
+        }
+      }
+    },
+    "ledger": {
+      "title": {
+        "en": "L2 LEDGER",
+        "zh": "L2 用量账本"
+      },
+      "fields": {
+        "header": {
+          "en": "LEDGER // LOCAL ESTIMATE",
+          "zh": "LEDGER // 本地估算"
+        },
+        "tab_pulse": {
+          "en": "[PULSE]",
+          "zh": "[PULSE]"
+        },
+        "tab_ledger": {
+          "en": "[LEDGER]",
+          "zh": "[LEDGER]"
+        },
+        "range_today": {
+          "en": "TODAY",
+          "zh": "今天"
+        },
+        "range_7d": {
+          "en": "7 DAYS",
+          "zh": "近 7 天"
+        },
+        "tokens": {
+          "en": "TOKENS",
+          "zh": "Token 用量"
+        },
+        "cost": {
+          "en": "EST. COST",
+          "zh": "估算费用"
+        },
+        "estimate_disclaimer": {
+          "en": "EST. Not a bill. / estimate, not a bill",
+          "zh": "EST. 非账单 / estimate, not a bill",
+          "bilingual": "EST. 非账单 / estimate, not a bill"
+        },
+        "source_note": {
+          "en": "Source: provider snapshot + local logs",
+          "zh": "来源：供应商快照 + 本地日志"
+        },
+        "no_raw_logs": {
+          "en": "Totals only. No raw logs on device.",
+          "zh": "仅显示汇总。设备不保存原始日志。"
+        },
+        "no_cost": {
+          "en": "EST. — · cost unavailable",
+          "zh": "估算 — · 暂无费用"
+        },
+        "no_data": {
+          "en": "No usage yet",
+          "zh": "暂无用量"
+        },
+        "by_provider": {
+          "en": "BY PROVIDER",
+          "zh": "按供应商"
+        },
+        "window_5h": {
+          "en": "5H WINDOW",
+          "zh": "5 小时窗口"
+        },
+        "window_wk": {
+          "en": "WEEKLY WINDOW",
+          "zh": "周窗口"
+        }
+      }
+    },
+    "deck": {
+      "title": {
+        "en": "L3 Command Deck",
+        "zh": "L3 控制甲板"
+      },
+      "fields": {
+        "header": {
+          "en": "COMMAND DECK // 设置",
+          "zh": "COMMAND DECK // 设置"
+        },
+        "brightness": {
+          "en": "BRIGHTNESS",
+          "zh": "亮度"
+        },
+        "language": {
+          "en": "LANGUAGE",
+          "zh": "语言"
+        },
+        "language_value": {
+          "en": "中文 / EN",
+          "zh": "中文 / EN"
+        },
+        "sound": {
+          "en": "SOUND",
+          "zh": "声音"
+        },
+        "sound_on": {
+          "en": "ON",
+          "zh": "开"
+        },
+        "sound_off": {
+          "en": "OFF",
+          "zh": "关"
+        },
+        "sound_caption": {
+          "en": "Silent by default",
+          "zh": "默认静音"
+        },
+        "haptics": {
+          "en": "HAPTICS",
+          "zh": "触感"
+        },
+        "haptics_caption": {
+          "en": "Follows Vibe setting and quiet hours",
+          "zh": "遵循 Vibe 设置与静音时段"
+        },
+        "quiet_hours": {
+          "en": "QUIET HOURS",
+          "zh": "静音时段"
+        },
+        "quiet_hours_value": {
+          "en": "22:00–08:00",
+          "zh": "22:00–08:00"
+        },
+        "quiet_hours_caption": {
+          "en": "No sound or haptics",
+          "zh": "不发声、不振动"
+        },
+        "demo": {
+          "en": "DEMO MODE",
+          "zh": "演示模式"
+        },
+        "demo_caption": {
+          "en": "Sample data. No alerts.",
+          "zh": "示例数据，不会告警。"
+        },
+        "pair": {
+          "en": "PAIR",
+          "zh": "配对"
+        },
+        "pair_caption": {
+          "en": "Open Token Dial Bridge on host",
+          "zh": "在主机上打开 Token Dial Bridge"
+        },
+        "about": {
+          "en": "ABOUT",
+          "zh": "关于"
+        },
+        "swipe_close": {
+          "en": "Swipe down to close",
+          "zh": "下滑收起"
+        }
+      }
+    },
+    "pairing": {
+      "title": {
+        "en": "Pairing",
+        "zh": "配对"
+      },
+      "fields": {
+        "header": {
+          "en": "PAIR // 配对",
+          "zh": "PAIR // 配对"
+        },
+        "title": {
+          "en": "Pair with Token Dial Bridge",
+          "zh": "连接 Token Dial Bridge"
+        },
+        "step_1": {
+          "en": "1. Open Token Dial Bridge on your computer.",
+          "zh": "1. 在电脑上打开 Token Dial Bridge。"
+        },
+        "step_2": {
+          "en": "2. Keep this device on USB or the same Wi-Fi.",
+          "zh": "2. 保持设备通过 USB 连接，或处于同一 Wi-Fi。"
+        },
+        "step_3": {
+          "en": "3. Enter the 6-digit code below.",
+          "zh": "3. 输入下方 6 位配对码。"
+        },
+        "code_label": {
+          "en": "PAIRING CODE",
+          "zh": "配对码"
+        },
+        "code_sample": {
+          "en": "482 197",
+          "zh": "482 197"
+        },
+        "validity": {
+          "en": "Valid for 120s",
+          "zh": "120 秒内有效"
+        },
+        "expired": {
+          "en": "Code expired",
+          "zh": "配对码已过期"
+        },
+        "regenerate": {
+          "en": "Regenerate",
+          "zh": "重新生成"
+        },
+        "back": {
+          "en": "Back",
+          "zh": "返回"
+        },
+        "success": {
+          "en": "Paired. Waiting for first snapshot.",
+          "zh": "已配对，等待首次快照。"
+        },
+        "failed": {
+          "en": "Pairing failed. Check the code and try again.",
+          "zh": "配对失败，请检查配对码后重试。"
+        },
+        "privacy": {
+          "en": "Quota here. Credentials stay home.",
+          "zh": "配额在这里，凭证留在主机。",
+          "bilingual": "配额在这里，凭证留在主机。/ Quota here. Credentials stay home."
+        }
+      }
+    }
+  },
+  "settings": {
+    "title": {
+      "en": "Settings",
+      "zh": "设置"
+    },
+    "brightness": {
+      "label": {
+        "en": "Brightness",
+        "zh": "亮度"
+      },
+      "unit": {
+        "en": "%",
+        "zh": "%"
+      }
+    },
+    "language": {
+      "label": {
+        "en": "Language",
+        "zh": "语言"
+      },
+      "options": [
+        {
+          "value": "zh-CN",
+          "label": {
+            "en": "中文",
+            "zh": "中文"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "EN",
+            "zh": "EN"
+          }
+        }
+      ]
+    },
+    "sound": {
+      "label": {
+        "en": "Sound",
+        "zh": "声音"
+      },
+      "off": {
+        "en": "OFF",
+        "zh": "关"
+      },
+      "on": {
+        "en": "ON",
+        "zh": "开"
+      },
+      "caption": {
+        "en": "Silent by default",
+        "zh": "默认静音"
+      }
+    },
+    "haptics": {
+      "label": {
+        "en": "Haptics",
+        "zh": "触感"
+      },
+      "off": {
+        "en": "OFF",
+        "zh": "关"
+      },
+      "on": {
+        "en": "ON",
+        "zh": "开"
+      },
+      "caption": {
+        "en": "Follows Vibe setting and quiet hours",
+        "zh": "遵循 Vibe 设置与静音时段"
+      }
+    },
+    "quiet_hours": {
+      "label": {
+        "en": "Quiet hours",
+        "zh": "静音时段"
+      },
+      "value": {
+        "en": "22:00–08:00",
+        "zh": "22:00–08:00"
+      },
+      "caption": {
+        "en": "No sound or haptics",
+        "zh": "不发声、不振动"
+      }
+    },
+    "demo": {
+      "label": {
+        "en": "Demo mode",
+        "zh": "演示模式"
+      },
+      "caption": {
+        "en": "Sample data. No alerts.",
+        "zh": "示例数据，不会告警。"
+      }
+    },
+    "pair": {
+      "label": {
+        "en": "Pair",
+        "zh": "配对"
+      },
+      "caption": {
+        "en": "Open Token Dial Bridge on host",
+        "zh": "在主机上打开 Token Dial Bridge"
+      }
+    },
+    "about": {
+      "label": {
+        "en": "About",
+        "zh": "关于"
+      }
+    },
+    "close_hint": {
+      "en": "Swipe down to close",
+      "zh": "下滑收起"
+    }
+  },
+  "pairing": {
+    "header": {
+      "en": "PAIR // 配对",
+      "zh": "PAIR // 配对"
+    },
+    "title": {
+      "en": "Pair with Token Dial Bridge",
+      "zh": "连接 Token Dial Bridge"
+    },
+    "step_1": {
+      "en": "1. Open Token Dial Bridge on your computer.",
+      "zh": "1. 在电脑上打开 Token Dial Bridge。"
+    },
+    "step_2": {
+      "en": "2. Keep this device on USB or the same Wi-Fi.",
+      "zh": "2. 保持设备通过 USB 连接，或处于同一 Wi-Fi。"
+    },
+    "step_3": {
+      "en": "3. Enter the 6-digit code below.",
+      "zh": "3. 输入下方 6 位配对码。"
+    },
+    "code_label": {
+      "en": "PAIRING CODE",
+      "zh": "配对码"
+    },
+    "code_sample": {
+      "en": "482 197",
+      "zh": "482 197"
+    },
+    "validity_seconds": 120,
+    "validity": {
+      "en": "Valid for 120s",
+      "zh": "120 秒内有效"
+    },
+    "expired": {
+      "en": "Code expired",
+      "zh": "配对码已过期"
+    },
+    "regenerate": {
+      "en": "Regenerate",
+      "zh": "重新生成"
+    },
+    "back": {
+      "en": "Back",
+      "zh": "返回"
+    },
+    "success": {
+      "en": "Paired. Waiting for first snapshot.",
+      "zh": "已配对，等待首次快照。"
+    },
+    "failed": {
+      "en": "Pairing failed. Check the code and try again.",
+      "zh": "配对失败，请检查配对码后重试。"
+    },
+    "privacy": {
+      "en": "Quota here. Credentials stay home.",
+      "zh": "配额在这里，凭证留在主机。",
+      "bilingual": "配额在这里，凭证留在主机。/ Quota here. Credentials stay home."
+    }
+  },
+  "about": {
+    "name": {
+      "en": "Token Dial",
+      "zh": "配额罗盘",
+      "bilingual": "Token Dial / 配额罗盘"
+    },
+    "direction": {
+      "en": "RUNWAY // remaining open-loop",
+      "zh": "RUNWAY // 余量开环"
+    },
+    "tagline": {
+      "en": "Know your runway.",
+      "zh": "还剩多少，一眼知道。",
+      "bilingual": "Know your runway. / 还剩多少，一眼知道。"
+    },
+    "privacy": {
+      "en": "Quota here. Credentials stay home.",
+      "zh": "配额在这里，凭证留在主机。",
+      "bilingual": "配额在这里，凭证留在主机。/ Quota here. Credentials stay home."
+    },
+    "data_path": {
+      "en": "Read-only snapshot over USB Iris RPC (primary) or Wi-Fi TCP (backup).",
+      "zh": "只读快照，经 USB Iris RPC（主通道）或 Wi-Fi TCP（备用）传输。"
+    },
+    "on_device": {
+      "en": "No prompts, project names, or credentials on this device.",
+      "zh": "本机不保存提示词、项目名或凭证。"
+    },
+    "estimate": {
+      "en": "Estimated cost is not a bill.",
+      "zh": "费用为估算值，非账单。",
+      "bilingual": "EST. 非账单 / estimate, not a bill"
+    },
+    "read_only": {
+      "en": "Read-only display. No controls are sent to the host.",
+      "zh": "只读显示，不向主机发送控制指令。"
+    },
+    "fonts": {
+      "en": "Rajdhani · JetBrains Mono · Noto Sans SC (OFL)",
+      "zh": "Rajdhani · JetBrains Mono · Noto Sans SC（OFL）"
+    },
+    "font_license": {
+      "en": "Font licenses: SIL Open Font License 1.1",
+      "zh": "字体许可：SIL Open Font License 1.1"
+    },
+    "version": {
+      "en": "Version 0.1.0",
+      "zh": "版本 0.1.0"
+    },
+    "back": {
+      "en": "Back",
+      "zh": "返回"
+    }
+  },
+  "errors": {
+    "invalid_code": {
+      "title": {
+        "en": "That code did not work",
+        "zh": "配对码不正确"
+      },
+      "body": {
+        "en": "Check the 6 digits and try again.",
+        "zh": "请检查 6 位数字后重试。"
+      }
+    },
+    "code_expired": {
+      "title": {
+        "en": "Code expired",
+        "zh": "配对码已过期"
+      },
+      "body": {
+        "en": "Regenerate a new 6-digit code.",
+        "zh": "重新生成 6 位配对码。"
+      }
+    },
+    "host_unreachable": {
+      "title": {
+        "en": "Host not reachable",
+        "zh": "连不上主机"
+      },
+      "body": {
+        "en": "Check USB or put both devices on the same Wi-Fi.",
+        "zh": "检查 USB，或让两台设备连接同一 Wi-Fi。"
+      }
+    },
+    "version_mismatch": {
+      "title": {
+        "en": "Host version mismatch",
+        "zh": "主机版本不匹配"
+      },
+      "body": {
+        "en": "Update Token Dial Bridge on the host.",
+        "zh": "请在主机上更新 Token Dial Bridge。"
+      }
+    },
+    "clock_unsynced": {
+      "title": {
+        "en": "Clock not synced",
+        "zh": "时间未同步"
+      },
+      "body": {
+        "en": "Countdowns may be off. Check host time.",
+        "zh": "倒计时可能不准，请检查主机时间。"
+      }
+    },
+    "first_snapshot": {
+      "title": {
+        "en": "No reading yet",
+        "zh": "尚无读数"
+      },
+      "body": {
+        "en": "Waiting for first snapshot.",
+        "zh": "等待首次快照。"
+      }
+    }
+  },
+  "forbidden_phrases": [
+    "AI 太累了",
+    "别让它难过",
+    "快没额度了！",
+    "You're running out!!",
+    "Hurry up!",
+    "Don't disappoint your agent",
+    "OK",
+    "还能用 X 分钟",
+    "续航 X 小时",
+    "额度快没了！",
+    "You're almost out!!"
+  ],
+  "v2": {
+    "topbar": {
+      "plug_in": {
+        "en": "PLUG IN · 5%",
+        "zh": "插电 · 5%"
+      },
+      "mute": {
+        "en": "MUTE",
+        "zh": "静音"
+      }
+    },
+    "power": {
+      "usb": {
+        "en": "USB power",
+        "zh": "USB 供电"
+      },
+      "charging": {
+        "en": "Charging {pct}%",
+        "zh": "充电中 {pct}%"
+      },
+      "battery": {
+        "en": "On battery {pct}%",
+        "zh": "电池供电 {pct}%"
+      },
+      "unknown": {
+        "en": "Battery —",
+        "zh": "电量 —"
+      },
+      "saver": {
+        "en": "Low-power saver",
+        "zh": "低电省电"
+      },
+      "critical": {
+        "en": "5% or less · plug in",
+        "zh": "电量 ≤5% · 请插电"
+      },
+      "no_runtime": {
+        "en": "Power state only; no runtime estimates",
+        "zh": "仅显示供电状态，不估算续航"
+      }
+    },
+    "mode": {
+      "active": {
+        "en": "ACTIVE",
+        "zh": "使用中"
+      },
+      "dim": {
+        "en": "DIM",
+        "zh": "节能调暗"
+      },
+      "aod": {
+        "en": "AOD",
+        "zh": "息屏显示"
+      },
+      "sleep_dnd": {
+        "en": "SLEEP + DND",
+        "zh": "睡眠免打扰"
+      },
+      "mute": {
+        "en": "MUTE",
+        "zh": "静音"
+      },
+      "mute_manual": {
+        "en": "Manual mute",
+        "zh": "手动静音"
+      },
+      "mute_quiet": {
+        "en": "Quiet hours",
+        "zh": "免打扰时段"
+      }
+    },
+    "aod": {
+      "unavailable": {
+        "en": "Unavailable here · falls back to sleep",
+        "zh": "此平台不可用 · 回退休眠"
+      },
+      "help": {
+        "en": "1 fps · 20% brightness · shifts 2px every 10 min",
+        "zh": "1 fps · 20% 亮度 · 每 10 分钟偏移 2px"
+      }
+    },
+    "clock": {
+      "waiting": {
+        "en": "WAITING CLOCK",
+        "zh": "等待对时"
+      },
+      "chip": {
+        "en": "◌ WAITING CLOCK",
+        "zh": "◌ WAITING CLOCK · 等待对时"
+      },
+      "reset_line": {
+        "en": "Waiting for host time · no countdown",
+        "zh": "等待主机对时 · 不计倒计时"
+      },
+      "help": {
+        "en": "Alerts pause until time sync, then resume",
+        "zh": "时间未同步时暂缓提醒，同步后自动恢复"
+      }
+    },
+    "big": {
+      "help": {
+        "en": "Hides secondary text; enlarges digits and labels",
+        "zh": "隐藏次要文字，放大主数字与标签"
+      }
+    },
+    "hub": {
+      "header": {
+        "en": "COMMAND DECK // SETTINGS",
+        "zh": "COMMAND DECK // 设置"
+      },
+      "display": {
+        "en": "DISPLAY",
+        "zh": "显示"
+      },
+      "sound": {
+        "en": "SOUND",
+        "zh": "声音"
+      },
+      "haptics": {
+        "en": "HAPTICS",
+        "zh": "触感"
+      },
+      "focus": {
+        "en": "FOCUS",
+        "zh": "专注"
+      },
+      "system": {
+        "en": "SYSTEM",
+        "zh": "系统"
+      },
+      "pair": {
+        "en": "PAIR DEVICE",
+        "zh": "配对设备"
+      }
+    },
+    "nav": {
+      "back": {
+        "en": "Back",
+        "zh": "返回"
+      },
+      "swipe_back": {
+        "en": "Swipe down to go back",
+        "zh": "下滑返回"
+      }
+    },
+    "disp": {
+      "title": {
+        "en": "DISPLAY // 显示",
+        "zh": "DISPLAY // 显示"
+      },
+      "brightness": {
+        "en": "Brightness",
+        "zh": "亮度"
+      },
+      "brightness.help": {
+        "en": "Capped by Vibe brightness",
+        "zh": "在 Vibe 亮度上限内生效"
+      },
+      "large_text": {
+        "en": "Large text",
+        "zh": "大字模式"
+      },
+      "aod": {
+        "en": "Always-on display",
+        "zh": "息屏显示"
+      },
+      "reduce_motion": {
+        "en": "Reduce motion",
+        "zh": "减少动态"
+      },
+      "reduce_motion.help": {
+        "en": "Turns off glitch, self-check, pulses, and transitions; keeps the AOD burn-in shift",
+        "zh": "关闭切片、自检、点脉冲与转场位移；保留 AOD 防烧屏跳移"
+      },
+      "timeout": {
+        "en": "Sleep timeout",
+        "zh": "自动休眠"
+      },
+      "timeout.from_vibe": {
+        "en": "From Vibe: {value}",
+        "zh": "跟随 Vibe：{value}"
+      },
+      "timeout.never": {
+        "en": "Never",
+        "zh": "永不"
+      },
+      "timeout.help": {
+        "en": "Change in Vibe settings",
+        "zh": "在 Vibe 设置中修改"
+      }
+    },
+    "snd": {
+      "title": {
+        "en": "SOUND // 声音",
+        "zh": "SOUND // 声音"
+      },
+      "enabled": {
+        "en": "Alert sound",
+        "zh": "提示音"
+      },
+      "enabled.help": {
+        "en": "Off by default; alerts and pair confirmation only",
+        "zh": "默认关闭；仅告警与配对确认发声"
+      },
+      "volume": {
+        "en": "Volume",
+        "zh": "音量"
+      },
+      "tone": {
+        "en": "Tone",
+        "zh": "音色"
+      },
+      "tone.relay": {
+        "en": "RELAY",
+        "zh": "RELAY · 继电器轻咔"
+      },
+      "tone.soft": {
+        "en": "SOFT",
+        "zh": "SOFT · 柔和单音"
+      },
+      "tone.help": {
+        "en": "Changes timbre only, not counts or durations (≤1s each)",
+        "zh": "只改音色，不改次数与时长（各事件 ≤1s）"
+      },
+      "adaptive": {
+        "en": "Adaptive volume",
+        "zh": "自适应音量"
+      },
+      "adaptive.help": {
+        "en": "Samples 150ms of ambient noise only when an alert fires; no recording, upload, or storage; skipped while muted, in quiet hours, asleep, or in demo",
+        "zh": "仅提醒触发时采样 150ms 环境噪底，不录音、不上传、不落盘；静音/免打扰/睡眠/演示不采样"
+      },
+      "adaptive.unavailable": {
+        "en": "Mic unavailable",
+        "zh": "麦克风不可用"
+      },
+      "preview": {
+        "en": "Preview",
+        "zh": "试听"
+      },
+      "preview.help": {
+        "en": "Current tone and volume, one shot",
+        "zh": "仅当前音色与音量，单次播放"
+      },
+      "muted_toast": {
+        "en": "Muted, not played",
+        "zh": "静音中，未播放"
+      },
+      "privacy_footer": {
+        "en": "No recordings, no uploads, no audio saved",
+        "zh": "不录音、不上传、不保存音频"
+      }
+    },
+    "hap": {
+      "title": {
+        "en": "HAPTICS // 触感",
+        "zh": "HAPTICS // 触感"
+      },
+      "enabled": {
+        "en": "Haptics",
+        "zh": "触感"
+      },
+      "help": {
+        "en": "Follows Vibe setting and quiet hours; locked OFF when Vibe disables haptics",
+        "zh": "遵循 Vibe 设置与静音时段；Vibe 关闭时锁定 OFF"
+      },
+      "vibe_off": {
+        "en": "VIBE OFF · disabled in Vibe",
+        "zh": "VIBE OFF · 已在 Vibe 关闭"
+      },
+      "intensity": {
+        "en": "Pulse intensity",
+        "zh": "脉冲强度"
+      },
+      "light": {
+        "en": "LIGHT",
+        "zh": "轻"
+      },
+      "standard": {
+        "en": "STANDARD",
+        "zh": "标准"
+      },
+      "intensity.help": {
+        "en": "Changes motor strength only, not pulse timing or count",
+        "zh": "只调马达强度，不改脉冲时长与次数"
+      },
+      "test": {
+        "en": "Test pulse",
+        "zh": "试振"
+      },
+      "test.help": {
+        "en": "One 60ms pulse; skipped when muted, asleep, or VIBE OFF",
+        "zh": "单次 60ms；静音时段、睡眠或 VIBE OFF 时不振"
+      }
+    },
+    "focus": {
+      "title": {
+        "en": "FOCUS // 专注",
+        "zh": "FOCUS // 专注"
+      },
+      "quiet_hours": {
+        "en": "Quiet hours",
+        "zh": "免打扰时段"
+      },
+      "quiet_hours.help": {
+        "en": "22:00–08:00 · no sound, no haptics, no replay",
+        "zh": "22:00–08:00 · 不发声、不振动、不补播"
+      },
+      "face_down": {
+        "en": "Face-down DND",
+        "zh": "面朝下免打扰"
+      },
+      "face_down.help": {
+        "en": "Face down for 0.8s blanks, mutes, and pauses alerts; flip up or touch/AI to wake",
+        "zh": "扣下 0.8 秒熄屏、静音、暂停告警；翻回或触摸/AI 唤醒"
+      },
+      "auto_ack": {
+        "en": "Auto-confirm on first touch",
+        "zh": "首次轻触确认"
+      },
+      "auto_ack.help": {
+        "en": "First tap or AI press acknowledges the current alert cycle without changing the reading",
+        "zh": "提醒后首次轻触或 AI 键确认当前周期，不改变余量显示"
+      },
+      "mute_now": {
+        "en": "Mute now",
+        "zh": "立即静音"
+      },
+      "mute_now.help": {
+        "en": "Mutes sound and haptics; screen stays usable; clears on reboot",
+        "zh": "仅静音声音与触感，屏幕保持可用；重启自动解除"
+      },
+      "dedup.title": {
+        "en": "Alert rules",
+        "zh": "提醒规则"
+      },
+      "dedup.value": {
+        "en": "Once per level per cycle · +2pp hysteresis · {n} alert(s) this cycle",
+        "zh": "每周期每档 1 次 · 回差 +2pp · 本周期已提醒 {n} 次"
+      },
+      "dedup.help": {
+        "en": "Highest level wins per frame; no queueing or replay while muted",
+        "zh": "同帧只取最高档；静默期不排队、不补播"
+      },
+      "sleep_now": {
+        "en": "Sleep now",
+        "zh": "立即睡眠"
+      },
+      "sleep_now.help": {
+        "en": "Wake with touch or the AI key",
+        "zh": "立即可被触摸或 AI 键唤醒"
+      }
+    },
+    "sys": {
+      "title": {
+        "en": "SYSTEM // 系统",
+        "zh": "SYSTEM // 系统"
+      },
+      "lang": {
+        "en": "Language",
+        "zh": "语言"
+      },
+      "lang.help": {
+        "en": "Switches static copy only; dynamic host names stay ASCII-whitelisted",
+        "zh": "仅切换静态文案；动态主机名限 ASCII 白名单"
+      },
+      "power": {
+        "en": "Power",
+        "zh": "电源"
+      },
+      "log": {
+        "en": "Runway Log & storage",
+        "zh": "Runway Log 与存储"
+      },
+      "log.value": {
+        "en": "{covered}/30 days · {kb} KB",
+        "zh": "{covered}/30 天 · {kb} KB"
+      },
+      "log.help": {
+        "en": "Daily totals and event counts only; no detail, prompts, or audio",
+        "zh": "仅每日聚合与事件计数，不存明细、提示词或录音"
+      },
+      "log_clear": {
+        "en": "Clear log",
+        "zh": "清除日志"
+      },
+      "log_clear.help": {
+        "en": "Cannot be undone; readings and settings are unaffected",
+        "zh": "清除后不可恢复，不影响余量与设置"
+      },
+      "log_cleared": {
+        "en": "Log cleared",
+        "zh": "日志已清除"
+      },
+      "log_corrupt_rebuilt": {
+        "en": "Log was corrupted and has been rebuilt",
+        "zh": "日志损坏，已重建"
+      },
+      "log_paused": {
+        "en": "Logging paused · storage unavailable",
+        "zh": "日志暂停 · 存储不可用"
+      },
+      "log_slot_bad": {
+        "en": "Some entries were damaged and ignored",
+        "zh": "部分记录损坏，已忽略"
+      },
+      "log_empty": {
+        "en": "No entries yet",
+        "zh": "暂无记录"
+      },
+      "log_rebuilt_at": {
+        "en": "Rebuilt {date}",
+        "zh": "重建于 {date}"
+      },
+      "repair": {
+        "en": "Re-pair",
+        "zh": "重新配对"
+      },
+      "repair.confirm": {
+        "en": "Re-pairing replaces the current host · hold 2s",
+        "zh": "重新配对会替换当前主机 · 按住 2 秒"
+      },
+      "unpair": {
+        "en": "Unpair",
+        "zh": "解除配对"
+      },
+      "unpair.help": {
+        "en": "Returns to unpaired with a new code; credentials were never on the device",
+        "zh": "返回未配对并生成新配对码；凭证始终不在设备上"
+      },
+      "unpair.confirm": {
+        "en": "Unpair · hold 2s",
+        "zh": "解除配对 · 按住 2 秒"
+      },
+      "unpair.done": {
+        "en": "Unpaired",
+        "zh": "已解除配对"
+      },
+      "factory_reset": {
+        "en": "Factory reset",
+        "zh": "恢复出厂"
+      },
+      "factory_reset.help": {
+        "en": "Clears app settings, pairing, and log; leaves Vibe preferences unchanged",
+        "zh": "清除本机设置、配对与日志；不改 Vibe 全局偏好"
+      },
+      "factory_reset.confirm": {
+        "en": "Factory reset · hold 2s · keeps Vibe preferences",
+        "zh": "恢复出厂 · 按住 2 秒 · 保留 Vibe 全局偏好"
+      },
+      "factory_reset.done": {
+        "en": "Factory reset complete",
+        "zh": "已恢复出厂"
+      },
+      "about": {
+        "en": "About & privacy",
+        "zh": "关于与隐私"
+      },
+      "about.version": {
+        "en": "Version 0.2.0",
+        "zh": "版本 0.2.0"
+      },
+      "about.storage": {
+        "en": "Settings and log stay on this device; nothing syncs to a cloud",
+        "zh": "本机设置与日志仅存设备，不上传云端"
+      },
+      "about.log": {
+        "en": "Runway Log keeps 30 days of daily totals and event counts only. No prompts, project names, token detail, or audio.",
+        "zh": "Runway Log 仅保存 30 天每日聚合与事件计数，不保存提示词、项目名、Token 明细或录音。"
+      },
+      "about.mic": {
+        "en": "With adaptive volume on, ambient noise is sampled only when an alert fires. Nothing is recorded or uploaded.",
+        "zh": "仅在开启自适应音量且提醒触发时采样环境噪底，不录音、不上传。"
+      },
+      "about.cloud": {
+        "en": "No cloud sync and no account on the device.",
+        "zh": "无云端同步，无设备端账号。"
+      }
+    },
+    "confirm": {
+      "hold_2s": {
+        "en": "Hold for 2s",
+        "zh": "按住 2 秒"
+      },
+      "holding": {
+        "en": "Keep holding",
+        "zh": "保持按住"
+      },
+      "cancelled": {
+        "en": "Cancelled",
+        "zh": "已取消"
+      }
+    },
+    "log": {
+      "title": {
+        "en": "RUNWAY LOG",
+        "zh": "RUNWAY LOG"
+      },
+      "range": {
+        "en": "7 DAYS",
+        "zh": "近 7 天"
+      },
+      "axis": {
+        "en": "PEAK USED %",
+        "zh": "峰值已用 %"
+      },
+      "resets": {
+        "en": "RESETS",
+        "zh": "重置次数"
+      },
+      "worst": {
+        "en": "WORST",
+        "zh": "最差峰值"
+      },
+      "coverage": {
+        "en": "COVERAGE",
+        "zh": "覆盖天数"
+      },
+      "coverage.value": {
+        "en": "{covered}/30 days",
+        "zh": "{covered}/30 天"
+      },
+      "events": {
+        "en": "{n} alerts · {m} acknowledged",
+        "zh": "提醒 {n} · 已确认 {m}"
+      },
+      "over_cap": {
+        "en": "+{over}%",
+        "zh": "+{over}%"
+      },
+      "empty": {
+        "en": "No history yet · starts after pairing",
+        "zh": "尚无记录 · 配对后开始"
+      },
+      "caption": {
+        "en": "Daily totals only · no prompts, project names, or raw detail",
+        "zh": "仅每日汇总 · 不存提示词、项目名或明细"
+      },
+      "nodata": {
+        "en": "—",
+        "zh": "—"
+      }
+    },
+    "src": {
+      "extra": {
+        "en": "EXTRA · {window}",
+        "zh": "EXTRA · {window}"
+      },
+      "count": {
+        "en": "SOURCE {i}/{n}",
+        "zh": "来源 {i}/{n}"
+      },
+      "not_merged": {
+        "en": "Sources are shown separately; never merged",
+        "zh": "不同来源分别显示，不合并"
+      }
+    },
+    "ack": {
+      "toast": {
+        "en": "Alert acknowledged",
+        "zh": "已确认当前提醒"
+      }
+    },
+    "pair": {
+      "title": {
+        "en": "PAIR DEVICE // 配对设备",
+        "zh": "PAIR DEVICE // 配对设备"
+      },
+      "step_1": {
+        "en": "Open Token Dial Bridge on the host",
+        "zh": "在主机打开 Token Dial Bridge"
+      },
+      "step_2": {
+        "en": "Enter the 6-digit code below · valid for 120s",
+        "zh": "输入下方 6 位配对码 · 120 秒内有效"
+      },
+      "waiting_host": {
+        "en": "Waiting for host",
+        "zh": "等待主机连接"
+      },
+      "failed": {
+        "en": "Pairing failed. Check the code and try again.",
+        "zh": "配对失败，请检查配对码后重试。"
+      },
+      "void": {
+        "en": "Code void",
+        "zh": "配对码已作废"
+      },
+      "void.help": {
+        "en": "5 failed attempts · regenerate a code",
+        "zh": "连续 5 次失败 · 请重新生成"
+      },
+      "expired": {
+        "en": "EXPIRED",
+        "zh": "已过期"
+      },
+      "regenerated": {
+        "en": "New code generated",
+        "zh": "已生成新配对码"
+      },
+      "waiting_snapshot": {
+        "en": "Paired · waiting for first snapshot",
+        "zh": "已配对 · 等待首次快照"
+      }
+    },
+    "first": {
+      "lang.title": {
+        "en": "Choose language",
+        "zh": "选择语言"
+      },
+      "lang.help": {
+        "en": "Change later in SYSTEM",
+        "zh": "之后可在 SYSTEM 中修改"
+      },
+      "lang.zh": {
+        "en": "中文",
+        "zh": "中文"
+      },
+      "lang.en": {
+        "en": "English",
+        "zh": "English"
+      },
+      "later": {
+        "en": "Later",
+        "zh": "稍后"
+      }
+    },
+    "wake_clock": {
+      "no_time": {
+        "en": "--:--",
+        "zh": "--:--"
+      }
+    }
+  },
+  "providers": {
+    "claude_code": {
+      "en": "CLAUDE CODE",
+      "zh": "CLAUDE CODE"
+    },
+    "codex": {
+      "en": "CODEX",
+      "zh": "CODEX"
+    },
+    "opencode": {
+      "en": "OPENCODE",
+      "zh": "OPENCODE"
+    },
+    "agent_fallback": {
+      "en": "AGENT 2",
+      "zh": "AGENT 2"
+    }
+  }
+}

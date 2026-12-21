@@ -1,0 +1,58 @@
+/* Token Dial design tokens — RUNWAY // 余量开环 */
+:root {
+  --td-void: #000000;
+  --td-carbon: #14171A;
+  --td-panel: #1B1F23;
+  --td-bone: #F0EEE4;
+  --td-ash: #8A8F98;
+  --td-track: #2A2E35;
+  --td-signal: #C7FF3A;
+  --td-caution: #FFC400;
+  --td-critical: #FF6A00;
+  --td-over: #FF2E4C;
+  --td-sync: #4DE8FF;
+  --td-paper: #ECE2D0;
+  --td-ink: #130918;
+  --td-gold: #F1AA1C;
+
+  --td-font-display: "Rajdhani", "Bahnschrift", "Arial Narrow", sans-serif;
+  --td-font-mono: "JetBrains Mono", "Consolas", "Courier New", monospace;
+  --td-font-cjk: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+
+  --td-hero-px: 104px;
+  --td-percent-px: 36px;
+  --td-eta-px: 30px;
+  --td-reset-px: 24px;
+  --td-label-px: 22px;
+  --td-micro-px: 16px;
+  --td-chip-px: 20px;
+}
+
+@font-face {
+  font-family: "Rajdhani";
+  src: url("../assets/fonts/Rajdhani-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rajdhani";
+  src: url("../assets/fonts/Rajdhani-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/JetBrainsMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../assets/fonts/NotoSansSC-VF.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

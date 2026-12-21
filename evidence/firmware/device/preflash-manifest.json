@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-12-21T22:57:00+08:00",
+  "purpose": "Pre-flash backup before installing Agent Vane / Token Dial Vibe Mode base on ESP-Mosaico (ESP32-S31)",
+  "device": {
+    "chip": "esp32s31",
+    "usb_app_pid": "0x1001 (COM8, before reset)",
+    "usb_download_pid": "0x0020 (COM7)",
+    "mac": "30:ed:a0:f4:60:9e",
+    "flash_manufacturer": "c8",
+    "flash_device": "4018",
+    "flash_size": "16MB",
+    "nor_detected": true
+  },
+  "nor_backup": {
+    "file": "nor-16mb-preflash.bin",
+    "range": "0x00000000-0x01000000",
+    "size_bytes": 16777216,
+    "sha256": "c35ca83e186dc2597a2bd68e7590f4ad78513abb0970fb084c396a73e99882a8",
+    "tool": "esptool v5.4.0 (ESP-IDF Python 3.12.13)",
+    "command": "python -m esptool --chip esp32s31 --port COM7 --baud 460800 --before no-reset --after no-reset read-flash 0 0x1000000 nor-16mb-preflash.bin",
+    "logs": ["flash-id.log", "read-mac.log", "read-flash.log"],
+    "duration_seconds": 303.5
+  },
+  "nand_backup": {
+    "dir": "nand/",
+    "files": 80,
+    "bytes": 2616287,
+    "report": "nand/_backup_report.json",
+    "errors": ["fetch /music/HAPPY MUSIC - Simon More - Happy Vibes.mp3: HTTP Error 404: Not Found"],
+    "critical_verified": [
+      "router_rules/router_rules.json (6368 B)",
+      "desk/desk_clock.lua, desk/biscuit_anim.lua, desk/desk_v52.lua, desk/boot_anim.lua, desk/prefs.json, etc.",
+      "apps/desk_clock/scripts/main.lua (27599 B)",
+      "homing/state.json, homing/preview.json, homing/v3/*.gspb"
+    ],
+    "notes": "Read-only HTTP backup via D:\\Mosaico\\tools\\backup_device.py before reset; one 404 for a music file on device. This flow does not write NAND."
+  },
+  "existing_freeze_backup": "D:\\Mosaico\\backup\\20261221-freeze (untouched)",
+  "device_write_performed": false,
+  "next_steps": [
+    "Run official recover --dry-run, then recover to install Vibe Mode base (replaces Homing firmware/partition layout on NOR)",
+    "Run official iris system-update with token_dial-system-update.irisfw",
+    "Verify device status/logs/screenshots"
+  ]
+}

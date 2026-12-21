@@ -1,0 +1,12 @@
+Command: ninja mosaico-recover-flash
+[1/2] C:\WINDOWS\system32\cmd.exe /C "cd /D D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\mosaico-tools\recovery\build-mosaico-vibe-mode && D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts\python.exe D:/Mosaico/agent_vane_ws/submodule/esp-mosaico-utils/mosaico-tools/recovery/../tools/prepare_recovery.py --bootloader D:/Mosaico/esp-idf-tools/esp-mosaico/vibe-mode-firmware/esp32s31/0.5.1/bootloader.bin --partition-table D:/Mosaico/esp-idf-tools/esp-mosaico/vibe-mode-firmware/esp32s31/0.5.1/partition-table.bin --ota-data D:/Mosaico/esp-idf-tools/esp-mosaico/vibe-mode-firmware/esp32s31/0.5.1/ota_data_initial.bin --recovery D:/Mosaico/esp-idf-tools/esp-mosaico/vibe-mode-firmware/esp32s31/0.5.1/vibe-mode.bin --manifest D:/Mosaico/esp-idf-tools/esp-mosaico/vibe-mode-firmware/esp32s31/0.5.1/manifest.json --target esp32s31 --bootloader-offset 0x2000 --partition-table-offset 0x8000 --ota-data-offset 0x9000 --recovery-offset 0x20000 --recovery-size 0x1c0000 --normal-offset 0x210000 --secure-boot 0 --flash-encryption 0 --output-dir D:/Mosaico/agent_vane_ws/submodule/esp-mosaico-utils/mosaico-tools/recovery/build-mosaico-vibe-mode/recovery"
+recovery bundle ready: D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\mosaico-tools\recovery\build-mosaico-vibe-mode\recovery
+[1/2] Running utility command for mosaico-recover-flash
+esptool --chip esp32s31 -p COM7 --before=default-reset --after=hard-reset --no-stub write-flash --flash-mode dio --flash-freq 80m --flash-size 16MB 0x2000 recovery/bootloader.bin 0x8000 recovery/partition-table.bin 0x9000 recovery/ota_data_initial.bin 0x20000 recovery/vibe-mode.bin --skip-flashed
+esptool v5.4.0
+Serial port COM7:
+Connecting...
+
+FAILED: CMakeFiles/mosaico-recover-flash.util 
+C:\WINDOWS\system32\cmd.exe /C "cd /D D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\mosaico-tools\recovery && D:\Mosaico\esp-idf-tools\tools\cmake\4.0.3\bin\cmake.exe -D IDF_PATH=D:/Mosaico/esp-idf -D SERIAL_TOOL=D:/Mosaico/esp-idf-tools/python_env/idf6.2_py3.12_env/Scripts/python.exe;-m;esptool;--chip;esp32s31 -D SERIAL_TOOL_ARGS=--before=default-reset;--after=hard-reset;--no-stub;write-flash;@mosaico-recover-flash_args -D SERIAL_TOOL_IS_WRITE_FLASH=1 -D SERIAL_TOOL_FLASH_ARGS_FILE=mosaico-recover-flash_args -D WORKING_DIRECTORY=D:/Mosaico/agent_vane_ws/submodule/esp-mosaico-utils/mosaico-tools/recovery/build-mosaico-vibe-mode -P D:/Mosaico/esp-idf/components/esptool_py/run_serial_tool.cmake"
+ninja: build stopped: subcommand failed.

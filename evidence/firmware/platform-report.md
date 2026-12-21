@@ -316,3 +316,12 @@ python mosaico.py iris system-update --project projects/token_dial `
    预期增量构建直接完成链接并生成 `build/token_dial-system-update.irisfw`；随后复制到 `D:\Mosaico\token_dial\evidence\firmware\build\` 并记录 size/SHA-256。注意首次生成 bundle 会触发 `ensure_iris_tools` 创建 ESP-Iris 主机 venv（§4.3），若网络/代理失败需按官方 CLI 提示处理。
 2. **设备前置**：`doctor` 的 `esp-iris` 运行时缺失，需要在有网络的官方 CLI 流程中准备完成；否则 `recover` / `iris system-update` 无法执行。
 3. **设备刷机**：本次未执行；等待用户明确批准后按 §5 步骤执行，先完成 16 MB NOR 备份与（如可达）/nand 文件备份，再装 Vibe 基线，再装 Token Dial `.irisfw`，并用真机证据验收。
+
+---
+
+## 执行补记（2026-12-21 23:10，主代理追加）
+
+- 已执行 §5.1–§5.3：NAND HTTP 备份（80 文件；1 个音乐文件 404）、`usb_enter_download.py` 进入 COM7、只读 `flash-id`/`read-mac`/`read-flash` 全片 16 MiB 备份并写清单（`D:\Mosaico\backup\agent-vane-preflash\preflash-manifest.json`，副本 `evidence/firmware/device/preflash-manifest.json`）。
+- 已执行 `doctor --json`（通过，esp-iris 就绪）与 `recover --dry-run --json`（通过，reviewed `0.5.1`）。
+- §5.4 `mosaico.py recover` 尝试 2 次：均在 `mosaico-recover-flash` 的 `esptool --before=default-reset --after=hard-reset` 自动复位/连接阶段失败（`exit 5`、`write_completed=false`；先 `OSError 22` 后 `ClearCommError PermissionError 13`），设备均自动回到 Homing 应用态 COM8（HTTP 200），**未写入 flash**。§5.5 未执行。
+- 详细记录：`evidence/firmware/device/device-report.md` 与 `evidence/firmware/device/logs/`。

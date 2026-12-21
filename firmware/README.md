@@ -42,7 +42,7 @@ QA/证据复核：`python D:\Mosaico\token_dial\tools\verify_firmware.py`（9 �
 - `evidence/firmware/build/token_dial-system-update.irisfw`：468,395 B，
   SHA-256 `5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4`。
 - 构建日志与失败修复记录：`evidence/firmware/build/iris-build-attempt1*.log`（`DEG2RAD` 重定义）、`attempt2.log`（PASS）。
-- 刷机预检（**未执行**）：`evidence/firmware/platform-report.md`。
+- 刷机记录：**备份已做；官方 `recover` 两次在写入前失败（`write_completed=false`），未写入设备，设备仍运行 Homing（COM8，HTTP 200）**。详见 `evidence/firmware/device/device-report.md`；需要物理 BOOT 配合或官方工具修复后再试。刷机预检见 `evidence/firmware/platform-report.md`。
 
 ## 未验证 / 后续
 

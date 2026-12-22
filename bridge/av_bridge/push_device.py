@@ -27,7 +27,7 @@ Packet layout (little-endian, 64 bytes; offsets match ``av_live.h``):
     24  uint8 battery_soc   0..100 (default 82)
     25  uint8 reserved0     0
     26  char reset_clock[8] local "HH:MM" (or "--:--"), NUL padded
-    34  char week_reset_clock[16] local "MON 00:00" (or "--:--"), NUL padded
+    34  char week_reset_clock[16] weekly countdown "3d03h" (or "--:--"), NUL padded
     50  uint32 sequence
     54  uint32 observed_unix
     58  uint8 reserved[6]   zero
@@ -212,11 +212,26 @@ def _format_clock(resets_at: Any, offset_minutes: int) -> str:
     return f"{local.hour:02d}:{local.minute:02d}"
 
 
-def _format_week_clock(resets_at: Any, offset_minutes: int) -> str:
-    local = _local_datetime(resets_at, offset_minutes)
-    if local is None:
+def _format_week_countdown(resets_at: Any, observed_at: Any) -> str:
+    """Compact weekly reset countdown for the v0.7 main WK row, e.g. ``3d03h``."""
+    if resets_at is None or observed_at is None:
         return "--:--"
-    return f"{_WEEKDAYS[local.weekday()]} {local.hour:02d}:{local.minute:02d}"
+    try:
+        reset_dt = snapshot_mod.parse_datetime(resets_at)
+        obs_dt = snapshot_mod.parse_datetime(observed_at)
+    except ValueError:
+        return "--:--"
+    delta = (reset_dt - obs_dt).total_seconds()
+    if delta <= 0:
+        return "0h00m"
+    total_minutes = int(delta // 60)
+    days, rem_minutes = divmod(total_minutes, 24 * 60)
+    hours, minutes = divmod(rem_minutes, 60)
+    if days > 0:
+        return f"{days}d{hours:02d}h"
+    if hours > 0:
+        return f"{hours}h{minutes:02d}m"
+    return f"{minutes}m"
 
 
 def _ascii_field(text: str, size: int) -> bytes:
@@ -362,7 +377,7 @@ def pack_snapshot(
         battery_soc = DEFAULT_BATTERY_SOC
 
     reset_clock = _format_clock(master_resets, offset)
-    week_reset_clock = _format_week_clock(weekly_resets, offset)
+    week_reset_clock = _format_week_countdown(weekly_resets, observed_at)
 
     packet = _PACKET_STRUCT.pack(
         MAGIC,

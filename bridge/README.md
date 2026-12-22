@@ -142,6 +142,91 @@ python -m av_bridge.push_device --source codex --file ../mock/snapshot_codex_pac
 - **行为细节**：重复发送时每包 `sequence` 从 snapshot `sequence` 起逐包 +1、`observed_unix` 刷新；`--dry-run` 绝不启动 `mosaico.py`；实际发送使用 `sys.executable` 运行 `<workspace>/mosaico.py`（子进程超时/非零退出/非法响应均非零退出且不崩溃、不打印凭据）；`--hex` 每包仅输出一行小写 128 hex，`--json` 每包输出一行 JSON（`ok/dry_run/sent/source/sample/origin/snapshot_path/hex/fields/send`），二者互斥；`Ctrl-C` 干净退出（0）。Python API：`pack_snapshot(snapshot, *, sequence, observed_unix=None)`、`unpack_packet(packet)`、`load_live_snapshot(source, path=None, input_dir=None, sample=True) -> LoadedSnapshot`、`build_rpc_command(...)`、`send_rpc(...)`（也可从 `av_bridge` 惰性导入）。
 - **说明**：设备侧需 v0.6 固件（注册 ESP-Iris `0x2001/1` handler 与 `av_live`）；v0.5 及更早固件不识别该 RPC。Host 侧无需 daemon 即可推送；daemon 只提供本地 HTTP 只读查询。同一 `--file` 重新运行时起始 `sequence` 同值，设备会拒绝非递增序号；实时使用请用 `av_bridge.live` 递增输出或 `--repeat` 心跳。
 
+### 3.6 OpenCode 官方额度采集（`av_bridge.opencode_live`，v0.7）
+
+`av_bridge.opencode_live` 是 OC1 实现的本机真实 OpenCode Go 官方额度采集器：读取 Host 凭证 → `GET https://opencode.ai/inference/go/v1/usage`（官方文档 `/console/go` 的 usage endpoint，Bearer API key）→ 归一化 v2 快照写入 `snapshot_opencode.json`。响应支持 D12 `{"usage": {"rolling", "weekly", "monthly"}}`（`status`、`percent`=used、`resetsAt` ISO）与本地 OpenAPI `{"go": {"rolling": {"percent", "limited", "resetsAt": epoch_ms}, ...}}`；`rolling → five_hour/5H/primary/300`、`weekly → seven_day/WK/weekly/10080`、`monthly → extra_monthly/30D/extra/43200`，`rate-limited`/`limited` → `blocked=true` 且保留原 `used_pct`，`state` 由 `snapshot.py` 派生（`provider="opencode"`、`source="official"`、`raw_source="opencode_go.usage"`）。三个 meter 任一缺失、错误包络、401/403/420/429、超时、坏 JSON、stats 结构或预构建快照均报固定错误码且不写文件；失败保留已有快照不覆盖，绝不伪造 0% 或把 `opencode stats --json` 当官方额度。
+
+- **凭证（仅 Host 只读，不打印/不写日志/不进快照）**：默认读取 `~/.local/share/opencode/auth.json` 的 `opencode-go` 条目字段 `key`（若文件不存在则回退 `OPENCODE_API_KEY` 环境变量）；可用 `--auth-file FILE`、`--token-env NAME`、`--cookie-env NAME`、`--cookie-file FILE`（Cookie 头值或 `{"cookie": "..."}`）显式覆盖；任一显式覆盖存在时不读取默认凭证文件。显式凭据仅放进请求头；重定向拒绝、超时上限 120s（默认 6s）、仅允许回环地址使用明文 HTTP、HTTPS 证书校验保持默认。
+- **CLI**（`bridge/` 目录或 `PYTHONPATH=bridge`）：
+
+```bash
+# 真实采集（默认读取本机 auth.json）
+python -m av_bridge.opencode_live --out out --json
+
+# 只读探测/测试 mock 端点（覆盖 base URL 或完整 endpoint；可指定临时 auth/cookie）
+python -m av_bridge.opencode_live --out out --base-url http://127.0.0.1:PORT --auth-file /tmp/auth.json --json
+python -m av_bridge.opencode_live --out out --endpoint http://127.0.0.1:PORT/api/experimental/usage/limits --cookie-env MY_COOKIE --json
+python -m av_bridge.opencode_live --out out --token-env MY_TOKEN --timeout 4
+
+# 显式样例（读 mock 夹具，标 demo/fixture；不联网、不读凭证、永不冒充 official）
+python -m av_bridge.opencode_live --out out --sample
+```
+
+- 成功写 `DIR/snapshot_opencode.json`（`--out` 默认 `bridge/out`），已有文件时自动 `sequence+1`；失败 exit 非 0，stdout/stderr 仅含固定错误码/HTTP 状态（如 `missing_credentials/invalid_auth_file/unauthorized/forbidden/rate_limited/http_500/timeout/network_error/invalid_json/missing_fields/no_official_data/local_estimate_only/prebuilt_snapshot/insecure_endpoint/write_failed`），`--json` 输出单行固定字段 JSON（成功 `ok/provider/state/sequence/sample/file`，失败 `{"ok":false,"error":"<code>"}`）。`--sample` 输出 `demo:true`、`source:"demo"`、`raw_source:"host_demo_fixture"`、`state:"demo"`。
+- **Python API（供 OC2 心跳服务调用）**：
+
+```python
+from av_bridge.opencode_live import (
+    collect_opencode_official,  # 真实官方快照 dict；失败抛 OpenCodeLiveError(code)
+    collect_to_out_dir,          # (out_dir, **kwargs) -> (True, snapshot) | (False, code_str)
+    collect_local_estimate,      # 复用 live.collect_opencode_local_estimate；仅 LEDGER 估算
+    collect_opencode_sample,     # 显式 demo 夹具
+)
+
+ok, result = collect_to_out_dir(out_dir)                 # 真实；失败不写文件、不抛敏感异常
+ok, snap = collect_to_out_dir(out_dir, sample=True)      # 显式 demo 样例
+estimate = collect_local_estimate(input_dir=inputs)      # 永远不进官方快照/窗口/master
+```
+
+- **stats 隔离**：`opencode stats --json` 只能经 `collect_local_estimate()`（返回 `source="local_estimate"`、`raw_source="opencode_stats.local_estimate"`，无 `windows`/`master_window_id`/remaining%），不得进入官方快照、L1 主环、ETA、告警或 Runway Log。
+
+### 3.7 常驻心跳推送服务（`av_bridge.push_service`，Token Dial v0.7）
+
+`push_service` 把“采集真实快照 → 64 B `AVL1` 打包 → `mosaico.py iris rpc 0x2001 1` 发送”做成常驻心跳（默认每 4 s 一包，小于设备 15 s freshness），让设备持续显示 `● LIVE`。停止服务后约 15 s 无新包，设备自动退回内置 `● DEMO`，这是正常安全回退，不是故障。
+
+**常驻运行（前台，`bridge/` 目录或 `PYTHONPATH=bridge`）**：
+
+```powershell
+cd D:\Mosaico\token_dial\bridge
+python -m av_bridge.push_service --source opencode --interval 4 --project projects/token_dial --workspace D:\Mosaico\agent_vane_ws --device-id <id>
+```
+
+- 默认 `--source opencode`：每轮优先调用 `av_bridge.opencode_live.collect_to_out_dir(<out>)`（兼容不同签名/返回值，读取 `out/snapshot_opencode.json` 并校验 v2 schema）；模块不可用或抛异常时回退子进程 `python -m av_bridge.opencode_live --out <out>`（默认 `--collect-timeout` 6 s）。采集失败只记录固定错误码/简短错误并跳过本轮，**不推送假官方数据、不读旧快照冒充本轮结果**；仅在显式 `--allow-sample` 时回退到 demo 标注样例并写 `sample=true`（默认关闭）。`--source claude|codex` 用 `--file PATH` 读合法 v2 快照（供测试/手动），或经 `--input-dir DIR`（默认 `--out` 目录）按 `av_bridge.live` 约定文件名 `claude_statusline.json` / `codex_rollout.jsonl` 调 `live.collect_live_snapshot(...)`；坏文件/缺失同样失败不造数。
+- 其他参数：`--once` 只跑一轮；`--max-ticks N` 跑满 N 轮（任一轮失败最终退出码非 0）；都不给则常驻循环，单轮失败不退出、继续下一轮，`Ctrl-C` 干净退出（退出码 0）。`--out DIR` 采集输出目录（默认 `bridge/out`）、`--state-file PATH` 序号状态文件、`--json` 每轮输出一行机器可读 JSON（NDJSON，末轮带 `"final": true`）、`--timeout S` RPC 子进程超时（默认 12 s）、`--collect-timeout S` 采集超时（默认 6 s）。`--interval` 必须 `>=0` 且 `<15`（设备 freshness 上限）。
+- 发送复用 `push_device.send_rpc`（`python <workspace>/mosaico.py iris rpc 0x2001 1 --payload-hex <128hex> --project ... [--device-id] --json`）。解析 `mosaico.py iris rpc --json` 的状态字节（`response.payload_base64` 解码首字节，兼容 `response.bytes[0]`）：`0x00` 接受，`0x01`（序号不递增/校验失败）或其它非 0/超时/异常记为失败；单次失败不崩循环，`--once` 失败返回非 0。控制台日志最小字段：时间、`source`、`seq`、`provider`、`state`、`hero`、`week`、`sent=ok|error`（`sample=true` 与固定错误码按需附加）；**不打印凭据、原始响应、payload hex 或采集器原始输出**。
+
+**序号状态（跨进程/重启严格递增）**：
+
+- 默认状态文件 `bridge/out/.push_sequence.json`（`--state-file` 可覆盖），内容 `{"sequence": N}`；写入用同目录临时文件 + `os.replace` 原子替换。每轮取 `seq = max(state 中上次值 + 1, 本进程上次值 + 1, snapshot.sequence, 当前 Unix epoch 秒)`；发送尝试后即把已取号写回 state（即使本轮失败也消耗该号，下一轮继续取更大值），设备只接受严格大于上次的序号。uint32 达到 `0xFFFFFFFF` 时记录 `sequence_exhausted` 并停止发送，**不回绕**。
+- **不要随意删除 state 文件**：删除后首包序号回落到 `max(snapshot.sequence, 当前 epoch 秒)`。由于当前 epoch 秒（约 17 亿）远大于正常服务此前按 epoch 递增的序号以及快照里的小序号（约 100），通常删除后仍高于设备上次接受的序号，设备会接受；但若设备此前接受过更大的序号（例如手工推过超大 `snapshot.sequence`，或系统时钟曾到更大值），删除 state 后首包可能被设备以 `0x01` 拒绝，直到序号超过设备上次值。此时请停止服务，把 state 文件写成大于设备上次接受值的序号（或等待 epoch 超过它；设备最后序号只在 RAM 中，重启设备后也会重新接受任意合法序号），再启动服务。请保持系统时钟不回退，并确保同一 `--state-file`/同一设备只运行一个 `push_service` 实例。
+
+**PowerShell 后台启动 / 停止示例**：
+
+```powershell
+$outDir = "D:\Mosaico\token_dial\bridge\out"
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+$p = Start-Process -FilePath "python" `
+  -ArgumentList @(
+    "-m", "av_bridge.push_service",
+    "--source", "opencode",
+    "--interval", "4",
+    "--project", "projects/token_dial",
+    "--workspace", "D:\Mosaico\agent_vane_ws",
+    "--device-id", "<id>",
+    "--out", $outDir
+  ) `
+  -WorkingDirectory "D:\Mosaico\token_dial\bridge" `
+  -RedirectStandardOutput "$outDir\push_service.log" `
+  -RedirectStandardError "$outDir\push_service.err.log" `
+  -WindowStyle Hidden -PassThru
+$p.Id | Set-Content "$outDir\push_service.pid"
+# 查看日志：Get-Content "$outDir\push_service.log" -Tail 20
+# 停止服务：Stop-Process -Id (Get-Content "$outDir\push_service.pid")
+```
+
+- 可选自启动：Windows「任务计划程序」新建“登录时”任务，程序填实际 `python.exe`，参数填 `-m av_bridge.push_service --source opencode --interval 4 --project projects/token_dial --workspace D:\Mosaico\agent_vane_ws --device-id <id>`，起始于 `D:\Mosaico\token_dial\bridge`（不强制安装）。停止后台服务后等 >15 s 设备回 `● DEMO`；`Get-Process`/`Stop-Process` 仅操作自己记录的 PID。
+- 真实 OpenCode 采集凭证仍只留 Host（默认 `~/.local/share/opencode/auth.json` 或 `OPENCODE_API_KEY`，见 §3.6）；`opencode_live` 失败（如 `missing_credentials`/`unauthorized`/`rate_limited`/`timeout`）时服务只记录固定错误码、不泄露凭证/原始响应、不推送假数据。合入真实凭证后以 `--source opencode` 常驻即可持续 `● LIVE`；无凭证时可用 `--once --allow-sample` 自测链路（日志明确 `sample=true`，不冒充真实）。
+
 ## 4. 启动与 CLI
 
 在 `bridge/` 目录运行（Python 3.12，标准库即可）：
@@ -192,6 +277,7 @@ python -m unittest discover -s tests -v
 - 覆盖：`create_server`/`serve` 导出、`/health`、`/snapshots` 摘要白名单、三源快照 Content-Type/no-store 与原文一致性、未知源 404、缺文件 503、坏 JSON 503、路径遍历拒绝、写方法 405、demo 夹具标记、缺失输出目录不伪造数据、刷新失败不覆盖已有快照、`--once`/`python -m av_bridge`/`python -m av_bridge.daemon` 入口。
 - `tests/test_live.py` 覆盖三源 live 文件/stdin 正常路径、坏 JSON/缺字段/缺失文件不造数、Codex JSONL 取最新有效记录、OpenCode `stats` 被拒且仅可进 `opencode_local_estimate`、预构建快照被拒、sample 输出 `demo:true` 且与 daemon `_is_fixture` 一致、CLI 输出文件/schema 校验/sequence 递增/失败不覆盖已有文件/凭据不泄露。
 - `tests/test_push_device.py` 覆盖 64 B `AVL1` 包长度/偏移/小端字段、三份 mock 快照实际字段映射、provider/phase 映射、主窗口剩余/overage/eta/时钟（UTC+8）/sequence/observed_unix、缺失与非法快照报错、`--dry-run --hex` CLI 输出可解析、mock 回退 sample 标记、monkeypatch 发送 argv（`0x2001/1` + `--payload-hex`）、重复心跳递增与 Ctrl-C、发送失败/超时非零退出，以及与 `av_live.h` `_Static_assert` 的 64 B 一致性校验。
+- `tests/test_push_service.py` 覆盖跨实例/跨进程（临时假 `mosaico.py`）sequence 递增、state 原子写/损坏回落/uint32 耗尽不环绕、opencode 模块与 CLI 回退采集、`snapshot_opencode.json` 打包字段与 3 轮心跳、采集失败不推送不造数、`--allow-sample` 显式标记、claude/codex `--file`/`live` 约定输入与坏文件失败、`0x00/0x01/异常` 状态解析、失败继续/`--once`/`--max-ticks`/`--json`/`Ctrl-C`/参数校验，以及日志和 JSON 不含凭据或原始响应。
 - 全部测试使用临时目录，不触碰设备、真实凭证、`bridge/out` 或网络；`jsonschema` 可用时执行完整 schema 校验。
 
 ## 7. 文件
@@ -206,11 +292,15 @@ bridge/
 │  ├─ adapters.py             字段白名单适配器与 v2 快照 CLI
 │  ├─ snapshot.py             v2 快照构建/校验助手
 │  ├─ live.py                 本机文件/stdin 只读 live 采集 + demo 标注 sample 模式
-│  └─ push_device.py          Host→设备 64 B AVL1 打包与 mosaico.py iris rpc 0x2001/1 推送
-├─ out/                       运行期快照输出（默认；由 adapters 或 live 生成，不提交 mock）
+│  ├─ opencode_live.py        OpenCode 官方 usage 实时采集（凭证安全读取/HTTP/错误码/CLI）
+│  ├─ push_device.py          Host→设备 64 B AVL1 打包与 mosaico.py iris rpc 0x2001/1 推送
+│  └─ push_service.py         v0.7 常驻心跳服务（采集/单调 sequence 状态/发送/日志/--json）
+├─ out/                       运行期快照输出（默认；由 adapters/live/opencode_live 生成；.push_sequence.json 为服务序号状态，不提交）
 └─ tests/
    ├─ test_daemon.py          daemon 单元测试
    ├─ test_adapters.py        adapters/snapshot 单元测试
    ├─ test_live.py            live 采集与 CLI 单元测试
-   └─ test_push_device.py     push_device 打包/加载/CLI/发送单元测试
+   ├─ test_opencode_live.py   opencode_live 官方采集/凭证/错误码/CLI 单元测试（本地 mock HTTP）
+   ├─ test_push_device.py     push_device 打包/加载/CLI/发送单元测试
+   └─ test_push_service.py    push_service 常驻心跳/sequence/采集回退/发送与日志单元测试
 ```

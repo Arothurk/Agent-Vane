@@ -1,0 +1,143 @@
+[18:28:50] [INFO] Token Dial v0.7 QA harness v1.0 -> D:\Mosaico\token_dial\evidence\firmware\v0.7\final
+[18:28:50] [INFO] workspace=D:\Mosaico\agent_vane_ws project=projects/token_dial device=True quick=False allow_sample=False skip_expiry=False live_seconds=22.0 interval=4.0
+[18:28:50] [INFO] python=D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts\python.EXE iris_python=C:\Users\16super\AppData\Local\esp-mosaico\runtimes\esp-iris\cf153d9cefa30290\py3.12\Scripts\python.exe iris_script=D:\Mosaico\agent_vane_ws\submodule\esp-mosaico-utils\ESP-Iris\components\esp_iris\tools\esp_iris.py
+[18:28:50] [INFO] preflight iris status: running=False orphaned=False
+[18:28:50] [INFO] starting project gateway: D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts\python.EXE -X utf8 mosaico.py iris run --project projects/token_dial (cwd=D:\Mosaico\agent_vane_ws)
+[18:29:03] [INFO] project gateway ready at http://127.0.0.1:61515 session=unknown
+[18:29:03] [OK] gateway owns device 4553502d49524953010030eda0f4609e
+[18:29:04] [INFO] device metadata: boot_id=7509161318742250515 firmware_mode=normal app_version=0.7.0 project=token_dial sha=16546998a3999c7b18b746a464d1098a3e6ff74407449e3ac8149b40aa130828
+[18:29:04] [INFO] step start_align_main: start
+[18:29:05] [INFO] probe start_guard_1: screen=main kind=main lang=en phase=over sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1230 lum=11.40 green=0 yellow=0 hint=low_power_bar
+[18:29:06] [INFO] probe recover_2: screen=main kind=main lang=en phase=over sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1230 lum=11.40 green=0 yellow=0 hint=low_power_bar
+[18:29:06] [OK] step start_align_main: PASS (2.78s)
+[18:29:06] [INFO] step align_language_en: start
+[18:29:08] [INFO] probe recover_3: screen=main kind=main lang=en phase=over sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1229 lum=11.39 green=0 yellow=0 hint=low_power_bar
+[18:29:08] [INFO] initial EN alignment: already EN (skipped language toggle)
+[18:29:08] [OK] step align_language_en: PASS (1.55s)
+[18:29:08] [INFO] step align_phase_normal: start
+[18:29:09] [INFO] probe recover_4: screen=main kind=main lang=en phase=over sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1229 lum=11.38 green=0 yellow=0 hint=low_power_bar
+[18:29:11] [INFO] probe phase_scan_5: screen=main kind=main lang=en phase=over sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1230 lum=11.40 green=0 yellow=0 hint=low_power_bar
+[18:29:12] [INFO] gesture #1 tap (phase align: phase scan 1/6 sample next phase): op=8a05f4ca-2701-495e-b042-b420d93c6e44 duration_ms=12.18 points=2
+[18:29:14] [INFO] probe phase_scan_6: screen=main kind=main lang=en phase=neutral sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1425 lum=10.48 green=0 yellow=0 hint=low_power_bar
+[18:29:15] [INFO] gesture #2 tap (phase align: phase scan 2/6 sample next phase): op=2cc59959-da0a-4af5-a891-3eec34b43da8 duration_ms=12.91 points=2
+[18:29:18] [INFO] probe phase_scan_7: screen=main kind=main lang=en phase=neutral sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1430 lum=10.49 green=0 yellow=0 hint=low_power_bar
+[18:29:19] [INFO] gesture #3 tap (phase align: phase scan 3/6 sample next phase): op=393cb5b2-1b9e-47e0-8cfb-63f975fb1b0b duration_ms=15.91 points=2
+[18:29:21] [INFO] probe phase_scan_8: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1609 lum=24.00 green=359 yellow=0 hint=low_power_bar
+[18:29:22] [INFO] gesture #4 tap (phase align: phase scan 4/6 sample next phase): op=923d5883-8d5f-4204-9cd3-0f7b783aff58 duration_ms=20.67 points=2
+[18:29:25] [INFO] probe phase_scan_9: screen=main kind=main lang=en phase=pace sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1553 lum=21.30 green=361 yellow=2232 hint=low_power_bar
+[18:29:26] [INFO] gesture #5 tap (phase align: phase scan 5/6 sample next phase): op=265089fb-9dfb-45be-a318-82df4e83d838 duration_ms=13.37 points=2
+[18:29:29] [INFO] probe phase_scan_10: screen=main kind=main lang=en phase=warn80 sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1482 lum=17.03 green=0 yellow=5842 hint=low_power_bar
+[18:29:29] [INFO] gesture #6 tap (phase align: phase scan 6/6 sample next phase): op=4f5e250c-983a-48bb-b43a-56375200e45c duration_ms=14.71 points=2
+[18:29:32] [INFO] probe phase_scan_11: screen=main kind=main lang=en phase=crit95 sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1437 lum=13.26 green=0 yellow=1 hint=low_power_bar
+[18:29:33] [INFO] gesture #7 tap (phase align: align NORMAL (best sample 3) tap 1/4): op=297f27fb-3874-418c-b82a-2068154645dd duration_ms=18.68 points=2
+[18:29:35] [INFO] gesture #8 tap (phase align: align NORMAL (best sample 3) tap 2/4): op=21257910-e834-4b73-b9b4-013c1f0e9497 duration_ms=13.05 points=2
+[18:29:37] [INFO] gesture #9 tap (phase align: align NORMAL (best sample 3) tap 3/4): op=b1eeb699-914b-47b1-858f-bcf4257f68d2 duration_ms=15.71 points=2
+[18:29:39] [INFO] gesture #10 tap (phase align: align NORMAL (best sample 3) tap 4/4): op=e1efcb37-ba80-48c0-b1cc-d05b2c97952c duration_ms=9.32 points=2
+[18:29:42] [INFO] probe phase_verify_12: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1612 lum=24.02 green=361 yellow=0 hint=low_power_bar
+[18:29:42] [OK] step align_phase_normal: PASS (33.92s)
+[18:29:42] [INFO] step main_baseline: start
+[18:29:44] [INFO] probe recover_13: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1611 lum=24.03 green=359 yellow=0 hint=low_power_bar
+[18:29:45] [INFO] screenshot main_normal_en.png: 480x480 20553B sha256=2899f425a0e9 op=6958d314-9183-4e9f-823a-1f28639b074a app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:29:45] [INFO] capture main_normal_en.png: screen=main kind=main lang=en phase=normal tab=None sel_row=None topbar=demo safety=True
+[18:29:45] [OK] step main_baseline: PASS (3.33s)
+[18:29:45] [INFO] step live_opencode: start
+[18:29:47] [INFO] probe recover_14: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1613 lum=24.04 green=360 yellow=0 hint=low_power_bar
+[18:29:48] [INFO] probe demo_check_15: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1612 lum=24.04 green=359 yellow=0 hint=low_power_bar
+[18:29:50] [INFO] probe live_pre_main_16: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1611 lum=24.03 green=359 yellow=0 hint=low_power_bar
+[18:29:50] [INFO] push_service started pid=22088 allow_sample=False max_ticks=7 interval=4.0s log=D:\Mosaico\token_dial\evidence\firmware\v0.7\final\logs\push_service.log
+[18:29:54] [INFO] probe live_check_17: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1614 lum=24.05 green=361 yellow=0 hint=low_power_bar
+[18:29:56] [INFO] probe live_check_18: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=live(g=88,c=0) nb=0.1593 lum=26.48 green=451 yellow=0 hint=low_power_bar
+[18:29:57] [INFO] screenshot live_opencode_t0.png: 480x480 20438B sha256=a73f4145e43f op=e73d137e-4a63-4be4-9f0e-984787d1e431 app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:29:57] [INFO] capture live_opencode_t0.png: screen=main kind=main lang=en phase=normal tab=None sel_row=None topbar=live safety=True
+[18:29:57] [INFO] LIVE t0 captured; keeping push_service alive until gap > 16.5s (min 16.0s)
+[18:30:15] [INFO] screenshot live_opencode_t1.png: 480x480 20312B sha256=adde8f1cb730 op=f61e5cef-65e3-404a-a972-b4d9a4b122b9 app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:30:15] [INFO] capture live_opencode_t1.png: screen=main kind=main lang=en phase=normal tab=None sel_row=None topbar=live safety=True
+[18:30:16] [INFO] push_service stopped: method=taskkill /PID <our-pid> /T /F killed=True pid=22088
+[18:30:16] [OK] step live_opencode: PASS (30.72s)
+[18:30:16] [INFO] step live_stop_fallback: start
+[18:30:16] [INFO] after service stop: waiting 16.5s for LIVE expiry (>16.5s since stop)
+[18:30:34] [INFO] probe after_stop_wait_19: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1609 lum=24.68 green=360 yellow=0 hint=low_power_bar
+[18:30:35] [INFO] screenshot after_stop_demo.png: 480x480 20587B sha256=b67d45a72599 op=827cfef5-4f4b-405d-aac1-b1129ab359ba app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:30:36] [INFO] capture after_stop_demo.png: screen=main kind=main lang=en phase=normal tab=None sel_row=None topbar=demo safety=True
+[18:30:36] [OK] stop fallback PASS: DEMO cyan topbar + NORMAL 64% after 1.5s
+[18:30:36] [OK] step live_stop_fallback: PASS (20.17s)
+[18:30:36] [INFO] step about_en: start
+[18:30:38] [INFO] probe recover_20: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1608 lum=23.95 green=360 yellow=0 hint=low_power_bar
+[18:30:39] [INFO] probe about_en_main_21: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1610 lum=24.00 green=359 yellow=0 hint=low_power_bar
+[18:30:41] [INFO] probe demo_check_22: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1612 lum=24.04 green=358 yellow=0 hint=low_power_bar
+[18:30:42] [INFO] probe recover_23: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1614 lum=24.06 green=361 yellow=0 hint=low_power_bar
+[18:30:43] [INFO] gesture #11 swipe_down (ABOUT EN: MAIN -> HUB): op=775634e3-3adb-43a5-959e-43444efacdb9 duration_ms=10.51 points=5
+[18:30:46] [INFO] probe about_hub_enter_24: screen=hub kind=hub lang=en phase=None sel_row=0 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.69 green=1998 yellow=0 hint=text
+[18:30:47] [INFO] probe hub_probe_25: screen=hub kind=hub lang=en phase=None sel_row=0 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.85 green=2002 yellow=0 hint=text
+[18:30:48] [INFO] gesture #12 swipe_right (ABOUT EN: HUB -> SYSTEM row4 (attempt 1): HUB swipe_right 1/6 row 0 -> 1): op=7001158e-e036-44b9-9580-760eb1a74ef1 duration_ms=20.07 points=5
+[18:30:51] [INFO] probe hub_probe_26: screen=hub kind=hub lang=en phase=None sel_row=1 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.61 green=2004 yellow=0 hint=text
+[18:30:52] [INFO] gesture #13 swipe_right (ABOUT EN: HUB -> SYSTEM row4 (attempt 1): HUB swipe_right 2/6 row 1 -> 2): op=c0a68f95-3f30-4633-b04a-dd837c7fc650 duration_ms=18.01 points=5
+[18:30:54] [INFO] probe hub_probe_27: screen=hub kind=hub lang=en phase=None sel_row=2 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.76 green=2009 yellow=0 hint=text
+[18:30:55] [INFO] gesture #14 swipe_right (ABOUT EN: HUB -> SYSTEM row4 (attempt 1): HUB swipe_right 3/6 row 2 -> 3): op=cba010bc-84ec-4e09-abae-074f7779d290 duration_ms=17.62 points=5
+[18:30:58] [INFO] probe hub_probe_28: screen=hub kind=hub lang=en phase=None sel_row=3 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.72 green=2000 yellow=0 hint=text
+[18:30:59] [INFO] gesture #15 swipe_right (ABOUT EN: HUB -> SYSTEM row4 (attempt 1): HUB swipe_right 4/6 row 3 -> 4): op=c3001058-f83e-4fbe-91be-463843368bdd duration_ms=22.08 points=5
+[18:31:01] [INFO] probe hub_probe_29: screen=hub kind=hub lang=en phase=None sel_row=4 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.67 green=2011 yellow=0 hint=text
+[18:31:03] [INFO] probe about_hub_row4_30: screen=hub kind=hub lang=en phase=None sel_row=4 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.60 green=2007 yellow=0 hint=text
+[18:31:03] [INFO] gesture #16 tap (ABOUT EN: tap HUB SYSTEM row4 (attempt 1)): op=b17010b6-ab93-4ea5-91a3-5cd504e41568 duration_ms=12.24 points=2
+[18:31:06] [INFO] probe system_enter_31: screen=subpage kind=subpage lang=en phase=None sel_row=0 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.47 green=2016 yellow=0 hint=text
+[18:31:08] [INFO] probe about_subrow_probe_32: screen=subpage kind=subpage lang=en phase=None sel_row=0 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.38 green=2008 yellow=0 hint=text
+[18:31:08] [INFO] gesture #17 swipe_down (ABOUT EN: SYSTEM row 0 -> target 3 (swipe_down)): op=1b3286cb-2542-4b22-a2a3-b73e0a2af957 duration_ms=24.05 points=5
+[18:31:11] [INFO] probe about_subrow_probe_33: screen=subpage kind=subpage lang=en phase=None sel_row=3 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.71 green=2016 yellow=0 hint=text
+[18:31:13] [INFO] probe about_pre_34: screen=subpage kind=subpage lang=en phase=None sel_row=3 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.57 green=2008 yellow=0 hint=text
+[18:31:13] [INFO] gesture #18 tap (SYSTEM row3 About -> ABOUT): op=f8abfde4-e95f-4dbf-872f-0997b20c33d0 duration_ms=0.0 points=2
+[18:31:16] [INFO] probe about_35: screen=about kind=about lang=en phase=None sel_row=0 rows=2 topbar=demo(g=0,c=88) nb=0.5859 lum=17.90 green=188 yellow=0 hint=text
+[18:31:17] [INFO] screenshot about.png: 480x480 18704B sha256=2e6657c6d08e op=1ef15e9d-83ab-4004-98d2-6c6d26aa1010 app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:31:17] [INFO] capture about.png: screen=about kind=about lang=en phase=None tab=None sel_row=0 topbar=demo safety=True
+[18:31:18] [INFO] gesture #19 swipe_left (ABOUT horizontal swipe_left (must be ignored)): op=e8f9ff32-f58e-4b7a-a58a-a7b5539bc01f duration_ms=21.29 points=5
+[18:31:21] [INFO] probe about_after_left_36: screen=about kind=about lang=en phase=None sel_row=0 rows=2 topbar=demo(g=0,c=88) nb=0.5859 lum=17.95 green=188 yellow=0 hint=text
+[18:31:22] [INFO] gesture #20 swipe_right (ABOUT horizontal swipe_right (must be ignored)): op=e0443681-de18-4401-9654-0d0515971137 duration_ms=14.99 points=5
+[18:31:24] [INFO] probe about_after_right_37: screen=about kind=about lang=en phase=None sel_row=0 rows=2 topbar=demo(g=0,c=88) nb=0.5859 lum=17.90 green=188 yellow=0 hint=text
+[18:31:25] [INFO] gesture #21 tap (ABOUT tap -> SYSTEM row3): op=65e6b9e7-b3a2-45e1-8896-0d10dcd8fa70 duration_ms=28.38 points=2
+[18:31:28] [INFO] probe about_back_tap_38: screen=subpage kind=subpage lang=en phase=None sel_row=3 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.64 green=2012 yellow=0 hint=text
+[18:31:28] [INFO] gesture #22 tap (SYSTEM row3 About -> ABOUT (long-press return test)): op=62c06c9a-cd78-4d8d-aa6c-b3bd332bdbf0 duration_ms=17.7 points=2
+[18:31:31] [INFO] probe about_reenter_39: screen=about kind=about lang=en phase=None sel_row=0 rows=2 topbar=demo(g=0,c=88) nb=0.5859 lum=17.95 green=188 yellow=0 hint=text
+[18:31:32] [INFO] raw pointer phase=0 (ABOUT long press -> SYSTEM row3 (down)) x=239 y=239 seq=260823552: op=0fac57c3-e4fa-4392-becd-5a35f64cd0e9 wall_ms=765.0 duration_ms=0.0 resp_bytes=12
+[18:31:34] [INFO] raw pointer phase=2 (ABOUT long press -> SYSTEM row3 (up)) x=239 y=239 seq=260823553: op=cf0267e1-e134-4b6f-a81a-80e47ef62113 wall_ms=782.0 duration_ms=6.02 resp_bytes=12
+[18:31:34] [INFO] raw long press (ABOUT long press -> SYSTEM row3): down_op=0fac57c3-e4fa-4392-becd-5a35f64cd0e9 up_op=cf0267e1-e134-4b6f-a81a-80e47ef62113 hold=0.95s total_wall_ms=2500.0
+[18:31:36] [INFO] probe about_back_long_40: screen=subpage kind=subpage lang=en phase=None sel_row=3 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.76 green=2016 yellow=0 hint=text
+[18:31:36] [OK] step about_en: PASS (59.95s)
+[18:31:36] [INFO] step restore_language_en_final: start
+[18:31:38] [INFO] probe recover_41: screen=subpage kind=subpage lang=en phase=None sel_row=3 rows=4 topbar=demo(g=0,c=88) nb=0.4732 lum=16.66 green=2016 yellow=0 hint=text
+[18:31:38] [INFO] raw pointer phase=0 (restore EN: SUBPAGE -> HUB (down)) x=239 y=239 seq=2433856256: op=72c4076f-2f3a-4c3b-92b5-ae85970c9fcc wall_ms=782.0 duration_ms=1.57 resp_bytes=12
+[18:31:40] [INFO] raw pointer phase=2 (restore EN: SUBPAGE -> HUB (up)) x=239 y=239 seq=2433856257: op=8dec6ca5-3487-4de7-8f10-7472df5ec753 wall_ms=750.0 duration_ms=0.0 resp_bytes=12
+[18:31:41] [INFO] raw long press (restore EN: SUBPAGE -> HUB): down_op=72c4076f-2f3a-4c3b-92b5-ae85970c9fcc up_op=8dec6ca5-3487-4de7-8f10-7472df5ec753 hold=0.95s total_wall_ms=2485.0
+[18:31:42] [INFO] probe recover_42: screen=hub kind=hub lang=en phase=None sel_row=4 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.66 green=2011 yellow=0 hint=text
+[18:31:43] [INFO] gesture #23 swipe_up (restore EN: HUB -> MAIN): op=8a77017c-1a6e-426c-88eb-25c44e6278e9 duration_ms=12.26 points=5
+[18:31:46] [INFO] probe recover_43: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1610 lum=24.02 green=357 yellow=0 hint=low_power_bar
+[18:31:46] [INFO] restore EN: already EN (skipped language toggle)
+[18:31:46] [OK] step restore_language_en_final: PASS (9.55s)
+[18:31:46] [INFO] step final_main_capture: start
+[18:31:47] [INFO] probe final_pre_probe_44: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1614 lum=24.04 green=361 yellow=0 hint=low_power_bar
+[18:31:49] [INFO] probe recover_45: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1611 lum=24.03 green=358 yellow=0 hint=low_power_bar
+[18:31:49] [INFO] gesture #24 swipe_down (final: MAIN -> HUB (verify hub_row=0)): op=f2ee448a-f63f-4fba-bfef-f492004c27ef duration_ms=20.29 points=5
+[18:31:52] [INFO] probe final_hub_46: screen=hub kind=hub lang=en phase=None sel_row=4 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.71 green=2011 yellow=0 hint=text
+[18:31:53] [INFO] probe hub_probe_47: screen=hub kind=hub lang=en phase=None sel_row=4 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.59 green=2003 yellow=0 hint=text
+[18:31:54] [INFO] gesture #25 swipe_right (final: align HUB row0: HUB swipe_right 1/6 row 4 -> 5): op=fbeca0b5-502e-4308-95ad-f70c11021d68 duration_ms=23.39 points=5
+[18:31:57] [INFO] probe hub_probe_48: screen=hub kind=hub lang=en phase=None sel_row=5 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.74 green=2007 yellow=0 hint=text
+[18:31:58] [INFO] gesture #26 swipe_right (final: align HUB row0: HUB swipe_right 2/6 row 5 -> 0): op=6038872d-2df5-4075-8e66-d4cedaa780d6 duration_ms=14.89 points=5
+[18:32:00] [INFO] probe hub_probe_49: screen=hub kind=hub lang=en phase=None sel_row=0 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.75 green=2002 yellow=0 hint=text
+[18:32:02] [INFO] probe final_hub_row0_50: screen=hub kind=hub lang=en phase=None sel_row=0 rows=6 topbar=demo(g=0,c=88) nb=0.5751 lum=20.79 green=2002 yellow=0 hint=text
+[18:32:02] [INFO] gesture #27 swipe_up (final: HUB row0 -> MAIN): op=53cd4ccc-38e4-4a0e-9868-c985d5b21c4f duration_ms=16.78 points=5
+[18:32:05] [INFO] probe recover_51: screen=main kind=main lang=en phase=normal sel_row=None rows=0 topbar=demo(g=0,c=88) nb=0.1606 lum=23.97 green=357 yellow=0 hint=low_power_bar
+[18:32:07] [INFO] screenshot final_main_en.png: 480x480 20585B sha256=d48ee716e103 op=d7d229f6-1e83-4055-9a59-4a282cdb97a7 app=0.7.0 boot=7509161318742250515 [ctl screenshot]
+[18:32:07] [INFO] capture final_main_en.png: screen=main kind=main lang=en phase=normal tab=None sel_row=None topbar=demo safety=True
+[18:32:07] [OK] step final_main_capture: PASS (21.09s)
+[18:32:07] [OK] v0.7 device flow completed: 6 screenshots, 27 gestures, 51 probes, live real=True sample=False
+[18:32:07] [INFO] push_service cleanup: started_by_us=True clean=True
+[18:32:08] [INFO] gateway cleanup: release device ok
+[18:32:08] [INFO] gateway cleanup: stopped our iris run client pid=38376 method=taskkill /PID <our-pid> /T /F killed=True
+[18:32:09] [INFO] gateway cleanup: idle shutdown wait 0.0s running=False
+[18:32:09] [OK] gateway cleanup: no live project gateway, no orphan ownership
+[18:32:11] [INFO] analysis about.png: 480x480 nonblack=0.5859 colors=233 screen=about lang=en phase=None topbar=demo safety=True
+[18:32:11] [INFO] analysis after_stop_demo.png: 480x480 nonblack=0.1608 colors=365 screen=main lang=en phase=normal topbar=demo safety=True
+[18:32:11] [INFO] analysis final_main_en.png: 480x480 nonblack=0.1610 colors=369 screen=main lang=en phase=normal topbar=demo safety=True
+[18:32:11] [INFO] analysis live_opencode_t0.png: 480x480 nonblack=0.1593 colors=361 screen=main lang=en phase=normal topbar=live safety=True
+[18:32:11] [INFO] analysis live_opencode_t1.png: 480x480 nonblack=0.1595 colors=380 screen=main lang=en phase=normal topbar=live safety=True
+[18:32:11] [INFO] analysis main_normal_en.png: 480x480 nonblack=0.1610 colors=356 screen=main lang=en phase=normal topbar=demo safety=True
+[18:32:11] [OK] analysis written: D:\Mosaico\token_dial\evidence\firmware\v0.7\final\analysis.json
+[18:32:11] [INFO] run finished in 201.06s ok=True device=completed sample=False real=True

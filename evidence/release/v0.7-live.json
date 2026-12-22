@@ -1,0 +1,59 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.7 real OpenCode official usage via resident push_service + sample-parity main screen",
+  "recorded_at": "2026-12-22T18:40:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.7.0",
+    "boot_id": "7509161318742250515",
+    "system_update_operation_id": "60089dd9-afda-4fb2-ac8c-0a8d27a3d984",
+    "app_sha256": "fd5dd9ecafb43fed6618b45a18ddfd2f399b4c0c9ba77ed1757efe39d8674b81",
+    "app_size_bytes": 2474912,
+    "bundle_sha256": "e37fd934cd222739d10123484cf83e43ce5f2cb9b5af17b1a8d13971198f2b4e",
+    "bundle_size_bytes": 1448946,
+    "crash_count": 0
+  },
+  "changes": [
+    "Host real OpenCode collector bridge/av_bridge/opencode_live.py: reads local opencode-go credential read-only, GET https://opencode.ai/inference/go/v1/usage, rolling/weekly/monthly -> 5H/WK/30D, real probe HTTP 200, credentials/raw bodies never stored; preferred_master_window_id='five_hour' so OPENCODE · 5H hero shows real 5H remaining",
+    "Resident push_service.py: collect opencode -> AVL1 64B -> official mosaico.py iris rpc 0x2001 1 --payload-hex every 4s; cross-process monotonic uint32 sequence state; fixed real CLI response.payload_base64 status byte parsing (AA== accepted, AQ== rejected); no fake data on failure; --allow-sample only explicit",
+    "push_device.py week_reset_clock[16] now carries compact weekly countdown (3d03h / 5d13h / --:--); demo sample week string 3d03h",
+    "Main screen sample parity: topbar white LIVE/DEMO text + signal/sync dot; ring center (240,230) R150 W20; longer ticks and cap r10.5; percent 64px bone; bilingual LEFT · 剩余 / CRUISE · 巡航 (added 巡航 glyph to CJK subset and rebuilt font data 294 glyphs); mono OUT ≈ prefix + bold value (OUT — when eta unknown); white capsule; reset 26px; week row 41% · 3d03h at y=424; AI capsule bottom-left; removed bottom TAP: STATE · SWIPE: SOURCE hint; DETAIL/HUB/ABOUT topbar synced; ABOUT version v0.7.0",
+    "QA v0.7 adapted to new geometry/palette/fixtures (device captures mock 62%/70% OpenCode + CODEX PACE), self-test 44/44"
+  ],
+  "verification": {
+    "host_sim": "mosaico.py game sim --project projects/token_dial --headless --frames 120 PASS, state_hash=069b0478, host_render_ms 0.49-0.55 across runs (evidence/firmware/v0.7/build/host-sim-v0.7.log)",
+    "build": "mosaico.py game build --target iris PASS, 2.36 MiB, app_version=0.7.0, warnings=1 (pre-existing av_detail_screen.c format-truncation)",
+    "install": "mosaico.py iris system-update --bundle ... --json ok=true; boot_id 7509161318742250515; crash_count=0",
+    "bridge_tests": "147 tests OK (adapters/daemon/live/push_device/push_service/opencode_live)",
+    "opencode_real_probe": "HTTP 200; state normal with preferred master five_hour; real-time hero 84-86% (5H remaining), weekly 40-41% used-left, week countdown 5d13h; credentials never in packet/evidence",
+    "qa_v07_self_test": "44/44 passed with v0.7 device fixtures",
+    "qa_v07_final": "python tools/qa_v07.py --device --tag final: ok=True device=completed real=True sample=False in 201.06s; 6 screenshots / 27 gestures / 51 probes / 2 raw long presses; 0 failures 0 safety violations; live_opencode_t0/t1 gap 18.093s both topbar=live provider OPENCODE phase normal ring sweep matches snapshot week bar 4/10 matches; stop fallback DEMO/CLAUDE 64% pass; ABOUT EN pass; final DEMO/EN/NORMAL/ACTIVE/USB/large=false/hub_row=0",
+    "manual_real_live": "push_service --source opencode --interval 4 --max-ticks 8 real credentials: t0 86% / t1 29s later 86% both LIVE; stop >17s -> DEMO. Current resident service keeps device LIVE (85%/40%/5d13h) with log sent=ok",
+    "ui_assets": "verify_ui_assets.py exit 0, 0 errors, 5 pre-existing warnings; CJK whitelist 0 violations; font missing 0",
+    "hardware_limits": "AI capsule is visual only (GPIO7 AI key not wired); haptics/IMU not physically verified; BQ27220/CO5300 brightness/ES8311 audio still Wave 0"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.7/build/token_dial-system-update.irisfw",
+    "qa_final_dir": "evidence/firmware/v0.7/final/",
+    "device_manual_dir": "evidence/firmware/v0.7/device/",
+    "fixtures_dir": "evidence/firmware/v0.7/fixtures/",
+    "sample_parity_dir": "design/polish-v0.7/sample-parity/",
+    "real_probe": "evidence/polish-v0.7/opencode-live/real-probe.json",
+    "source_snapshot": "firmware/token_dial/",
+    "push_service": "bridge/av_bridge/push_service.py",
+    "opencode_collector": "bridge/av_bridge/opencode_live.py",
+    "qa_tool": "tools/qa_v07.py"
+  },
+  "notes": [
+    "Device shows ● LIVE only while host push_service keeps heartbeating every 4s and OpenCode official credentials work; otherwise 15s fallback to ● DEMO is by design.",
+    "Real OpenCode snapshot has eta_minutes=null (no reliable official ETA); UI shows OUT — honestly.",
+    "Old design/polish-v0.7 boards (service status/data flow/compare/zh target) are pre-parity studies; canonical visuals are design/polish-v0.7/sample-parity/ and final screenshots.",
+    "Runtime state/logs under bridge/out (snapshot, .push_sequence.json, push_service.log/pid/start_push_service.ps1) are gitignored local files; resident service currently running on host."
+  ]
+}

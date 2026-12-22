@@ -59,9 +59,9 @@
 /* ------------------------------------------------------------------------- */
 enum {
     /* Shared chrome (mirrors av_hub_screen.c / av_main_screen.c). */
-    AB_TOPBAR_X = 34,
-    AB_TOPBAR_RIGHT = 446,
-    AB_TOPBAR_Y = 40,
+    AB_TOPBAR_X = 40,
+    AB_TOPBAR_RIGHT = 440,
+    AB_TOPBAR_Y = 44,
     AB_TOPBAR_PX = 16,
     AB_TOPBAR_TRACK = 1,
 
@@ -115,7 +115,11 @@ enum {
 
     /* Restrained 2 s breathing shared with the hub cards (60 ticks @30 Hz). */
     AB_BREATH_TICKS = 60,
-    AB_BREATH_HALF = 30
+    AB_BREATH_HALF = 30,
+    AB_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
+    AB_LIVE_BREATH_HALF = 30,
+    AB_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
+    AB_LIVE_DOT_ALPHA_MAX = 255
 };
 
 /* Halo around the privacy accent bar; left edge 42 - 16 = 26 >= 24 margin. */
@@ -196,6 +200,23 @@ static Color ab_alpha(Color c, unsigned alpha)
     return c;
 }
 
+/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
+ * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
+ * at full alpha. Demo keeps the static sync-cyan dot. */
+static unsigned ab_live_dot_alpha(uint32_t tick, bool reduce_motion)
+{
+    if (reduce_motion) {
+        return (unsigned)AB_LIVE_DOT_ALPHA_MAX;
+    }
+    uint32_t ph = tick % (uint32_t)AB_LIVE_BREATH_TICKS;
+    unsigned half = (unsigned)AB_LIVE_BREATH_HALF;
+    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
+                                       : (unsigned)(ph - (uint32_t)half);
+    unsigned span = (unsigned)(AB_LIVE_DOT_ALPHA_MAX - AB_LIVE_DOT_ALPHA_MIN);
+    return (unsigned)AB_LIVE_DOT_ALPHA_MIN +
+           (span * p + half / 2u) / half;
+}
+
 /* First (largest) size whose measured width fits max_w. */
 static int ab_pick_size(const int *sizes, int count, av_font_face_t face,
                         int tracking, const char *text, int max_w)
@@ -226,12 +247,12 @@ static int ab_pick_pair_size(const int *sizes, int count, av_font_face_t face,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome: top bar, title row, bottom hint                            */
 /* ------------------------------------------------------------------------- */
-static void ab_draw_top_bar(bool live)
+static void ab_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
 {
     const int px = AB_TOPBAR_PX;
     const int tracking = AB_TOPBAR_TRACK;
     const char *right = live ? "LIVE" : "DEMO";
-    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
 
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  AB_TOPBAR_X, AB_TOPBAR_Y, AV_COL_BONE);
@@ -239,12 +260,16 @@ static void ab_draw_top_bar(bool live)
     int rw = av_text_measure(AV_FACE_MONO, px, tracking, right);
     int rx = AB_TOPBAR_RIGHT - rw;
     av_text_draw(AV_FACE_MONO, px, tracking, right, rx, AB_TOPBAR_Y,
-                 right_col);
+                 AV_COL_BONE);
 
-    float dot_x = (float)rx - 11.0f;
+    float dot_x = (float)rx - 12.0f;
     float dot_y = (float)AB_TOPBAR_Y +
                   (float)ab_line_height(AV_FACE_MONO, px) * 0.5f;
-    av_draw_disc(dot_x, dot_y, 4.5f, right_col);
+    Color dot_col = dot_base;
+    if (live) {
+        dot_col = ab_alpha(dot_col, ab_live_dot_alpha(tick, reduce_motion));
+    }
+    av_draw_disc(dot_x, dot_y, 5.5f, dot_col);
 }
 
 static void ab_draw_title(av_ui_lang_t lang)
@@ -263,7 +288,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v0.6.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v0.7.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -475,7 +500,7 @@ void av_about_draw(const av_ui_state_t *ui, uint32_t tick)
     const bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    ab_draw_top_bar(ui->live);
+    ab_draw_top_bar(ui->live, tick, reduce_motion);
     ab_draw_title(lang);
     ab_draw_privacy_card(lang, tick, reduce_motion);
     ab_draw_guide_card(lang);

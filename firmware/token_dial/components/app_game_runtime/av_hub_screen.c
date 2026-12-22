@@ -52,11 +52,15 @@
 /* ------------------------------------------------------------------------- */
 enum {
     /* Shared chrome (mirrors av_main_screen.c / av_secondary.c). */
-    HS_TOPBAR_X = 34,
-    HS_TOPBAR_RIGHT = 446,
-    HS_TOPBAR_Y = 40,
+    HS_TOPBAR_X = 40,
+    HS_TOPBAR_RIGHT = 440,
+    HS_TOPBAR_Y = 44,
     HS_TOPBAR_PX = 16,
     HS_TOPBAR_TRACK = 1,
+    HS_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
+    HS_LIVE_BREATH_HALF = 30,
+    HS_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
+    HS_LIVE_DOT_ALPHA_MAX = 255,
     HS_HINT_Y = 442,
     HS_HINT_PX = 12,
     HS_HINT_CJK_PX = 13,
@@ -262,23 +266,44 @@ static void hs_truncate_in_place(char *text, av_font_face_t face, int px,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome                                                             */
 /* ------------------------------------------------------------------------- */
-static void hs_draw_top_bar(bool live)
+/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
+ * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
+ * at full alpha. Demo keeps the static sync-cyan dot. */
+static unsigned hs_live_dot_alpha(uint32_t tick, bool reduce_motion)
+{
+    if (reduce_motion) {
+        return (unsigned)HS_LIVE_DOT_ALPHA_MAX;
+    }
+    uint32_t ph = tick % (uint32_t)HS_LIVE_BREATH_TICKS;
+    unsigned half = (unsigned)HS_LIVE_BREATH_HALF;
+    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
+                                       : (unsigned)(ph - (uint32_t)half);
+    unsigned span = (unsigned)(HS_LIVE_DOT_ALPHA_MAX - HS_LIVE_DOT_ALPHA_MIN);
+    return (unsigned)HS_LIVE_DOT_ALPHA_MIN +
+           (span * p + half / 2u) / half;
+}
+
+static void hs_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
 {
     const int px = HS_TOPBAR_PX;
     const int tracking = HS_TOPBAR_TRACK;
     const char *right = live ? "LIVE" : "DEMO";
-    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
 
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  HS_TOPBAR_X, HS_TOPBAR_Y, AV_COL_BONE);
 
     int rw = av_text_measure(AV_FACE_MONO, px, tracking, right);
     int rx = HS_TOPBAR_RIGHT - rw;
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, HS_TOPBAR_Y, right_col);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, HS_TOPBAR_Y, AV_COL_BONE);
 
-    float dot_x = (float)rx - 11.0f;
+    float dot_x = (float)rx - 12.0f;
     float dot_y = (float)HS_TOPBAR_Y + (float)hs_line_height(AV_FACE_MONO, px) * 0.5f;
-    av_draw_disc(dot_x, dot_y, 4.5f, right_col);
+    Color dot_col = dot_base;
+    if (live) {
+        dot_col.a = (unsigned char)hs_live_dot_alpha(tick, reduce_motion);
+    }
+    av_draw_disc(dot_x, dot_y, 5.5f, dot_col);
 }
 
 static void hs_draw_hint(av_ui_lang_t lang, const char *en, const char *zh)
@@ -440,7 +465,7 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar(ui->live);
+    hs_draw_top_bar(ui->live, tick, reduce_motion);
     hs_draw_hub_title(ui->lang);
     hs_draw_page_count(selected + 1);
 
@@ -632,7 +657,7 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar(ui->live);
+    hs_draw_top_bar(ui->live, tick, reduce_motion);
     const char *title = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)page);
     hs_draw_subpage_title(ui->lang, title);
     hs_draw_page_count(page + 1);

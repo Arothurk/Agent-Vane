@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-22T18:28:50+08:00",
+  "platform": "win32",
+  "python_version": "3.12.13",
+  "python_executable": "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.exe",
+  "mosaico_python": "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.EXE",
+  "iris_python": "C:\\Users\\16super\\AppData\\Local\\esp-mosaico\\runtimes\\esp-iris\\cf153d9cefa30290\\py3.12\\Scripts\\python.exe",
+  "iris_script": "D:\\Mosaico\\agent_vane_ws\\submodule\\esp-mosaico-utils\\ESP-Iris\\components\\esp_iris\\tools\\esp_iris.py",
+  "workspace": "D:\\Mosaico\\agent_vane_ws",
+  "project": "projects/token_dial",
+  "project_dir": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
+  "push_service_script": "D:\\Mosaico\\token_dial\\bridge\\av_bridge\\push_service.py",
+  "push_service_present": true,
+  "opencode_live_script": "D:\\Mosaico\\token_dial\\bridge\\av_bridge\\opencode_live.py",
+  "opencode_live_present": true,
+  "env": {
+    "idf_path": "D:\\Mosaico\\esp-idf",
+    "idf_tools_path": "D:\\Mosaico\\esp-idf-tools",
+    "idf_python_scripts_present": true,
+    "cc": null,
+    "path_prefixes": [
+      "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts"
+    ]
+  }
+}

@@ -1,0 +1,1035 @@
+"""Token Dial v0.7 resident live heartbeat push service.
+
+Collects a fresh normalized schema-v2 snapshot, packs it into the 64-byte
+``AVL1`` packet (``av_bridge.push_device``), and sends it through the official
+workspace CLI (``mosaico.py iris rpc 0x2001 1 --payload-hex ...``). Designed
+to run continuously so the device never hits its 15 s live freshness timeout.
+
+Sources:
+  opencode (default)  Collect real OpenCode Go official quota data by calling
+                      ``av_bridge.opencode_live.collect_to_out_dir(out_dir)``
+                      when importable, otherwise the module CLI
+                      ``python -m av_bridge.opencode_live --out DIR``. On
+                      failure nothing is pushed (no fabricated official data);
+                      only explicit ``--allow-sample`` loads the demo-marked
+                      sample fixture and marks ``sample=true``.
+  claude | codex      Read an explicit valid v2 snapshot via ``--file`` or the
+                      existing ``av_bridge.live`` convention files under
+                      ``--input-dir`` (default: ``--out``).
+
+Sequence:
+  The service remembers the last allocated uint32 sequence in an atomically
+  rewritten state file (default ``bridge/out/.push_sequence.json``). Each send
+  takes ``max(last_state + 1, in_memory_last + 1, snapshot.sequence,
+  current_epoch_seconds)`` so separate service processes/restarts never reuse
+  a sequence. Every send attempt consumes its number (a failed/ambiguous send
+  still advances the state), and sequences never wrap past ``0xFFFFFFFF``.
+  Store state with the service; deleting it normally falls back to the
+  snapshot sequence / epoch seconds floor, which is above prior epoch-based
+  service packets, but a device that already accepted a higher sequence can
+  reject with 0x01 until a larger sequence is used or the device reboots.
+
+Logging / output:
+  Console logs only carry time/source/seq/provider/state/hero/week/sent
+  (plus ``sample=true`` and a fixed error code on failure). Raw collector
+  output, raw RPC responses, payload bytes, paths and credentials are never
+  printed. ``--json`` emits one JSON object per tick (NDJSON).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import binascii
+import importlib
+import inspect
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Mapping
+
+try:  # package import (python -m av_bridge.push_service / tests)
+    from . import live as live_mod
+    from . import push_device
+    from .push_device import (
+        DEFAULT_PROJECT,
+        DEFAULT_WORKSPACE,
+        PacketValueError,
+        load_live_snapshot,
+        pack_snapshot,
+        send_rpc,
+        unpack_packet,
+    )
+except ImportError:  # pragma: no cover - direct script execution fallback
+    import live as live_mod  # type: ignore[no-redef]
+    import push_device  # type: ignore[no-redef]
+    from push_device import (  # type: ignore[no-redef]
+        DEFAULT_PROJECT,
+        DEFAULT_WORKSPACE,
+        PacketValueError,
+        load_live_snapshot,
+        pack_snapshot,
+        send_rpc,
+        unpack_packet,
+    )
+
+DEFAULT_SOURCE = "opencode"
+DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
+_ORIGINAL_PACK_SNAPSHOT = pack_snapshot
+_ORIGINAL_SEND_RPC = send_rpc
+_ORIGINAL_LOAD_LIVE_SNAPSHOT = load_live_snapshot
+DEFAULT_INTERVAL_S = 4.0
+DEFAULT_RPC_TIMEOUT_S = 12.0
+DEFAULT_COLLECT_TIMEOUT_S = 6.0
+DEVICE_FRESHNESS_S = 15.0
+SEQUENCE_MAX = 0xFFFFFFFF
+DEFAULT_STATE_FILENAME = ".push_sequence.json"
+DEFAULT_STATE_FILE = DEFAULT_OUT_DIR / DEFAULT_STATE_FILENAME
+BRIDGE_DIR = Path(__file__).resolve().parents[1]
+OPENCODE_MODULE = "av_bridge.opencode_live"
+
+_SAFE_CODE_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
+_ERROR_PREFIXED_RE = re.compile(
+    r"^error:\s*[A-Za-z0-9_.-]+:\s*([a-z][a-z0-9_]{0,39})$"
+)
+_ERROR_PLAIN_RE = re.compile(r"^error:\s*([a-z][a-z0-9_]{0,39})$")
+_HEX_RE = re.compile(r"^(?:[0-9a-fA-F]{2})+$")
+
+
+class SequenceExhausted(RuntimeError):
+    """Raised when no strictly increasing uint32 sequence remains."""
+
+
+@dataclass
+class CollectResult:
+    """Result of one snapshot collection attempt."""
+
+    ok: bool
+    snapshot: dict[str, Any] | None = None
+    sample: bool = False
+    origin: str | None = None
+    error: str | None = None
+    fallback_error: str | None = None
+
+
+def _now_unix() -> int:
+    return int(time.time())
+
+
+def _iso_time(now: int) -> str:
+    try:
+        return datetime.fromtimestamp(now, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+    except (OverflowError, OSError, ValueError):
+        return "1970-01-01T00:00:00Z"
+
+
+def _safe_code(value: Any, fallback: str) -> str:
+    """Reduce an error value to a fixed/safe short token (never raw detail)."""
+    if isinstance(value, BaseException):
+        code = getattr(value, "code", None)
+        if isinstance(code, str) and _SAFE_CODE_RE.match(code):
+            return code
+        text = str(value).strip()
+        if _SAFE_CODE_RE.match(text):
+            return text
+        name = type(value).__name__
+        return name if _SAFE_CODE_RE.match(name) else fallback
+    if isinstance(value, Mapping):
+        for key in ("error", "code", "error_code"):
+            if key in value:
+                return _safe_code(value[key], fallback)
+        return fallback
+    if isinstance(value, str):
+        text = value.strip()
+        if _SAFE_CODE_RE.match(text):
+            return text
+        code = _extract_error_code_from_output(text)
+        if code is not None:
+            return code
+        return fallback
+    return fallback
+
+
+def _extract_error_code_from_output(text: str) -> str | None:
+    """Extract only fixed-code lines (strict lowercase codes; never raw text)."""
+    if not isinstance(text, str) or not text:
+        return None
+    for line in reversed(text.splitlines()):
+        stripped = line.strip()
+        match = _ERROR_PREFIXED_RE.match(stripped)
+        if match:
+            return match.group(1)
+        match = _ERROR_PLAIN_RE.match(stripped)
+        if match:
+            return match.group(1)
+    return None
+
+
+def _is_sample_snapshot(snapshot: Mapping[str, Any]) -> bool:
+    return snapshot.get("demo") is True or snapshot.get("source") == "demo"
+
+
+def _validate_snapshot_dict(snapshot: Mapping[str, Any]) -> dict[str, Any]:
+    validator = getattr(push_device, "_validate_snapshot", None)
+    if callable(validator):
+        return validator(dict(snapshot))
+    if not isinstance(snapshot, Mapping):
+        raise PacketValueError("invalid_snapshot:object")
+    return dict(snapshot)
+
+
+def _looks_like_snapshot(value: Any) -> bool:
+    if not isinstance(value, Mapping):
+        return False
+    return "schema_version" in value or (
+        "provider" in value and "windows" in value
+    )
+
+
+def _hook(local_fn: Any, original_fn: Any, module: Any, name: str) -> Any:
+    """Resolve a collaborator, honoring mocks on either this module or push_device."""
+    if local_fn is not original_fn:
+        return local_fn
+    return getattr(module, name)
+
+
+def _load_snapshot_validated(source: str, **kwargs: Any) -> Any:
+    loader = _hook(
+        load_live_snapshot,
+        _ORIGINAL_LOAD_LIVE_SNAPSHOT,
+        push_device,
+        "load_live_snapshot",
+    )
+    return loader(source, **kwargs)
+
+
+# ---------------------------------------------------------------------------
+# Sequence state (cross-process, atomic)
+# ---------------------------------------------------------------------------
+
+
+def read_sequence_state(path: str | os.PathLike[str]) -> int | None:
+    """Read the last allocated sequence; corrupt/missing state returns None."""
+    target = Path(path).expanduser()
+    try:
+        text = target.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    if isinstance(data, Mapping):
+        raw = data.get("sequence")
+    elif isinstance(data, int) and not isinstance(data, bool):
+        raw = data
+    else:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        return None
+    if raw < 1 or raw > SEQUENCE_MAX:
+        return None
+    return raw
+
+
+def write_sequence_state(path: str | os.PathLike[str], sequence: int) -> None:
+    """Atomically write ``{"sequence": sequence}`` via temp file + os.replace."""
+    if (
+        isinstance(sequence, bool)
+        or not isinstance(sequence, int)
+        or sequence < 1
+        or sequence > SEQUENCE_MAX
+    ):
+        raise ValueError("invalid_sequence")
+    target = Path(path).expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (
+        json.dumps({"sequence": sequence}, ensure_ascii=False, sort_keys=True) + "\n"
+    ).encode("utf-8")
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=".push_sequence-", suffix=".tmp", dir=str(target.parent)
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, target)
+    except BaseException:
+        try:
+            tmp_path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+# ---------------------------------------------------------------------------
+# Response status parsing
+# ---------------------------------------------------------------------------
+
+
+def _find_response_bytes(obj: Any, depth: int = 0) -> list[int] | None:
+    if depth > 6:
+        return None
+    if isinstance(obj, Mapping):
+        raw = obj.get("bytes")
+        if isinstance(raw, (list, tuple)) and len(raw) > 0:
+            return list(raw)
+        if isinstance(raw, str) and _HEX_RE.match(raw):
+            return [int(raw[i : i + 2], 16) for i in range(0, len(raw), 2)]
+        for key in ("response_hex", "payload_hex"):
+            value = obj.get(key)
+            if isinstance(value, str) and _HEX_RE.match(value):
+                return [int(value[i : i + 2], 16) for i in range(0, len(value), 2)]
+        for key in ("payload_base64", "response_base64"):
+            value = obj.get(key)
+            if isinstance(value, str) and value:
+                try:
+                    decoded = base64.b64decode(value, validate=True)
+                except (binascii.Error, ValueError):
+                    decoded = b""
+                if decoded:
+                    return list(decoded)
+        for key in ("response", "result", "data", "payload"):
+            if key in obj and obj[key] is not obj:
+                found = _find_response_bytes(obj[key], depth + 1)
+                if found is not None:
+                    return found
+        return None
+    if isinstance(obj, (list, tuple)):
+        if obj and all(
+            isinstance(item, int) and not isinstance(item, bool)
+            for item in obj
+        ):
+            return list(obj)
+    return None
+
+
+def _interpret_send_result(result: Any) -> tuple[bool, int | None, str | None]:
+    """Return ``(ok, status_byte, error_code)`` from a push_device.send_rpc result."""
+    if not isinstance(result, Mapping):
+        return False, None, "invalid_response"
+    if not result.get("ok"):
+        raw_error = result.get("error")
+        code = (
+            _safe_code(raw_error, "rpc_failed")
+            if raw_error is not None
+            else "rpc_failed"
+        )
+        return False, None, code
+    raw_bytes = _find_response_bytes(result.get("response"))
+    if raw_bytes is None:
+        return False, None, "missing_status"
+    first = raw_bytes[0]
+    if isinstance(first, bool) or not isinstance(first, int) or not 0 <= first <= 255:
+        return False, None, "invalid_status"
+    if first == 0x00:
+        return True, 0, None
+    return False, first, f"status_0x{first:02x}"
+
+
+# ---------------------------------------------------------------------------
+# Service
+# ---------------------------------------------------------------------------
+
+
+class PushService:
+    """One resident push service instance; supports once/bounded/loop runs."""
+
+    def __init__(
+        self,
+        *,
+        source: str = DEFAULT_SOURCE,
+        interval: float = DEFAULT_INTERVAL_S,
+        workspace: str | os.PathLike[str] | None = None,
+        project: str = DEFAULT_PROJECT,
+        device_id: str | None = None,
+        file: str | os.PathLike[str] | None = None,
+        input_dir: str | os.PathLike[str] | None = None,
+        out_dir: str | os.PathLike[str] | None = None,
+        state_file: str | os.PathLike[str] | None = None,
+        allow_sample: bool = False,
+        rpc_timeout: float = DEFAULT_RPC_TIMEOUT_S,
+        collect_timeout: float = DEFAULT_COLLECT_TIMEOUT_S,
+        json_mode: bool = False,
+        python: str | None = None,
+    ) -> None:
+        self.source = source
+        self.interval = float(interval)
+        self.workspace = (
+            Path(workspace).expanduser()
+            if workspace is not None
+            else Path(DEFAULT_WORKSPACE)
+        )
+        self.project = project
+        self.device_id = device_id
+        self.file = Path(file).expanduser() if file is not None else None
+        self.input_dir = (
+            Path(input_dir).expanduser() if input_dir is not None else None
+        )
+        self.out_dir = (
+            Path(out_dir).expanduser() if out_dir is not None else Path(DEFAULT_OUT_DIR)
+        )
+        self.state_file = (
+            Path(state_file).expanduser()
+            if state_file is not None
+            else Path(DEFAULT_STATE_FILE)
+        )
+        self.allow_sample = bool(allow_sample)
+        self.rpc_timeout = float(rpc_timeout)
+        self.collect_timeout = float(collect_timeout)
+        self.json_mode = bool(json_mode)
+        self.python = python
+        self._last_sequence: int | None = None
+
+    # -- collection ---------------------------------------------------------
+
+    def collect_snapshot(self) -> CollectResult:
+        if self.source == "opencode":
+            result = self._collect_opencode()
+        else:
+            result = self._collect_file_or_live(self.source)
+        if not result.ok and self.allow_sample:
+            sample_result = self._load_sample_snapshot(self.source)
+            if sample_result.ok:
+                sample_result.fallback_error = result.error
+                return sample_result
+        return result
+
+    def _load_opencode_snapshot(self, out_dir: Path) -> CollectResult:
+        try:
+            loaded = _load_snapshot_validated(
+                "opencode", input_dir=out_dir, sample=False
+            )
+        except (ValueError, OSError) as exc:
+            return CollectResult(False, error=_safe_code(exc, "invalid_snapshot"))
+        snapshot = loaded.snapshot
+        return CollectResult(
+            True,
+            snapshot=snapshot,
+            sample=bool(loaded.sample or _is_sample_snapshot(snapshot)),
+            origin="opencode_live",
+        )
+
+    def _call_opencode_module(self, fn: Any, out_dir: Path) -> Any:
+        try:
+            signature = inspect.signature(fn)
+        except (TypeError, ValueError):
+            return fn(out_dir)
+        parameters = signature.parameters
+        kwargs: dict[str, Any] = {}
+        timeout_param = parameters.get("timeout")
+        has_var_keyword = any(
+            param.kind == inspect.Parameter.VAR_KEYWORD
+            for param in parameters.values()
+        )
+        if has_var_keyword or (
+            timeout_param is not None
+            and timeout_param.kind
+            in (
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                inspect.Parameter.KEYWORD_ONLY,
+            )
+        ):
+            kwargs["timeout"] = self.collect_timeout
+        positional = [
+            param
+            for param in parameters.values()
+            if param.kind
+            in (
+                inspect.Parameter.POSITIONAL_ONLY,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            )
+        ]
+        has_var_positional = any(
+            param.kind == inspect.Parameter.VAR_POSITIONAL
+            for param in parameters.values()
+        )
+        if positional or has_var_positional:
+            return fn(out_dir, **kwargs)
+        if "out_dir" in parameters:
+            return fn(out_dir=out_dir, **kwargs)
+        return fn(out_dir, **kwargs)
+
+    @staticmethod
+    def _normalize_collector_return(value: Any) -> tuple[bool, Any]:
+        if isinstance(value, (tuple, list)):
+            if not value:
+                return False, "empty_collector_result"
+            ok = bool(value[0])
+            payload = value[1] if len(value) > 1 else None
+            return ok, payload
+        if isinstance(value, Mapping):
+            if "ok" in value and isinstance(value["ok"], bool):
+                if value["ok"]:
+                    return True, value.get("snapshot")
+                return False, value.get("error", value.get("code"))
+            return True, value
+        if value is None:
+            return False, None
+        if isinstance(value, bool):
+            return value, None
+        return bool(value), None
+
+    def _collect_opencode(self) -> CollectResult:
+        out_dir = self.out_dir
+        try:
+            out_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return CollectResult(False, error="out_dir_failed")
+
+        module_error: str | None = None
+        module: Any = None
+        try:
+            module = importlib.import_module(OPENCODE_MODULE)
+        except Exception:
+            module_error = "opencode_live_unavailable"
+        if module is not None:
+            fn = getattr(module, "collect_to_out_dir", None)
+            if callable(fn):
+                try:
+                    raw = self._call_opencode_module(fn, out_dir)
+                except Exception:
+                    module_error = "opencode_live_error"
+                else:
+                    ok, payload = self._normalize_collector_return(raw)
+                    if not ok:
+                        return CollectResult(
+                            False,
+                            error=_safe_code(payload, "opencode_live_failed"),
+                        )
+                    if _looks_like_snapshot(payload):
+                        try:
+                            snapshot = _validate_snapshot_dict(payload)
+                        except (ValueError, TypeError) as exc:
+                            return CollectResult(
+                                False,
+                                error=_safe_code(exc, "invalid_snapshot"),
+                            )
+                        return CollectResult(
+                            True,
+                            snapshot=snapshot,
+                            sample=_is_sample_snapshot(snapshot),
+                            origin="opencode_live_module",
+                        )
+                    result = self._load_opencode_snapshot(out_dir)
+                    if result.ok:
+                        result.origin = "opencode_live_module"
+                    return result
+            else:
+                module_error = "opencode_live_unavailable"
+
+        cli_result = self._collect_opencode_cli(out_dir)
+        if cli_result.ok:
+            return cli_result
+        return CollectResult(
+            False,
+            error=cli_result.error or module_error or "opencode_live_failed",
+        )
+
+    def _collect_opencode_cli(self, out_dir: Path) -> CollectResult:
+        command = [
+            self.python or sys.executable,
+            "-m",
+            "av_bridge.opencode_live",
+            "--out",
+            str(out_dir),
+        ]
+        env = dict(os.environ)
+        bridge_str = str(BRIDGE_DIR)
+        existing = env.get("PYTHONPATH")
+        env["PYTHONPATH"] = (
+            f"{bridge_str}{os.pathsep}{existing}" if existing else bridge_str
+        )
+        try:
+            proc = subprocess.run(
+                command,
+                cwd=str(BRIDGE_DIR),
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=self.collect_timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return CollectResult(False, error="opencode_live_timeout")
+        except OSError:
+            return CollectResult(False, error="opencode_live_spawn_failed")
+        if proc.returncode != 0:
+            code = _extract_error_code_from_output(
+                f"{proc.stderr or ''}\n{proc.stdout or ''}"
+            )
+            error = (
+                f"opencode_live_failed:{code}"
+                if code
+                else "opencode_live_failed"
+            )
+            return CollectResult(False, error=error)
+        result = self._load_opencode_snapshot(out_dir)
+        if result.ok:
+            result.origin = "opencode_live_cli"
+        return result
+
+    def _collect_file_or_live(self, source: str) -> CollectResult:
+        if self.file is not None:
+            try:
+                loaded = _load_snapshot_validated(
+                    source, path=self.file, sample=False
+                )
+            except (ValueError, OSError) as exc:
+                return CollectResult(
+                    False, error=_safe_code(exc, "invalid_snapshot")
+                )
+            snapshot = loaded.snapshot
+            return CollectResult(
+                True,
+                snapshot=snapshot,
+                sample=bool(loaded.sample or _is_sample_snapshot(snapshot)),
+                origin="file",
+            )
+        input_dir = self.input_dir if self.input_dir is not None else self.out_dir
+        try:
+            snapshot = live_mod.collect_live_snapshot(
+                source, input_dir=str(input_dir), mode="live"
+            )
+        except Exception as exc:
+            return CollectResult(False, error=_safe_code(exc, "collect_failed"))
+        if snapshot is None:
+            return CollectResult(False, error="no_official_data")
+        try:
+            snapshot = _validate_snapshot_dict(snapshot)
+        except (ValueError, TypeError) as exc:
+            return CollectResult(False, error=_safe_code(exc, "invalid_snapshot"))
+        return CollectResult(
+            True,
+            snapshot=snapshot,
+            sample=_is_sample_snapshot(snapshot),
+            origin="live",
+        )
+
+    def _load_sample_snapshot(self, source: str) -> CollectResult:
+        try:
+            snapshot = live_mod.collect_live_snapshot(source, mode="sample")
+        except Exception:
+            snapshot = None
+        if snapshot is not None:
+            try:
+                validated = _validate_snapshot_dict(snapshot)
+            except (ValueError, TypeError):
+                validated = None
+            if validated is not None:
+                return CollectResult(
+                    True,
+                    snapshot=validated,
+                    sample=True,
+                    origin="sample",
+                )
+        try:
+            loaded = _load_snapshot_validated(source, sample=True)
+        except (ValueError, OSError) as exc:
+            return CollectResult(
+                False, error=_safe_code(exc, "sample_unavailable")
+            )
+        return CollectResult(
+            True, snapshot=loaded.snapshot, sample=True, origin="sample"
+        )
+
+    # -- sequence -----------------------------------------------------------
+
+    def next_sequence(self, snapshot_sequence: Any, now: int) -> int:
+        last_state = read_sequence_state(self.state_file)
+        candidates: list[int] = []
+        if last_state is not None:
+            if last_state >= SEQUENCE_MAX:
+                raise SequenceExhausted("sequence_exhausted")
+            candidates.append(last_state + 1)
+        if self._last_sequence is not None:
+            if self._last_sequence >= SEQUENCE_MAX:
+                raise SequenceExhausted("sequence_exhausted")
+            candidates.append(self._last_sequence + 1)
+        if isinstance(snapshot_sequence, int) and not isinstance(
+            snapshot_sequence, bool
+        ):
+            if 1 <= snapshot_sequence <= SEQUENCE_MAX:
+                candidates.append(snapshot_sequence)
+        if isinstance(now, int) and not isinstance(now, bool):
+            if 1 <= now <= SEQUENCE_MAX:
+                candidates.append(now)
+        if not candidates:
+            return 1
+        sequence = max(candidates)
+        if sequence > SEQUENCE_MAX:
+            raise SequenceExhausted("sequence_exhausted")
+        return sequence
+
+    # -- one tick -----------------------------------------------------------
+
+    def _base_record(self, tick: int, now: int) -> dict[str, Any]:
+        return {
+            "tick": tick,
+            "ts": _iso_time(now),
+            "ok": False,
+            "sent": False,
+            "source": self.source,
+            "sequence": None,
+            "provider": None,
+            "state": None,
+            "hero_left_pct": None,
+            "week_left_pct": None,
+            "sample": False,
+            "origin": None,
+            "status": None,
+            "error": None,
+            "observed_unix": None,
+            "fallback_error": None,
+            "state_saved": None,
+            "final": False,
+        }
+
+    def run_tick(self, tick: int = 1) -> dict[str, Any]:
+        now = _now_unix()
+        record = self._base_record(tick, now)
+        collect = self.collect_snapshot()
+        if not collect.ok or collect.snapshot is None:
+            record["error"] = collect.error or "collect_failed"
+            record["fallback_error"] = collect.fallback_error
+            return record
+
+        snapshot = collect.snapshot
+        record["provider"] = (
+            snapshot.get("provider")
+            if isinstance(snapshot.get("provider"), str)
+            else None
+        )
+        record["state"] = (
+            snapshot.get("state")
+            if isinstance(snapshot.get("state"), str)
+            else None
+        )
+        record["sample"] = bool(
+            collect.sample or _is_sample_snapshot(snapshot)
+        )
+        record["origin"] = collect.origin
+        record["fallback_error"] = collect.fallback_error
+
+        try:
+            sequence = self.next_sequence(snapshot.get("sequence"), now)
+        except SequenceExhausted:
+            record["error"] = "sequence_exhausted"
+            return record
+
+        if now < 0 or now > SEQUENCE_MAX:
+            record["error"] = "invalid_observed_unix"
+            return record
+
+        try:
+            packer = _hook(
+                pack_snapshot,
+                _ORIGINAL_PACK_SNAPSHOT,
+                push_device,
+                "pack_snapshot",
+            )
+            packet = packer(
+                snapshot, sequence=sequence, observed_unix=now
+            )
+        except Exception as exc:
+            code = _safe_code(exc, "pack_failed")
+            record["error"] = (
+                code if code.startswith("pack_failed") else f"pack_failed:{code}"
+            )
+            return record
+
+        record["sequence"] = sequence
+        record["observed_unix"] = now
+        try:
+            fields = unpack_packet(packet)
+        except Exception:
+            fields = {}
+        record["hero_left_pct"] = fields.get("hero_left_pct")
+        record["week_left_pct"] = fields.get("week_left_pct")
+
+        try:
+            sender = _hook(
+                send_rpc,
+                _ORIGINAL_SEND_RPC,
+                push_device,
+                "send_rpc",
+            )
+            result = sender(
+                packet.hex(),
+                workspace=self.workspace,
+                project=self.project,
+                device_id=self.device_id,
+                timeout=self.rpc_timeout,
+            )
+        except Exception:
+            result = {"ok": False, "error": "send_exception"}
+
+        self._last_sequence = sequence
+        try:
+            write_sequence_state(self.state_file, sequence)
+            record["state_saved"] = True
+        except (OSError, ValueError):
+            record["state_saved"] = False
+
+        ok, status, error = _interpret_send_result(result)
+        record["ok"] = ok
+        record["sent"] = ok
+        record["status"] = status
+        record["error"] = error if not ok else None
+        return record
+
+    # -- loop ---------------------------------------------------------------
+
+    def run(
+        self,
+        *,
+        once: bool = False,
+        max_ticks: int | None = None,
+        out_stream: Any = None,
+        err_stream: Any = None,
+    ) -> int:
+        out = out_stream if out_stream is not None else sys.stdout
+        err = err_stream if err_stream is not None else sys.stderr
+        if once:
+            total: int | None = 1
+        elif max_ticks is not None:
+            total = int(max_ticks)
+            if total < 1:
+                raise ValueError("max_ticks must be >= 1")
+        else:
+            total = None
+        bounded = total is not None
+        ticks = 0
+        failures = 0
+
+        try:
+            while total is None or ticks < total:
+                ticks += 1
+                is_final = bounded and ticks == total
+                try:
+                    record = self.run_tick(tick=ticks)
+                except KeyboardInterrupt:
+                    raise
+                except Exception:
+                    now = _now_unix()
+                    record = self._base_record(ticks, now)
+                    record["error"] = "internal_error"
+                record["final"] = is_final
+                if not record["ok"]:
+                    failures += 1
+                if self.json_mode:
+                    print(
+                        json.dumps(record, ensure_ascii=False, sort_keys=True),
+                        file=out,
+                        flush=True,
+                    )
+                else:
+                    print(format_log_line(record), file=out, flush=True)
+                if bounded and ticks >= total:
+                    break
+                if self.interval > 0:
+                    time.sleep(self.interval)
+        except KeyboardInterrupt:
+            print("interrupted", file=err, flush=True)
+            return 0
+        if bounded:
+            return 1 if failures else 0
+        return 0
+
+
+def format_log_line(record: Mapping[str, Any]) -> str:
+    """Minimal one-line log: time/source/seq/provider/state/hero/week/sent."""
+    sequence = record.get("sequence")
+    hero = record.get("hero_left_pct")
+    week = record.get("week_left_pct")
+    sent = "ok" if record.get("sent") else "error"
+    parts = [
+        str(record.get("ts") or "-"),
+        f"source={record.get('source') or '-'}",
+        f"seq={sequence if sequence is not None else '-'}",
+        f"provider={record.get('provider') or '-'}",
+        f"state={record.get('state') or '-'}",
+        f"hero={hero if hero is not None else '-'}",
+        f"week={week if week is not None else '-'}",
+    ]
+    if record.get("sample"):
+        parts.append("sample=true")
+    parts.append(f"sent={sent}")
+    if not record.get("sent") and record.get("error"):
+        parts.append(f"error={record.get('error')}")
+    return " ".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="av_bridge.push_service",
+        description=(
+            "Token Dial v0.7 resident live heartbeat: collect a real snapshot "
+            "(OpenCode official usage / Claude / Codex), pack the 64-byte AVL1 "
+            "packet, and send it via mosaico.py iris rpc 0x2001 1 with a "
+            "cross-process monotonically increasing sequence."
+        ),
+    )
+    parser.add_argument(
+        "--source",
+        choices=("opencode", "claude", "codex"),
+        default=DEFAULT_SOURCE,
+        help="snapshot source (default: opencode)",
+    )
+    parser.add_argument(
+        "--interval",
+        type=float,
+        default=DEFAULT_INTERVAL_S,
+        metavar="S",
+        help="seconds between ticks, >=0 and <15 (default: 4.0)",
+    )
+    parser.add_argument(
+        "--once",
+        action="store_true",
+        help="run one tick; exit nonzero if collection/send fails",
+    )
+    parser.add_argument(
+        "--max-ticks",
+        type=int,
+        default=None,
+        metavar="N",
+        help="run N ticks then exit (nonzero if any tick failed)",
+    )
+    parser.add_argument(
+        "--project",
+        default=DEFAULT_PROJECT,
+        help="workspace --project argument (default: projects/token_dial)",
+    )
+    parser.add_argument(
+        "--workspace",
+        default=str(DEFAULT_WORKSPACE),
+        help="ESP-Mosaico workspace containing mosaico.py",
+    )
+    parser.add_argument(
+        "--device-id",
+        default=None,
+        help="optional target device id forwarded to mosaico.py",
+    )
+    parser.add_argument(
+        "--file",
+        default=None,
+        metavar="PATH",
+        help="valid v2 snapshot JSON for --source claude|codex (no fallback)",
+    )
+    parser.add_argument(
+        "--input-dir",
+        default=None,
+        metavar="DIR",
+        help=(
+            "input dir for claude_statusline.json / codex_rollout.jsonl "
+            "(default: --out dir)"
+        ),
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        metavar="DIR",
+        help="collector output directory (default: bridge/out)",
+    )
+    parser.add_argument(
+        "--state-file",
+        default=None,
+        metavar="PATH",
+        help=(
+            "sequence state file "
+            "(default: bridge/out/.push_sequence.json)"
+        ),
+    )
+    parser.add_argument(
+        "--allow-sample",
+        action="store_true",
+        help=(
+            "explicitly allow demo-marked sample fallback when real collection "
+            "fails (logged as sample=true; never default)"
+        ),
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="emit one machine-readable JSON object per tick (NDJSON)",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=DEFAULT_RPC_TIMEOUT_S,
+        metavar="S",
+        help="RPC subprocess timeout per packet in seconds (default: 12)",
+    )
+    parser.add_argument(
+        "--collect-timeout",
+        type=float,
+        default=DEFAULT_COLLECT_TIMEOUT_S,
+        metavar="S",
+        help="collector timeout in seconds (default: 6)",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if (
+        not math.isfinite(args.interval)
+        or args.interval < 0
+        or args.interval >= DEVICE_FRESHNESS_S
+    ):
+        parser.error(
+            "--interval must be a finite number >= 0 and < 15 "
+            "(device live freshness is 15s)"
+        )
+    if args.once and args.max_ticks is not None:
+        parser.error("--once and --max-ticks are mutually exclusive")
+    if args.max_ticks is not None and args.max_ticks < 1:
+        parser.error("--max-ticks must be >= 1")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be a finite number > 0")
+    if not math.isfinite(args.collect_timeout) or args.collect_timeout <= 0:
+        parser.error("--collect-timeout must be a finite number > 0")
+    if args.source == "opencode" and args.file:
+        parser.error("--file is only supported with --source claude or codex")
+
+    service = PushService(
+        source=args.source,
+        interval=args.interval,
+        workspace=args.workspace,
+        project=args.project,
+        device_id=args.device_id,
+        file=args.file,
+        input_dir=args.input_dir,
+        out_dir=args.out,
+        state_file=args.state_file,
+        allow_sample=args.allow_sample,
+        rpc_timeout=args.timeout,
+        collect_timeout=args.collect_timeout,
+        json_mode=args.json,
+    )
+    return service.run(once=args.once, max_ticks=args.max_ticks)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

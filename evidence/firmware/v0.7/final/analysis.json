@@ -1,0 +1,640 @@
+{
+  "schema": "token-dial-image-analysis/v0.7",
+  "generated_at": "2026-12-22T18:32:11+08:00",
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.7\\final",
+  "reference_image": null,
+  "safety_zone_box": {
+    "x": [
+      24,
+      456
+    ],
+    "y": [
+      20,
+      460
+    ],
+    "bright_threshold": 40
+  },
+  "metric_notes": {
+    "nonblack_ratio": "pixels with any channel > 8, divided by width*height",
+    "unique_colors": "distinct 24-bit RGB values",
+    "edge": "adjacent-pixel luminance differences (horizontal + vertical)",
+    "safety_zone": "bbox of pixels with any channel > 40; must lie within [24,456]x[20,460]",
+    "interpretation": "v0.6 screen/language/phase/row/topbar LIVE-DEMO probes from pixel features"
+  },
+  "safety_zone_violations": [],
+  "images": [
+    {
+      "file": "about.png",
+      "category": "device",
+      "bytes": 18704,
+      "sha256": "2e6657c6d08e0a6f4bd65e861ec87bcf6870e60ec3a1e30aeeedb0380308ace8",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 134983,
+      "nonblack_ratio": 0.585864,
+      "mean_luminance": 17.923,
+      "unique_colors": 233,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 36968,
+        "mean_diff_all_pairs": 5.2079,
+        "mean_diff_edge_pairs": 64.78,
+        "smooth_1_7_pairs": 4319,
+        "smooth_ratio_le7": 0.116831,
+        "strong_ge32_pairs": 20692,
+        "strong_ratio_ge32": 0.559727,
+        "diff_histogram": {
+          "1-7": 4319,
+          "8-15": 2207,
+          "16-31": 9750,
+          "32-63": 6692,
+          "64-127": 7556,
+          "128-255": 6444
+        }
+      },
+      "interpretation": {
+        "screen": "about",
+        "kind": "about",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 2,
+        "topbar_mode": "demo",
+        "live": false,
+        "topbar_green": 0,
+        "topbar_cyan": 88,
+        "green_content": 188,
+        "hint_kind": "text",
+        "hint_ratio": 2.254,
+        "main_label_ratio": 7.0,
+        "green_pixels": 188,
+        "yellow_pixels": 0,
+        "cyan_topbar": 88,
+        "about_ok": true
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 48,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "demo",
+          "live": false,
+          "demo": true,
+          "green": 0,
+          "cyan": 88,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 12,
+          "sweep_pct": 4.0,
+          "max_coord": 274,
+          "gaps": 4
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 11,
+          "bw": 16,
+          "bh": 1,
+          "x0": 170,
+          "x1": 185,
+          "y0": 126,
+          "y1": 126
+        },
+        "week_fill": {
+          "ok": false,
+          "segments_total": 10,
+          "segments_found": 0,
+          "segments_bright": 0,
+          "estimated_pct": 0,
+          "segments": []
+        }
+      }
+    },
+    {
+      "file": "after_stop_demo.png",
+      "category": "device",
+      "bytes": 20587,
+      "sha256": "b67d45a72599706f047b4f869326aeb9e58cd08fb009cd3b7653af2130313ed9",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 37049,
+      "nonblack_ratio": 0.160803,
+      "mean_luminance": 23.981,
+      "unique_colors": 365,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 26290,
+        "mean_diff_all_pairs": 4.4257,
+        "mean_diff_edge_pairs": 77.411,
+        "smooth_1_7_pairs": 3775,
+        "smooth_ratio_le7": 0.143591,
+        "strong_ge32_pairs": 16663,
+        "strong_ratio_ge32": 0.633815,
+        "diff_histogram": {
+          "1-7": 3775,
+          "8-15": 2297,
+          "16-31": 3555,
+          "32-63": 4433,
+          "64-127": 5703,
+          "128-255": 6527
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "v07_bilingual_left",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "topbar_mode": "demo",
+        "live": false,
+        "topbar_green": 0,
+        "topbar_cyan": 88,
+        "green_content": 359,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 4.206,
+        "main_label_ratio": 3.556,
+        "green_pixels": 359,
+        "yellow_pixels": 0,
+        "cyan_topbar": 88,
+        "about_ok": null
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "demo",
+          "live": false,
+          "demo": true,
+          "green": 0,
+          "cyan": 88,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 197,
+          "sweep_pct": 65.7,
+          "max_coord": 196,
+          "gaps": 0
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 311,
+          "bw": 126,
+          "bh": 10,
+          "x0": 177,
+          "x1": 302,
+          "y0": 113,
+          "y1": 122
+        },
+        "week_fill": {
+          "ok": true,
+          "segments_total": 10,
+          "segments_found": 10,
+          "segments_bright": 5,
+          "estimated_pct": 50
+        }
+      }
+    },
+    {
+      "file": "final_main_en.png",
+      "category": "device",
+      "bytes": 20585,
+      "sha256": "d48ee716e103178b0547fee969e9259cce555bcfeb13cc434783f773d68fb8c0",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 37094,
+      "nonblack_ratio": 0.160998,
+      "mean_luminance": 23.993,
+      "unique_colors": 369,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 26360,
+        "mean_diff_all_pairs": 4.4199,
+        "mean_diff_edge_pairs": 77.103,
+        "smooth_1_7_pairs": 3906,
+        "smooth_ratio_le7": 0.148179,
+        "strong_ge32_pairs": 16625,
+        "strong_ratio_ge32": 0.63069,
+        "diff_histogram": {
+          "1-7": 3906,
+          "8-15": 2277,
+          "16-31": 3552,
+          "32-63": 4427,
+          "64-127": 5684,
+          "128-255": 6514
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "v07_bilingual_left",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "topbar_mode": "demo",
+        "live": false,
+        "topbar_green": 0,
+        "topbar_cyan": 88,
+        "green_content": 361,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 4.206,
+        "main_label_ratio": 3.556,
+        "green_pixels": 361,
+        "yellow_pixels": 0,
+        "cyan_topbar": 88,
+        "about_ok": null
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "demo",
+          "live": false,
+          "demo": true,
+          "green": 0,
+          "cyan": 88,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 197,
+          "sweep_pct": 65.7,
+          "max_coord": 196,
+          "gaps": 0
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 311,
+          "bw": 126,
+          "bh": 10,
+          "x0": 177,
+          "x1": 302,
+          "y0": 113,
+          "y1": 122
+        },
+        "week_fill": {
+          "ok": true,
+          "segments_total": 10,
+          "segments_found": 10,
+          "segments_bright": 5,
+          "estimated_pct": 50
+        }
+      }
+    },
+    {
+      "file": "live_opencode_t0.png",
+      "category": "device",
+      "bytes": 20438,
+      "sha256": "a73f4145e43fcb528850f950bb5e787c70f1db6c64143014db7cd4c1903e7a29",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 36703,
+      "nonblack_ratio": 0.159301,
+      "mean_luminance": 26.505,
+      "unique_colors": 361,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25472,
+        "mean_diff_all_pairs": 4.4468,
+        "mean_diff_edge_pairs": 80.278,
+        "smooth_1_7_pairs": 3510,
+        "smooth_ratio_le7": 0.137798,
+        "strong_ge32_pairs": 16852,
+        "strong_ratio_ge32": 0.661589,
+        "diff_histogram": {
+          "1-7": 3510,
+          "8-15": 1969,
+          "16-31": 3141,
+          "32-63": 4600,
+          "64-127": 5574,
+          "128-255": 6678
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "v07_bilingual_left",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "topbar_mode": "live",
+        "live": true,
+        "topbar_green": 88,
+        "topbar_cyan": 0,
+        "green_content": 359,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 4.206,
+        "main_label_ratio": 3.681,
+        "green_pixels": 447,
+        "yellow_pixels": 0,
+        "cyan_topbar": 0,
+        "about_ok": null
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "live",
+          "live": true,
+          "demo": false,
+          "green": 88,
+          "cyan": 0,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 259,
+          "sweep_pct": 86.3,
+          "max_coord": 258,
+          "gaps": 0
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 308,
+          "bw": 139,
+          "bh": 12,
+          "x0": 170,
+          "x1": 308,
+          "y0": 113,
+          "y1": 124
+        },
+        "week_fill": {
+          "ok": true,
+          "segments_total": 10,
+          "segments_found": 10,
+          "segments_bright": 4,
+          "estimated_pct": 40
+        }
+      }
+    },
+    {
+      "file": "live_opencode_t1.png",
+      "category": "device",
+      "bytes": 20312,
+      "sha256": "adde8f1cb7306b1a02b574846b9eb01aecd0a3b1951af2fc00a3c17c0a5a1f06",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 36752,
+      "nonblack_ratio": 0.159514,
+      "mean_luminance": 26.509,
+      "unique_colors": 380,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25671,
+        "mean_diff_all_pairs": 4.4349,
+        "mean_diff_edge_pairs": 79.442,
+        "smooth_1_7_pairs": 3785,
+        "smooth_ratio_le7": 0.147443,
+        "strong_ge32_pairs": 16767,
+        "strong_ratio_ge32": 0.653149,
+        "diff_histogram": {
+          "1-7": 3785,
+          "8-15": 1977,
+          "16-31": 3142,
+          "32-63": 4555,
+          "64-127": 5563,
+          "128-255": 6649
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "v07_bilingual_left",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "topbar_mode": "live",
+        "live": true,
+        "topbar_green": 88,
+        "topbar_cyan": 0,
+        "green_content": 366,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 4.206,
+        "main_label_ratio": 3.681,
+        "green_pixels": 454,
+        "yellow_pixels": 0,
+        "cyan_topbar": 0,
+        "about_ok": null
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "live",
+          "live": true,
+          "demo": false,
+          "green": 88,
+          "cyan": 0,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 260,
+          "sweep_pct": 86.7,
+          "max_coord": 259,
+          "gaps": 0
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 308,
+          "bw": 139,
+          "bh": 12,
+          "x0": 170,
+          "x1": 308,
+          "y0": 113,
+          "y1": 124
+        },
+        "week_fill": {
+          "ok": true,
+          "segments_total": 10,
+          "segments_found": 10,
+          "segments_bright": 4,
+          "estimated_pct": 40
+        }
+      }
+    },
+    {
+      "file": "main_normal_en.png",
+      "category": "device",
+      "bytes": 20553,
+      "sha256": "2899f425a0e97c047c30e3a89a133ca523e786bcbc517d429f5405d35a664640",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 37084,
+      "nonblack_ratio": 0.160955,
+      "mean_luminance": 24.017,
+      "unique_colors": 356,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 26186,
+        "mean_diff_all_pairs": 4.4429,
+        "mean_diff_edge_pairs": 78.02,
+        "smooth_1_7_pairs": 3663,
+        "smooth_ratio_le7": 0.139884,
+        "strong_ge32_pairs": 16724,
+        "strong_ratio_ge32": 0.638662,
+        "diff_histogram": {
+          "1-7": 3663,
+          "8-15": 2259,
+          "16-31": 3540,
+          "32-63": 4447,
+          "64-127": 5714,
+          "128-255": 6563
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "v07_bilingual_left",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "topbar_mode": "demo",
+        "live": false,
+        "topbar_green": 0,
+        "topbar_cyan": 88,
+        "green_content": 357,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 4.206,
+        "main_label_ratio": 3.556,
+        "green_pixels": 357,
+        "yellow_pixels": 0,
+        "cyan_topbar": 88,
+        "about_ok": null
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": null,
+      "v07": {
+        "topbar": {
+          "mode": "demo",
+          "live": false,
+          "demo": true,
+          "green": 0,
+          "cyan": 88,
+          "accent": 88,
+          "threshold": 60,
+          "ok": true
+        },
+        "ring_sweep": {
+          "ok": true,
+          "sweep_degrees": 196,
+          "sweep_pct": 65.3,
+          "max_coord": 195,
+          "gaps": 0
+        },
+        "provider_label": {
+          "ok": true,
+          "ink": 311,
+          "bw": 126,
+          "bh": 10,
+          "x0": 177,
+          "x1": 302,
+          "y0": 113,
+          "y1": 122
+        },
+        "week_fill": {
+          "ok": true,
+          "segments_total": 10,
+          "segments_found": 10,
+          "segments_bright": 5,
+          "estimated_pct": 50
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "v07_live": {
+    "allow_sample": false,
+    "sample": false,
+    "real": true,
+    "blocked": false,
+    "blocked_reason": null,
+    "t0_ok": true,
+    "t1_ok": true,
+    "continuity_ok": true,
+    "stop_fallback_ok": true
+  }
+}

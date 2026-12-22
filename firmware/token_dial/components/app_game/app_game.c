@@ -45,7 +45,7 @@ typedef struct {
 } av_sample_t;
 
 #define AV_SAMPLE(hero, wk, eta, over, reset_s, age, clock) \
-    { hero, wk, eta, over, reset_s, age, 82, false, false, clock, "MON 00:00" }
+    { hero, wk, eta, over, reset_s, age, 82, false, false, clock, "3d03h" }
 #define AV_SAMPLE_UNPAIRED \
     { -1, 0, -1, 0, 0, 0, 82, false, false, "--:--", "--:--" }
 

@@ -184,7 +184,7 @@ int main(void)
     CHECK(v.charging == false);
     CHECK(v.battery_soc >= 0 && v.battery_soc <= 100);
     CHECK_STR(v.reset_clock, "22:40");
-    CHECK_STR(v.week_reset_clock, "MON 00:00");
+    CHECK_STR(v.week_reset_clock, "3d03h");
 
     /* --- CLAUDE phase cycle: NORMAL -> PACE -> WARN80 -> CRIT95 -> OVER -> STALE -> OFFLINE -> NORMAL --- */
     printf("PHASE CLAUDE\n");
@@ -283,7 +283,7 @@ int main(void)
     CHECK(v.eta_minutes == 41);
     CHECK(v.reset_seconds == 3 * 3600 + 5 * 60 + 8);
     CHECK_STR(v.reset_clock, "23:31");
-    CHECK_STR(v.week_reset_clock, "MON 00:00");
+    CHECK_STR(v.week_reset_clock, "3d03h");
     CHECK(v.on_battery == false);
     CHECK(v.charging == false);
 

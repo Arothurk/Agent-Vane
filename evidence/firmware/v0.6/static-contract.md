@@ -1,6 +1,6 @@
 # Token Dial v0.6 Static Contracts Report
 
-- Generated: `2026-12-22T14:29:22+08:00`
+- Generated: `2026-12-22T18:38:36+08:00`
 - Tool: `verify_v06_contracts.py` v0.6.0 (Python stdlib only; static-only)
 - Repo root: `D:\Mosaico\token_dial`
 - Firmware project: `D:\Mosaico\agent_vane_ws\projects\token_dial`
@@ -30,8 +30,8 @@
 | `cmake_srcs_deps` | build_manifest | **PASS** | components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common |
 | `game_sim_sources` | build_manifest | **PASS** | game.sim.json: lists av_live.c and av_hw.c; all 19 sources exist |
 | `screens_topbar_live` | ui_topbar | **PASS** | all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c |
-| `entry_push_device` | integration_entries | **PASS** | bridge/av_bridge/push_device.py present (34544 bytes) |
-| `entry_push_device_test` | integration_entries | **PASS** | bridge/tests/test_push_device.py present (44576 bytes) |
+| `entry_push_device` | integration_entries | **PASS** | bridge/av_bridge/push_device.py present (35074 bytes) |
+| `entry_push_device_test` | integration_entries | **PASS** | bridge/tests/test_push_device.py present (44579 bytes) |
 | `entry_qa_v06` | integration_entries | **PASS** | tools/qa_v06.py present (159086 bytes) |
 | `entry_docs_polish_v06` | integration_entries | **PASS** | docs/polish-v0.6.md present (47672 bytes) |
 | `entry_design_layout_audit` | integration_entries | **PASS** | design/polish-v0.6/layout-audit.json present (141395 bytes) |

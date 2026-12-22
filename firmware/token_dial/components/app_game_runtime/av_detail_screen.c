@@ -92,13 +92,17 @@ enum {
     DT_CARD_W = 424,
     DT_CARD_RIGHT = 452,
     DT_CARD_INSET = 16,   /* content inset -> 44..436 */
-    DT_TOPBAR_Y = 40,
+    DT_TOPBAR_Y = 44,
     DT_TAB_X = 28,
     DT_TAB_Y = 72,
     DT_TAB_W = 424,
     DT_TAB_H = 34,
     DT_HINT_Y = 442,
-    DT_LOG_DAYS = 7
+    DT_LOG_DAYS = 7,
+    DT_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
+    DT_LIVE_BREATH_HALF = 30,
+    DT_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
+    DT_LIVE_DOT_ALPHA_MAX = 255
 };
 
 #define DT_CARD_R 12.0f
@@ -469,17 +473,34 @@ static void dt_build_chip_text(dt_state_t state, const av_game_view_t *view,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome: top bar, tab strip, bottom hint                            */
 /* ------------------------------------------------------------------------- */
-static void dt_draw_top_bar(bool live)
+/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
+ * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
+ * at full alpha. Demo keeps the static sync-cyan dot. */
+static unsigned dt_live_dot_alpha(uint32_t tick, bool reduce_motion)
+{
+    if (reduce_motion) {
+        return (unsigned)DT_LIVE_DOT_ALPHA_MAX;
+    }
+    uint32_t ph = tick % (uint32_t)DT_LIVE_BREATH_TICKS;
+    unsigned half = (unsigned)DT_LIVE_BREATH_HALF;
+    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
+                                       : (unsigned)(ph - (uint32_t)half);
+    unsigned span = (unsigned)(DT_LIVE_DOT_ALPHA_MAX - DT_LIVE_DOT_ALPHA_MIN);
+    return (unsigned)DT_LIVE_DOT_ALPHA_MIN +
+           (span * p + half / 2u) / half;
+}
+
+static void dt_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
 {
     static const int sizes[] = { 16, 14, 12 };
-    const int left_x = 34;
-    const int right_x = 446;
+    const int left_x = 40;
+    const int right_x = 440;
     const char *left = "TOKEN DIAL // 01";
     const char *right = live ? "LIVE" : "DEMO";
-    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
     const int right_gap = 18;
-    const int dot_gap = 11;
-    const float dot_r = 4.5f;
+    const int dot_gap = 12;
+    const float dot_r = 5.5f;
 
     int px = sizes[0];
     int lw = 0, rw = 0;
@@ -516,8 +537,12 @@ static void dt_draw_top_bar(bool live)
     float dot_cy = (float)y + (float)lh * 0.5f;
 
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, right_col);
-    av_draw_disc(dot_cx, dot_cy, dot_r, right_col);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
+    Color dot_col = dot_base;
+    if (live) {
+        dot_col.a = (uint8_t)dt_live_dot_alpha(tick, reduce_motion);
+    }
+    av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 }
 
 static void dt_draw_tabs(const av_ui_state_t *ui)
@@ -1375,8 +1400,7 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
         view = &DT_EMPTY_VIEW;
     }
 
-    (void)tick;
-    dt_draw_top_bar(ui->live);
+    dt_draw_top_bar(ui->live, tick, ui->reduce_motion);
     dt_draw_tabs(ui);
 
     switch (ui->tab) {

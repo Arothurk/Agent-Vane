@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/v06-static-contract/v1",
-  "generated_at": "2026-12-22T14:29:22+08:00",
+  "generated_at": "2026-12-22T18:38:36+08:00",
   "tool": "verify_v06_contracts.py",
   "tool_version": "0.6.0",
   "paths": {
@@ -308,7 +308,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/av_bridge/push_device.py present (34544 bytes)",
+      "detail": "bridge/av_bridge/push_device.py present (35074 bytes)",
       "path": "bridge/av_bridge/push_device.py"
     },
     {
@@ -317,7 +317,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/tests/test_push_device.py present (44576 bytes)",
+      "detail": "bridge/tests/test_push_device.py present (44579 bytes)",
       "path": "bridge/tests/test_push_device.py"
     },
     {
@@ -696,17 +696,17 @@
       "settings_consistency_ok": true
     },
     "command": [
-      "D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.exe",
+      "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.exe",
       "D:\\Mosaico\\token_dial\\tools\\verify_ui_assets.py",
       "--root",
       "D:\\Mosaico\\token_dial",
       "--runtime-dir",
       "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime",
       "--out",
-      "C:\\Windows\\Temp\\opencode\\verify_v06_uia_fwxj3zp7",
+      "C:\\Windows\\Temp\\opencode\\verify_v06_uia_rt9ejnqi",
       "--json"
     ],
-    "out_dir_temp": "C:\\Windows\\Temp\\opencode\\verify_v06_uia_fwxj3zp7",
+    "out_dir_temp": "C:\\Windows\\Temp\\opencode\\verify_v06_uia_rt9ejnqi",
     "error_categories": {},
     "error_count_from_list": 0,
     "first_errors": [],

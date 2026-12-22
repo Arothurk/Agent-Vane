@@ -231,7 +231,7 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(packet[24], 82)
         self.assertEqual(packet[25], 0)
         self.assertEqual(packet[26:34], b"22:40\x00\x00\x00")
-        self.assertEqual(packet[34:50], b"MON 00:00" + b"\x00" * 7)
+        self.assertEqual(packet[34:50], b"3d03h" + b"\x00" * 11)
         self.assertEqual(packet[50:54], struct.pack("<I", 101))
         self.assertEqual(
             _u32(packet, OFFSETS["observed_unix"]),
@@ -255,7 +255,7 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(fields["reset_seconds"], 8048)
         self.assertEqual(fields["battery_soc"], 82)
         self.assertEqual(fields["reset_clock"], "22:40")
-        self.assertEqual(fields["week_reset_clock"], "MON 00:00")
+        self.assertEqual(fields["week_reset_clock"], "3d03h")
         self.assertEqual(fields["sequence"], 101)
         self.assertEqual(fields["observed_unix"], 1798115152)
         self.assertEqual(fields["reserved_hex"], "000000000000")
@@ -273,7 +273,7 @@ class PackSnapshotTests(unittest.TestCase):
                     "overage": 0,
                     "reset_seconds": 11528,
                     "reset_clock": "23:38",
-                    "week_clock": "MON 00:00",
+                    "week_clock": "3d03h",
                     "sequence": 102,
                 },
             ),
@@ -288,7 +288,7 @@ class PackSnapshotTests(unittest.TestCase):
                     "overage": 0,
                     "reset_seconds": 11108,
                     "reset_clock": "23:31",
-                    "week_clock": "MON 00:00",
+                    "week_clock": "3d03h",
                     "sequence": 103,
                 },
             ),
@@ -430,7 +430,7 @@ class PackSnapshotTests(unittest.TestCase):
         base = _mock(CLAUDE_MOCK)
         packet = self._pack(base, sequence=1)
         self.assertEqual(unpack_packet(packet)["reset_clock"], "22:40")
-        self.assertEqual(unpack_packet(packet)["week_reset_clock"], "MON 00:00")
+        self.assertEqual(unpack_packet(packet)["week_reset_clock"], "3d03h")
 
         def clocks(offset, reset, week_reset):
             snap = json.loads(json.dumps(base))
@@ -445,23 +445,23 @@ class PackSnapshotTests(unittest.TestCase):
                 packet[34:50],
             )
 
-        # UTC -> 14:40; UTC-5 -> 09:40.
+        # UTC -> 14:40; UTC-5 -> 09:40; weekly countdown is offset-independent.
         self.assertEqual(
             clocks(0, "2026-12-24T14:40:00Z", "2026-12-27T16:00:00Z")[:2],
-            ("14:40", "SUN 16:00"),
+            ("14:40", "3d03h"),
         )
         self.assertEqual(
             clocks(-300, "2026-12-24T14:40:00Z", "2026-12-27T16:00:00Z")[:2],
-            ("09:40", "SUN 11:00"),
+            ("09:40", "3d03h"),
         )
-        # UTC+8 crossing midnight -> 01:05 next day; week day moves to WED.
+        # UTC+8 crossing midnight -> 01:05 next day; weekly countdown 5d04h.
         reset_clock, week_clock, reset_raw, week_raw = clocks(
             480, "2026-12-24T17:05:00Z", "2026-12-29T16:30:00Z"
         )
         self.assertEqual(reset_clock, "01:05")
-        self.assertEqual(week_clock, "WED 00:30")
+        self.assertEqual(week_clock, "5d04h")
         self.assertEqual(reset_raw, b"01:05\x00\x00\x00")
-        self.assertEqual(week_raw, b"WED 00:30" + b"\x00" * 7)
+        self.assertEqual(week_raw, b"5d04h" + b"\x00" * 11)
         self.assertEqual(len(reset_raw), 8)
         self.assertEqual(len(week_raw), 16)
 
@@ -724,7 +724,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(fields["week_left_pct"], 41)
         self.assertEqual(fields["eta_minutes"], 23)
         self.assertEqual(fields["reset_clock"], "22:40")
-        self.assertEqual(fields["week_reset_clock"], "MON 00:00")
+        self.assertEqual(fields["week_reset_clock"], "3d03h")
         self.assertEqual(fields["sequence"], 101)
         self.assertEqual(fields["battery_soc"], 82)
         self.assertGreater(fields["observed_unix"], 1700000000)

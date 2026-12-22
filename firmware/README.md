@@ -1,9 +1,16 @@
-# Token Dial 固件 v0.6「真机 LIVE 数据 + 硬件反馈」（Agent Vane）
+# Token Dial 固件 v0.7「真实 OpenCode 额度 + 样图对齐」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.6.0`**（Vibe Mode `0.5.1`）。当前仍提供 DEMO 回退样例，非量产。
+> 设备已安装 **Token Dial `0.7.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
 
-## v0.6 更新（在 v0.5 基础上）
+## v0.7 更新（在 v0.6 基础上）
+
+- **真实 OpenCode LIVE**：新增 Host `bridge/av_bridge/opencode_live.py`（读取本机 `opencode-go` 凭证 → 官方 `https://opencode.ai/inference/go/v1/usage`，rolling/weekly/monthly → 5H/WK/30D，凭证/原始响应不落盘）与 `bridge/av_bridge/push_service.py`（每 4s 采集→64B AVL1→官方 `mosaico.py iris rpc 0x2001 1 --payload-hex`；跨进程单调 sequence；修复 `response.payload_base64` 状态字节解析）。主环固定 5H primary（`preferred_master_window_id="five_hour"`），周行显示 weekly 剩余与 `3d03h` 倒计时；无可靠 ETA 显示 `OUT —`。实机常驻心跳跨 18.093s 保持 `● LIVE`（85% / 40% / `5d13h`），停服回退 `● DEMO`；`qa_v07 --device --tag final` **ok=true / real=True / sample=False**；bridge 测试 147 OK。
+- **样图对齐主屏**：顶栏 `TOKEN DIAL // 01` + 白字 `● LIVE`（signal 绿呼吸点）/`● DEMO`（sync 青点）；环 `(240,230)` `R=150` `W=20`，外刻度加长、绿色帽点 `r=10.5`；`%` 改米白；EN 显示 `LEFT · 剩余`、`CRUISE · 巡航`（新增 `巡航` CJK 字形并重烘字库）；`OUT ≈ 23m` 混排（MONO 前缀 + DISPLAY Bold 数值）；白描边胶囊；`RESET` 26px；周行 `41% · 3d03h`；左下 `AI` 胶囊；**删除底部 `TAP: STATE · SWIPE: SOURCE` 提示行**；DETAIL/HUB/ABOUT 顶栏同步白字+彩点；ABOUT 版本 `TOKEN DIAL v0.7.0`。
+- **验证/证据**：Host 仿真 120 帧 PASS（见 `evidence/firmware/v0.7/build/`）；`evidence/firmware/v0.7/final/`（`live_opencode_t0/t1.png`、`after_stop_demo.png`、`about.png`、`final_main_en.png`、`summary.md`、`device_matrix.json`）；`evidence/firmware/v0.7/fixtures/` 为 QA 自检用的设备截图（mock 62%/70% OpenCode 与 CODEX PACE）；`design/polish-v0.7/sample-parity/` 为新旧对比与实拍。
+- **限制**：LIVE 需主机 `push_service` + 有效凭证 + USB/Gateway 在线；AI 胶囊仅为视觉元素（GPIO7 AI 键未接）；触觉/IMU 未物理验收；BQ27220/CO5300 亮度/AI 键/ES8311 仍属 Wave 0；`design/polish-v0.7/` 旧服务状态/数据流/对比板为历史设计研究，主屏以 `sample-parity/` 实拍为准。
+
+## v0.6 更新（仍保留）
 
 - **Host → 设备实时数据**：新增 `av_live.[ch]`（ESP-Iris RPC `0x2001/1`，64B `AVL1` 包校验/sequence/线程安全/15s fresh）；runtime 优先用 fresh LIVE 视图并将 `ui.live=true`，过期回退 DEMO。`bridge/av_bridge/push_device.py` 打包 v2 snapshot 并经 `mosaico.py iris rpc 0x2001 1 --payload-hex` 推送，支持 `--dry-run/--hex/--once/--repeat/--interval`。真机实测：推送 codex_pace 后显示 `● LIVE` / CODEX 52% EASE OFF；>15s 无包回弹 `● DEMO` / CLAUDE 64%。
 - **统一顶栏**：MAIN/DETAIL/HUB/ABOUT 顶栏按 `ui->live` 显示 `● LIVE`（signal `#C7FF3A`）或 `● DEMO`（sync `#4DE8FF`），位置/字号同 v0.5。

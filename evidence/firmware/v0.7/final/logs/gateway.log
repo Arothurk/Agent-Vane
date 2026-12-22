@@ -1,0 +1,6 @@
+[+  11.8s] gateway: project=D:\Mosaico\agent_vane_ws\projects\token_dial created shared Gateway at http://127.0.0.1:61515
+[+  11.8s] gateway data: D:\Mosaico\agent_vane_ws\projects\token_dial\.gateway
+[+  11.9s] device: automatically selected 4553502d49524953010030eda0f4609e endpoint=usb:location=win-0000.0014.0000.002.000.000.000.000.000:1.0
+Project: D:\Mosaico\agent_vane_ws\projects\token_dial
+Shared client retained; Ctrl+C releases this client only.
+Project Gateway: http://127.0.0.1:61515  session=45ad9462-98ca-4f68-94b0-6a5e5cb657a0

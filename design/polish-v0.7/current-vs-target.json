@@ -1,0 +1,358 @@
+{
+  "generated_by": "design/polish-v0.7/render_targets_v07.py",
+  "description": "v0.6 actual device screenshots (read-only evidence) vs v0.7 targets (design baselines, not device acceptance). v0.6 evidence shows CODEX LIVE from a one-shot push and DEMO 15 s after expiry; v0.7 targets show real OpenCode official data (illustrative values matching mock sample) with the persistent push_service heartbeat.",
+  "device_v06": {
+    "v06_device_live_codex": {
+      "file": "live_codex.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 488,
+      "nonblack_ratio": 0.1363,
+      "luma_mean": 19.074,
+      "edge_gradient_mean": 6.231,
+      "edge_gradient_p95": 61.926,
+      "edge_gradient_p99": 120.44,
+      "edge_smooth_ratio_le7": 0.1482,
+      "edge_strong_ratio_ge32": 0.60786,
+      "off_palette_blend_ratio": 0.01069,
+      "max_palette_distance": 115.0
+    },
+    "v06_device_live_expired_demo": {
+      "file": "live_expired_demo.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 501,
+      "nonblack_ratio": 0.13836,
+      "luma_mean": 20.21,
+      "edge_gradient_mean": 6.491,
+      "edge_gradient_p95": 64.302,
+      "edge_gradient_p99": 122.738,
+      "edge_smooth_ratio_le7": 0.14032,
+      "edge_strong_ratio_ge32": 0.63011,
+      "off_palette_blend_ratio": 0.01029,
+      "max_palette_distance": 96.3
+    },
+    "v06_quick_about": {
+      "file": "about.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 289,
+      "nonblack_ratio": 0.58575,
+      "luma_mean": 18.202,
+      "edge_gradient_mean": 7.335,
+      "edge_gradient_p95": 64.996,
+      "edge_gradient_p99": 119.11,
+      "edge_smooth_ratio_le7": 0.1199,
+      "edge_strong_ratio_ge32": 0.55653,
+      "off_palette_blend_ratio": 0.01092,
+      "max_palette_distance": 93.3
+    },
+    "v06_quick_final_main_en": {
+      "file": "final_main_en.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 502,
+      "nonblack_ratio": 0.1385,
+      "luma_mean": 20.239,
+      "edge_gradient_mean": 6.516,
+      "edge_gradient_p95": 64.617,
+      "edge_gradient_p99": 122.738,
+      "edge_smooth_ratio_le7": 0.14,
+      "edge_strong_ratio_ge32": 0.63078,
+      "off_palette_blend_ratio": 0.01025,
+      "max_palette_distance": 96.3
+    },
+    "v06_quick_live_codex": {
+      "file": "live_codex.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 489,
+      "nonblack_ratio": 0.13656,
+      "luma_mean": 19.113,
+      "edge_gradient_mean": 6.26,
+      "edge_gradient_p95": 62.384,
+      "edge_gradient_p99": 120.663,
+      "edge_smooth_ratio_le7": 0.1481,
+      "edge_strong_ratio_ge32": 0.60661,
+      "off_palette_blend_ratio": 0.01095,
+      "max_palette_distance": 115.0
+    },
+    "v06_quick_live_heartbeat": {
+      "file": "live_heartbeat.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 481,
+      "nonblack_ratio": 0.13605,
+      "luma_mean": 19.058,
+      "edge_gradient_mean": 6.236,
+      "edge_gradient_p95": 61.969,
+      "edge_gradient_p99": 120.66,
+      "edge_smooth_ratio_le7": 0.14468,
+      "edge_strong_ratio_ge32": 0.61244,
+      "off_palette_blend_ratio": 0.01032,
+      "max_palette_distance": 115.0
+    }
+  },
+  "targets_v07": {
+    "main_live_opencode_en": {
+      "file": "target_main_live_opencode_en_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1498,
+      "nonblack_ratio": 0.13886,
+      "luma_mean": 20.526,
+      "edge_gradient_mean": 6.66,
+      "edge_gradient_p95": 66.4,
+      "edge_gradient_p99": 123.224,
+      "edge_smooth_ratio_le7": 0.20369,
+      "edge_strong_ratio_ge32": 0.58682,
+      "off_palette_blend_ratio": 0.0093,
+      "max_palette_distance": 93.9
+    },
+    "main_live_opencode_zh": {
+      "file": "target_main_live_opencode_zh_480.png",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1510,
+      "nonblack_ratio": 0.13858,
+      "luma_mean": 20.422,
+      "edge_gradient_mean": 6.451,
+      "edge_gradient_p95": 61.001,
+      "edge_gradient_p99": 123.281,
+      "edge_smooth_ratio_le7": 0.20153,
+      "edge_strong_ratio_ge32": 0.59384,
+      "off_palette_blend_ratio": 0.00935,
+      "max_palette_distance": 93.9
+    },
+    "main_demo_en": {
+      "file": "main_demo_en (compare left frame)",
+      "size": [
+        480,
+        480
+      ],
+      "unique_colors": 1610,
+      "nonblack_ratio": 0.13944,
+      "luma_mean": 20.238,
+      "edge_gradient_mean": 6.596,
+      "edge_gradient_p95": 65.757,
+      "edge_gradient_p99": 122.611,
+      "edge_smooth_ratio_le7": 0.19957,
+      "edge_strong_ratio_ge32": 0.58949,
+      "off_palette_blend_ratio": 0.00931,
+      "max_palette_distance": 93.9
+    },
+    "target_live_service_status": {
+      "file": "target_live_service_status.png",
+      "size": [
+        1600,
+        1040
+      ],
+      "unique_colors": 3678,
+      "nonblack_ratio": 0.88077,
+      "luma_mean": 21.314,
+      "edge_gradient_mean": 8.541,
+      "edge_gradient_p95": 65.761,
+      "edge_gradient_p99": 113.956,
+      "edge_smooth_ratio_le7": 0.11847,
+      "edge_strong_ratio_ge32": 0.62779,
+      "off_palette_blend_ratio": 0.0128,
+      "max_palette_distance": 113.6
+    },
+    "target_real_opencode_data_flow": {
+      "file": "target_real_opencode_data_flow.png",
+      "size": [
+        1600,
+        1160
+      ],
+      "unique_colors": 1923,
+      "nonblack_ratio": 1.0,
+      "luma_mean": 23.624,
+      "edge_gradient_mean": 8.148,
+      "edge_gradient_p95": 61.356,
+      "edge_gradient_p99": 93.028,
+      "edge_smooth_ratio_le7": 0.11467,
+      "edge_strong_ratio_ge32": 0.58487,
+      "off_palette_blend_ratio": 0.00771,
+      "max_palette_distance": 111.9
+    },
+    "target_opencode_live_vs_demo_compare": {
+      "file": "target_opencode_live_vs_demo_compare.png",
+      "size": [
+        1620,
+        960
+      ],
+      "unique_colors": 3236,
+      "nonblack_ratio": 0.72176,
+      "luma_mean": 19.709,
+      "edge_gradient_mean": 7.102,
+      "edge_gradient_p95": 63.968,
+      "edge_gradient_p99": 117.382,
+      "edge_smooth_ratio_le7": 0.11956,
+      "edge_strong_ratio_ge32": 0.65689,
+      "off_palette_blend_ratio": 0.01031,
+      "max_palette_distance": 93.9
+    }
+  },
+  "comparison": {
+    "live_opencode_en_v07_vs_v06_live_codex": {
+      "unique_colors": {
+        "v06_actual": 488,
+        "v07_target": 1498,
+        "delta": 1010
+      },
+      "nonblack_ratio": {
+        "v06_actual": 0.1363,
+        "v07_target": 0.13886,
+        "delta": 0.00256
+      },
+      "luma_mean": {
+        "v06_actual": 19.074,
+        "v07_target": 20.526,
+        "delta": 1.452
+      },
+      "edge_gradient_mean": {
+        "v06_actual": 6.231,
+        "v07_target": 6.66,
+        "delta": 0.429
+      },
+      "edge_smooth_ratio_le7": {
+        "v06_actual": 0.1482,
+        "v07_target": 0.20369,
+        "delta": 0.05549
+      },
+      "edge_strong_ratio_ge32": {
+        "v06_actual": 0.60786,
+        "v07_target": 0.58682,
+        "delta": -0.02104
+      },
+      "off_palette_blend_ratio": {
+        "v06_actual": 0.01069,
+        "v07_target": 0.0093,
+        "delta": -0.00139
+      }
+    },
+    "live_opencode_en_v07_vs_v06_expired_demo": {
+      "unique_colors": {
+        "v06_actual": 501,
+        "v07_target": 1498,
+        "delta": 997
+      },
+      "nonblack_ratio": {
+        "v06_actual": 0.13836,
+        "v07_target": 0.13886,
+        "delta": 0.0005
+      },
+      "luma_mean": {
+        "v06_actual": 20.21,
+        "v07_target": 20.526,
+        "delta": 0.316
+      },
+      "edge_gradient_mean": {
+        "v06_actual": 6.491,
+        "v07_target": 6.66,
+        "delta": 0.169
+      },
+      "edge_smooth_ratio_le7": {
+        "v06_actual": 0.14032,
+        "v07_target": 0.20369,
+        "delta": 0.06337
+      },
+      "edge_strong_ratio_ge32": {
+        "v06_actual": 0.63011,
+        "v07_target": 0.58682,
+        "delta": -0.04329
+      },
+      "off_palette_blend_ratio": {
+        "v06_actual": 0.01029,
+        "v07_target": 0.0093,
+        "delta": -0.00099
+      }
+    },
+    "demo_v07_vs_v06_expired_demo": {
+      "unique_colors": {
+        "v06_actual": 501,
+        "v07_target": 1610,
+        "delta": 1109
+      },
+      "nonblack_ratio": {
+        "v06_actual": 0.13836,
+        "v07_target": 0.13944,
+        "delta": 0.00108
+      },
+      "luma_mean": {
+        "v06_actual": 20.21,
+        "v07_target": 20.238,
+        "delta": 0.028
+      },
+      "edge_gradient_mean": {
+        "v06_actual": 6.491,
+        "v07_target": 6.596,
+        "delta": 0.105
+      },
+      "edge_smooth_ratio_le7": {
+        "v06_actual": 0.14032,
+        "v07_target": 0.19957,
+        "delta": 0.05925
+      },
+      "edge_strong_ratio_ge32": {
+        "v06_actual": 0.63011,
+        "v07_target": 0.58949,
+        "delta": -0.04062
+      },
+      "off_palette_blend_ratio": {
+        "v06_actual": 0.01029,
+        "v07_target": 0.00931,
+        "delta": -0.00098
+      }
+    }
+  },
+  "contrast": {
+    "v07_pairs": {
+      "live_signal_on_void": 17.79,
+      "demo_sync_on_void": 14.3,
+      "live_dot_min_alpha_204_blend_on_void": 11.15,
+      "live_dot_alpha_230_blend_on_void": 14.29,
+      "live_text_full_alpha_on_void": 17.79,
+      "bone_on_void": 18.06,
+      "ash_on_void": 6.46,
+      "caution_on_void": 13.15,
+      "sheet_ash_on_panel_bg": 5.91,
+      "sheet_ash_on_box_bg": 5.69,
+      "sheet_caution_on_panel_bg": 12.03,
+      "notes": {
+        "live_green": "AV_COL_SIGNAL #C7FF3A on void = 17.79:1 (text full alpha)",
+        "demo_cyan": "AV_COL_SYNC #4DE8FF on void = 14.30:1 (static)",
+        "live_dot_breathing": "dot alpha 204..255 (0.80..1.00); worst case at 204 = 11.15:1 >= 4.5",
+        "not_color_only": "LIVE/DEMO differ by text label, dot, and color; breathing is LIVE-only dot-only",
+        "reduce_motion": "static full alpha (dot 255, text 255); DEMO always static"
+      }
+    },
+    "v07_target_min_contrast": {
+      "main_live_opencode_en": 6.46,
+      "main_live_opencode_zh": 6.46,
+      "main_demo_en": 6.46
+    }
+  },
+  "evidence_notes": {
+    "v06_live_codex": "evidence/firmware/v0.6/device/live_codex.png: LIVE CODEX PACE 52% via single push_device --source codex --file mock/snapshot_codex_pace.json; one-shot freshness 15 s",
+    "v06_live_expired_demo": "evidence/firmware/v0.6/device/live_expired_demo.png: DEMO CLAUDE 64% after 15 s without a new packet (fallback works by design)",
+    "v06_about": "evidence/firmware/v0.6/quick/about.png: ABOUT with DEMO topbar (no live packet)",
+    "v07_gap": "v0.6 had no resident heartbeat service and no real OpenCode official collector; v0.7 adds opencode_live + push_service --source opencode --interval 4 (OC1/OC2, parallel implementation) and LIVE dot breathing (OC3); device evidence for v0.7 is produced later by qa_v07 (OC4) after integration"
+  }
+}

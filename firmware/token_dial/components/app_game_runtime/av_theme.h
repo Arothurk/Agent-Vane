@@ -33,9 +33,9 @@ enum {
     AV_SCREEN_W = 480,
     AV_SCREEN_H = 480,
     AV_CX = 240,
-    AV_CY = 212,
-    AV_RING_R = 146,
-    AV_RING_W = 16
+    AV_CY = 230,
+    AV_RING_R = 150,
+    AV_RING_W = 20
 };
 #define AV_RING_START_DEG 120.0f
 #define AV_RING_SWEEP_DEG 300.0f

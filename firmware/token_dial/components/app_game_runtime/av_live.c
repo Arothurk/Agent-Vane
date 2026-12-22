@@ -59,11 +59,23 @@ enum {
     LIVE_EXTRA_NONE = 0xFF,
     LIVE_EXTRA_MAX = 100,
     LIVE_SECONDS_PER_HOUR = 3600,
+    LIVE_LOCAL_SECOND_MAX = 86399,
+    LIVE_LOCAL_SECOND_SHIFT = 2,
+    LIVE_LOCAL_SECOND_HIGH_MASK = 0x1FF,
+    LIVE_FLAG_LOCAL_SECOND_RESERVED_MASK = 0xF800,
+    LIVE_BURN_HISTORY_MAX = 8,
+    LIVE_BURN_DT_MIN = 3,
+    LIVE_BURN_DT_MAX = 900,
+    LIVE_BURN_SCALE = 36000, /* pp/s -> tenths of pp/hour */
+    LIVE_BURN_MAX_X10 = 32767,
+    LIVE_ETA_CAP_MINUTES = 10080, /* 7 days */
+    LIVE_BURN_SAMPLE_LIMIT = 255,
     AV_LIVE_RPC_STATUS_OK = 0x00,
     AV_LIVE_RPC_STATUS_REJECTED = 0x01
 };
 
-#define LIVE_FLAG_LIVE 0x0001u /* bit 0 set: snapshot is live; other bits ignored */
+#define LIVE_FLAG_LIVE 0x0001u /* bit0: snapshot is live */
+#define LIVE_FLAG_LOCAL_SECOND 0x0002u /* bit1: bits2..10 + reserved0 carry sec */
 #define LIVE_CLOCK_FALLBACK "--:--"
 
 _Static_assert(LIVE_PROVIDER_MAX == (int)AV_PROVIDER_COUNT - 1,
@@ -106,6 +118,22 @@ static uint32_t s_rx_tick;
 static bool s_has_sequence;
 static uint32_t s_last_sequence;
 static av_live_packet_t s_packet;
+
+/* v1.0 device-derived burn/ETA history. Updated only for accepted packets
+ * under the lock; all fields are small and fixed-size (no heap). */
+static bool s_burn_provider_seen;
+static uint8_t s_burn_provider;
+static bool s_burn_has_anchor;
+static uint8_t s_burn_anchor_provider;
+static int s_burn_anchor_used;
+static uint32_t s_burn_anchor_unix;
+static bool s_burn_seen_time;
+static uint32_t s_burn_last_unix;
+static int16_t s_burn_history[LIVE_BURN_HISTORY_MAX];
+static uint8_t s_burn_history_count;
+static uint8_t s_burn_samples_total;
+static bool s_burn_reliable;
+static int s_burn_mean_x10;
 
 #if defined(ESP_PLATFORM)
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -155,8 +183,13 @@ static void live_sanitize_clock(char *dst, size_t dst_cap, const char *src,
  * and fall back to "--:--" when nothing printable remains.
  * reserved[6]: v0.8 extension when reserved[1] == 0x80 (extra_left_pct 0..100
  * or 0xFF = none; >100 rejected; reset hours are free u16 LE values). Legacy
- * packets (marker != 0x80) and flags above bit 0 are accepted; extended fields
- * decode as no extra / zero week reset.
+ * packets (marker != 0x80) are accepted; extended fields decode as no extra /
+ * zero week reset.
+ * v1.0 local time-of-day: flags bit1 marks valid metadata; bits2..10 carry
+ * (sec>>8)&0x1FF, reserved0 carries sec&0xFF. When bit1 is set, sec must be
+ * <= 86399 and flags bits11..15 must be zero, otherwise reject the packet.
+ * Legacy packets (bit1 clear) keep accepting arbitrary other flags bits and
+ * expose observed_second_of_day = -1.
  */
 static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
 {
@@ -200,6 +233,18 @@ static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
     if ((raw.flags & LIVE_FLAG_LIVE) == 0u) {
         return false;
     }
+    if ((raw.flags & LIVE_FLAG_LOCAL_SECOND) != 0u) {
+        if ((raw.flags & (uint16_t)LIVE_FLAG_LOCAL_SECOND_RESERVED_MASK) != 0u) {
+            return false;
+        }
+        uint32_t sec =
+            (((uint32_t)(raw.flags >> LIVE_LOCAL_SECOND_SHIFT) &
+              (uint32_t)LIVE_LOCAL_SECOND_HIGH_MASK) << 8) |
+            (uint32_t)raw.reserved0;
+        if (sec > (uint32_t)LIVE_LOCAL_SECOND_MAX) {
+            return false;
+        }
+    }
     if (raw.reset_seconds < LIVE_RESET_SECONDS_MIN ||
         raw.reset_seconds > LIVE_RESET_SECONDS_MAX) {
         return false;
@@ -230,6 +275,110 @@ static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
 }
 
 /* ------------------------------------------------------------------------- */
+/* v1.0 burn/EMA/history derivation (called with the lock held)              */
+/* ------------------------------------------------------------------------- */
+static void live_burn_clear_locked(void)
+{
+    s_burn_has_anchor = false;
+    s_burn_anchor_provider = 0u;
+    s_burn_anchor_used = 0;
+    s_burn_anchor_unix = 0u;
+    s_burn_history_count = 0u;
+    s_burn_samples_total = 0u;
+    s_burn_reliable = false;
+    s_burn_mean_x10 = 0;
+    memset(s_burn_history, 0, sizeof(s_burn_history));
+}
+
+static void live_burn_update_locked(const av_live_packet_t *pkt)
+{
+    const bool has_used = pkt->hero_left_pct >= 0;
+    const int used = has_used ? (100 - (int)pkt->hero_left_pct) : 0;
+    const uint32_t now = pkt->observed_unix;
+
+    if (!s_burn_provider_seen || pkt->provider != s_burn_provider) {
+        s_burn_provider_seen = true;
+        s_burn_provider = pkt->provider;
+        s_burn_seen_time = false;
+        live_burn_clear_locked();
+    }
+
+    /* A backwards timestamp is a snapshot reset/restart: drop history and
+     * re-anchor to this packet without sampling across the discontinuity. */
+    if (s_burn_seen_time && now < s_burn_last_unix) {
+        live_burn_clear_locked();
+    }
+    s_burn_last_unix = now;
+    s_burn_seen_time = true;
+
+    if (!has_used) {
+        s_burn_has_anchor = false;
+        return;
+    }
+    if (!s_burn_has_anchor) {
+        s_burn_has_anchor = true;
+        s_burn_anchor_provider = pkt->provider;
+        s_burn_anchor_used = used;
+        s_burn_anchor_unix = now;
+        return;
+    }
+
+    int64_t dt = (int64_t)now - (int64_t)s_burn_anchor_unix;
+    if (dt > (int64_t)LIVE_BURN_DT_MAX) {
+        /* Too long between samples: re-anchor without sampling. */
+        s_burn_anchor_used = used;
+        s_burn_anchor_unix = now;
+        return;
+    }
+    if (dt < (int64_t)LIVE_BURN_DT_MIN) {
+        /* Keep the anchor so faster host updates accumulate into a valid
+         * >= 3 s sample window. */
+        return;
+    }
+
+    const int delta = used - s_burn_anchor_used;
+    if (delta < -100 || delta > 100 ||
+        pkt->provider != s_burn_anchor_provider) {
+        s_burn_anchor_used = used;
+        s_burn_anchor_unix = now;
+        return;
+    }
+
+    int64_t inst = ((int64_t)delta * (int64_t)LIVE_BURN_SCALE) / dt;
+    if (inst < 0) {
+        inst = 0; /* usage decrease/reset clamps to zero burn */
+    }
+    if (inst > (int64_t)LIVE_BURN_MAX_X10) {
+        inst = (int64_t)LIVE_BURN_MAX_X10;
+    }
+
+    if (s_burn_history_count < (uint8_t)LIVE_BURN_HISTORY_MAX) {
+        s_burn_history[s_burn_history_count++] = (int16_t)inst;
+    } else {
+        for (int i = 1; i < LIVE_BURN_HISTORY_MAX; ++i) {
+            s_burn_history[i - 1] = s_burn_history[i];
+        }
+        s_burn_history[LIVE_BURN_HISTORY_MAX - 1] = (int16_t)inst;
+    }
+    if (s_burn_samples_total < (uint8_t)LIVE_BURN_SAMPLE_LIMIT) {
+        s_burn_samples_total++;
+    }
+    s_burn_reliable = s_burn_samples_total >= 2u;
+
+    int sum = 0;
+    for (uint8_t i = 0u; i < s_burn_history_count; ++i) {
+        sum += (int)s_burn_history[i];
+    }
+    s_burn_mean_x10 = s_burn_history_count > 0u
+                          ? sum / (int)s_burn_history_count
+                          : 0;
+
+    s_burn_anchor_used = used;
+    s_burn_anchor_unix = now;
+    s_burn_anchor_provider = pkt->provider;
+}
+
+/* ------------------------------------------------------------------------- */
 /* Atomic commit (sequence check + state write under one lock)               */
 /* ------------------------------------------------------------------------- */
 static bool live_commit(const av_live_packet_t *pkt, uint32_t tick,
@@ -242,6 +391,7 @@ static bool live_commit(const av_live_packet_t *pkt, uint32_t tick,
         s_last_sequence = pkt->sequence;
         s_has_sequence = true;
         s_valid = true;
+        live_burn_update_locked(pkt);
         if (defer_rx_tick) {
             s_rx_pending = true;
         } else {
@@ -274,6 +424,10 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
 
     av_live_packet_t pkt;
     uint32_t age_ticks = 0u;
+    int burn_x10 = 0;
+    bool burn_reliable = false;
+    int16_t burn_history[LIVE_BURN_HISTORY_MAX];
+    uint8_t burn_history_count = 0u;
     LIVE_LOCK();
     if (!s_valid) {
         LIVE_UNLOCK();
@@ -291,6 +445,10 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
         return false;
     }
     memcpy(&pkt, &s_packet, sizeof(pkt));
+    burn_x10 = s_burn_mean_x10;
+    burn_reliable = s_burn_reliable;
+    burn_history_count = s_burn_history_count;
+    memcpy(burn_history, s_burn_history, sizeof(burn_history));
     LIVE_UNLOCK();
 
     int32_t elapsed_s = (int32_t)(age_ticks / (uint32_t)LIVE_TICKS_PER_SECOND);
@@ -344,6 +502,44 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
     view.week_reset_seconds = week_reset_seconds;
     view.extra_left_pct = extra_left_pct;
     view.extra_reset_seconds = extra_reset_seconds;
+
+    /* v1.0 local time-of-day metadata (legacy packets report -1). */
+    int observed_second = -1;
+    if ((pkt.flags & LIVE_FLAG_LOCAL_SECOND) != 0u) {
+        uint32_t sec =
+            (((uint32_t)(pkt.flags >> LIVE_LOCAL_SECOND_SHIFT) &
+              (uint32_t)LIVE_LOCAL_SECOND_HIGH_MASK) << 8) |
+            (uint32_t)pkt.reserved0;
+        if (sec <= (uint32_t)LIVE_LOCAL_SECOND_MAX) {
+            observed_second = (int)sec;
+        }
+    }
+    view.observed_second_of_day = observed_second;
+
+    /* v1.0 burn/EMA/history/ETA metadata. */
+    view.burn_pp_per_h_x10 = burn_x10;
+    view.burn_reliable = burn_reliable;
+    memset(view.burn_history_x10, 0, sizeof(view.burn_history_x10));
+    if (burn_history_count > (uint8_t)LIVE_BURN_HISTORY_MAX) {
+        burn_history_count = (uint8_t)LIVE_BURN_HISTORY_MAX;
+    }
+    view.burn_history_count = burn_history_count;
+    memcpy(view.burn_history_x10, burn_history, sizeof(view.burn_history_x10));
+
+    int eta_estimate = -1;
+    if (burn_reliable && burn_x10 > 0 && pkt.hero_left_pct >= 0) {
+        int64_t mins =
+            ((int64_t)pkt.hero_left_pct * 600 + (int64_t)burn_x10 - 1) /
+            (int64_t)burn_x10;
+        if (mins > (int64_t)LIVE_ETA_CAP_MINUTES) {
+            mins = (int64_t)LIVE_ETA_CAP_MINUTES;
+        }
+        if (mins < 0) {
+            mins = 0;
+        }
+        eta_estimate = (int)mins;
+    }
+    view.eta_estimate_minutes = eta_estimate;
 
     *out = view;
     return true;

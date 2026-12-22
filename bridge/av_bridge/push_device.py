@@ -22,10 +22,11 @@ Packet layout (little-endian, 64 bytes; offsets match ``av_live.h``):
     12  int16 eta_minutes   -1 (none) or >= 0
     14  int16 overage_pct   0..100
     16  int16 age_minutes   0 (device derives live age from its own tick)
-    18  uint16 flags        bit0=1 snapshot-live, others 0
+    18  uint16 flags        bit0=1 snapshot-live; bit1=0x0002 LOCAL_SECOND marker;
+                           bits2..10=(sec>>8)&0x1FF when marker set; bits11..15=0
     20  int32 reset_seconds master resets_at - observed_at, >= 0
     24  uint8 battery_soc   0..100 (default 82)
-    25  uint8 reserved0     0
+    25  uint8 reserved0     0 (v1.0: sec&0xFF when flags bit1 marker is set)
     26  char reset_clock[8] local "HH:MM" (or "--:--"), NUL padded
     34  char week_reset_clock[16] weekly countdown "3d03h" (or "--:--"), NUL padded
     50  uint32 sequence
@@ -49,21 +50,28 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
 try:  # package import (python -m av_bridge.push_device / tests)
     from . import adapters as adapters_mod
     from . import snapshot as snapshot_mod
+    from .device_gate import quiet_lock_path, wait_quiet_window
 except ImportError:  # pragma: no cover - direct script execution fallback
     import adapters as adapters_mod  # type: ignore[no-redef]
     import snapshot as snapshot_mod  # type: ignore[no-redef]
+    from device_gate import quiet_lock_path, wait_quiet_window  # type: ignore[no-redef]
 
 PACKET_SIZE = 64
 MAGIC = b"AVL1"
 PACKET_VERSION = 1
 FLAG_SNAPSHOT_LIVE = 0x0001
+FLAG_LOCAL_SECOND = 0x0002
+LOCAL_SECOND_HIGH_SHIFT = 2
+LOCAL_SECOND_HIGH_MASK = 0x1FF
+FLAGS_RESERVED_HIGH_MASK = 0xF800  # bits 11..15 must stay 0
+MAX_LOCAL_SECOND_OF_DAY = 86399
 DEFAULT_BATTERY_SOC = 82
 DEFAULT_UTC_OFFSET_MINUTES = 480
 RESERVED_EXT_MARKER = 0x80
@@ -325,6 +333,7 @@ def pack_snapshot(
     *,
     sequence: int,
     observed_unix: int | None = None,
+    local_second_of_day: int | None = None,
 ) -> bytes:
     """Pack a schema-v2 snapshot dict into a 64-byte ``AVL1`` packet.
 
@@ -362,6 +371,46 @@ def pack_snapshot(
         observed_value = observed_unix
     if observed_value < 0 or observed_value > 0xFFFFFFFF:
         raise PacketValueError("invalid_observed_unix")
+
+    # v1.0 AVL1 local time-of-day metadata (flags bit1 marker, bits2..10 high
+    # 9 bits of seconds, reserved0 low 8 bits; 0..86399). Default derives local
+    # seconds-of-day from snapshot observed_at converted to the host timezone.
+    if local_second_of_day is None:
+        source_dt = observed_at
+        if source_dt is None:
+            try:
+                source_dt = datetime.fromtimestamp(observed_value, tz=timezone.utc)
+            except (OverflowError, OSError, ValueError):
+                raise PacketValueError("invalid_local_second_of_day") from None
+        try:
+            local_dt = source_dt.astimezone()
+        except (OverflowError, OSError, ValueError):
+            raise PacketValueError("invalid_local_second_of_day") from None
+        local_sec = (
+            local_dt.hour * 3600 + local_dt.minute * 60 + local_dt.second
+        )
+    else:
+        if isinstance(local_second_of_day, bool) or not isinstance(
+            local_second_of_day, int
+        ):
+            raise PacketValueError("invalid_local_second_of_day")
+        if (
+            local_second_of_day < 0
+            or local_second_of_day > MAX_LOCAL_SECOND_OF_DAY
+        ):
+            raise PacketValueError("invalid_local_second_of_day")
+        local_sec = int(local_second_of_day)
+    flags_value = (
+        FLAG_SNAPSHOT_LIVE
+        | FLAG_LOCAL_SECOND
+        | (
+            ((local_sec >> 8) & LOCAL_SECOND_HIGH_MASK)
+            << LOCAL_SECOND_HIGH_SHIFT
+        )
+    )
+    if flags_value & FLAGS_RESERVED_HIGH_MASK:  # pragma: no cover - defensive
+        raise PacketValueError("invalid_local_second_of_day")
+    reserved0_value = local_sec & 0xFF
 
     master = _find_master_window(snapshot)
     weekly = _find_weekly_window(snapshot)
@@ -443,10 +492,10 @@ def pack_snapshot(
         eta,
         overage,
         0,  # age_minutes: device computes live age from its own tick
-        FLAG_SNAPSHOT_LIVE,
+        flags_value,
         reset_seconds,
         battery_soc,
-        0,  # reserved0
+        reserved0_value,
         _ascii_field(reset_clock, 8),
         _ascii_field(week_reset_clock, 16),
         sequence,
@@ -459,7 +508,13 @@ def pack_snapshot(
 
 
 def unpack_packet(packet: bytes) -> dict[str, Any]:
-    """Decode a 64-byte ``AVL1`` packet into field values (no validation)."""
+    """Decode a 64-byte ``AVL1`` packet into field values.
+
+    Validates the v1.0 local-second metadata when ``flags`` bit1 is set
+    (decoded seconds 0..86399, flags bits11..15 zero) raising
+    ``PacketValueError`` otherwise. Legacy packets (bit1 clear) decode with
+    ``observed_second_of_day = -1``.
+    """
     if not isinstance(packet, (bytes, bytearray, memoryview)):
         raise ValueError("invalid_packet")
     raw = bytes(packet)
@@ -485,6 +540,16 @@ def unpack_packet(packet: bytes) -> dict[str, Any]:
         observed_unix,
         reserved,
     ) = _PACKET_STRUCT.unpack(raw)
+    if flags & FLAG_LOCAL_SECOND:
+        if flags & FLAGS_RESERVED_HIGH_MASK:
+            raise PacketValueError("invalid_local_second")
+        observed_second_of_day = (
+            ((flags >> LOCAL_SECOND_HIGH_SHIFT) & LOCAL_SECOND_HIGH_MASK) << 8
+        ) | reserved0
+        if observed_second_of_day > MAX_LOCAL_SECOND_OF_DAY:
+            raise PacketValueError("invalid_local_second")
+    else:
+        observed_second_of_day = -1
     reserved_hex = reserved.hex()
     has_extra = False
     extra_left_pct = -1
@@ -507,6 +572,7 @@ def unpack_packet(packet: bytes) -> dict[str, Any]:
         "overage_pct": overage_pct,
         "age_minutes": age_minutes,
         "flags": flags,
+        "observed_second_of_day": observed_second_of_day,
         "reset_seconds": reset_seconds,
         "battery_soc": battery_soc,
         "reserved0": reserved0,
@@ -817,6 +883,7 @@ def send_rpc(
     Never raises for subprocess failures/timeouts; check ``result["ok"]``.
     """
     ws = _workspace_path(workspace)
+    wait_quiet_window(quiet_lock_path(), timeout=5.0)
     command = build_rpc_command(
         payload_hex,
         workspace=ws,

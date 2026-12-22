@@ -118,6 +118,14 @@
     applying: false,
     pollTimer: null,
     clockTimer: null,
+    agentsConnected: false,
+    agentsLoaded: false,
+    agentsSessions: [],
+    agentsSelectedId: null,
+    agentsFetching: false,
+    agentsInterruptBusyId: null,
+    agentsPromptBusy: false,
+    agentsOfflineLogged: false,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -785,6 +793,302 @@
   }
 
   // ------------------------------------------------------------------
+  // OpenCode agents
+  // ------------------------------------------------------------------
+
+  const AGENT_ROW_LIMIT = 8;
+
+  function truncateText(value, max) {
+    const text = String(value == null ? '' : value);
+    if (text.length <= max) return text;
+    return text.slice(0, Math.max(0, max - 1)) + '…';
+  }
+
+  function agentLabel(session) {
+    if (!session || typeof session !== 'object') return 'session';
+    const title = typeof session.title === 'string' ? session.title.trim() : '';
+    if (title) return truncateText(title, 160);
+    const id = typeof session.id === 'string' ? session.id : '';
+    return id ? truncateText(id, 160) : 'session';
+  }
+
+  function formatAgentUpdated(ms) {
+    if (typeof ms !== 'number' || !Number.isFinite(ms)) return '—';
+    const d = new Date(ms);
+    if (Number.isNaN(d.getTime())) return '—';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function visibleAgentSessions() {
+    if (!state.agentsConnected || !Array.isArray(state.agentsSessions)) return [];
+    return state.agentsSessions.slice(0, AGENT_ROW_LIMIT);
+  }
+
+  function selectedAgentSession() {
+    const sessions = visibleAgentSessions();
+    for (let i = 0; i < sessions.length; i += 1) {
+      if (sessions[i] && sessions[i].id === state.agentsSelectedId) return sessions[i];
+    }
+    return null;
+  }
+
+  function renderAgents() {
+    const statusEl = $('agents-status');
+    const listEl = $('agents-list');
+    const emptyEl = $('agents-empty');
+    const selectedEl = $('agents-selected');
+    const inputEl = $('agents-prompt-input');
+    const sendBtn = $('agents-prompt-send');
+    const refreshBtn = $('agents-refresh');
+
+    if (statusEl) {
+      if (state.agentsConnected) {
+        statusEl.textContent = 'CONNECTED · ' + visibleAgentSessions().length + ' SESSIONS';
+        statusEl.className = 'badge agents-badge is-connected';
+      } else {
+        statusEl.textContent = 'OFFLINE';
+        statusEl.className = 'badge agents-badge is-offline';
+      }
+    }
+    if (refreshBtn) {
+      refreshBtn.disabled = state.agentsFetching;
+      refreshBtn.textContent = state.agentsFetching ? 'REFRESHING…' : 'REFRESH';
+    }
+
+    const sessions = visibleAgentSessions();
+    const selected = selectedAgentSession();
+    if (state.agentsSelectedId && !selected) state.agentsSelectedId = null;
+
+    if (listEl) {
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+      sessions.forEach((session) => {
+        const row = document.createElement('li');
+        const isSelected = session.id === state.agentsSelectedId;
+        row.className =
+          'agent-row is-' +
+          (session.status === 'running' ? 'running' : 'idle') +
+          (isSelected ? ' is-selected' : '');
+        row.dataset.sessionId = session.id;
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'agent-select';
+        selectBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+        const dot = document.createElement('span');
+        dot.className = 'agent-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const body = document.createElement('span');
+        body.className = 'agent-body';
+
+        const title = document.createElement('span');
+        title.className = 'agent-title';
+        title.textContent = agentLabel(session);
+
+        const agentName =
+          typeof session.agent === 'string' && session.agent ? session.agent : 'opencode';
+        const childrenTotal =
+          typeof session.children_total === 'number' && Number.isFinite(session.children_total)
+            ? Math.max(0, Math.round(session.children_total))
+            : 0;
+        const meta = document.createElement('span');
+        meta.className = 'agent-meta';
+        meta.textContent =
+          agentName.toUpperCase() + ' · ' + childrenTotal + ' SUB · UPD ' +
+          formatAgentUpdated(session.updated_ms);
+
+        body.appendChild(title);
+        body.appendChild(meta);
+
+        const directory =
+          typeof session.directory === 'string' && session.directory ? session.directory : '';
+        if (directory) {
+          const dir = document.createElement('span');
+          dir.className = 'agent-dir';
+          dir.textContent = truncateText(directory, 72);
+          body.appendChild(dir);
+        }
+
+        selectBtn.appendChild(dot);
+        selectBtn.appendChild(body);
+        row.appendChild(selectBtn);
+
+        if (session.status === 'running') {
+          const busy = state.agentsInterruptBusyId === session.id;
+          const interruptBtn = document.createElement('button');
+          interruptBtn.type = 'button';
+          interruptBtn.className = 'btn btn-small btn-danger agent-interrupt';
+          interruptBtn.disabled = !!state.agentsInterruptBusyId;
+          interruptBtn.textContent = busy ? 'INTERRUPTING…' : 'INTERRUPT';
+          interruptBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            interruptSession(session);
+          });
+          row.appendChild(interruptBtn);
+        }
+
+        row.addEventListener('click', (event) => {
+          const target = event.target;
+          if (
+            target &&
+            typeof target.closest === 'function' &&
+            target.closest('.agent-interrupt')
+          ) {
+            return;
+          }
+          state.agentsSelectedId = session.id;
+          renderAgents();
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    if (emptyEl) {
+      if (!state.agentsConnected) {
+        emptyEl.hidden = false;
+        emptyEl.textContent = 'OPENCODE OFFLINE';
+      } else if (!sessions.length) {
+        emptyEl.hidden = false;
+        emptyEl.textContent = 'NO SESSIONS REPORTED';
+      } else {
+        emptyEl.hidden = true;
+        emptyEl.textContent = '';
+      }
+    }
+
+    if (selectedEl) {
+      selectedEl.textContent = selected
+        ? 'Selected · ' + agentLabel(selected) +
+          (selected.status === 'running' ? ' · running' : ' · idle')
+        : 'No session selected';
+    }
+
+    const canPrompt = !!(state.agentsConnected && selected) && !state.agentsPromptBusy;
+    if (inputEl) inputEl.disabled = !canPrompt;
+    if (sendBtn) {
+      sendBtn.disabled = !canPrompt;
+      sendBtn.textContent = state.agentsPromptBusy ? 'SENDING…' : 'SEND PROMPT';
+    }
+  }
+
+  async function fetchAgents(manual) {
+    if (state.agentsFetching) return null;
+    state.agentsFetching = true;
+    const refreshBtn = $('agents-refresh');
+    if (refreshBtn) {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'REFRESHING…';
+    }
+    if (manual) logActivity('Refreshing OpenCode agents…', 'busy');
+    const { data } = await requestJson('/api/agents');
+    state.agentsFetching = false;
+    if (data && data.ok && data.connected === true && Array.isArray(data.sessions)) {
+      state.agentsConnected = true;
+      state.agentsLoaded = true;
+      state.agentsSessions = data.sessions.filter(
+        (item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id
+      );
+      if (!state.agentsSessions.some((item) => item.id === state.agentsSelectedId)) {
+        state.agentsSelectedId = null;
+      }
+      state.agentsOfflineLogged = false;
+      setStatus(
+        $('agents-message'),
+        state.agentsSessions.length
+          ? 'OpenCode connected — ' + state.agentsSessions.length + ' sessions.'
+          : 'OpenCode connected — no sessions reported.',
+        'ok'
+      );
+      if (manual) logActivity('Agents refreshed: ' + state.agentsSessions.length + ' sessions.', 'ok');
+    } else {
+      const msg = apiErrorText(data || {});
+      state.agentsConnected = false;
+      state.agentsLoaded = true;
+      state.agentsSessions = [];
+      state.agentsSelectedId = null;
+      setStatus($('agents-message'), 'OpenCode is not reachable (' + msg + ').', 'warn');
+      if (manual) {
+        logActivity('Agents refresh failed: ' + msg, 'error');
+      } else if (!state.agentsOfflineLogged) {
+        logActivity('OpenCode agents offline — waiting for the local service.', 'warn');
+        state.agentsOfflineLogged = true;
+      }
+    }
+    renderAgents();
+    return data;
+  }
+
+  async function sendAgentAction(body) {
+    if (!body || typeof body !== 'object') {
+      return {
+        status: 0,
+        data: { ok: false, error: 'invalid_request', message: 'Invalid agent request.' },
+      };
+    }
+    return requestJson('/api/agents', { method: 'POST', body });
+  }
+
+  async function interruptSession(session) {
+    if (!session || typeof session.id !== 'string' || !session.id) return;
+    if (state.agentsInterruptBusyId) return;
+    const label = truncateText(agentLabel(session), 60);
+    state.agentsInterruptBusyId = session.id;
+    renderAgents();
+    setStatus($('agents-message'), 'Sending interrupt · ' + label + '…', 'busy');
+    const result = await sendAgentAction({ action: 'interrupt', session_id: session.id });
+    const data = result && result.data ? result.data : { ok: false, error: 'network_error' };
+    state.agentsInterruptBusyId = null;
+    if (data.ok) {
+      logActivity('Agent interrupt accepted · ' + label, 'ok');
+      await fetchAgents(false);
+      setStatus($('agents-message'), 'Interrupt accepted · ' + label + '.', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('agents-message'), 'Interrupt failed: ' + msg, 'error');
+      logActivity('Agent interrupt failed · ' + label + ': ' + msg, 'error');
+    }
+    renderAgents();
+  }
+
+  async function sendAgentPrompt() {
+    if (state.agentsPromptBusy) return;
+    const inputEl = $('agents-prompt-input');
+    const session = selectedAgentSession();
+    if (!inputEl || !session) {
+      setStatus($('agents-message'), 'Select a session before sending a prompt.', 'warn');
+      return;
+    }
+    const text = typeof inputEl.value === 'string' ? inputEl.value.trim() : '';
+    if (!text) {
+      setStatus($('agents-message'), 'Prompt text must not be empty.', 'error');
+      return;
+    }
+    if (text.length > 2000) {
+      setStatus($('agents-message'), 'Prompt text must be at most 2000 characters.', 'error');
+      return;
+    }
+    const label = truncateText(agentLabel(session), 60);
+    state.agentsPromptBusy = true;
+    renderAgents();
+    setStatus($('agents-message'), 'Sending prompt · ' + label + '…', 'busy');
+    const result = await sendAgentAction({ action: 'prompt', session_id: session.id, text });
+    const data = result && result.data ? result.data : { ok: false, error: 'network_error' };
+    state.agentsPromptBusy = false;
+    if (data.ok) {
+      if (inputEl) inputEl.value = '';
+      logActivity('Prompt sent · ' + label, 'ok');
+      await fetchAgents(false);
+      setStatus($('agents-message'), 'Prompt sent · ' + label + '.', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('agents-message'), 'Prompt failed: ' + msg, 'error');
+      logActivity('Prompt failed · ' + label + ': ' + msg, 'error');
+    }
+    renderAgents();
+  }
+
+  // ------------------------------------------------------------------
   // Push service controls
   // ------------------------------------------------------------------
 
@@ -1274,6 +1578,24 @@
       screenshotBtn.addEventListener('click', captureScreenshot);
     }
 
+    const agentsRefreshBtn = $('agents-refresh');
+    if (agentsRefreshBtn) {
+      agentsRefreshBtn.addEventListener('click', () => fetchAgents(true));
+    }
+    const agentsSendBtn = $('agents-prompt-send');
+    if (agentsSendBtn) {
+      agentsSendBtn.addEventListener('click', sendAgentPrompt);
+    }
+    const agentsPromptInput = $('agents-prompt-input');
+    if (agentsPromptInput) {
+      agentsPromptInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          sendAgentPrompt();
+        }
+      });
+    }
+
     document.querySelectorAll('[data-remote-kind]').forEach((button) => {
       button.addEventListener('click', () => {
         if (button.disabled) return;
@@ -1331,7 +1653,11 @@
 
   async function pollOnce() {
     state.pollTimer = null;
-    await Promise.allSettled([refreshSnapshot(false), refreshService(false)]);
+    await Promise.allSettled([
+      refreshSnapshot(false),
+      refreshService(false),
+      fetchAgents(false),
+    ]);
     schedulePoll();
   }
 
@@ -1339,6 +1665,7 @@
     if (!document.hidden) {
       refreshSnapshot(false);
       refreshService(false);
+      fetchAgents(false);
     }
     schedulePoll();
   });
@@ -1350,6 +1677,7 @@
     renderPreview();
     renderWindows();
     renderService();
+    renderAgents();
     updateDevicePill();
     updateSnapshotPill();
     updateServicePill();
@@ -1360,6 +1688,7 @@
       refreshDevice(false),
       refreshSnapshot(false),
       refreshService(false),
+      fetchAgents(false),
       loadPrefs(false),
     ]).then(() => {
       schedulePoll();

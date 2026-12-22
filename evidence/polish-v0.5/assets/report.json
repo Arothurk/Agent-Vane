@@ -7,7 +7,7 @@
     "python": "3.12.13",
     "stdout_encoding": "utf-8"
   },
-  "generated_at": "2026-12-22T20:56:46+08:00",
+  "generated_at": "2026-12-23T00:06:01+08:00",
   "paths": {
     "root": "D:\\Mosaico\\token_dial",
     "root_explicit": false,
@@ -48,7 +48,7 @@
       {
         "name": "app_game_runtime.c",
         "path": "components/app_game_runtime/app_game_runtime.c",
-        "bytes": 35583,
+        "bytes": 38756,
         "generated": false
       },
       {
@@ -64,15 +64,39 @@
         "generated": false
       },
       {
+        "name": "av_agent.c",
+        "path": "components/app_game_runtime/av_agent.c",
+        "bytes": 23131,
+        "generated": false
+      },
+      {
+        "name": "av_agent.h",
+        "path": "components/app_game_runtime/av_agent.h",
+        "bytes": 8083,
+        "generated": false
+      },
+      {
+        "name": "av_agent_screen.c",
+        "path": "components/app_game_runtime/av_agent_screen.c",
+        "bytes": 18982,
+        "generated": false
+      },
+      {
+        "name": "av_agent_screen.h",
+        "path": "components/app_game_runtime/av_agent_screen.h",
+        "bytes": 1509,
+        "generated": false
+      },
+      {
         "name": "av_detail_screen.c",
         "path": "components/app_game_runtime/av_detail_screen.c",
-        "bytes": 68741,
+        "bytes": 85362,
         "generated": false
       },
       {
         "name": "av_detail_screen.h",
         "path": "components/app_game_runtime/av_detail_screen.h",
-        "bytes": 856,
+        "bytes": 1143,
         "generated": false
       },
       {
@@ -102,7 +126,7 @@
       {
         "name": "av_font_data_cjk.c",
         "path": "components/app_game_runtime/av_font_data_cjk.c",
-        "bytes": 5601796,
+        "bytes": 6119602,
         "generated": true
       },
       {
@@ -156,13 +180,13 @@
       {
         "name": "av_live.c",
         "path": "components/app_game_runtime/av_live.c",
-        "bytes": 15871,
+        "bytes": 22915,
         "generated": false
       },
       {
         "name": "av_live.h",
         "path": "components/app_game_runtime/av_live.h",
-        "bytes": 3477,
+        "bytes": 4108,
         "generated": false
       },
       {
@@ -234,17 +258,29 @@
       {
         "name": "av_ui_state.c",
         "path": "components/app_game_runtime/av_ui_state.c",
-        "bytes": 17131,
+        "bytes": 17160,
         "generated": false
       },
       {
         "name": "av_ui_state.h",
         "path": "components/app_game_runtime/av_ui_state.h",
-        "bytes": 4103,
+        "bytes": 4297,
+        "generated": false
+      },
+      {
+        "name": "av_voice.c",
+        "path": "components/app_game_runtime/av_voice.c",
+        "bytes": 42830,
+        "generated": false
+      },
+      {
+        "name": "av_voice.h",
+        "path": "components/app_game_runtime/av_voice.h",
+        "bytes": 5392,
         "generated": false
       }
     ],
-    "file_count": 33,
+    "file_count": 39,
     "missing_files": [],
     "explicit_scan_files": [
       "av_ui_state.c",
@@ -296,7 +332,7 @@
       "files_scanned": [
         {
           "file": "components/app_game_runtime/app_game_runtime.c",
-          "bytes": 35583,
+          "bytes": 38756,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -316,15 +352,43 @@
           "fast_path_ascii_only": true
         },
         {
+          "file": "components/app_game_runtime/av_agent.c",
+          "bytes": 23131,
+          "literals": 0,
+          "non_ascii_literals": 0,
+          "fast_path_ascii_only": true
+        },
+        {
+          "file": "components/app_game_runtime/av_agent.h",
+          "bytes": 8083,
+          "literals": 0,
+          "non_ascii_literals": 0,
+          "fast_path_ascii_only": true
+        },
+        {
+          "file": "components/app_game_runtime/av_agent_screen.c",
+          "bytes": 18982,
+          "literals": 24,
+          "non_ascii_literals": 1,
+          "fast_path_ascii_only": false
+        },
+        {
+          "file": "components/app_game_runtime/av_agent_screen.h",
+          "bytes": 1509,
+          "literals": 2,
+          "non_ascii_literals": 0,
+          "fast_path_ascii_only": false
+        },
+        {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "bytes": 68741,
-          "literals": 162,
-          "non_ascii_literals": 27,
+          "bytes": 85362,
+          "literals": 196,
+          "non_ascii_literals": 31,
           "fast_path_ascii_only": false
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.h",
-          "bytes": 856,
+          "bytes": 1143,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -359,7 +423,7 @@
         },
         {
           "file": "components/app_game_runtime/av_font_data_cjk.c",
-          "bytes": 5601796,
+          "bytes": 6119602,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -422,14 +486,14 @@
         },
         {
           "file": "components/app_game_runtime/av_live.c",
-          "bytes": 15871,
+          "bytes": 22915,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
         },
         {
           "file": "components/app_game_runtime/av_live.h",
-          "bytes": 3477,
+          "bytes": 4108,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -513,14 +577,28 @@
         },
         {
           "file": "components/app_game_runtime/av_ui_state.c",
-          "bytes": 17131,
+          "bytes": 17160,
           "literals": 131,
           "non_ascii_literals": 50,
           "fast_path_ascii_only": false
         },
         {
           "file": "components/app_game_runtime/av_ui_state.h",
-          "bytes": 4103,
+          "bytes": 4297,
+          "literals": 0,
+          "non_ascii_literals": 0,
+          "fast_path_ascii_only": true
+        },
+        {
+          "file": "components/app_game_runtime/av_voice.c",
+          "bytes": 42830,
+          "literals": 0,
+          "non_ascii_literals": 0,
+          "fast_path_ascii_only": true
+        },
+        {
+          "file": "components/app_game_runtime/av_voice.h",
+          "bytes": 5392,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -529,9 +607,9 @@
       "violations": [],
       "violation_count": 0,
       "cjk_size": {
-        "callsites": 94,
-        "resolved_literal": 32,
-        "resolved_symbol_or_var": 54,
+        "callsites": 88,
+        "resolved_literal": 36,
+        "resolved_symbol_or_var": 44,
         "unresolved_calls": [
           {
             "file": "components/app_game_runtime/av_main_screen.c",
@@ -724,13 +802,13 @@
           }
         ]
       },
-      "whitelist_non_ascii_count": 196,
-      "whitelist_non_ascii_chars": "·。一上下不专中主于亮仅令估低余使信值偏停光免关准减凭出击分切前剩力动劲即反口合周和唤回在地声备大天奏字存官对将尽屏峰巡已常应度开式弱强当录待微志快态总息情打扰把择指按换据接提插效数整文新方无日时显暂更最朝期本机来柔标模横次正段每注清源滑演点版牌状用电留眠睡码示离私窗等签算簿系线统置耗聚自航舱色节行觉触言计认记设证词详语请读调账费超轻过运近返这适选配醒里重量钟长间除隐面音顶项预题额馈高默，",
-      "whitelist_effective_count": 203,
-      "literals_scanned": 561,
-      "non_ascii_literals": 116,
-      "used_non_ascii_unique_count": 157,
-      "used_non_ascii_chars": "·—←≈。一下不专中主于亮仅令估低余使值光免关准减凭出击分前剩力动劲反口合周和回在地声备大天字存官对屏峰巡已常应度开式弱强录待微态息情打扰把择指按接提插效整文方日时显最朝本机来柔标模横段每注源滑演点牌状用电留眠睡码示窗等签算系统置聚自航舱色行觉触言计认记设证词详语请调账费超轻近返这适选配里重量钟长面音预额馈高默，"
+      "whitelist_non_ascii_count": 216,
+      "whitelist_non_ascii_chars": "·。一上下不专中主于亮仅令任估低住余使信值偏停光免关准减凭出击分切别前剩力务动劲即反发口合周和唤回在地声备大天失奏字存完官对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰把择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段每注测清源滑演点烧燃版牌状率用电留眠睡码示离私窗等签算簿系线统置耗聚自航舱色节行观觉触言计认记设证识词话详语说请读调败账费超轻过运近返这送适选配醒里重量钟长间除隐面音顶项预题额馈高默，",
+      "whitelist_effective_count": 223,
+      "literals_scanned": 621,
+      "non_ascii_literals": 121,
+      "used_non_ascii_unique_count": 162,
+      "used_non_ascii_chars": "·—←→≈。一下不专中主于亮仅令估低余使值光免关准减凭出击分前剩力动劲反口合周和回在地声备大天字存官对尽屏峰巡已常应度开式弱强录待微态息情打扰把择指按接提插效整文方日时显最朝本机来柔标模横段每注源滑演点烧燃牌状率用电留眠睡码示窗等签算系统置聚自航舱色行觉触言计认记设证词详语请调账费超轻近返这适选配里重量钟长面音预额馈高默，"
     },
     "font_coverage": {
       "schema": "token-dial/ui-assets-font-coverage/v1",
@@ -749,9 +827,9 @@
           "U+25CF",
           "U+2022"
         ],
-        "strings_non_ascii": 196,
-        "additional_beyond_fixed_symbols": 195,
-        "total_unique_codepoints": 298
+        "strings_non_ascii": 216,
+        "additional_beyond_fixed_symbols": 215,
+        "total_unique_codepoints": 318
       },
       "expected_sizes": [
         12,
@@ -783,9 +861,9 @@
       ],
       "missing_sizes": [],
       "codepoint_index": {
-        "declared_count": 195,
-        "parsed_count": 195,
-        "count_symbol": 195,
+        "declared_count": 215,
+        "parsed_count": 215,
+        "count_symbol": 215,
         "matches_expected_additional": true,
         "sorted_ascending": true,
         "unique": true,
@@ -794,84 +872,84 @@
       },
       "rows_per_size": {
         "12": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "13": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "14": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "16": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "18": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "20": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "22": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "24": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "26": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "28": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "32": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         },
         "36": {
-          "declared": 298,
-          "parsed": 298,
+          "declared": 318,
+          "parsed": 318,
           "duplicate_codepoints": false
         }
       },
       "missing": [],
       "missing_count": 0,
-      "covered_count": 3576,
+      "covered_count": 3816,
       "warnings": [],
       "fonts_report_comparison": {
         "report_path": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.4\\fonts\\cjk-report.json",
         "present": true,
-        "report_generated_at": "2026-12-22T12:24:09+00:00",
+        "report_generated_at": "2026-12-22T14:10:32+00:00",
         "report_missing_count": 0,
-        "report_glyphs_per_size": 298,
-        "report_font_sha256": "acbe30cd7025bb7b944d3a5217b48d500413810b1250591bc42af3a4c9a72a52",
-        "current_font_sha256": "acbe30cd7025bb7b944d3a5217b48d500413810b1250591bc42af3a4c9a72a52",
+        "report_glyphs_per_size": 318,
+        "report_font_sha256": "2d435dab44daab1b3d3c18056bc1dc266b4abe1590e5a6285fae0754fb53ee9c",
+        "current_font_sha256": "2d435dab44daab1b3d3c18056bc1dc266b4abe1590e5a6285fae0754fb53ee9c",
         "font_matches_report": true,
-        "report_strings_sha256": "00a809dc2b59a70d2e91f096b34bea09d0ac15f664fc6c3237c2b49d1b5eedfb",
-        "current_strings_sha256": "00a809dc2b59a70d2e91f096b34bea09d0ac15f664fc6c3237c2b49d1b5eedfb",
+        "report_strings_sha256": "99926fc0af0276ead12d0790702f793a90d374731d6e5523198e9a9c96dff897",
+        "current_strings_sha256": "99926fc0af0276ead12d0790702f793a90d374731d6e5523198e9a9c96dff897",
         "strings_matches_report": true
       },
-      "expected_entries_total": 3576
+      "expected_entries_total": 3816
     },
     "contrast": {
       "summary": {
@@ -923,12 +1001,12 @@
             "components/app_game_runtime/av_about_view.c:393",
             "components/app_game_runtime/av_about_view.c:407",
             "components/app_game_runtime/av_about_view.c:458",
-            "components/app_game_runtime/av_detail_screen.c:426",
-            "components/app_game_runtime/av_detail_screen.c:427",
-            "components/app_game_runtime/av_detail_screen.c:428",
-            "components/app_game_runtime/av_detail_screen.c:432",
-            "components/app_game_runtime/av_detail_screen.c:450",
-            "components/app_game_runtime/av_detail_screen.c:466"
+            "components/app_game_runtime/av_agent_screen.c:324",
+            "components/app_game_runtime/av_agent_screen.c:349",
+            "components/app_game_runtime/av_agent_screen.c:365",
+            "components/app_game_runtime/av_agent_screen.c:383",
+            "components/app_game_runtime/av_agent_screen.c:426",
+            "components/app_game_runtime/av_detail_screen.c:482"
           ]
         },
         {
@@ -960,17 +1038,18 @@
           "non_text_threshold": 3.0,
           "passes_non_text_3_0": true,
           "fg_usage_sites": [
-            "components/app_game_runtime/av_detail_screen.c:426",
+            "components/app_game_runtime/av_detail_screen.c:482",
+            "components/app_game_runtime/av_detail_screen.c:1595",
+            "components/app_game_runtime/av_detail_screen.c:1651",
+            "components/app_game_runtime/av_detail_screen.c:1806",
+            "components/app_game_runtime/av_detail_screen.c:1838",
+            "components/app_game_runtime/av_detail_screen.c:1840",
             "components/app_game_runtime/av_main_screen.c:505",
             "components/app_game_runtime/av_main_screen.c:506",
             "components/app_game_runtime/av_main_screen.c:520",
             "components/app_game_runtime/av_power_view.c:256",
             "components/app_game_runtime/av_power_view.c:257",
-            "components/app_game_runtime/av_secondary.c:245",
-            "components/app_game_runtime/av_secondary.c:251",
-            "components/app_game_runtime/av_secondary.c:253",
-            "components/app_game_runtime/av_secondary.c:620",
-            "components/app_game_runtime/av_secondary.c:707"
+            "components/app_game_runtime/av_secondary.c:245"
           ]
         },
         {
@@ -1047,12 +1126,12 @@
             "components/app_game_runtime/av_about_view.c:393",
             "components/app_game_runtime/av_about_view.c:407",
             "components/app_game_runtime/av_about_view.c:458",
-            "components/app_game_runtime/av_detail_screen.c:426",
-            "components/app_game_runtime/av_detail_screen.c:427",
-            "components/app_game_runtime/av_detail_screen.c:428",
-            "components/app_game_runtime/av_detail_screen.c:432",
-            "components/app_game_runtime/av_detail_screen.c:450",
-            "components/app_game_runtime/av_detail_screen.c:466"
+            "components/app_game_runtime/av_agent_screen.c:324",
+            "components/app_game_runtime/av_agent_screen.c:349",
+            "components/app_game_runtime/av_agent_screen.c:365",
+            "components/app_game_runtime/av_agent_screen.c:383",
+            "components/app_game_runtime/av_agent_screen.c:426",
+            "components/app_game_runtime/av_detail_screen.c:482"
           ]
         },
         {
@@ -1084,17 +1163,18 @@
           "non_text_threshold": 3.0,
           "passes_non_text_3_0": true,
           "fg_usage_sites": [
-            "components/app_game_runtime/av_detail_screen.c:426",
+            "components/app_game_runtime/av_detail_screen.c:482",
+            "components/app_game_runtime/av_detail_screen.c:1595",
+            "components/app_game_runtime/av_detail_screen.c:1651",
+            "components/app_game_runtime/av_detail_screen.c:1806",
+            "components/app_game_runtime/av_detail_screen.c:1838",
+            "components/app_game_runtime/av_detail_screen.c:1840",
             "components/app_game_runtime/av_main_screen.c:505",
             "components/app_game_runtime/av_main_screen.c:506",
             "components/app_game_runtime/av_main_screen.c:520",
             "components/app_game_runtime/av_power_view.c:256",
             "components/app_game_runtime/av_power_view.c:257",
-            "components/app_game_runtime/av_secondary.c:245",
-            "components/app_game_runtime/av_secondary.c:251",
-            "components/app_game_runtime/av_secondary.c:253",
-            "components/app_game_runtime/av_secondary.c:620",
-            "components/app_game_runtime/av_secondary.c:707"
+            "components/app_game_runtime/av_secondary.c:245"
           ]
         },
         {
@@ -1530,13 +1610,13 @@
       "contrast_json": "contrast.json"
     },
     "hardcoded_colors": {
-      "total_count": 36,
-      "review_count": 35,
+      "total_count": 37,
+      "review_count": 36,
       "known_special_count": 1,
       "literals": [
         {
           "file": "components/app_game_runtime/app_game_runtime.c",
-          "line": 1019,
+          "line": 1124,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1554,7 +1634,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 158,
+          "line": 206,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1572,7 +1652,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 159,
+          "line": 207,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1590,7 +1670,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 160,
+          "line": 208,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1608,7 +1688,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 161,
+          "line": 209,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1626,7 +1706,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 162,
+          "line": 210,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1644,7 +1724,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 163,
+          "line": 211,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1662,7 +1742,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 164,
+          "line": 212,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1680,7 +1760,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 165,
+          "line": 213,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1698,7 +1778,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 166,
+          "line": 214,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1716,7 +1796,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 167,
+          "line": 215,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1734,7 +1814,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 168,
+          "line": 216,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1752,7 +1832,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 169,
+          "line": 217,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1770,7 +1850,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 170,
+          "line": 218,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1788,7 +1868,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 171,
+          "line": 219,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1806,7 +1886,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 172,
+          "line": 220,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1824,7 +1904,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 173,
+          "line": 221,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1842,7 +1922,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 174,
+          "line": 222,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1860,7 +1940,43 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 748,
+          "line": 223,
+          "kind": "cast_literal",
+          "var": null,
+          "rgb": [
+            60,
+            66,
+            76
+          ],
+          "hex": "#3C424C",
+          "alpha": 255,
+          "alpha_raw": "255",
+          "raw_literal": "60, 66, 76, 255",
+          "status": "review",
+          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
+          "snippet": "#define DT_PILL_STROKE     ((Color){ 60, 66, 76, 255 })"
+        },
+        {
+          "file": "components/app_game_runtime/av_detail_screen.c",
+          "line": 224,
+          "kind": "cast_literal",
+          "var": null,
+          "rgb": [
+            38,
+            92,
+            104
+          ],
+          "hex": "#265C68",
+          "alpha": 255,
+          "alpha_raw": "255",
+          "raw_literal": "38, 92, 104, 255",
+          "status": "review",
+          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
+          "snippet": "#define DT_SRC_DEMO_STROKE ((Color){ 38, 92, 104, 255 })"
+        },
+        {
+          "file": "components/app_game_runtime/av_detail_screen.c",
+          "line": 995,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1878,25 +1994,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 863,
-          "kind": "cast_literal",
-          "var": null,
-          "rgb": [
-            255,
-            255,
-            255
-          ],
-          "hex": "#FFFFFF",
-          "alpha": 54,
-          "alpha_raw": "54",
-          "raw_literal": "255, 255, 255, 54",
-          "status": "review",
-          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
-          "snippet": "y + 1.5f, 1.0f, (Color) { 255, 255, 255, 54 });"
-        },
-        {
-          "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1680,
+          "line": 2142,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1914,7 +2012,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1696,
+          "line": 2158,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -1932,7 +2030,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1711,
+          "line": 2173,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2186,7 +2284,7 @@
       "review": [
         {
           "file": "components/app_game_runtime/app_game_runtime.c",
-          "line": 1019,
+          "line": 1124,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2204,7 +2302,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 158,
+          "line": 206,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2222,7 +2320,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 159,
+          "line": 207,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2240,7 +2338,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 160,
+          "line": 208,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2258,7 +2356,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 161,
+          "line": 209,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2276,7 +2374,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 162,
+          "line": 210,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2294,7 +2392,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 163,
+          "line": 211,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2312,7 +2410,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 164,
+          "line": 212,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2330,7 +2428,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 165,
+          "line": 213,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2348,7 +2446,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 166,
+          "line": 214,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2366,7 +2464,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 167,
+          "line": 215,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2384,7 +2482,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 168,
+          "line": 216,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2402,7 +2500,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 169,
+          "line": 217,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2420,7 +2518,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 170,
+          "line": 218,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2438,7 +2536,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 171,
+          "line": 219,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2456,7 +2554,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 172,
+          "line": 220,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2474,7 +2572,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 173,
+          "line": 221,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2492,7 +2590,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 174,
+          "line": 222,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2510,7 +2608,43 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 748,
+          "line": 223,
+          "kind": "cast_literal",
+          "var": null,
+          "rgb": [
+            60,
+            66,
+            76
+          ],
+          "hex": "#3C424C",
+          "alpha": 255,
+          "alpha_raw": "255",
+          "raw_literal": "60, 66, 76, 255",
+          "status": "review",
+          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
+          "snippet": "#define DT_PILL_STROKE     ((Color){ 60, 66, 76, 255 })"
+        },
+        {
+          "file": "components/app_game_runtime/av_detail_screen.c",
+          "line": 224,
+          "kind": "cast_literal",
+          "var": null,
+          "rgb": [
+            38,
+            92,
+            104
+          ],
+          "hex": "#265C68",
+          "alpha": 255,
+          "alpha_raw": "255",
+          "raw_literal": "38, 92, 104, 255",
+          "status": "review",
+          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
+          "snippet": "#define DT_SRC_DEMO_STROKE ((Color){ 38, 92, 104, 255 })"
+        },
+        {
+          "file": "components/app_game_runtime/av_detail_screen.c",
+          "line": 995,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2528,25 +2662,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 863,
-          "kind": "cast_literal",
-          "var": null,
-          "rgb": [
-            255,
-            255,
-            255
-          ],
-          "hex": "#FFFFFF",
-          "alpha": 54,
-          "alpha_raw": "54",
-          "raw_literal": "255, 255, 255, 54",
-          "status": "review",
-          "note": "Hardcoded RGB literal; prefer av_theme.h token when applicable.",
-          "snippet": "y + 1.5f, 1.0f, (Color) { 255, 255, 255, 54 });"
-        },
-        {
-          "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1680,
+          "line": 2142,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2564,7 +2680,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1696,
+          "line": 2158,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2582,7 +2698,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 1711,
+          "line": 2173,
           "kind": "cast_literal",
           "var": null,
           "rgb": [
@@ -2874,10 +2990,21 @@
           "note": "Meets <=444 strict and <=448 limits."
         },
         {
-          "name": "DT_HINT_Y",
-          "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 128,
-          "value": 442,
+          "name": "AS_EMPTY_HINT_Y",
+          "file": "components/app_game_runtime/av_agent_screen.c",
+          "line": 122,
+          "value": 258,
+          "le_444": true,
+          "le_448": true,
+          "in_target_442_447": false,
+          "status": "ok",
+          "note": "Meets <=444 strict and <=448 limits."
+        },
+        {
+          "name": "AS_HINT_Y",
+          "file": "components/app_game_runtime/av_agent_screen.c",
+          "line": 126,
+          "value": 444,
           "le_444": true,
           "le_448": true,
           "in_target_442_447": true,
@@ -2924,11 +3051,16 @@
         "HS_HINT_Y": "av_hub_screen.c",
         "HINT_Y": "av_secondary.c"
       },
-      "missing_hint_constants": [],
+      "missing_hint_constants": [
+        {
+          "constant": "DT_HINT_Y",
+          "expected_file": "components/app_game_runtime/av_detail_screen.c",
+          "reason": "constant not found"
+        }
+      ],
       "local_hint_y_assignments": [],
       "hint_functions": [
         "components/app_game_runtime/av_about_view.c:ab_draw_hint",
-        "components/app_game_runtime/av_detail_screen.c:dt_draw_hint",
         "components/app_game_runtime/av_hub_screen.c:hs_draw_hint",
         "components/app_game_runtime/av_secondary.c:draw_hint"
       ],
@@ -2948,7 +3080,7 @@
           "name": "DT_SAFE_X0",
           "found": true,
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 117,
+          "line": 140,
           "value": 34,
           "bound_kind": "min",
           "bound": 24,
@@ -2959,7 +3091,7 @@
           "name": "DT_SAFE_X1",
           "found": true,
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 118,
+          "line": 141,
           "value": 446,
           "bound_kind": "max",
           "bound": 456,
@@ -2970,7 +3102,7 @@
           "name": "DT_TOPBAR_Y",
           "found": true,
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "line": 123,
+          "line": 146,
           "value": 44,
           "bound_kind": "min",
           "bound": 20,
@@ -3405,6 +3537,10 @@
         {
           "name": "AV_UI_ABOUT",
           "value": 4
+        },
+        {
+          "name": "AV_UI_AGENTS",
+          "value": 5
         }
       ],
       "ok": true
@@ -3416,7 +3552,7 @@
       "severity": "WARN",
       "code": "contrast_pair_below_threshold",
       "category": "contrast",
-      "message": "AV_COL_ASH on AV_COL_TRACK: 4.19:1 below 4.5:1 threshold (aux_text; TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.); observed sites: components/app_game_runtime/av_about_view.c:321, components/app_game_runtime/av_about_view.c:329, components/app_game_runtime/av_about_view.c:333, components/app_game_runtime/av_about_view.c:393, components/app_game_runtime/av_about_view.c:407, components/app_game_runtime/av_about_view.c:458, components/app_game_runtime/av_detail_screen.c:426, components/app_game_runtime/av_detail_screen.c:427",
+      "message": "AV_COL_ASH on AV_COL_TRACK: 4.19:1 below 4.5:1 threshold (aux_text; TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.); observed sites: components/app_game_runtime/av_about_view.c:321, components/app_game_runtime/av_about_view.c:329, components/app_game_runtime/av_about_view.c:333, components/app_game_runtime/av_about_view.c:393, components/app_game_runtime/av_about_view.c:407, components/app_game_runtime/av_about_view.c:458, components/app_game_runtime/av_agent_screen.c:324, components/app_game_runtime/av_agent_screen.c:349",
       "file": "components/app_game_runtime/av_theme.h",
       "line": 11,
       "fg": "AV_COL_ASH",
@@ -3430,12 +3566,12 @@
         "components/app_game_runtime/av_about_view.c:393",
         "components/app_game_runtime/av_about_view.c:407",
         "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_detail_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:427",
-        "components/app_game_runtime/av_detail_screen.c:428",
-        "components/app_game_runtime/av_detail_screen.c:432",
-        "components/app_game_runtime/av_detail_screen.c:450",
-        "components/app_game_runtime/av_detail_screen.c:466"
+        "components/app_game_runtime/av_agent_screen.c:324",
+        "components/app_game_runtime/av_agent_screen.c:349",
+        "components/app_game_runtime/av_agent_screen.c:365",
+        "components/app_game_runtime/av_agent_screen.c:383",
+        "components/app_game_runtime/av_agent_screen.c:426",
+        "components/app_game_runtime/av_detail_screen.c:482"
       ],
       "notes": "TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.",
       "fix": "Do not draw ASH text on TRACK (4.19:1 < 4.5:1); darken the track surface, or use AV_COL_BONE (11.72:1 on TRACK). If TRACK is only a bar/ruler fill, no text fix is needed."
@@ -3444,7 +3580,7 @@
       "severity": "WARN",
       "code": "contrast_pair_below_threshold",
       "category": "contrast",
-      "message": "AV_COL_DIM_BONE on AV_COL_TRACK: 3.59:1 below 4.5:1 threshold (dim_text; TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.); observed sites: components/app_game_runtime/av_detail_screen.c:426, components/app_game_runtime/av_main_screen.c:505, components/app_game_runtime/av_main_screen.c:506, components/app_game_runtime/av_main_screen.c:520, components/app_game_runtime/av_power_view.c:256, components/app_game_runtime/av_power_view.c:257, components/app_game_runtime/av_secondary.c:245, components/app_game_runtime/av_secondary.c:251",
+      "message": "AV_COL_DIM_BONE on AV_COL_TRACK: 3.59:1 below 4.5:1 threshold (dim_text; TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.); observed sites: components/app_game_runtime/av_detail_screen.c:482, components/app_game_runtime/av_detail_screen.c:1595, components/app_game_runtime/av_detail_screen.c:1651, components/app_game_runtime/av_detail_screen.c:1806, components/app_game_runtime/av_detail_screen.c:1838, components/app_game_runtime/av_detail_screen.c:1840, components/app_game_runtime/av_main_screen.c:505, components/app_game_runtime/av_main_screen.c:506",
       "file": "components/app_game_runtime/av_theme.h",
       "line": 18,
       "fg": "AV_COL_DIM_BONE",
@@ -3452,17 +3588,18 @@
       "ratio": 3.59,
       "threshold": 4.5,
       "usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:426",
+        "components/app_game_runtime/av_detail_screen.c:482",
+        "components/app_game_runtime/av_detail_screen.c:1595",
+        "components/app_game_runtime/av_detail_screen.c:1651",
+        "components/app_game_runtime/av_detail_screen.c:1806",
+        "components/app_game_runtime/av_detail_screen.c:1838",
+        "components/app_game_runtime/av_detail_screen.c:1840",
         "components/app_game_runtime/av_main_screen.c:505",
         "components/app_game_runtime/av_main_screen.c:506",
         "components/app_game_runtime/av_main_screen.c:520",
         "components/app_game_runtime/av_power_view.c:256",
         "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245",
-        "components/app_game_runtime/av_secondary.c:251",
-        "components/app_game_runtime/av_secondary.c:253",
-        "components/app_game_runtime/av_secondary.c:620",
-        "components/app_game_runtime/av_secondary.c:707"
+        "components/app_game_runtime/av_secondary.c:245"
       ],
       "notes": "TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.",
       "fix": "TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required."
@@ -3493,9 +3630,9 @@
       "severity": "WARN",
       "code": "hardcoded_color_literals_review",
       "category": "hardcoded_colors",
-      "message": "35 hardcoded Color literal(s) outside av_theme.h need review (see report list): components/app_game_runtime/app_game_runtime.c:1019, components/app_game_runtime/av_detail_screen.c:158, components/app_game_runtime/av_detail_screen.c:159, components/app_game_runtime/av_detail_screen.c:160, components/app_game_runtime/av_detail_screen.c:161, components/app_game_runtime/av_detail_screen.c:162, components/app_game_runtime/av_detail_screen.c:163, components/app_game_runtime/av_detail_screen.c:164 ...",
+      "message": "36 hardcoded Color literal(s) outside av_theme.h need review (see report list): components/app_game_runtime/app_game_runtime.c:1124, components/app_game_runtime/av_detail_screen.c:206, components/app_game_runtime/av_detail_screen.c:207, components/app_game_runtime/av_detail_screen.c:208, components/app_game_runtime/av_detail_screen.c:209, components/app_game_runtime/av_detail_screen.c:210, components/app_game_runtime/av_detail_screen.c:211, components/app_game_runtime/av_detail_screen.c:212 ...",
       "file": "components/app_game_runtime/app_game_runtime.c, components/app_game_runtime/av_detail_screen.c, components/app_game_runtime/av_hub_screen.c, components/app_game_runtime/av_main_screen.c",
-      "count": 35,
+      "count": 36,
       "fix": "Prefer named av_theme.h tokens or document intentional gradient endpoints; not an error."
     },
     {
@@ -3565,7 +3702,7 @@
     "contrast_error_pairs": 0,
     "contrast_warn_pairs": 3,
     "cjk_size_warnings": 0,
-    "hardcoded_color_review_count": 35,
+    "hardcoded_color_review_count": 36,
     "hint_warn_count": 1,
     "settings_consistency_ok": true
   },

@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "prompt_seconds": 4.08,
+  "baseline_sync": 47,
+  "sync_after_prompt": 48,
+  "action": {
+    "selected": 0,
+    "count": 4,
+    "sync_seq": 48,
+    "action_seq": 1,
+    "action_code": 1,
+    "action_index": 0,
+    "voice_seq": 5
+  },
+  "temp_id": "ses_d618f9671ffepHfAIbd1Q82fYo",
+  "interrupted_temp_no_longer_active": true,
+  "temp_status_after": "idle",
+  "main_session_untouched": {
+    "id": "ses_d68057519ffdslOcSiIDsi6Qel",
+    "status": "running"
+  },
+  "temp_message_count": 5,
+  "temp_partial_text_tail": ""
+}

@@ -1,7 +1,7 @@
 {
   "tool": "token_dial/tools/verify_firmware.py",
   "version": "1.0",
-  "generated_at": "2026-12-22T20:57:00+08:00",
+  "generated_at": "2026-12-22T22:36:07+08:00",
   "quick": false,
   "ok": true,
   "project": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
@@ -117,7 +117,7 @@
       "category": "static",
       "status": "pass",
       "ok": true,
-      "detail": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\game.sim.json: schema=raylib-lite-game-sim/v1; sources=['main/game_entry.c', 'components/app_game/app_game.c', 'components/app_game_runtime/app_game_runtime.c', 'components/app_game_runtime/av_draw.c', 'components/app_game_runtime/av_font.c', 'components/app_game_runtime/av_font_data_cjk.c', 'components/app_game_runtime/av_font_data_display.c', 'components/app_game_runtime/av_font_data_display_bold.c', 'components/app_game_runtime/av_font_data_mono.c', 'components/app_game_runtime/av_main_screen.c', 'components/app_game_runtime/av_detail_screen.c', 'components/app_game_runtime/av_hub_screen.c', 'components/app_game_runtime/av_about_view.c', 'components/app_game_runtime/av_power_view.c', 'components/app_game_runtime/av_prefs.c', 'components/app_game_runtime/av_secondary.c', 'components/app_game_runtime/av_ui_state.c', 'components/app_game_runtime/av_live.c', 'components/app_game_runtime/av_remote.c', 'components/app_game_runtime/av_hw.c']; problems=none"
+      "detail": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\game.sim.json: schema=raylib-lite-game-sim/v1; sources=['main/game_entry.c', 'components/app_game/app_game.c', 'components/app_game_runtime/app_game_runtime.c', 'components/app_game_runtime/av_draw.c', 'components/app_game_runtime/av_font.c', 'components/app_game_runtime/av_font_data_cjk.c', 'components/app_game_runtime/av_font_data_display.c', 'components/app_game_runtime/av_font_data_display_bold.c', 'components/app_game_runtime/av_font_data_mono.c', 'components/app_game_runtime/av_main_screen.c', 'components/app_game_runtime/av_detail_screen.c', 'components/app_game_runtime/av_hub_screen.c', 'components/app_game_runtime/av_about_view.c', 'components/app_game_runtime/av_power_view.c', 'components/app_game_runtime/av_prefs.c', 'components/app_game_runtime/av_secondary.c', 'components/app_game_runtime/av_ui_state.c', 'components/app_game_runtime/av_live.c', 'components/app_game_runtime/av_remote.c', 'components/app_game_runtime/av_hw.c', 'components/app_game_runtime/av_agent.c', 'components/app_game_runtime/av_agent_screen.c', 'components/app_game_runtime/av_voice.c']; problems=none"
     },
     {
       "id": "model_test",
@@ -152,7 +152,7 @@
       ],
       "cwd": "D:\\Mosaico\\agent_vane_ws",
       "exit_code": 0,
-      "elapsed_seconds": 0.92,
+      "elapsed_seconds": 1.75,
       "log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim.log",
       "state_output": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim_state.json",
       "frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\host_sim_frame.png",
@@ -171,9 +171,9 @@
         "height": 480,
         "tick_hz": 30,
         "max_pointers": 1,
-        "host_render_ms": 0.5798,
-        "host_render_mean_ms": 0.5798,
-        "host_encode_ms": 25.6657,
+        "host_render_ms": 0.7471,
+        "host_render_mean_ms": 0.7471,
+        "host_encode_ms": 30.4247,
         "raster": {
           "opaque_copy_calls": 0,
           "opaque_copy_pixels": 0,
@@ -230,31 +230,31 @@
       "category": "host_sim",
       "status": "pass",
       "ok": true,
-      "detail": "3 replay scenarios rendered distinct 480x480 frames after 8 headless frames (input adapter exercised; baseline differs): tap=0a23183d0f64; swipe_right=84603cfdbe5b; swipe_left=98d5873d44a1",
+      "detail": "3 replay scenarios rendered distinct 480x480 frames after 8 headless frames (input adapter exercised; baseline differs): tap=372a94d8acad; swipe_right=98d5873d44a1; swipe_left=84603cfdbe5b",
       "results": [
         {
           "scenario": "tap",
           "ok": true,
           "exit_code": 0,
           "frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_tap_frame.png",
-          "sha256": "0a23183d0f64550c71f0c50921347f370d894798de4aa8bd78f9bd285ccf278e",
-          "bytes": 31861
+          "sha256": "372a94d8acad8ec3cbd35cd5cf6d5cddf103cb16fe72d8140d52279f2d2a37b6",
+          "bytes": 34944
         },
         {
           "scenario": "swipe_right",
           "ok": true,
           "exit_code": 0,
           "frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_right_frame.png",
-          "sha256": "84603cfdbe5b6ce20e90525b260979850d4aa2fc19095c612d09cb12fc652ab5",
-          "bytes": 35794
+          "sha256": "98d5873d44a18dd3c7623e13d0e509abb86d59fa88d5114a97a1335522944954",
+          "bytes": 35412
         },
         {
           "scenario": "swipe_left",
           "ok": true,
           "exit_code": 0,
           "frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_left_frame.png",
-          "sha256": "98d5873d44a18dd3c7623e13d0e509abb86d59fa88d5114a97a1335522944954",
-          "bytes": 35412
+          "sha256": "84603cfdbe5b6ce20e90525b260979850d4aa2fc19095c612d09cb12fc652ab5",
+          "bytes": 35794
         }
       ]
     },
@@ -296,17 +296,17 @@
     "replay_tap_log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_tap.log",
     "replay_tap_frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_tap_frame.png",
     "replay_tap_state": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_tap_state.json",
-    "replay_tap_sha256": "0a23183d0f64550c71f0c50921347f370d894798de4aa8bd78f9bd285ccf278e",
+    "replay_tap_sha256": "372a94d8acad8ec3cbd35cd5cf6d5cddf103cb16fe72d8140d52279f2d2a37b6",
     "replay_swipe_right_scenario": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_right.json",
     "replay_swipe_right_log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_right.log",
     "replay_swipe_right_frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_right_frame.png",
     "replay_swipe_right_state": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_right_state.json",
-    "replay_swipe_right_sha256": "84603cfdbe5b6ce20e90525b260979850d4aa2fc19095c612d09cb12fc652ab5",
+    "replay_swipe_right_sha256": "98d5873d44a18dd3c7623e13d0e509abb86d59fa88d5114a97a1335522944954",
     "replay_swipe_left_scenario": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_left.json",
     "replay_swipe_left_log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_left.log",
     "replay_swipe_left_frame": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_left_frame.png",
     "replay_swipe_left_state": "D:\\Mosaico\\token_dial\\evidence\\firmware\\qa\\replay_swipe_left_state.json",
-    "replay_swipe_left_sha256": "98d5873d44a18dd3c7623e13d0e509abb86d59fa88d5114a97a1335522944954",
+    "replay_swipe_left_sha256": "84603cfdbe5b6ce20e90525b260979850d4aa2fc19095c612d09cb12fc652ab5",
     "irisfw": [
       {
         "path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\build\\token_dial-system-update.irisfw",

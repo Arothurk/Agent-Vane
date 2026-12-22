@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "0.9")
+        self.assertEqual(data["version"], "1.0")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))
@@ -1752,6 +1752,47 @@ class ScreenshotApiTests(WebUIServerTestBase):
         self.assertEqual(call["argv"][call["argv"].index("screenshot") + 1], str(expected_target))
         self.assertTrue(expected_target.is_file())
 
+    def test_screenshot_retries_transient_0x103(self) -> None:
+        calls = {"n": 0}
+        lock = self.out / "device_quiet.lock"
+
+        def runner(argv, kwargs):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return _completed(
+                    2,
+                    json.dumps(
+                        {
+                            "error": {
+                                "code": "device_request_failed",
+                                "message": "device error 0x00000103",
+                            },
+                            "http_status": 409,
+                        }
+                    ),
+                    "",
+                )
+            target = Path(argv[argv.index("screenshot") + 1])
+            target.write_bytes(PNG_BYTES)
+            return _completed(
+                0,
+                json.dumps(
+                    {
+                        "ok": True,
+                        "command": "screenshot",
+                        "capture": {"path": str(target), "bytes": len(PNG_BYTES)},
+                    }
+                ),
+            )
+
+        self.runner_handler = runner
+        with mock.patch.dict(os.environ, {"TOKEN_DIAL_QUIET_LOCK": str(lock)}):
+            status, _headers, raw = self.request("GET", "/api/screenshot")
+        self.assertEqual(status, 200)
+        self.assertEqual(raw, PNG_BYTES)
+        self.assertEqual(calls["n"], 2)
+        self.assertFalse(lock.exists())
+
     def test_screenshot_failures_503(self) -> None:
         secret = "SECRET_SHOT_TOKEN_ABC"
         target = self.out / "webui_device_screenshot.png"
@@ -1812,6 +1853,689 @@ class ScreenshotApiTests(WebUIServerTestBase):
             status, _headers, raw = self.request("GET", "/api/screenshot")
             self.assertEqual(status, 503)
             self.assertEqual(json.loads(raw.decode("utf-8"))["detail"], "screenshot_empty")
+
+
+class FakeOpenCodeAgentsError(Exception):
+    def __init__(self, code: str = "opencode_unavailable") -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class FakeSessionsClient:
+    def __init__(
+        self,
+        sessions=None,
+        *,
+        list_error=None,
+        interrupt_error=None,
+        prompt_error=None,
+        interrupt_result=True,
+        prompt_result=True,
+        list_result=None,
+    ) -> None:
+        self.sessions = (
+            [dict(item) if isinstance(item, dict) else item for item in sessions]
+            if sessions is not None
+            else []
+        )
+        self.list_error = list_error
+        self.interrupt_error = interrupt_error
+        self.prompt_error = prompt_error
+        self.interrupt_result = interrupt_result
+        self.prompt_result = prompt_result
+        self.list_result = list_result
+        self.calls: list[tuple] = []
+
+    def list_sessions(self, limit: int = 20):
+        self.calls.append(("list_sessions", limit))
+        if self.list_error is not None:
+            raise self.list_error
+        if self.list_result is not None:
+            return self.list_result
+        return [dict(item) if isinstance(item, dict) else item for item in self.sessions]
+
+    def interrupt(self, session_id: str):
+        self.calls.append(("interrupt", session_id))
+        if self.interrupt_error is not None:
+            raise self.interrupt_error
+        return self.interrupt_result
+
+    def prompt(self, session_id: str, text: str):
+        self.calls.append(("prompt", session_id, text))
+        if self.prompt_error is not None:
+            raise self.prompt_error
+        return self.prompt_result
+
+
+def _agent_session(**overrides) -> dict:
+    session = {
+        "id": "ses_alpha01",
+        "title": "Build parser",
+        "parent_id": None,
+        "status": "running",
+        "agent": "build",
+        "model": "openai/gpt-5",
+        "updated_ms": _epoch(2026, 12, 22, 12, 30, 0) * 1000,
+        "directory": "D:\\Mosaico\\token_dial",
+        "children_running": 1,
+        "children_total": 2,
+    }
+    session.update(overrides)
+    return session
+
+
+class AgentsApiTests(WebUIServerTestBase):
+    def _install(self, client: FakeSessionsClient) -> FakeSessionsClient:
+        self.ctx.sessions_client = client
+        return client
+
+    def test_agents_get_connected_and_whitelisted(self) -> None:
+        secret = "AGENT_SECRET_TOKEN_998877"
+        sessions = [
+            _agent_session(id="ses_alpha01", title="  Build parser  "),
+            _agent_session(
+                id="ses_beta02",
+                title="Docs",
+                parent_id="ses_alpha01",
+                status="idle",
+                agent=None,
+                model=123,
+                updated_ms="bad",
+                directory=None,
+                children_running=-3,
+                children_total="x",
+                api_key=secret,
+                password=secret,
+                raw_prompt="internal " + secret,
+            ),
+            {"id": ""},
+            {"title": "no id"},
+            "not-a-mapping",
+            _agent_session(id="ses_gamma03", status="attention"),
+        ]
+        client = self._install(FakeSessionsClient(sessions=sessions))
+        with mock.patch.dict(os.environ, {"OPENCODE_API_KEY": secret}):
+            status, headers, raw = self.request("GET", "/api/agents")
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        self.assertEqual(headers["x-content-type-options"], "nosniff")
+        self.assertEqual(headers["referrer-policy"], "no-referrer")
+        self.assertEqual(headers["x-frame-options"], "DENY")
+        self.assertNotIn("access-control-allow-origin", headers)
+        self.assertNotIn(secret.encode(), raw)
+        data = json.loads(raw.decode("utf-8"))
+        self.assertEqual(data["ok"], True)
+        self.assertEqual(data["connected"], True)
+        self.assertEqual(set(data.keys()), {"ok", "connected", "sessions"})
+        self.assertEqual(len(data["sessions"]), 3)
+        first = data["sessions"][0]
+        self.assertEqual(
+            set(first.keys()),
+            {
+                "id",
+                "title",
+                "parent_id",
+                "status",
+                "agent",
+                "model",
+                "updated_ms",
+                "directory",
+                "children_running",
+                "children_total",
+            },
+        )
+        self.assertEqual(first["id"], "ses_alpha01")
+        self.assertEqual(first["title"], "Build parser")
+        self.assertEqual(first["status"], "running")
+        self.assertEqual(first["agent"], "build")
+        self.assertEqual(first["children_running"], 1)
+        self.assertEqual(first["children_total"], 2)
+        self.assertIsInstance(first["updated_ms"], int)
+        second = data["sessions"][1]
+        self.assertEqual(second["status"], "idle")
+        self.assertEqual(second["parent_id"], "ses_alpha01")
+        self.assertIsNone(second["agent"])
+        self.assertIsNone(second["model"])
+        self.assertIsNone(second["updated_ms"])
+        self.assertIsNone(second["directory"])
+        self.assertEqual(second["children_running"], 0)
+        self.assertEqual(second["children_total"], 0)
+        self.assertNotIn("api_key", second)
+        self.assertNotIn("password", second)
+        self.assertNotIn("raw_prompt", second)
+        self.assertEqual(data["sessions"][2]["status"], "idle")
+        self.assertEqual(client.calls, [("list_sessions", 20)])
+        self.assertEqual(self.rpc_calls, [])
+        self.assertEqual(self.runner_calls, [])
+        self.assertEqual(self.popen_calls, [])
+
+    def test_agents_get_trims_long_values_and_caps_sessions(self) -> None:
+        secret = "AGENT_LONG_SECRET_5566"
+        long_text = "T" * 500
+        long_dir = "D:\\" + ("segment\\" * 80)
+        sessions = [
+            _agent_session(
+                id="id_" + "a" * 200,
+                title=long_text + secret,
+                parent_id="p" * 300,
+                agent="A" * 300,
+                model="M" * 300,
+                directory=long_dir + secret,
+                children_total=999999,
+                children_running=50000,
+                updated_ms=10**20,
+            )
+        ] + [_agent_session(id=f"ses_{i:02d}") for i in range(25)]
+        self._install(FakeSessionsClient(sessions=sessions))
+        with mock.patch.dict(os.environ, {"OPENCODE_API_KEY": secret}):
+            status, _headers, raw = self.request("GET", "/api/agents")
+        self.assertEqual(status, 200)
+        self.assertNotIn(secret.encode(), raw)
+        data = json.loads(raw.decode("utf-8"))
+        self.assertEqual(len(data["sessions"]), webui.AGENTS_MAX_SESSIONS)
+        first = data["sessions"][0]
+        self.assertLessEqual(len(first["id"]), webui.AGENTS_ID_MAX)
+        self.assertLessEqual(len(first["title"]), webui.AGENTS_TITLE_MAX)
+        self.assertLessEqual(len(first["parent_id"]), webui.AGENTS_ID_MAX)
+        self.assertLessEqual(len(first["agent"]), webui.AGENTS_AGENT_MAX)
+        self.assertLessEqual(len(first["model"]), webui.AGENTS_MODEL_MAX)
+        self.assertLessEqual(len(first["directory"]), webui.AGENTS_DIRECTORY_MAX)
+        self.assertEqual(first["children_total"], 9999)
+        self.assertEqual(first["children_running"], 9999)
+        self.assertEqual(first["updated_ms"], (1 << 53) - 1)
+
+    def test_agents_get_empty_session_list_200(self) -> None:
+        self._install(FakeSessionsClient())
+        status, _headers, data = self.get_json("/api/agents")
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"ok": True, "connected": True, "sessions": []})
+
+    def test_agents_get_unavailable_sanitized_503(self) -> None:
+        secret = "AGENT_OFFLINE_SECRET_112233"
+        errors = [
+            FakeOpenCodeAgentsError("unauthorized " + secret),
+            RuntimeError("boom " + secret),
+        ]
+        with mock.patch.dict(os.environ, {"OPENCODE_API_KEY": secret}):
+            for exc in errors:
+                self._install(FakeSessionsClient(list_error=exc))
+                status, headers, raw = self.request("GET", "/api/agents")
+                self.assertEqual(status, 503)
+                self.assertIn("no-store", headers["cache-control"])
+                self.assertNotIn(secret.encode(), raw)
+                self.assertNotIn(b"boom", raw)
+                self.assertNotIn(b"unauthorized", raw)
+                data = json.loads(raw.decode("utf-8"))
+                self.assertEqual(
+                    data,
+                    {
+                        "ok": False,
+                        "error": "opencode_unavailable",
+                        "message": "OpenCode is not reachable",
+                    },
+                )
+        self._install(FakeSessionsClient(list_result={"oops": secret}))
+        status, _headers, raw = self.request("GET", "/api/agents")
+        self.assertEqual(status, 503)
+        self.assertNotIn(secret.encode(), raw)
+        self.assertEqual(json.loads(raw.decode("utf-8"))["error"], "opencode_unavailable")
+
+    def test_agents_lazy_factory_created_once_and_injection_priority(self) -> None:
+        created: list[bool] = []
+        client = FakeSessionsClient(sessions=[_agent_session(id="ses_factory")])
+
+        def factory():
+            created.append(True)
+            return client
+
+        self.ctx.sessions_client = None
+        self.ctx.sessions_factory = factory
+        self.ctx.sessions_client_cache = None
+        for _ in range(2):
+            status, _headers, data = self.get_json("/api/agents")
+            self.assertEqual(status, 200)
+            self.assertTrue(data["ok"])
+            self.assertEqual(data["sessions"][0]["id"], "ses_factory")
+        self.assertEqual(len(created), 1)
+        self.assertIs(self.ctx.sessions_client_cache, client)
+        self.assertEqual(len(client.calls), 2)
+        injected = FakeSessionsClient(sessions=[_agent_session(id="ses_injected")])
+        self.ctx.sessions_client = injected
+        status, _headers, data = self.get_json("/api/agents")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["sessions"][0]["id"], "ses_injected")
+        self.assertEqual(len(created), 1)
+        self.assertEqual(len(injected.calls), 1)
+
+    def test_agents_factory_failure_and_none_503(self) -> None:
+        secret = "FACTORY_SECRET_7788"
+        with mock.patch.dict(os.environ, {"OPENCODE_API_KEY": secret}):
+            def bad_factory():
+                raise RuntimeError("factory " + secret)
+
+            self.ctx.sessions_client = None
+            self.ctx.sessions_factory = bad_factory
+            status, _headers, raw = self.request("GET", "/api/agents")
+            self.assertEqual(status, 503)
+            self.assertNotIn(secret.encode(), raw)
+            data = json.loads(raw.decode("utf-8"))
+            self.assertEqual(data["error"], "opencode_unavailable")
+            self.assertIsNone(self.ctx.sessions_client_cache)
+            self.ctx.sessions_factory = lambda: None
+            status, _headers, data = self.get_json("/api/agents")
+            self.assertEqual(status, 503)
+            self.assertEqual(data["error"], "opencode_unavailable")
+
+    def test_agents_create_console_server_accepts_injection(self) -> None:
+        client = FakeSessionsClient(sessions=[_agent_session(id="ses_server")])
+        server = webui.create_console_server(
+            host="127.0.0.1",
+            port=0,
+            workspace=self.workspace,
+            out_dir=self.out,
+            fallback_out_dir=self.fallback,
+            sessions_client=client,
+        )
+        try:
+            self.assertIs(server.context.sessions_client, client)
+            self.assertIsNone(server.context.sessions_factory)
+        finally:
+            server.server_close()
+        ctx = ConsoleContext(workspace=self.workspace, out_dir=self.out)
+        server2 = webui.create_console_server(
+            host="127.0.0.1",
+            port=0,
+            context=ctx,
+            sessions_client=client,
+        )
+        try:
+            self.assertIs(server2.context.sessions_client, client)
+        finally:
+            server2.server_close()
+        ctx3 = ConsoleContext(workspace=self.workspace, out_dir=self.out)
+        server3 = webui.create_console_server(
+            host="127.0.0.1",
+            port=0,
+            context=ctx3,
+            sessions_factory=lambda: client,
+        )
+        try:
+            self.assertIs(server3.context.sessions_factory(), client)
+        finally:
+            server3.server_close()
+
+    def test_agents_default_client_honors_module_attribute_patch(self) -> None:
+        client = FakeSessionsClient(sessions=[_agent_session(id="ses_module")])
+        self.ctx.sessions_client = None
+        self.ctx.sessions_factory = None
+        self.ctx.sessions_client_cache = None
+        with mock.patch.object(
+            webui, "OpenCodeSessions", return_value=client
+        ) as ctor:
+            status, _headers, data = self.get_json("/api/agents")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["sessions"][0]["id"], "ses_module")
+        ctor.assert_called_once_with()
+        self.assertIs(self.ctx.sessions_client_cache, client)
+
+    def test_agents_context_fields_backward_compatible(self) -> None:
+        ctx = ConsoleContext(workspace=self.workspace, out_dir=self.out)
+        self.assertIsNone(ctx.sessions_client)
+        self.assertIsNone(ctx.sessions_factory)
+        self.assertIsNone(ctx.sessions_client_cache)
+        self.assertEqual(ctx.project, "projects/token_dial")
+        client = FakeSessionsClient()
+        ctx2 = ConsoleContext(
+            workspace=self.workspace,
+            out_dir=self.out,
+            sessions_client=client,
+        )
+        self.assertIs(ctx2.sessions_client, client)
+        called: list[bool] = []
+        ctx3 = ConsoleContext(
+            workspace=self.workspace,
+            out_dir=self.out,
+            sessions_factory=lambda: (called.append(True) or client),
+        )
+        self.assertIs(ctx3.sessions_client, None)
+        self.assertIsNotNone(ctx3.sessions_factory)
+
+    def test_agents_post_interrupt_success(self) -> None:
+        client = self._install(FakeSessionsClient())
+        status, headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            body={"action": "interrupt", "session_id": "ses_alpha01"},
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        self.assertEqual(headers["x-content-type-options"], "nosniff")
+        self.assertEqual(json.loads(raw.decode("utf-8")), {"ok": True})
+        self.assertEqual(client.calls, [("interrupt", "ses_alpha01")])
+        self.assertEqual(self.rpc_calls, [])
+        self.assertEqual(self.runner_calls, [])
+
+    def test_agents_post_prompt_success_trims_and_hides_prompt(self) -> None:
+        secret_prompt = "INTERNAL PROMPT TEXT " + ("x" * 20)
+        client = self._install(
+            FakeSessionsClient(
+                prompt_result={"internal": secret_prompt, "text": secret_prompt}
+            )
+        )
+        status, _headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            body={
+                "action": "prompt",
+                "session_id": "ses_alpha01",
+                "text": "  " + secret_prompt + "\n",
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"INTERNAL PROMPT", raw)
+        self.assertNotIn(b"internal", raw)
+        self.assertEqual(json.loads(raw.decode("utf-8")), {"ok": True})
+        self.assertEqual(client.calls[0][0], "prompt")
+        self.assertEqual(client.calls[0][1], "ses_alpha01")
+        self.assertEqual(client.calls[0][2], secret_prompt)
+        client.calls.clear()
+        boundary = "b" * 2000
+        status, _headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            body={
+                "action": "prompt",
+                "session_id": "ses-b_02",
+                "text": "  " + boundary + "  ",
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(client.calls, [("prompt", "ses-b_02", boundary)])
+        self.assertEqual(json.loads(raw.decode("utf-8")), {"ok": True})
+
+    def test_agents_post_invalid_session_id_400(self) -> None:
+        client = self._install(FakeSessionsClient())
+        bad_ids = [
+            "",
+            "ab",
+            "a" * 81,
+            "bad id",
+            "bad/id",
+            "bad.id",
+            "bad\nid",
+            "bad\x00id",
+            "会话id",
+            None,
+            123,
+            True,
+            ["x"],
+        ]
+        for action in ("interrupt", "prompt"):
+            for bad in bad_ids:
+                body: dict = {"action": action, "session_id": bad}
+                if action == "prompt":
+                    body["text"] = "hello"
+                status, _headers, raw = self.request("POST", "/api/agents", body=body)
+                self.assertEqual(status, 400, (action, bad))
+                data = json.loads(raw.decode("utf-8"))
+                self.assertFalse(data["ok"])
+                self.assertEqual(data["error"], "invalid_request")
+                self.assertEqual(data["field"], "session_id")
+                self.assertIn("message", data)
+        status, _headers, data = self.post_json("/api/agents", {"action": "interrupt"})
+        self.assertEqual(status, 400)
+        self.assertEqual(data["error"], "invalid_request")
+        self.assertEqual(data["field"], "session_id")
+        self.assertEqual(client.calls, [])
+        # 80-character boundary is accepted
+        status, _headers, data = self.post_json(
+            "/api/agents", {"action": "interrupt", "session_id": "s" * 80}
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(data["ok"])
+
+    def test_agents_post_invalid_prompt_400(self) -> None:
+        client = self._install(FakeSessionsClient())
+        cases = [
+            {},
+            {"text": None},
+            {"text": 123},
+            {"text": ["hi"]},
+            {"text": ""},
+            {"text": "   \n\t "},
+            {"text": "x" * 2001},
+            {"text": "  " + "x" * 2001 + "  "},
+        ]
+        for extra in cases:
+            body = {"action": "prompt", "session_id": "ses_alpha01", **extra}
+            status, _headers, raw = self.request("POST", "/api/agents", body=body)
+            self.assertEqual(status, 400, extra)
+            data = json.loads(raw.decode("utf-8"))
+            self.assertFalse(data["ok"])
+            self.assertEqual(data["error"], "invalid_request")
+            self.assertEqual(data["field"], "text")
+            self.assertIn("message", data)
+        self.assertEqual(client.calls, [])
+
+    def test_agents_post_invalid_action_and_body_400(self) -> None:
+        client = self._install(FakeSessionsClient())
+        for body in (
+            {},
+            {"action": "unknown", "session_id": "ses_alpha01"},
+            {"action": "INTERRUPT", "session_id": "ses_alpha01"},
+            {"action": None, "session_id": "ses_alpha01"},
+            {"action": 1, "session_id": "ses_alpha01"},
+            {"session_id": "ses_alpha01"},
+        ):
+            status, _headers, data = self.post_json("/api/agents", body)
+            self.assertEqual(status, 400, body)
+            self.assertFalse(data["ok"])
+            self.assertEqual(data["error"], "invalid_request")
+            if "action" in body:
+                self.assertEqual(data.get("field"), "action")
+        with self.assertRaises(webui.ApiError) as ctx:
+            webui.api_agents_post(self.ctx, [])
+        self.assertEqual(ctx.exception.status, 400)
+        self.assertEqual(ctx.exception.code, "invalid_request")
+        self.assertEqual(client.calls, [])
+
+    def test_agents_post_opencode_error_and_false_result_503(self) -> None:
+        secret = "POST_OPENCODE_SECRET_3344"
+        with mock.patch.dict(os.environ, {"OPENCODE_API_KEY": secret}):
+            cases = [
+                (
+                    FakeSessionsClient(
+                        interrupt_error=FakeOpenCodeAgentsError("denied " + secret)
+                    ),
+                    {"action": "interrupt", "session_id": "ses_alpha01"},
+                ),
+                (
+                    FakeSessionsClient(interrupt_error=RuntimeError("interrupt " + secret)),
+                    {"action": "interrupt", "session_id": "ses_alpha01"},
+                ),
+                (
+                    FakeSessionsClient(
+                        prompt_error=FakeOpenCodeAgentsError("prompt " + secret)
+                    ),
+                    {
+                        "action": "prompt",
+                        "session_id": "ses_alpha01",
+                        "text": "hello " + secret,
+                    },
+                ),
+                (
+                    FakeSessionsClient(interrupt_result=False),
+                    {"action": "interrupt", "session_id": "ses_alpha01"},
+                ),
+                (
+                    FakeSessionsClient(prompt_result=False),
+                    {
+                        "action": "prompt",
+                        "session_id": "ses_alpha01",
+                        "text": "hello " + secret,
+                    },
+                ),
+            ]
+            for client, body in cases:
+                self._install(client)
+                status, headers, raw = self.request("POST", "/api/agents", body=body)
+                self.assertEqual(status, 503, body)
+                self.assertIn("no-store", headers["cache-control"])
+                self.assertNotIn(secret.encode(), raw)
+                self.assertNotIn(b"denied", raw)
+                self.assertNotIn(b"interrupt", raw)
+                self.assertNotIn(b"prompt", raw)
+                data = json.loads(raw.decode("utf-8"))
+                self.assertEqual(
+                    data,
+                    {
+                        "ok": False,
+                        "error": "opencode_unavailable",
+                        "message": "OpenCode is not reachable",
+                    },
+                )
+
+    def test_agents_post_route_methods_and_body_guards(self) -> None:
+        client = self._install(FakeSessionsClient())
+        for method, path, allow in (
+            ("PUT", "/api/agents", "GET, POST"),
+            ("DELETE", "/api/agents", "GET, POST"),
+            ("PATCH", "/api/agents", "GET, POST"),
+            ("POST", "/api/health", "GET"),
+        ):
+            status, headers, raw = self.request(method, path)
+            self.assertEqual(status, 405, (method, path))
+            self.assertEqual(headers.get("allow"), allow)
+            self.assertEqual(
+                json.loads(raw.decode("utf-8"))["error"], "method_not_allowed"
+            )
+        status, _headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            raw_body=b"{bad",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(raw.decode("utf-8"))["error"], "invalid_json")
+        status, _headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            raw_body=b"[]",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(raw.decode("utf-8"))["error"], "invalid_json")
+        big = json.dumps(
+            {
+                "action": "prompt",
+                "session_id": "ses_alpha01",
+                "text": "x" * 20000,
+            }
+        ).encode("utf-8")
+        status, _headers, raw = self.request(
+            "POST",
+            "/api/agents",
+            raw_body=big,
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 413)
+        self.assertEqual(
+            json.loads(raw.decode("utf-8"))["error"], "payload_too_large"
+        )
+        self.assertEqual(client.calls, [])
+
+    def test_agents_offline_isolated_from_other_panels(self) -> None:
+        self.write_snapshot()
+        self._install(FakeSessionsClient(list_error=RuntimeError("offline")))
+        for path, expected in (
+            ("/api/agents", 503),
+            ("/api/snapshot", 200),
+            ("/api/health", 200),
+            ("/api/service", 200),
+            ("/api/device", 503),
+            ("/", 200),
+        ):
+            status, headers, _raw = self.request("GET", path)
+            self.assertEqual(status, expected, path)
+            self.assertIn("no-store", headers["cache-control"])
+        status, _headers, data = self.get_json("/api/agents")
+        self.assertEqual(status, 503)
+        self.assertEqual(data["error"], "opencode_unavailable")
+        status, _headers, data = self.get_json("/api/snapshot")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["snapshot"]["sequence"], 4)
+        self.assertEqual(self.rpc_calls, [])
+        self.assertEqual(self.popen_calls, [])
+        for call in self.runner_calls:
+            self.assertIn("device-status", call["argv"])
+
+    def test_agents_panel_controls_and_assets_offline(self) -> None:
+        status, headers, raw = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        html = raw.decode("utf-8")
+        for element_id in (
+            "agents-panel",
+            "agents-title",
+            "agents-status",
+            "agents-refresh",
+            "agents-list",
+            "agents-empty",
+            "agents-message",
+            "agents-selected",
+            "agents-prompt-input",
+            "agents-prompt-send",
+        ):
+            self.assertIn(f'id="{element_id}"', html, element_id)
+        self.assertIn("OPENCODE OFFLINE", html)
+        self.assertIn("SEND PROMPT", html)
+        self.assertNotIn("http://", html)
+        self.assertNotIn("https://", html)
+        self.assertNotIn("cdn", html.lower())
+        self.assertNotIn("innerHTML", html)
+        self.assertLess(html.index('id="window-5h"'), html.index('id="agents-panel"'))
+        self.assertLess(html.index('id="agents-panel"'), html.index('id="remote-title"'))
+        self.assertLess(html.index('id="agents-panel"'), html.index('id="prefs-title"'))
+
+        status, headers, js_raw = self.request("GET", "/app.js")
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        js = js_raw.decode("utf-8")
+        for needle in (
+            "fetchAgents",
+            "sendAgentAction",
+            "interruptSession",
+            "sendAgentPrompt",
+            "/api/agents",
+            "OPENCODE OFFLINE",
+            "INTERRUPT",
+            "SEND PROMPT",
+            "agents-prompt-input",
+            "agents-prompt-send",
+            "4000",
+            "15000",
+        ):
+            self.assertIn(needle, js, needle)
+        self.assertNotIn("innerHTML", js)
+        self.assertNotIn("eval(", js)
+        self.assertNotIn("http://", js)
+        self.assertNotIn("https://", js)
+
+        status, headers, css_raw = self.request("GET", "/style.css")
+        self.assertEqual(status, 200)
+        self.assertIn("no-store", headers["cache-control"])
+        css = css_raw.decode("utf-8")
+        for needle in (
+            ".agents-panel",
+            ".agents-list",
+            ".agent-row",
+            ".agents-composer",
+            ".badge.agents-badge.is-connected",
+        ):
+            self.assertIn(needle, css, needle)
+        self.assertNotIn("@import", css)
+        self.assertNotIn("http://", css)
+        self.assertNotIn("https://", css)
 
 
 class SecretAndHeaderTests(WebUIServerTestBase):

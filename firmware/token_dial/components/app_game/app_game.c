@@ -31,7 +31,12 @@
  * 30D/extra is available for the three paired providers (Claude 71%, Codex
  * 82%, OpenCode 76% left) with a shared 27d reset; UNPAIRED has no extra.
  * Every paired sample shares week_reset_seconds 270000 and extra reset
- * 2332800; every sample uses 82% battery, USB powered (on_battery=false,
+ * 2332800; every non-UNPAIRED sample also carries the v1.0 demo metadata:
+ * observed_second_of_day 73552 (20:25:52 local), burn_pp_per_h_x10 142,
+ * burn_reliable=true, eta_estimate_minutes 23 and the 8-point burn history
+ * {76,92,104,112,120,128,136,142}. UNPAIRED/NULL keeps observed=-1, burn=0,
+ * burn_reliable=false, eta_estimate_minutes=-1 and burn_history_count=0.
+ * Every sample uses 82% battery, USB powered (on_battery=false,
  * charging=false). Demo views always report age_seconds=0 (freshness age is
  * only populated by live host snapshots).
  */
@@ -50,13 +55,29 @@ typedef struct {
     int week_reset_seconds;
     int extra_left_pct;
     int extra_reset_seconds;
+    int observed_second_of_day;
+    int burn_pp_per_h_x10;
+    bool burn_reliable;
+    int eta_estimate_minutes;
 } av_sample_t;
+
+/* Paired demo samples share the prototype baseline: 20:25:52 local
+ * (73552 = 0x11F50), a 14.2 pp/h burn trend and a 23-minute estimate. */
+#define AV_DEMO_OBSERVED_SECOND 73552
+#define AV_DEMO_BURN_X10 142
+#define AV_DEMO_ETA_ESTIMATE 23
+
+static const int16_t s_demo_burn_history[8] = {
+    76, 92, 104, 112, 120, 128, 136, 142
+};
 
 #define AV_SAMPLE(hero, wk, eta, over, reset_s, age, clock, extra) \
     { hero, wk, eta, over, reset_s, age, 82, false, false, clock, "3d03h", \
-      270000, extra, 2332800 }
+      270000, extra, 2332800, AV_DEMO_OBSERVED_SECOND, AV_DEMO_BURN_X10, \
+      true, AV_DEMO_ETA_ESTIMATE }
 #define AV_SAMPLE_UNPAIRED \
-    { -1, 0, -1, 0, 0, 0, 82, false, false, "--:--", "--:--", 0, -1, 0 }
+    { -1, 0, -1, 0, 0, 0, 82, false, false, "--:--", "--:--", 0, -1, 0, \
+      -1, 0, false, -1 }
 
 static const av_sample_t s_samples[AV_PROVIDER_COUNT][AV_PHASE_COUNT] = {
     [AV_PROVIDER_CLAUDE] = {
@@ -151,6 +172,16 @@ static av_game_view_t view_from_sample(av_provider_t provider, av_phase_t phase)
     view.week_reset_seconds = sample->week_reset_seconds;
     view.extra_left_pct = sample->extra_left_pct;
     view.extra_reset_seconds = sample->extra_reset_seconds;
+    view.observed_second_of_day = sample->observed_second_of_day;
+    view.burn_pp_per_h_x10 = sample->burn_pp_per_h_x10;
+    view.burn_reliable = sample->burn_reliable;
+    view.eta_estimate_minutes = sample->eta_estimate_minutes;
+    if (sample->burn_reliable) {
+        memcpy(view.burn_history_x10, s_demo_burn_history,
+               sizeof(view.burn_history_x10));
+        view.burn_history_count = (uint8_t)(sizeof(s_demo_burn_history) /
+                                            sizeof(s_demo_burn_history[0]));
+    }
     return view;
 }
 

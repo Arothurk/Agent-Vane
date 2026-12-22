@@ -4,13 +4,13 @@
     "required_docs": {
       "ok": true,
       "detail": {
-        "found": 10,
+        "found": 21,
         "missing": []
       }
     },
     "readme": {
       "ok": true,
-      "detail": 20538
+      "detail": 52847
     },
     "prototype_file": {
       "ok": true,

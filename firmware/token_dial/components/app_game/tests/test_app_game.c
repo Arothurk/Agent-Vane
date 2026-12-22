@@ -17,6 +17,20 @@ static int s_checks;
         } \
     } while (0)
 
+static int check_demo_burn(const av_game_view_t *view)
+{
+    static const int16_t history[8] = {76, 92, 104, 112, 120, 128, 136, 142};
+    CHECK(view->observed_second_of_day == 73552);
+    CHECK(view->burn_pp_per_h_x10 == 142);
+    CHECK(view->burn_reliable);
+    CHECK(view->eta_estimate_minutes == 23);
+    CHECK(view->burn_history_count == 8);
+    for (int i = 0; i < 8; ++i) {
+        CHECK(view->burn_history_x10[i] == history[i]);
+    }
+    return 0;
+}
+
 static int check_view_common(const av_game_view_t *view, av_provider_t provider, av_phase_t phase)
 {
     CHECK(view->provider == provider);
@@ -30,6 +44,9 @@ static int check_view_common(const av_game_view_t *view, av_provider_t provider,
     CHECK(view->week_reset_clock[0] != '\0');
     CHECK(memchr(view->reset_clock, '\0', sizeof(view->reset_clock)) != NULL);
     CHECK(memchr(view->week_reset_clock, '\0', sizeof(view->week_reset_clock)) != NULL);
+    if (check_demo_burn(view)) {
+        return 1;
+    }
     return 0;
 }
 
@@ -133,6 +150,9 @@ int main(void)
     CHECK(boot.week_reset_seconds == 270000);
     CHECK(boot.extra_left_pct == 71);
     CHECK(boot.extra_reset_seconds == 2332800);
+    if (check_demo_burn(&boot)) {
+        return 1;
+    }
 
     for (int i = 0; i < AV_PROVIDER_COUNT; ++i) {
         CHECK(strcmp(av_source_label((av_provider_t)i), names[i]) == 0);
@@ -186,6 +206,14 @@ int main(void)
     CHECK(empty.week_reset_seconds == 0);
     CHECK(empty.extra_left_pct == -1);
     CHECK(empty.extra_reset_seconds == 0);
+    CHECK(empty.observed_second_of_day == -1);
+    CHECK(empty.burn_pp_per_h_x10 == 0);
+    CHECK(!empty.burn_reliable);
+    CHECK(empty.eta_estimate_minutes == -1);
+    CHECK(empty.burn_history_count == 0);
+    for (int i = 0; i < 8; ++i) {
+        CHECK(empty.burn_history_x10[i] == 0);
+    }
 
     app_game_set_pointer(game, 999, -5, true);
     app_game_update(game);

@@ -1,7 +1,7 @@
 # Token Dial · 本机 Web 控制台（Local Console）
 
-> 版本：v0.9 · 模块：`bridge/av_bridge/webui.py` + `bridge/webui/`（离线 `index.html` / `style.css` / `app.js`）
-> 定位：**只在本机运行**的 Token Dial 操作台，用于查看实时快照/设备截图、远程切换设备窗口与页面、读写设备偏好（accent 主题 / 30D 开关 / 默认窗口等 16 项）、管理 WebUI 自己启动的常驻推送服务。不是云端服务，不需要外网，页面不加载任何 CDN、外部字体、外部脚本或外部请求。
+> 版本：v1.0 · 模块：`bridge/av_bridge/webui.py` + `bridge/webui/`（离线 `index.html` / `style.css` / `app.js`）
+> 定位：**只在本机运行**的 Token Dial 操作台，用于查看实时快照/设备截图、远程切换设备窗口与页面、读写设备偏好（accent 主题 / 30D 开关 / 默认窗口等 16 项）、管理 WebUI 自己启动的常驻推送服务，以及查看/打断/向本机 OpenCode 会话发送 Prompt（Agents 面板）。不是云端服务，不需要外网，页面不加载任何 CDN、外部字体、外部脚本或外部请求。
 
 ---
 
@@ -13,6 +13,7 @@
 - ESP-Mosaico workspace（默认 `D:\Mosaico\agent_vane_ws`，含 `mosaico.py`）与 ESP-Iris Gateway / 已连接 USB 设备（仅在调用设备相关功能时需要；页面在设备离线时也能打开并优雅提示）。
 - 设备端为 **v0.9+ 固件**（`av_remote.c` 注册了 service `0x2001` 的 method 2/3/4）。旧固件仍可看快照/截图/服务，但 `/api/prefs` 与 `/api/remote` 会返回 RPC 错误。
 - 真实 OpenCode 凭证只留在本机 Host（`~/.local/share/opencode/auth.json` 或启动服务的进程环境变量 `OPENCODE_API_KEY`），控制台自身**不读取、不展示、不记录**任何凭证。
+- **Agents 面板**（v1.0）依赖本机 OpenCode 服务（`av_bridge.opencode_agents.OpenCodeSessions`）；服务未运行/不可达时 `/api/agents` 返回 503 `opencode_unavailable`，页面显示 `OPENCODE OFFLINE`，不影响快照/截图/控制/偏好面板。OpenCode 服务凭证由 Host 侧客户端处理，WebUI 不读取也不输出。
 
 ### 1.2 启动
 
@@ -65,7 +66,13 @@ python -m av_bridge.webui [--port 8765] [--host 127.0.0.1]
   - 顶栏 LIVE/DEMO 语义色固定（signal 绿 / sync 青），不随 accent 改变。
 - **实时设备预览**：480 比例 SVG 令牌盘（刻度、270° 环、骨白进度弧、accent 环帽、provider 后缀 `OPENCODE · 5H/WK/30D`、大号剩余%、`LEFT · 剩余`、`OUT`、状态胶囊、`RESET` 倒计时、WK 分段条）；按当前 snapshot 动态渲染，可切换预览 `5H / WK / 30D`（`show_30d=false` 时 30D 禁用并回退显示）。数据缺失/陈旧时显示 `DEMO` 与占位，不伪造数值。
 - **设备截图**：`Capture screenshot` 调 `/api/screenshot`（官方 `mosaico.py iris screenshot <out>/webui_device_screenshot.png --project ... [--device-id] --json`，30 s 超时），成功显示真实 480 PNG 图片，失败在状态行显示 `screenshot_failed` 等错误；按钮防重复点击，旧图不会在失败时误显示。
+- **截图并发保护（v1.0）**：截图期间持有跨进程静默锁 `bridge/out/device_quiet.lock`（`bridge/av_bridge/device_gate.py`，12 s stale），`GatewayRawRpc` 与 `push_device.send_rpc` 在发包前等待，避免 `push_service` 的高频 AgentWorker 轮询让 ESP-Iris 以 `0x103` 拒绝 SCREEN 帧；若仍命中瞬态 `0x103`，在锁内最多重试 3 次（其它错误不重试、不伪装成功）。
 - **窗口数据**：5H / WK / 30D 三卡（剩余 `left_pct`、已用 `used_pct`、RESET 倒计时与本地时钟、进度条）；元数据 `provider / state / source / observed / sequence / age / device`；`Refresh snapshot` 手动刷新。`show_30d=false` 或窗口缺失时 30D 卡置灰并显示说明。
+- **AGENTS 面板（本机 OpenCode 会话，v1.0）**：位于 `WINDOW DATA` 下方、`REMOTE CONTROL` 上方（窄屏单列时自然位于自定义设置面板上方）。
+  - 头部状态 pill：`CONNECTED · N SESSIONS`（跟随 accent 色）或 `OFFLINE`（ash/珊瑚色）；`REFRESH` 手动刷新 `/api/agents`。
+  - 列表最多显示 8 条会话：状态点（`running` accent/signal、`idle` ash）+ 标题（全部 `textContent` 防注入）+ `AGENT · N SUB · UPD HH:MM` 元数据 + 目录缩写；点击行选中（高亮/`aria-pressed`）。仅 `running` 行显示 `INTERRUPT` 按钮（提交期间 disabled/`INTERRUPTING…`）；点击提交 `POST /api/agents {action:"interrupt", session_id}`，成功/失败写入活动日志并更新状态区，不展示内部异常。
+  - 面板底部固定 Prompt 输入区（不属于每次重绘的列表）：显示选中会话名、`Prompt (2000 chars max)` 输入框与 `SEND PROMPT` 按钮（未选中或离线时禁用）；点击/回车提交 `POST /api/agents {action:"prompt", session_id, text}`；成功后清空输入并记录 `Prompt sent`，失败保留输入、状态区与活动日志显示错误（不记录/回显 prompt 原文或内部响应）。
+  - 页面加载和每 4 s 轮询刷新列表；列表重绘不覆盖用户正在输入的 prompt；OpenCode 离线时显示 `OPENCODE OFFLINE` 空态并禁用输入，其它面板继续工作。
 - **远程控制**（RPC `0x2001/4`）：窗口镜头 `5H / WK / 30D`；页面 `Main / Hub / About` 与 `Detail · PULSE / LEDGER / LOG`；结果显示 `accepted (0x00)` 或具体错误（`rpc_rejected` 等），并写入活动日志。
 - **推送服务**：
   - 显示状态、PID、interval、source、owner（`webui`/`external`）与最近 ≤40 行清洗后的日志尾。
@@ -80,8 +87,8 @@ python -m av_bridge.webui [--port 8765] [--host 127.0.0.1]
   - 预设 `Focus / Showcase / Night` 与 `Reset defaults` 只填入表单（不自动下发，需按 `Apply`）；`Apply` 发送全量字段到 `POST /api/prefs`，`Reload` 重新读取设备当前值。
   - 表单**不会**被 4 s 轮询覆盖；只有初始加载、`Reload`、`Apply` 成功/预设/重置时更新。显示最近一次成功/失败与错误码，以及当前设备值摘要（accent / 30D / 默认窗口 / 亮度 / 音量 / 语言）。
   - accent 选择会立即更新本地预览的主题 CSS 变量；Apply 成功后以设备接受值为准。
-- **活动日志**：记录初始化、刷新、截图、远程控制、服务启停、偏好 Apply/Reload 的成功/失败（仅固定消息/错误码，不含凭证；使用 `textContent` 渲染，无 `innerHTML`/`eval`）。
-- **轮询**：每 4 s 拉取 `/api/snapshot` 与 `/api/service`；页面隐藏时降频到 15 s，重新可见立即刷新；每秒仅本地刷新倒计时/年龄显示，不发请求。设备状态 `/api/device` 只在初始与手动点击时读取（避免频繁启动 CLI）。
+- **活动日志**：记录初始化、刷新、截图、远程控制、Agents 刷新/打断/Prompt 发送、服务启停、偏好 Apply/Reload 的成功/失败（仅固定消息/错误码与截断后的会话标题，不含凭证、prompt 原文；使用 `textContent` 渲染，无 `innerHTML`/`eval`）。
+- **轮询**：每 4 s 拉取 `/api/agents`、`/api/snapshot` 与 `/api/service`；页面隐藏时降频到 15 s，重新可见立即刷新 agents/snapshot/service；每秒仅本地刷新倒计时/年龄显示，不发请求。Agents 列表重绘不影响 Prompt 输入框的值/焦点；设备状态 `/api/device` 只在初始与手动点击时读取（避免频繁启动 CLI）。
 
 ---
 
@@ -95,6 +102,8 @@ python -m av_bridge.webui [--port 8765] [--host 127.0.0.1]
 | GET | `/api/health` | `{ok, version:"0.9", device_id, workspace, project, now}` | 200 |
 | GET | `/api/snapshot` | 读取 `<out>/snapshot_opencode.json`（其次 `bridge/out`），只返回白名单裁剪字段：`snapshot:{provider,agent_label,state,source,raw_source,master_window_id,observed_at,sequence,windows:[{id,role,label,used_pct,left_pct,resets_at}],pace,ledger?}` 与 `age_seconds` | 200；缺失/损坏 503 `snapshot_missing` |
 | GET | `/api/device` | 调 `mosaico.py iris device-status --project ... [--device-id] --json`（15 s 超时），返回 `{ok:true, app_version,boot_id,crash_count,firmware_mode,device_id,online}` | 200；不可用 503 `device_unavailable` + `detail` |
+| GET | `/api/agents` | 调注入/懒创建的本机 OpenCode 会话客户端 `list_sessions()`，返回 `{ok:true,connected:true,sessions:[{id,title,parent_id,status,agent,model,updated_ms,directory,children_running,children_total}]}`；白名单裁剪、字符串长度上限与敏感环境值脱敏、最多 20 条，`status` 仅 `running`/`idle` | 200（空列表也是 200）；不可用/异常/非法结果 503 `{ok:false,error:"opencode_unavailable",message:"OpenCode is not reachable"}`（不返回异常原文/凭据） |
+| POST | `/api/agents` | `{action:"interrupt",session_id}` 或 `{action:"prompt",session_id,text}`；校验 `action` 枚举、`session_id` 匹配 `^[A-Za-z0-9_-]{3,80}$`、`text` 去首尾空白后非空 ≤2000 字符，调 `interrupt(session_id)` / `prompt(session_id,text)` | 200 `{ok:true}`（不返回 prompt 原文/内部响应）；非法 400 `{ok:false,error:"invalid_request",message,field?}`（`field` 为 `action`/`session_id`/`text`）；OpenCode 失败或返回 `false` 503 `opencode_unavailable` |
 | GET | `/api/prefs` | RPC `0x2001/3` 空 payload → 校验 24 B `AVC1` → `{ok:true,prefs:{16 字段 + accent_name}}` | 200；RPC 错误 502 `rpc_timeout/rpc_spawn_failed/rpc_failed/rpc_invalid_response/rpc_invalid_payload` + `detail` |
 | POST | `/api/prefs` | body 可为全量或部分 16 字段；先在缓存当前值（无缓存尝试 GET，失败用默认）上严格校验并合并，pack 24 B AVC1 → RPC `0x2001/2`；首字节 0x00 接受 | 200 `{ok:true,prefs}`；非法 400 `invalid_prefs`/`invalid_json`；设备拒绝 409 `rpc_rejected`；RPC 错误 502 `rpc_*` |
 | POST | `/api/remote` | `{action:"lens",lens:0..2}` 或 `{action:"screen",screen:"main"\|"detail"\|"hub"\|"about",tab?:0..2}` → 4 B `[action,arg,0,0]` → RPC `0x2001/4` | 200 `{ok:true,accepted:true}`；非法 400 `invalid_action`；设备拒绝 409 `rpc_rejected`；RPC 错误 502 |
@@ -178,6 +187,7 @@ RPC `--json` 响应从最终 JSON 的 `response.payload_base64`（兼容 `respon
 - **无 shell**：所有 `mosaico.py` 与 `taskkill` 调用都是参数列表；不拼接命令字符串。`project`/`device-id` 做字符校验。
 - **路径与输入**：静态资源固定白名单（`/`、`/index.html`、`/style.css`、`/app.js`、`/favicon.ico`），URL 中出现 `..`、反斜杠、编码 `%2e`/`%5c`/`%00`、`//` 直接 404；JSON body ≤16 KiB（413）；偏好字段严格白名单/类型/范围校验。
 - **快照裁剪**：`/api/snapshot` 只返回白名单字段（不含 `bridge`、未知字段或任何额外敏感键）；`demo`/`missing` 不伪造 live 数据。
+- **Agents 边界**：`/api/agents` 仅调用注入的 fake client 或懒创建的 `av_bridge.opencode_agents.OpenCodeSessions`（`ConsoleContext.sessions_client` / `sessions_factory` 可注入，便于离线测试）；会话字段严格白名单+长度上限+脱敏（不返回 API key/password/原始 prompt/异常原文）；POST 成功只回 `{ok:true}`，错误为固定 `invalid_request`/`opencode_unavailable`（`message` 不含内部异常），OpenCode 失败只影响 Agents 面板。
 - **离线页面**：`bridge/webui/` 无任何外链、CDN、外部字体、`@import`、`fetch` 外部地址、`eval`、`innerHTML`；动态内容一律 `textContent`；CSP 限制 `default-src 'self'`。前端 JS 渲染数据全部来自同源 API。
 - **设备边界**：只通过官方 `mosaico.py iris rpc/device-status/screenshot` 与 ESP-Iris 通信；不直接打开 USB/串口、不干扰 Gateway、不 flash/重启设备；WebUI 自身不读取 NVS/文件系统设备内容。
 
@@ -192,6 +202,8 @@ RPC `--json` 响应从最终 JSON 的 `response.payload_base64`（兼容 `respon
 | `rpc_invalid_payload`（`expected 24-byte AVC1, got N bytes` 或 magic/layout 错误） | 固件不是 v0.9（未注册 0x2001/3 handler），或响应不是 24 B AVC1 | 升级设备固件到 v0.9+；确认 service `0x2001` method 3 已注册。 |
 | `rpc_rejected`（`detail: status_0x01`） | 设备拒绝偏好（AVC1 校验失败）或动作（action/arg 非法、30D 不可用、固件拒绝） | 查看设备状态；用 `Reload` 读回当前 prefs；确认 `show_30d` 与 lens 合法；检查固件版本/契约。偏好被拒不会修改设备状态。 |
 | `invalid_prefs` / `400` | 字段名未知或值类型/范围非法（如 `brightness:5`、`accent_theme:9`、`show_30d:2`） | 只允许 16 个字段、布尔为 true/false（或 0/1）、整数在范围内；`accent_name` 是响应字段不要回传。 |
+| `invalid_request`（400，`field`） | Agents POST 的 `action` 非 `interrupt`/`prompt`、`session_id` 不满足 `[A-Za-z0-9_-]{3,80}`、`text` 为空或去空白后 >2000 字符 | 按 `field`（`action`/`session_id`/`text`）修正请求；非法请求不会调用 OpenCode 客户端。 |
+| `opencode_unavailable`（GET/POST `/api/agents` 503） | 本机 OpenCode 服务未运行、state 不可读、认证/接口失败/超时，或客户端返回 `false` | 启动本机 OpenCode 服务并确认 `~/.local/state/opencode/service.json`（或 `TOKEN_DIAL_OPENCODE_STATE`）可读；WebUI 不展示内部异常；页面 Agents 面板显示 `OPENCODE OFFLINE`，其它面板不受影响。 |
 | `external_service_running`（409） | `<out>/push_service.pid` 对应外部常驻 `push_service` 存活 | 这是防止双实例的保护：WebUI 不会重复启动也不会停止外部服务。需要 WebUI 管理时，先用原方式停止外部服务（只停自己的 PID）再点 Start。 |
 | `service_already_running`（409） | WebUI 自己的 `webui_push_service.pid` 进程仍在运行 | 先点 Stop（或确认 pid）；不要重复点 Start。 |
 | `service_start_failed` | 无法创建 out 目录/打开日志/写 pid/无有效 PID | 检查 `<out>` 目录权限与磁盘；确认 `python -m av_bridge.push_service` 可运行。 |
@@ -222,5 +234,7 @@ python -m av_bridge.webui --help
 - 官方 CLI argv 构造/参数校验、RPC `payload_base64`/`bytes` 等响应提取、错误映射与脱敏；
 - HTTP 静态白名单/无外链/核心控件 id、路径遍历 404、错误方法 405、16 KiB 413、非法 JSON 400、安全响应头；
 - `/api/health`、`/api/snapshot`（正常裁剪/优先级/缺失/损坏/注入）、`/api/device`（成功裁剪/离线/超时/注入/脱敏）、`/api/prefs` GET/POST（成功/partial 合并/缓存/GET 回退/拒绝 409/非法 400/RPC 错误）、`/api/remote`、`/api/screenshot`（PNG 成功/失败 503）；
+- `/api/agents` GET/POST：成功裁剪/白名单字段/长字符串截断/列表上限/空列表 200/不可用 503 脱敏/懒创建 factory 只创建一次/注入优先/factory 失败/非法 `action`、`session_id`、`prompt`/2000 字符边界/方法 405/大 body 413/非法 JSON/离线不影响其它面板；不返回 prompt 原文或异常原文；
+- 页面静态检查 Agents 控件 ID（`agents-panel`/`agents-list`/`agents-status`/`agents-prompt-input`/`agents-prompt-send`/`agents-refresh` 等）、`OPENCODE OFFLINE` 空态、无外链/CDN/`innerHTML`/`eval`、JS 含 `fetchAgents`/`sendAgentAction`/`interruptSession` 与 4 s/15 s 轮询，CSS 含 Agents 样式；
 - `/api/service` GET/start/stop（外部存活 409 不重复启动/不误杀、自己子进程 argv/pid/日志/进程树停止、日志尾清洗脱敏、过期 pid 清理、参数校验）；
 - 敏感环境变量不出现在任何响应/日志；CLI 解析/非回环需 `--allow-remote` 且警告/`--no-open` 不开浏览器/Ctrl-C 清理自己子进程/import 不启动服务/`--help` 可运行。

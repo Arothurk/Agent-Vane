@@ -18,6 +18,9 @@
 #include "av_prefs.h"
 #include "av_live.h"
 #include "av_remote.h"
+#include "av_agent.h"
+#include "av_agent_screen.h"
+#include "av_voice.h"
 #include "av_hw.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
@@ -74,7 +77,12 @@ enum {
     MAIN_PROVIDER_X0 = 100,
     MAIN_PROVIDER_X1 = 380,
     MAIN_PROVIDER_Y0 = 96,
-    MAIN_PROVIDER_Y1 = 138
+    MAIN_PROVIDER_Y1 = 138,
+    MAIN_AI_X0 = 26,
+    MAIN_AI_X1 = 76,
+    MAIN_AI_Y0 = 430,
+    MAIN_AI_Y1 = 468, /* exclusive upper bound: y in [430,468) */
+    AGENT_CARD_MAX = 4
 };
 
 typedef struct {
@@ -117,6 +125,9 @@ typedef struct {
     bool face_down_active;
     bool face_up_active;
     bool face_sleep_latched;  /* sleep came from face-down, not a manual preview */
+
+    /* v1.0 last voice event observed on the main loop (overlay owns visuals). */
+    av_voice_event_t last_voice_event;
 } host_state_t;
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
@@ -294,11 +305,39 @@ static bool point_in_rect(int32_t x, int32_t y, int x0, int y0, int x1, int y1)
     return x >= x0 && x <= x1 && y >= y0 && y <= y1;
 }
 
-/* Shared back-chevron hot zone for DETAIL/HUB/SUBPAGE/ABOUT. */
+/* Shared back-chevron hot zone for DETAIL/HUB/SUBPAGE/ABOUT/AGENTS. */
 static bool hit_back_zone(int32_t x, int32_t y)
 {
     return point_in_rect(x, y, BACK_HIT_X0, BACK_HIT_Y0,
                          BACK_HIT_X1, BACK_HIT_Y1);
+}
+
+/* v1.0 MAIN AI capsule hotspot opens the AGENT DECK (x in [26,76],
+ * y in [430,468)). */
+static bool hit_main_ai_capsule(int32_t x, int32_t y)
+{
+    return x >= MAIN_AI_X0 && x <= MAIN_AI_X1 &&
+           y >= MAIN_AI_Y0 && y < MAIN_AI_Y1;
+}
+
+/* Keep the transient ui.agent_selected mirror in sync with av_agent's
+ * authoritative selection (clamped on sync/action). */
+static void sync_agent_selected(host_state_t *state)
+{
+    int selected = av_agent_selected();
+    if (selected < 0) {
+        selected = 0;
+    }
+    if (selected >= AGENT_CARD_MAX) {
+        selected = AGENT_CARD_MAX - 1;
+    }
+    state->ui.agent_selected = selected;
+}
+
+static void enter_agents(host_state_t *state)
+{
+    state->ui.screen = AV_UI_AGENTS;
+    sync_agent_selected(state);
 }
 
 /* True when a fresh host snapshot is active. Uses the same tick domain and
@@ -391,6 +430,10 @@ static bool handle_tap(host_state_t *state, int32_t x, int32_t y)
 {
     switch (state->ui.screen) {
     case AV_UI_DETAIL: {
+        if (av_detail_hit_back_pill((int)x, (int)y)) {
+            state->ui.screen = AV_UI_MAIN;
+            return true;
+        }
         if (hit_back_zone(x, y)) {
             state->ui.screen = AV_UI_MAIN;
             return true;
@@ -454,11 +497,32 @@ static bool handle_tap(host_state_t *state, int32_t x, int32_t y)
          * tap pulse. */
         return !adjust_setting(state, adjust > 0 ? 1 : -1);
     }
+    case AV_UI_AGENTS: {
+        if (hit_back_zone(x, y)) {
+            state->ui.screen = AV_UI_MAIN;
+            return true;
+        }
+        const int row = av_agent_hit_row((int)x, (int)y);
+        if (row >= 0 && row < AGENT_CARD_MAX) {
+            state->ui.agent_selected = row;
+            av_agent_set_selected(row);
+            return true;
+        }
+        if (av_agent_hit_stop((int)x, (int)y)) {
+            (void)av_agent_request_action(1);
+            return true;
+        }
+        return false;
+    }
     case AV_UI_ABOUT:
         about_handle_back(state);
         return true;
     case AV_UI_MAIN:
     default: {
+        if (hit_main_ai_capsule(x, y)) {
+            enter_agents(state);
+            return true;
+        }
         const bool in_phase_zone =
             point_in_rect(x, y, 0, 0, MAIN_PHASE_X1, MAIN_PHASE_Y1);
         const bool in_provider_zone =
@@ -499,6 +563,9 @@ static void handle_long_press(host_state_t *state)
     case AV_UI_ABOUT:
         about_handle_back(state);
         break;
+    case AV_UI_AGENTS:
+        state->ui.screen = AV_UI_MAIN;
+        break;
     case AV_UI_MAIN:
     default:
         state->ui.screen = AV_UI_DETAIL;
@@ -534,12 +601,14 @@ static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
         (void)adjust_setting(state, dir);
         break;
     case AV_UI_ABOUT:
-        /* Horizontal swipes are ignored on ABOUT. */
+    case AV_UI_AGENTS:
+        /* Horizontal swipes are ignored on ABOUT and AGENTS. */
         break;
     case AV_UI_MAIN:
     default:
-        /* Page-style lens navigation: swipe left advances 5H->WK->30D. */
-        cycle_main_lens(state, -dir);
+        /* v1.0: dx > 0 (finger right) advances 5H->WK->30D, matching the
+         * DETAIL tab direction and other screens. */
+        cycle_main_lens(state, dir);
         break;
     }
 }
@@ -578,6 +647,8 @@ static void handle_vertical_swipe(host_state_t *state, bool downward)
     }
     case AV_UI_ABOUT:
         about_handle_back(state);
+        break;
+    case AV_UI_AGENTS:
         break;
     default:
         break;
@@ -692,6 +763,7 @@ static void transition_note(host_state_t *state)
 static void reset_session_state(host_state_t *state)
 {
     av_ui_state_init(&state->ui);
+    av_agent_set_selected(0);
     state->ui.screen = AV_UI_MAIN;
     apply_default_lens(state);
     state->countdown_raw_reset = -1;
@@ -782,6 +854,9 @@ static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *v
     case AV_UI_ABOUT:
         av_about_draw(&state->ui, state->clock_ticks);
         break;
+    case AV_UI_AGENTS:
+        av_agent_screen_draw_ui(&state->ui, state->clock_ticks);
+        break;
     case AV_UI_MAIN:
     default:
         av_main_screen_draw_ui(&state->ui, view, state->clock_ticks);
@@ -870,10 +945,13 @@ static int initialize(void *value, const char *asset_root)
     }
     av_live_init();
     av_remote_init();
+    av_voice_init();
+    av_agent_init();
     av_hw_init();
     reset_session_state(state);
     av_prefs_load(&state->ui);
     apply_default_lens(state);
+    sync_agent_selected(state);
     av_remote_publish(&state->ui);
     transition_sync(state);
     state->fade_ticks = 0;
@@ -888,6 +966,8 @@ static void shutdown(void *value)
     if (!state) {
         return;
     }
+    av_agent_shutdown();
+    av_voice_shutdown();
     av_remote_shutdown();
     av_live_shutdown();
     av_hw_shutdown();
@@ -985,6 +1065,30 @@ static void update(void *value)
         }
     }
 
+    /* v1.0 voice/AI-key events: TAP toggles/enters AGENTS and cycles selection
+     * there; record events are owned by av_voice's overlay. */
+    av_voice_event_t voice_event = av_voice_tick();
+    state->last_voice_event = voice_event;
+    switch (voice_event) {
+    case AV_VOICE_EVT_TAP:
+        if (state->ui.screen == AV_UI_AGENTS) {
+            av_agent_next();
+            sync_agent_selected(state);
+        } else {
+            enter_agents(state);
+        }
+        break;
+    case AV_VOICE_EVT_RECORD_START:
+    case AV_VOICE_EVT_RECORD_STOP:
+    case AV_VOICE_EVT_CANCEL:
+        /* Recording state/overlay handled by av_voice; keep UI state as-is. */
+        break;
+    case AV_VOICE_EVT_NONE:
+    default:
+        break;
+    }
+    sync_agent_selected(state);
+
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
     if (state->pointer_down && !state->gesture_fired && !state->moved_far &&
@@ -1012,6 +1116,7 @@ static int render(void *value)
     transition_note(state);
     ClearBackground(AV_COL_VOID);
     DrawCurrentScreen(state, &view);
+    av_voice_draw_ui(&state->ui, state->clock_ticks);
     if (state->fade_ticks > 0) {
         unsigned char alpha = (unsigned char)(
             (FADE_ALPHA_MAX * state->fade_ticks) / (uint32_t)FADE_TICKS);

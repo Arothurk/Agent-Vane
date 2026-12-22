@@ -1,0 +1,513 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * Token Dial v1.0 AGENT DECK screen (AV_UI_AGENTS).
+ *
+ * Layout (480x480, ink inside [24,456] x [20,460]):
+ *   - ClearBackground(AV_COL_VOID).
+ *   - Shared top bar: 2 px BONE back chevron (42,45)->(34,53)->(42,61),
+ *     brand "AGENT DECK // OPENCODE" (Mono 16 tr1 BONE, x=56, y_top=44), and
+ *     right-aligned LIVE/DEMO (Mono 16 tr1 BONE, right=440) with a 5.5 px
+ *     fixed semantic dot (SIGNAL breathing / SYNC static, never themed).
+ *   - Subtitle "N ACTIVE · M SESSIONS" (Mono 13 tr1 ASH, x=28, y_top=66),
+ *     N = running entries, M = total count.
+ *   - Four card slots x=28..452, y=88/170/252/334, h=76, gap=6, radius 12
+ *     (only the first count slots are drawn). Vertical gradient from
+ *     AV_COL_CARBON->AV_COL_CARD; selected cards get a lifted gradient
+ *     (token mix), a 2 px accent stroke and a 4 px x 44 accent left bar at
+ *     x=32; unselected cards keep a 1 px TRACK stroke and a 28 px TRACK bar.
+ *     Left status dot (r=3) centred at (42.5, row_y+19.5): running=accent,
+ *     idle=ASH, attention=CAUTION, error=OVER (CORAL semantic red).
+ *     Top line: 1bpp MSB-left title strip drawn with BONE at x=48,
+ *     y=row_y+9 (max 320x20, ink x=48..367); entries without a usable
+ *     bitmap show "SESSION n" (Mono 16 tr1 BONE, x=48, y_top=row_y+8).
+ *     Right status label IDLE/RUNNING/ATTENTION/ERROR (Mono 12 tr0, right=440,
+ *     y_top=row_y+10, same status color) starts at x>=377 so it never
+ *     overlaps a maximum-width title strip.
+ *     Second line "AGENT OPENCODE · {children_running} SUB · UPD HH:MM"
+ *     (Mono 12 tr1 ASH, x=48, y_top=row_y+42; time derived from entry
+ *     updated_unix as UTC HH:MM via modulo 86400 arithmetic, no time API).
+ *   - Empty state (count == 0): centered placeholder card x=28..452,
+ *     y=169..329 with "NO AGENT DATA" (Display Bold 24 BONE) and
+ *     "HOLD AI: TALK" (Mono 12 tr1 ASH).
+ *   - Footer: left hint "TAP: SELECT · HOLD AI: TALK" (Mono 12 tr1 ASH,
+ *     x=28, y_top=444; safe ink <= y=458). When count > 0 a STOP capsule at
+ *     x=356..452, y=424..454 (r=15, CARBON fill, 2 px accent stroke,
+ *     "STOP" Mono 14 tr1 BONE centered) mirrors av_agent_hit_stop().
+ *
+ * All copy is ASCII plus the fixed middle dot (U+00B7); no CJK strings.
+ * No heap allocation, no mutable static state; tick only animates the LIVE
+ * dot (frozen at full alpha when ui->reduce_motion is set).
+ */
+#include "av_agent_screen.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+
+#include "av_agent.h"
+#include "av_draw.h"
+#include "av_font.h"
+#include "av_theme.h"
+
+#define AS_MIDDOT "\xC2\xB7" /* U+00B7, baked fixed symbol */
+
+/* ------------------------------------------------------------------------- */
+/* Geometry and typography tokens (shared by drawing and hit testing)        */
+/* ------------------------------------------------------------------------- */
+enum {
+    /* Shared top bar chrome (mirrors av_hub_screen.c / av_about_view.c). */
+    AS_BACK_X0 = 42,
+    AS_BACK_Y0 = 45,
+    AS_BACK_X1 = 34,
+    AS_BACK_Y1 = 53,
+    AS_BACK_X2 = 42,
+    AS_BACK_Y2 = 61,
+    AS_BACK_W = 2,
+    AS_TOPBAR_X = 56,
+    AS_TOPBAR_RIGHT = 440,
+    AS_TOPBAR_Y = 44,
+    AS_TOPBAR_PX = 16,
+    AS_TOPBAR_TRACK = 1,
+    AS_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
+    AS_LIVE_BREATH_HALF = 30,
+    AS_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
+    AS_LIVE_DOT_ALPHA_MAX = 255,
+
+    /* Subtitle. */
+    AS_SUBTITLE_X = 28,
+    AS_SUBTITLE_Y = 66,
+    AS_SUBTITLE_PX = 13,
+    AS_SUBTITLE_TRACK = 1,
+
+    /* Card list geometry (contract). */
+    AS_CARD_X = 28,
+    AS_CARD_Y0 = 88,
+    AS_CARD_W = 424,
+    AS_CARD_RIGHT = 452, /* 28 + 424 */
+    AS_CARD_H = 76,
+    AS_CARD_GAP = 6,
+    AS_CARD_RADIUS = 12,
+
+    /* Card internals. */
+    AS_BAR_X = 32, /* 4 px left inset from card left */
+    AS_BAR_W = 4,
+    AS_BAR_RADIUS = 2,
+    AS_BAR_SEL_H = 44,
+    AS_BAR_IDLE_H = 28,
+    AS_TITLE_X = 48,
+    AS_TITLE_TOP = 9,
+    AS_TITLE_PX = 16,
+    AS_TITLE_TRACK = 1,
+    AS_SESSION_Y = 8,
+    AS_STATUS_RIGHT = 440,
+    AS_STATUS_PX = 12,
+    AS_STATUS_TRACK = 0,
+    AS_STATUS_Y = 10,
+    AS_META_X = 48,
+    AS_META_Y = 42,
+    AS_META_PX = 12,
+    AS_META_TRACK = 1,
+    AS_META_RIGHT = 440, /* inner right limit for metadata */
+
+    /* Empty state. */
+    AS_EMPTY_X = 28,
+    AS_EMPTY_Y = 169,
+    AS_EMPTY_W = 424,
+    AS_EMPTY_H = 160,
+    AS_EMPTY_RADIUS = 12,
+    AS_EMPTY_TITLE_PX = 24,
+    AS_EMPTY_TITLE_Y = 219,
+    AS_EMPTY_HINT_PX = 12,
+    AS_EMPTY_HINT_Y = 258,
+
+    /* Footer. */
+    AS_HINT_X = 28,
+    AS_HINT_Y = 444,
+    AS_HINT_PX = 12,
+    AS_HINT_TRACK = 1,
+    AS_STOP_X = 356,
+    AS_STOP_Y = 424,
+    AS_STOP_W = 96,
+    AS_STOP_H = 30,
+    AS_STOP_RIGHT = 452, /* 356 + 96 */
+    AS_STOP_BOTTOM = 454, /* 424 + 30 */
+    AS_STOP_RADIUS = 15,
+    AS_STOP_PX = 14,
+    AS_STOP_TRACK = 1,
+    AS_STOP_TEXT_Y = 429,
+
+    /* Direct-touch tolerance (half-open expanded rects). */
+    AS_HIT_PAD = 2,
+    AS_STOP_PAD = 3
+};
+
+/* ------------------------------------------------------------------------- */
+/* Small helpers                                                             */
+/* ------------------------------------------------------------------------- */
+static Color as_alpha(Color c, unsigned alpha)
+{
+    if (alpha > 255u) {
+        alpha = 255u;
+    }
+    c.a = (unsigned char)alpha;
+    return c;
+}
+
+/* Blend token color a toward token color b by pct percent (0..100). Derives
+ * the lifted selected-card gradient endpoints without new color literals. */
+static Color as_mix(Color a, Color b, unsigned pct)
+{
+    if (pct > 100u) {
+        pct = 100u;
+    }
+    unsigned inv = 100u - pct;
+    Color out;
+    out.r = (unsigned char)(((unsigned)a.r * inv + (unsigned)b.r * pct + 50u) /
+                            100u);
+    out.g = (unsigned char)(((unsigned)a.g * inv + (unsigned)b.g * pct + 50u) /
+                            100u);
+    out.b = (unsigned char)(((unsigned)a.b * inv + (unsigned)b.b * pct + 50u) /
+                            100u);
+    out.a = 255u;
+    return out;
+}
+
+static int as_row_y(int row)
+{
+    return AS_CARD_Y0 + row * (AS_CARD_H + AS_CARD_GAP);
+}
+
+/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
+ * (2 s @30 Hz); reduced motion freezes at full alpha. DEMO dot is static. */
+static unsigned as_live_dot_alpha(uint32_t tick, bool reduce_motion)
+{
+    if (reduce_motion) {
+        return (unsigned)AS_LIVE_DOT_ALPHA_MAX;
+    }
+    uint32_t ph = tick % (uint32_t)AS_LIVE_BREATH_TICKS;
+    unsigned half = (unsigned)AS_LIVE_BREATH_HALF;
+    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
+                                       : (unsigned)(ph - (uint32_t)half);
+    unsigned span = (unsigned)(AS_LIVE_DOT_ALPHA_MAX - AS_LIVE_DOT_ALPHA_MIN);
+    return (unsigned)AS_LIVE_DOT_ALPHA_MIN +
+           (span * p + half / 2u) / half;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Shared top bar                                                            */
+/* ------------------------------------------------------------------------- */
+static void as_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
+{
+    /* v1.0 unified back affordance: 2 px BONE chevron at the far left. */
+    av_draw_line_aa((float)AS_BACK_X0, (float)AS_BACK_Y0,
+                    (float)AS_BACK_X1, (float)AS_BACK_Y1,
+                    (float)AS_BACK_W, AV_COL_BONE);
+    av_draw_line_aa((float)AS_BACK_X1, (float)AS_BACK_Y1,
+                    (float)AS_BACK_X2, (float)AS_BACK_Y2,
+                    (float)AS_BACK_W, AV_COL_BONE);
+
+    av_text_draw(AV_FACE_MONO, AS_TOPBAR_PX, AS_TOPBAR_TRACK,
+                 "AGENT DECK // OPENCODE", AS_TOPBAR_X, AS_TOPBAR_Y,
+                 AV_COL_BONE);
+
+    const char *right = live ? "LIVE" : "DEMO";
+    int rw = av_text_measure(AV_FACE_MONO, AS_TOPBAR_PX, AS_TOPBAR_TRACK,
+                             right);
+    int rx = AS_TOPBAR_RIGHT - rw;
+    av_text_draw(AV_FACE_MONO, AS_TOPBAR_PX, AS_TOPBAR_TRACK, right, rx,
+                 AS_TOPBAR_Y, AV_COL_BONE);
+
+    float dot_x = (float)rx - 12.0f;
+    int lh = av_font_line_height(AV_FACE_MONO, AS_TOPBAR_PX);
+    float dot_y = (float)AS_TOPBAR_Y + (float)lh * 0.5f;
+    Color dot = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    if (live) {
+        dot = as_alpha(dot, as_live_dot_alpha(tick, reduce_motion));
+    }
+    av_draw_disc(dot_x, dot_y, 5.5f, dot);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Card shell, title strip, status and metadata                              */
+/* ------------------------------------------------------------------------- */
+static void as_draw_card_shell(int y, bool selected, Color accent)
+{
+    Color top = AV_COL_CARBON;
+    Color bottom = AV_COL_CARD;
+    if (selected) {
+        /* Lifted material endpoints derived from palette tokens. */
+        top = as_mix(AV_COL_CARBON, AV_COL_TRACK, 30u);
+        bottom = as_mix(AV_COL_CARD, AV_COL_CARBON, 35u);
+    }
+    av_draw_round_rect_gradient_v((float)AS_CARD_X, (float)y,
+                                  (float)AS_CARD_W, (float)AS_CARD_H,
+                                  (float)AS_CARD_RADIUS, top, bottom);
+
+    float cy = (float)y + (float)AS_CARD_H * 0.5f;
+    float bar_h = selected ? (float)AS_BAR_SEL_H : (float)AS_BAR_IDLE_H;
+    float bar_y = cy - bar_h * 0.5f;
+    if (selected) {
+        av_draw_round_rect_stroke((float)AS_CARD_X, (float)y,
+                                  (float)AS_CARD_W, (float)AS_CARD_H,
+                                  (float)AS_CARD_RADIUS, 2.0f, accent);
+        av_draw_round_rect_fill((float)AS_BAR_X, bar_y, (float)AS_BAR_W,
+                                bar_h, (float)AS_BAR_RADIUS, accent);
+    } else {
+        av_draw_round_rect_stroke((float)AS_CARD_X, (float)y,
+                                  (float)AS_CARD_W, (float)AS_CARD_H,
+                                  (float)AS_CARD_RADIUS, 1.0f, AV_COL_TRACK);
+        av_draw_round_rect_fill((float)AS_BAR_X, bar_y, (float)AS_BAR_W,
+                                bar_h, (float)AS_BAR_RADIUS, AV_COL_TRACK);
+    }
+}
+
+/* Draw a 1bpp MSB-left title strip (1=ink) with BONE pixels. Bounded to
+ * 320x20 and to the entry's stored byte count; no local buffer. */
+static void as_draw_title_bitmap(const av_agent_entry_t *entry, int x, int y)
+{
+    if (entry->title_bitmap == NULL) {
+        return;
+    }
+    uint32_t w = entry->title_w;
+    uint32_t h = entry->title_h;
+    if (w > (uint32_t)AV_AGENT_MAX_TITLE_W) {
+        w = (uint32_t)AV_AGENT_MAX_TITLE_W;
+    }
+    if (h > (uint32_t)AV_AGENT_MAX_TITLE_H) {
+        h = (uint32_t)AV_AGENT_MAX_TITLE_H;
+    }
+    if (w == 0u || h == 0u) {
+        return;
+    }
+    uint32_t stride = (w + 7u) / 8u;
+    if (entry->title_bytes < stride * h) {
+        return;
+    }
+    for (uint32_t row = 0u; row < h; ++row) {
+        const uint8_t *src = entry->title_bitmap + (size_t)row * stride;
+        for (uint32_t col = 0u; col < w; ++col) {
+            uint8_t mask = (uint8_t)(0x80u >> (col & 7u));
+            if ((src[col >> 3] & mask) != 0u) {
+                DrawPixel(x + (int)col, y + (int)row, AV_COL_BONE);
+            }
+        }
+    }
+}
+
+static const char *as_status_text(uint8_t status)
+{
+    switch (status) {
+    case AV_AGENT_STATUS_RUNNING:
+        return "RUNNING";
+    case AV_AGENT_STATUS_ATTENTION:
+        return "ATTENTION";
+    case AV_AGENT_STATUS_ERROR:
+        return "ERROR";
+    case AV_AGENT_STATUS_IDLE:
+    default:
+        return "IDLE";
+    }
+}
+
+static Color as_status_color(uint8_t status, Color accent)
+{
+    switch (status) {
+    case AV_AGENT_STATUS_RUNNING:
+        return accent;
+    case AV_AGENT_STATUS_ATTENTION:
+        return AV_COL_CAUTION;
+    case AV_AGENT_STATUS_ERROR:
+        return AV_COL_OVER; /* semantic CORAL red (no AV_COL_CORAL token) */
+    case AV_AGENT_STATUS_IDLE:
+    default:
+        return AV_COL_ASH;
+    }
+}
+
+/* Second line: "AGENT OPENCODE · {n} SUB · UPD HH:MM" (UTC derived manually
+ * from entry->updated_unix via modulo 86400, avoiding time APIs on device). */
+static void as_draw_meta(const av_agent_entry_t *entry, int y)
+{
+    uint32_t sec = entry->updated_unix % (uint32_t)86400u;
+    unsigned hh = (unsigned)(sec / 3600u);
+    unsigned mm = (unsigned)((sec % 3600u) / 60u);
+    char buf[64];
+    int n = snprintf(buf, sizeof(buf),
+                     "AGENT OPENCODE " AS_MIDDOT " %u SUB " AS_MIDDOT
+                     " UPD %02u:%02u",
+                     (unsigned)entry->children_running, hh, mm);
+    if (n <= 0) {
+        return;
+    }
+    int max_w = AS_META_RIGHT - AS_META_X;
+    int tracking = AS_META_TRACK;
+    if (av_text_measure(AV_FACE_MONO, AS_META_PX, tracking, buf) > max_w) {
+        tracking = 0;
+    }
+    av_text_draw(AV_FACE_MONO, AS_META_PX, tracking, buf, AS_META_X,
+                 y + AS_META_Y, AV_COL_ASH);
+}
+
+static void as_draw_empty_state(void)
+{
+    av_draw_round_rect_gradient_v((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
+                                  (float)AS_EMPTY_W, (float)AS_EMPTY_H,
+                                  (float)AS_EMPTY_RADIUS, AV_COL_CARBON,
+                                  AV_COL_CARD);
+    av_draw_round_rect_stroke((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
+                              (float)AS_EMPTY_W, (float)AS_EMPTY_H,
+                              (float)AS_EMPTY_RADIUS, 1.0f, AV_COL_DIVIDER);
+    av_text_draw_centered(AV_FACE_DISPLAY_BOLD, AS_EMPTY_TITLE_PX, 0,
+                          "NO AGENT DATA", AV_CX, AS_EMPTY_TITLE_Y,
+                          AV_COL_BONE);
+    av_text_draw_centered(AV_FACE_MONO, AS_EMPTY_HINT_PX, 1, "HOLD AI: TALK",
+                          AV_CX, AS_EMPTY_HINT_Y, AV_COL_ASH);
+}
+
+static void as_draw_footer(bool has_stop, Color accent)
+{
+    if (has_stop) {
+        av_draw_round_rect_fill((float)AS_STOP_X, (float)AS_STOP_Y,
+                                (float)AS_STOP_W, (float)AS_STOP_H,
+                                (float)AS_STOP_RADIUS, AV_COL_CARBON);
+        av_draw_round_rect_stroke((float)AS_STOP_X, (float)AS_STOP_Y,
+                                  (float)AS_STOP_W, (float)AS_STOP_H,
+                                  (float)AS_STOP_RADIUS, 2.0f, accent);
+        av_text_draw_centered(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK, "STOP",
+                              AS_STOP_X + AS_STOP_W / 2, AS_STOP_TEXT_Y,
+                              AV_COL_BONE);
+    }
+    av_text_draw(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK,
+                 "TAP: SELECT " AS_MIDDOT " HOLD AI: TALK", AS_HINT_X,
+                 AS_HINT_Y, AV_COL_ASH);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Public entry                                                              */
+/* ------------------------------------------------------------------------- */
+void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
+{
+    av_ui_state_t fallback;
+    if (ui == NULL) {
+        av_ui_state_init(&fallback);
+        ui = &fallback;
+    }
+
+    const bool reduce_motion = ui->reduce_motion;
+    const Color accent = av_accent_color(ui->accent_theme);
+
+    ClearBackground(AV_COL_VOID);
+    as_draw_top_bar(ui->live, tick, reduce_motion);
+
+    const av_agent_snapshot_t *snap = av_agent_snapshot();
+    int count = 0;
+    if (snap != NULL) {
+        count = (int)snap->count;
+        if (count < 0) {
+            count = 0;
+        }
+        if (count > (int)AV_AGENT_MAX_ENTRIES) {
+            count = (int)AV_AGENT_MAX_ENTRIES;
+        }
+    }
+    int running = 0;
+    for (int i = 0; i < count; ++i) {
+        if (snap->entries[i].status == (uint8_t)AV_AGENT_STATUS_RUNNING) {
+            running++;
+        }
+    }
+    char subtitle[48];
+    int sub_n = snprintf(subtitle, sizeof(subtitle),
+                         "%d ACTIVE " AS_MIDDOT " %d SESSIONS", running,
+                         count);
+    if (sub_n > 0) {
+        av_text_draw(AV_FACE_MONO, AS_SUBTITLE_PX, AS_SUBTITLE_TRACK,
+                     subtitle, AS_SUBTITLE_X, AS_SUBTITLE_Y, AV_COL_ASH);
+    }
+
+    if (count == 0) {
+        as_draw_empty_state();
+    } else {
+        int selected = av_agent_selected();
+        if (selected < 0) {
+            selected = 0;
+        }
+        if (selected >= count) {
+            selected = count - 1;
+        }
+        for (int i = 0; i < count; ++i) {
+            int y = as_row_y(i);
+            const av_agent_entry_t *entry = &snap->entries[i];
+            uint8_t status = entry->status;
+            if (status > (uint8_t)AV_AGENT_STATUS_ERROR) {
+                status = (uint8_t)AV_AGENT_STATUS_IDLE;
+            }
+            bool is_selected = (i == selected);
+            as_draw_card_shell(y, is_selected, accent);
+
+            Color status_color = as_status_color(status, accent);
+            av_draw_disc(42.5f, (float)y + 19.5f, 3.0f, status_color);
+
+            bool has_title =
+                ((entry->flags & (uint8_t)AV_AGENT_ENTRY_FLAG_HAS_TITLE) !=
+                 0u) &&
+                entry->title_w > 0u && entry->title_h > 0u &&
+                entry->title_bitmap != NULL;
+            if (has_title) {
+                as_draw_title_bitmap(entry, AS_TITLE_X, y + AS_TITLE_TOP);
+            } else {
+                char session[24];
+                int n = snprintf(session, sizeof(session), "SESSION %d",
+                                 i + 1);
+                if (n > 0) {
+                    av_text_draw(AV_FACE_MONO, AS_TITLE_PX, AS_TITLE_TRACK,
+                                 session, AS_TITLE_X, y + AS_SESSION_Y,
+                                 AV_COL_BONE);
+                }
+            }
+
+            av_text_draw_right(AV_FACE_MONO, AS_STATUS_PX, AS_STATUS_TRACK,
+                               as_status_text(status), AS_STATUS_RIGHT,
+                               y + AS_STATUS_Y, status_color);
+            as_draw_meta(entry, y);
+        }
+    }
+
+    as_draw_footer(count > 0, accent);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Direct-touch hit tests                                                    */
+/* ------------------------------------------------------------------------- */
+int av_agent_hit_row(int x, int y)
+{
+    int count = av_agent_count();
+    if (count <= 0) {
+        return -1;
+    }
+    if (count > (int)AV_AGENT_MAX_ENTRIES) {
+        count = (int)AV_AGENT_MAX_ENTRIES;
+    }
+    if (x < AS_CARD_X - AS_HIT_PAD || x >= AS_CARD_RIGHT + AS_HIT_PAD) {
+        return -1;
+    }
+    for (int i = 0; i < count; ++i) {
+        int ry = as_row_y(i);
+        if (y >= ry - AS_HIT_PAD && y < ry + AS_CARD_H + AS_HIT_PAD) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool av_agent_hit_stop(int x, int y)
+{
+    if (av_agent_count() <= 0) {
+        return false;
+    }
+    return x >= AS_STOP_X - AS_STOP_PAD &&
+           x < AS_STOP_RIGHT + AS_STOP_PAD &&
+           y >= AS_STOP_Y - AS_STOP_PAD &&
+           y < AS_STOP_BOTTOM + AS_STOP_PAD;
+}

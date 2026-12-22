@@ -49,12 +49,17 @@ calls and `update` perform no allocation.
   `phase = UNPAIRED`, `demo = true`, `hero_left_pct = -1`, `eta_minutes = -1`,
   `week_left_pct = 0`, resets `0`, clocks `"--:--"`, `week_reset_seconds = 0`,
   `extra_left_pct = -1`, `extra_reset_seconds = 0`, `age_seconds = 0`,
-  battery 82% USB.
+  `observed_second_of_day = -1`, `burn_pp_per_h_x10 = 0`,
+  `burn_reliable = false`, `eta_estimate_minutes = -1`,
+  `burn_history_count = 0` (history zeroed), battery 82% USB.
   Paired samples carry `week_reset_seconds = 270000`, `extra_reset_seconds =
   2332800`, and per-provider `extra_left_pct` (CLAUDE 71 / CODEX 82 /
   OPENCODE 76); UNPAIRED has no extra window. `age_seconds` is the live
   snapshot freshness age in seconds (filled by `av_live_get_view`); the demo
-  model always reports 0.
+  model always reports 0. Paired demo samples also carry
+  `observed_second_of_day = 73852` (20:25:52 local), `burn_pp_per_h_x10 = 142`,
+  `burn_reliable = true`, `eta_estimate_minutes = 23` and the 8-sample history
+  `{76, 92, 104, 112, 120, 128, 136, 142}` (`burn_history_count = 8`).
 - `av_source_label(provider)` returns `"CLAUDE CODE"`, `"CODEX"`, `"OPENCODE"`
   (never NULL; invalid values fall back to `"CLAUDE CODE"`).
 - `av_phase_chip(phase)` returns ASCII chip text in enum order: `CRUISE`,

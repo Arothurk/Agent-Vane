@@ -17,6 +17,8 @@ extern "C" {
 #define AV_LIVE_STALE_TICKS 450U /* 15 s at 30 Hz (3 x 5 s heartbeat budget) */
 #define AV_LIVE_EXT_MARKER 0x80U   /* reserved[1]: v0.8 extended reserved layout */
 #define AV_LIVE_EXTRA_NONE 0xFFU   /* reserved[0]: no 30D/extra window */
+#define AV_LIVE_FLAG_LIVE 0x0001U  /* flags bit0: snapshot is live */
+#define AV_LIVE_FLAG_LOCAL_SECOND 0x0002U /* flags bit1: local-second fields valid */
 
 #pragma pack(push, 1)
 typedef struct {
@@ -29,10 +31,12 @@ typedef struct {
     int16_t eta_minutes;       /* -1 allowed, else >= 0 */
     int16_t overage_pct;       /* 0..100 */
     int16_t age_minutes;       /* >= 0 */
-    uint16_t flags;            /* bit0 snapshot live, others 0 */
+    uint16_t flags;            /* bit0 snapshot live; bit1 local-second marker (v1.0);
+                                * when bit1 set: bits2..10 = (sec>>8)&0x1FF,
+                                * bits11..15 must be 0; bit1=0 = legacy packet */
     int32_t reset_seconds;     /* >= 0 */
     uint8_t battery_soc;       /* 0..100 */
-    uint8_t reserved0;
+    uint8_t reserved0;         /* v1.0: local sec&0xFF when flags bit1 set; legacy 0 */
     char reset_clock[8];       /* "22:40" */
     char week_reset_clock[16]; /* "MON 00:00" */
     uint32_t sequence;         /* monotonically increasing */
@@ -55,7 +59,10 @@ bool av_live_set_packet(const void *data, size_t len, uint32_t tick);
 
 /* Fill a view from the newest accepted packet and compute countdown against
  * tick. Returns true only when fresh (age <= AV_LIVE_STALE_TICKS). Returns
- * false and leaves *out untouched when no fresh snapshot exists. */
+ * false and leaves *out untouched when no fresh snapshot exists. Also fills
+ * the v1.0 metadata fields: observed_second_of_day from flags bit1/reserved0
+ * (-1 for legacy packets), and device-derived burn/ETA/history from accepted
+ * packets of the same provider with increasing observed_unix. */
 bool av_live_get_view(av_game_view_t *out, uint32_t tick);
 
 /* 0xFFFFFFFF when no packet has ever been accepted. */

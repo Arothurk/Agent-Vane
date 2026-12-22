@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "errors": [
+    null,
+    null
+  ],
+  "events": [
+    "event=sync seq=1 sessions=1",
+    "event=voice_sent chars=8 strip=yes"
+  ],
+  "sync_calls": 1,
+  "poll_calls": 2,
+  "chunk_calls": 43,
+  "avs_states": [
+    1,
+    2,
+    3
+  ],
+  "avs_flags": [
+    0,
+    0,
+    1
+  ],
+  "sent_strip": {
+    "flags": 1,
+    "w": 161,
+    "h": 20,
+    "bytes": 432
+  },
+  "seconds": 1.62,
+  "before_message_count": 0,
+  "after_message_count": 1,
+  "before_messages": [],
+  "after_messages": [
+    {
+      "text": ""
+    }
+  ],
+  "temp_id": "ses_d618f9671ffepHfAIbd1Q82fYo",
+  "temp_title": "Token Dial Voice E2E 2348",
+  "worker_status": {
+    "running": false,
+    "sessions": 1,
+    "selected": 0,
+    "last_event": "voice_sent",
+    "error": null,
+    "sync_seq": 1
+  },
+  "opencode_temp_messages": [
+    {
+      "id": "msg_29e7d829a001eTjV7LTUdD3i4W",
+      "type": "idle",
+      "text": ""
+    },
+    {
+      "id": "msg_29e7d765a001lPD9Q7LQa4fcYq",
+      "type": "assistant",
+      "text": ""
+    },
+    {
+      "id": "msg_85ee54a02e8947c28dcfea7536735258",
+      "type": "user",
+      "text": ""
+    },
+    {
+      "id": "msg_29e7d7651001ErgtyIgILMbbOZ",
+      "type": "system",
+      "text": ""
+    },
+    {
+      "id": "msg_29e7aff7a001LpeYJQ4BxmIE8W",
+      "type": "idle",
+      "text": ""
+    },
+    {
+      "id": "msg_29e7aee5b001C9uTlb0fgoV49w",
+      "type": "assistant",
+      "text": "你好！我这边能正常收到你的消息，语音转文字的测试看起来是成功的。 有什么需要我帮忙的吗？"
+    },
+    {
+      "id": "msg_15016502bba84fa78aa29234dd79e517",
+      "type": "user",
+      "text": ""
+    }
+  ],
+  "opencode_temp_message_count": 7,
+  "closed_loop_note": "Real AgentWorker code + local Hex Qwen3-ASR (Qwen3-ASR-0.6B-Q8_0) + real OpenCode /api/session/{id}/prompt to dedicated temp session; fake RPC provides a known 16 kHz TTS clip because this host has no audible playback path to the device microphone. Real device mic/RPC capture verified separately by qa_v10 voice_capture_probe and manual capture."
+}

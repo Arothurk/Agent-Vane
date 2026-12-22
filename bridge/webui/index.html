@@ -172,6 +172,36 @@
         </div>
       </section>
 
+      <section class="panel agents-panel" id="agents-panel" aria-labelledby="agents-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">OPENCODE AGENTS · LOCAL SESSIONS</p>
+            <h2 id="agents-title">OpenCode agents</h2>
+          </div>
+          <div class="agents-head-actions">
+            <span class="badge agents-badge is-offline" id="agents-status">OFFLINE</span>
+            <button type="button" class="btn" id="agents-refresh">REFRESH</button>
+          </div>
+        </div>
+
+        <p class="status-line" id="agents-message" role="status" aria-live="polite">Loading OpenCode sessions…</p>
+
+        <ol class="agents-list" id="agents-list" aria-label="OpenCode sessions"></ol>
+        <div class="agents-empty" id="agents-empty">OPENCODE OFFLINE</div>
+
+        <div class="agents-composer">
+          <div class="agents-selected" id="agents-selected">No session selected</div>
+          <div class="agents-prompt-row">
+            <label class="field-inline agents-prompt-field" for="agents-prompt-input">
+              <span>Prompt (2000 chars max)</span>
+              <input type="text" id="agents-prompt-input" maxlength="2000" autocomplete="off" placeholder="Select a session, then type a prompt…" disabled>
+            </label>
+            <button type="button" class="btn btn-primary" id="agents-prompt-send" disabled>SEND PROMPT</button>
+          </div>
+        </div>
+        <p class="hint">Lists local OpenCode sessions through the console host and sends interrupt or prompt requests only to the local OpenCode service. Up to 8 sessions are shown; the list refreshes with the 4 s poll without overwriting typed prompts. OpenCode credentials stay on the host.</p>
+      </section>
+
       <section class="panel remote-panel" aria-labelledby="remote-title">
         <div class="panel-head">
           <div>

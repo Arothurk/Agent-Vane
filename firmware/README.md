@@ -1,7 +1,19 @@
-# Token Dial 固件 v0.9「Refined Display + Control Settings + Local Web Console」（Agent Vane）
+# Token Dial 固件 v1.0「Prototype Parity + Agent Deck + Local Voice Link」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.9.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 或本机 Web 控制台推送时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
+> 设备已安装 **Token Dial `1.0.0`**（Vibe Mode `0.5.1`，boot `15957335065013823957`）。PULSE 详情页对齐 `prototype/index.html`；MAIN 横滑方向统一；真实 OpenCode Agent Deck（4 真实会话/标题/行选中/STOP interrupt）；AI 键 + 麦克风 + 本机 Hex Qwen3-ASR 0.6B 语音→OpenCode prompt；本机 Web 控制台 `:8791`（Agents 面板）；无心跳 15 s 回退 DEMO。
+
+## v1.0 更新（2026-12-23，实机 1.0.0）
+
+- **PULSE 原型恢复**：DETAIL PULSE 回归 `prototype/index.html` 布局（PULSE // provider、5H/WK 大卡、BURN/ETA + 火花线、source/OBS、30D 芯片、左下返回胶囊）；`av_detail_hit_back_pill` 热区 `x∈[24,116), y∈[430,460)`；5H/WK 卡点击返回 MAIN lens 0/1。
+- **MAIN 横滑方向修复**：`cycle_main_lens(state, dir)`（原 `-dir`）；右滑 5H→WK→30D→5H，左滑反向；与 DETAIL/HUB/SUBPAGE 一致。
+- **真实 Agent Deck（OpenCode）**：ESP-Iris RPC `0x2001` 新增 method 5 `AGENT_SYNC`（`AGS1`，4 条会话，320×20 1bpp 标题；>1024 B Gateway 限制由 host 拆为有序 `AGC1` 分块，设备重组后原子校验/提交）、6 `AGENT_POLL`（`AGP1` 32 B）、7 `VOICE_CHUNK`（`AUD1`）、8 `VOICE_STATUS`（`AVS1`）、9 `VOICE_CMD`；`CONFIG_ESP_IRIS_MAX_RPC_HANDLERS=16`、`CONFIG_ESP_IRIS_RPC_BODY_BYTES=2048`。AGENTS 屏（MAIN AI 胶囊/AI 键进入）4 行真实会话、状态色/选中描边、STOP 按钮触发 `/api/session/{id}/interrupt`。Host `OpenCodeSessions` + `AgentWorker`（2s refresh，0.2s poll，重启用设备 seq 基线）集成进 `push_service`。
+- **AI 键/麦克风/本机语音链路**：GPIO7 AI 键、ES8311 ADC + I2S0 16 kHz mono 录音（≤5 s/160 KB PSRAM）；Voice overlay `LISTENING/CLIP READY/TRANSCRIBING/SENDING/SENT+strip/ERROR`；默认本地 **Hex Qwen3-ASR 0.6B**（`qwen3_asr06_b`，离线零费用）→ SAPI 回退 → OpenCode prompt（云端转写仅 `TOKEN_DIAL_ASR_MODEL` opt-in）；`qa_v10` 真机麦克风采集 107,264 B（73.17% 非零、53 个 AUD1 块、peak 62 / rms 14.05）。
+- **截图并发修复**：ESP-Iris executor 忙时拒绝 SCREEN 帧 (`0x103`)；`device_gate.py` 跨进程静默锁（`bridge/out/device_quiet.lock`）让 GatewayRawRpc/push_device 等锁，WebUI/QA 持锁截图并对瞬态 `0x103` 锁内重试。
+- **WebUI**：`http://127.0.0.1:8791/` 新 `OPENCODE AGENTS` 面板（真实会话、INTERRUPT、Prompt），设备截图（静默锁）、偏好/远程控制/服务管理保留；离线无 CDN。
+- **验证**：`qa_v10 --device --tag final --require-voice` **39/39 checks, ok=True, status=completed**（23 截图、66 RPC、1 demo-empty warning）；实际 OpenCode LIVE 17.02 s 连续、hero 95%/week25%/extra52%、停服回 DEMO；AGENTS 4 真实行/行选中通过；真实 STOP 临时会话打断通过（主会话未触碰）；本地 Hex ASR + OpenCode prompt 闭环 `voice_pipeline_host_test.json ok=true`；bridge **286 tests OK**；`verify_firmware` 9/9、host sim `state_hash=069b0478, host_render_ms=0.4961`、`verify_ui_assets` 0 errors、`verify_v06_contracts --strict` exit0、AGC1 C harness 110/110。证据 `evidence/firmware/v1.0/`、`evidence/release/v1.0-agent-deck-voice.json`、`design/polish-v1.0/`、`docs/polish-v1.0.md`。
+- **边界**：本机无可被设备麦克风识别的扬声器输出（SAPI 0x2/Hex no-speech），真实声学开口→设备识别需人工复核；物理 AI 键 GPIO7 按压/长按需人工动作；BURN/ETA 为连续 LIVE 快照推导的估算值（非官方 ETA）；ETA 无可靠数据仍 `—`。
+
 
 ## v0.9 更新（在 v0.8 基础上）
 

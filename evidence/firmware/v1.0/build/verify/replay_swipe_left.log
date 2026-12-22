@@ -1,0 +1,10 @@
+command: ['D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.EXE', 'mosaico.py', 'game', 'sim', '--project', 'projects/token_dial', '--headless', '--frames', '8', '--scenario', 'D:\\Mosaico\\token_dial\\evidence\\firmware\\v1.0\\build\\verify\\replay_swipe_left.json', '--state-output', 'D:\\Mosaico\\token_dial\\evidence\\firmware\\v1.0\\build\\verify\\replay_swipe_left_state.json']
+cwd: D:\Mosaico\agent_vane_ws
+PATH prefix added: D:\Mosaico\esp-idf-tools\python_env\idf6.2_py3.12_env\Scripts
+exit_code: 0
+elapsed_seconds: 0.77
+--- stdout ---
+{"phase": "running", "tick": 8, "pointer_x": 119, "pointer_y": 241, "pointer_down": false, "state_hash": "00aa5ce2", "frames": 8, "abi": 1, "game_id": "token_dial", "title": "token_dial", "width": 480, "height": 480, "tick_hz": 30, "max_pointers": 1, "host_render_ms": 0.4429, "host_render_mean_ms": 0.4429, "host_encode_ms": 18.535, "raster": {"opaque_copy_calls": 0, "opaque_copy_pixels": 0, "opaque_scale_calls": 0, "opaque_scale_pixels": 0, "binary_alpha_calls": 0, "binary_alpha_pixels": 0, "binary_copy_calls": 0, "binary_copy_pixels": 0, "binary_scale_calls": 0, "binary_scale_pixels": 0, "tile_row_calls": 0, "tile_row_pixels": 0, "alpha_calls": 0, "alpha_pixels": 0, "rotated_calls": 0, "rotated_pixels": 0, "frame_lookup_hits": 0, "frame_lookup_misses": 0, "column_calls": 0, "column_pixels": 0, "span_calls": 0, "span_pixels": 0, "sky_us": 0, "floor_us": 0, "wall_us": 0, "enemy_us": 0, "hud_us": 0, "triangle_calls": 0, "triangle_pixels": 0, "triangle_direct_pixels": 0, "triangle_mirror_pixels": 0, "quad_calls": 0, "quad_pixels": 0, "primitive_pixels": 52555, "primitive_runs": 52555, "clear_pixels": 460800, "rgb_const_v_pixels": 0, "rgb_vary_v_pixels": 0, "indexed_const_v_pixels": 0, "indexed_vary_v_pixels": 0, "indexed_magnify_pixels": 0, "indexed_minify_pixels": 0, "triangle_setup_us": 0, "triangle_raster_us": 0, "fb_runs": 53515, "fb_pixels": 513355}, "frame": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\build-host\\frame.png"}
+
+--- stderr ---
+

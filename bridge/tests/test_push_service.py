@@ -149,6 +149,7 @@ class ServiceTestBase(unittest.TestCase):
             "workspace": self.ws,
             "out_dir": self.out,
             "state_file": self.state,
+            "agent_deck": False,
         }
         options.update(kwargs)
         return PushService(**options)
@@ -669,6 +670,7 @@ class OpencodeCollectTests(ServiceTestBase):
                     "--allow-sample",
                     "--once",
                     "--json",
+                    "--no-agent-deck",
                     "--out",
                     str(self.out),
                     "--state-file",
@@ -713,6 +715,7 @@ class OpencodeCollectTests(ServiceTestBase):
                     "opencode",
                     "--allow-sample",
                     "--once",
+                    "--no-agent-deck",
                     "--out",
                     str(out2),
                     "--state-file",
@@ -1309,6 +1312,15 @@ class SendLoopTests(ServiceTestBase):
         self.assertFalse(defaults.json)
         self.assertEqual(defaults.timeout, 12.0)
         self.assertEqual(defaults.collect_timeout, 6.0)
+        self.assertIsNone(defaults.agent_deck)
+        self.assertTrue(
+            push_service._build_parser().parse_args(["--no-agent-deck"]).agent_deck
+            is False
+        )
+        self.assertTrue(
+            push_service._build_parser().parse_args(["--agent-deck"]).agent_deck
+            is True
+        )
 
         bad_argvs = (
             ["--interval", "15"],
@@ -1352,6 +1364,8 @@ class SendLoopTests(ServiceTestBase):
             "--once",
             "--max-ticks",
             "--state-file",
+            "--agent-deck",
+            "--no-agent-deck",
             "--allow-sample",
             "--json",
             "0x2001",
@@ -1446,6 +1460,242 @@ class CrossProcessTests(ServiceTestBase):
             self.assertEqual(
                 struct.unpack_from("<I", packet, 50)[0], record["sequence"]
             )
+
+
+class AgentDeckIntegrationTests(ServiceTestBase):
+    def test_resolve_agent_deck_defaults_and_env(self):
+        resolve = push_service._resolve_agent_deck
+        self.assertTrue(resolve(None, "opencode", {}))
+        self.assertTrue(resolve(None, "opencode", {"TOKEN_DIAL_AGENT_DECK": "1"}))
+        for value in ("0", "false", "FALSE", "off", "no", " 0 "):
+            self.assertFalse(
+                resolve(None, "opencode", {"TOKEN_DIAL_AGENT_DECK": value}),
+                value,
+            )
+        self.assertFalse(resolve(None, "claude", {}))
+        self.assertFalse(resolve(None, "codex", {}))
+        self.assertTrue(resolve(True, "claude", {"TOKEN_DIAL_AGENT_DECK": "0"}))
+        self.assertFalse(resolve(False, "opencode", {}))
+        self.assertFalse(
+            PushService(
+                source="opencode", workspace=self.ws, out_dir=self.out,
+                state_file=self.state, agent_deck=False,
+            ).agent_deck
+        )
+        with mock.patch.dict(os.environ, {"TOKEN_DIAL_AGENT_DECK": "0"}):
+            svc = PushService(
+                source="opencode", workspace=self.ws, out_dir=self.out,
+                state_file=self.state,
+            )
+        self.assertFalse(svc.agent_deck)
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("TOKEN_DIAL_AGENT_DECK", None)
+            svc2 = PushService(
+                source="opencode", workspace=self.ws, out_dir=self.out,
+                state_file=self.state,
+            )
+        self.assertTrue(svc2.agent_deck)
+
+    def test_worker_started_and_stopped_on_success_and_keyboard_interrupt(self):
+        events: list[str] = []
+
+        class FakeWorker:
+            def __init__(self, **kwargs):
+                self.kwargs = kwargs
+
+            def start(self):
+                events.append("start")
+
+            def stop(self, timeout=None):
+                events.append(f"stop:{timeout}")
+                return True
+
+        snap_file = self.write_claude()
+        svc = self.make_service(
+            file=snap_file,
+            agent_deck=True,
+            agent_worker_factory=lambda: FakeWorker(),
+        )
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(
+            push_service, "_now_unix", return_value=1000
+        ), mock.patch.object(
+            push_service, "send_rpc", return_value=_ok_send()
+        ):
+            rc = svc.run(once=True, out_stream=out, err_stream=err)
+        self.assertEqual(rc, 0)
+        self.assertEqual(events, ["start", "stop:2.0"])
+        self.assertEqual(svc.agent_deck_status, "stopped")
+        self.assertEqual(err.getvalue(), "")
+
+        events.clear()
+        svc2 = self.make_service(
+            file=snap_file,
+            agent_deck=True,
+            agent_worker_factory=lambda: FakeWorker(),
+        )
+        err2 = io.StringIO()
+        with mock.patch.object(
+            push_service, "_now_unix", return_value=1000
+        ), mock.patch.object(
+            push_service, "send_rpc", side_effect=KeyboardInterrupt()
+        ):
+            rc2 = svc2.run(once=True, out_stream=io.StringIO(), err_stream=err2)
+        self.assertEqual(rc2, 0)
+        self.assertEqual(events, ["start", "stop:2.0"])
+        self.assertIn("interrupted", err2.getvalue())
+
+    def test_disable_flag_env_and_parser_skip_worker_factory(self):
+        snap_file = self.write_claude()
+
+        def bad_factory():
+            raise AssertionError("factory must not be called")
+
+        svc = self.make_service(
+            file=snap_file,
+            agent_deck=False,
+            agent_worker_factory=bad_factory,
+        )
+        with mock.patch.object(
+            push_service, "_now_unix", return_value=1000
+        ), mock.patch.object(
+            push_service, "send_rpc", return_value=_ok_send()
+        ):
+            rc = svc.run(once=True, out_stream=io.StringIO())
+        self.assertEqual(rc, 0)
+        self.assertEqual(svc.agent_deck_status, "disabled")
+
+        with mock.patch.dict(os.environ, {"TOKEN_DIAL_AGENT_DECK": "0"}):
+            env_svc = PushService(
+                source="opencode",
+                workspace=self.ws,
+                out_dir=self.out,
+                state_file=self.state,
+                agent_worker_factory=bad_factory,
+            )
+        self.assertFalse(env_svc.agent_deck)
+        self.assertEqual(env_svc.agent_deck_status, "disabled")
+
+        out = io.StringIO()
+        with mock.patch.object(
+            push_service, "_now_unix", return_value=1000
+        ), mock.patch.object(
+            push_service, "send_rpc", return_value=_ok_send()
+        ), contextlib.redirect_stdout(out):
+            rc2 = push_service.main(
+                [
+                    "--source",
+                    "claude",
+                    "--file",
+                    str(snap_file),
+                    "--once",
+                    "--no-agent-deck",
+                    "--json",
+                    "--state-file",
+                    str(self.state),
+                    "--out",
+                    str(self.out),
+                    "--workspace",
+                    str(self.ws),
+                ]
+            )
+        self.assertEqual(rc2, 0)
+        self.assertTrue(json.loads(out.getvalue().strip())["sent"])
+
+    def test_worker_init_failure_warns_once_and_heartbeat_continues(self):
+        snap_file = self.write_claude()
+
+        def broken_factory():
+            raise RuntimeError("Bearer SECRET_TOKEN_ABC")
+
+        svc = self.make_service(
+            file=snap_file,
+            agent_deck=True,
+            agent_worker_factory=broken_factory,
+        )
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(
+            push_service, "_now_unix", side_effect=[1000, 1001]
+        ), mock.patch.object(
+            push_service, "send_rpc", return_value=_ok_send()
+        ) as send, mock.patch.object(push_service.time, "sleep"):
+            rc = svc.run(max_ticks=2, out_stream=out, err_stream=err)
+        self.assertEqual(rc, 0)
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(err.getvalue().count("warning: agent_deck:"), 1)
+        self.assertIn("RuntimeError", err.getvalue())
+        self.assertNotIn("SECRET_TOKEN_ABC", err.getvalue() + out.getvalue())
+        self.assertEqual(svc.agent_deck_status, "unavailable:RuntimeError")
+        self.assertEqual(len(out.getvalue().strip().splitlines()), 2)
+        self.assertIn("sent=ok", out.getvalue())
+
+    def test_missing_opencode_state_warns_without_failing_push(self):
+        snap_file = self.write_claude()
+        missing_state = self.tmp / "missing_opencode_state.json"
+        err = io.StringIO()
+        out = io.StringIO()
+        with mock.patch.dict(
+            os.environ, {"TOKEN_DIAL_OPENCODE_STATE": str(missing_state)}
+        ):
+            svc = self.make_service(
+                file=snap_file, agent_deck=True, agent_worker_factory=None
+            )
+            with mock.patch.object(
+                push_service, "_now_unix", return_value=1000
+            ), mock.patch.object(
+                push_service, "send_rpc", return_value=_ok_send()
+            ) as send:
+                rc = svc.run(once=True, out_stream=out, err_stream=err)
+        self.assertEqual(rc, 0)
+        self.assertEqual(send.call_count, 1)
+        self.assertIn("warning: agent_deck: state_unavailable", err.getvalue())
+        self.assertEqual(svc.agent_deck_status, "unavailable:state_unavailable")
+
+    def test_cli_agent_deck_flag_creates_and_stops_patched_worker(self):
+        events: list[str] = []
+
+        class FakeWorker:
+            def __init__(self, **kwargs):
+                self.kwargs = kwargs
+
+            def start(self):
+                events.append("start")
+
+            def stop(self, timeout=None):
+                events.append("stop")
+                return True
+
+        snap_file = self.write_claude()
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(
+            push_service, "AgentWorker", FakeWorker
+        ), mock.patch.object(
+            push_service, "_now_unix", return_value=1000
+        ), mock.patch.object(
+            push_service, "send_rpc", return_value=_ok_send()
+        ), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = push_service.main(
+                [
+                    "--source",
+                    "claude",
+                    "--file",
+                    str(snap_file),
+                    "--once",
+                    "--agent-deck",
+                    "--state-file",
+                    str(self.state),
+                    "--out",
+                    str(self.out),
+                    "--workspace",
+                    str(self.ws),
+                ]
+            )
+        self.assertEqual(rc, 0, err.getvalue())
+        self.assertEqual(events, ["start", "stop"])
+        self.assertEqual(err.getvalue(), "")
 
 
 if __name__ == "__main__":

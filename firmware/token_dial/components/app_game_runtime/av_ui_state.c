@@ -157,6 +157,7 @@ void av_ui_state_init(av_ui_state_t *ui)
     ui->default_lens = 0;
     ui->live = false;
     ui->lens = 0;
+    ui->agent_selected = 0;
 }
 
 int av_ui_setting_count(av_ui_subpage_t page)
@@ -458,7 +459,7 @@ void av_ui_setting_text(const av_ui_state_t *ui, av_ui_subpage_t page, int row,
             break;
         case 4:
             lbl = zh ? "关于" : "About";
-            val = "TOKEN DIAL v0.9";
+            val = "TOKEN DIAL v1.0";
             break;
         default:
             break;

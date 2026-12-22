@@ -55,6 +55,23 @@ def _epoch(text: str) -> int:
     return int(dt.astimezone(timezone.utc).timestamp())
 
 
+def _local_second(text: str) -> int:
+    dt = datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone()
+    return dt.hour * 3600 + dt.minute * 60 + dt.second
+
+
+def _expected_flags(sec: int) -> int:
+    return 0x0001 | 0x0002 | (((sec >> 8) & 0x1FF) << 2)
+
+
+def _expected_reserved0(sec: int) -> int:
+    return sec & 0xFF
+
+
+MOCK_OBSERVED = "2026-12-24T12:25:52Z"
+MOCK_LOCAL_SEC = _local_second(MOCK_OBSERVED)
+
+
 def _write_json(directory: Path, name: str, data: object) -> Path:
     path = directory / name
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -226,10 +243,12 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(_i16(packet, OFFSETS["eta_minutes"]), 23)
         self.assertEqual(_i16(packet, OFFSETS["overage_pct"]), 0)
         self.assertEqual(_i16(packet, OFFSETS["age_minutes"]), 0)
-        self.assertEqual(_u16(packet, OFFSETS["flags"]), 0x0001)
+        self.assertEqual(
+            _u16(packet, OFFSETS["flags"]), _expected_flags(MOCK_LOCAL_SEC)
+        )
         self.assertEqual(_i32(packet, OFFSETS["reset_seconds"]), 8048)
         self.assertEqual(packet[24], 82)
-        self.assertEqual(packet[25], 0)
+        self.assertEqual(packet[25], _expected_reserved0(MOCK_LOCAL_SEC))
         self.assertEqual(packet[26:34], b"22:40\x00\x00\x00")
         self.assertEqual(packet[34:50], b"3d03h" + b"\x00" * 11)
         self.assertEqual(packet[50:54], struct.pack("<I", 101))
@@ -252,7 +271,8 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(fields["eta_minutes"], 23)
         self.assertEqual(fields["overage_pct"], 0)
         self.assertEqual(fields["age_minutes"], 0)
-        self.assertEqual(fields["flags"], 1)
+        self.assertEqual(fields["flags"], _expected_flags(MOCK_LOCAL_SEC))
+        self.assertEqual(fields["observed_second_of_day"], MOCK_LOCAL_SEC)
         self.assertEqual(fields["reset_seconds"], 8048)
         self.assertEqual(fields["battery_soc"], 82)
         self.assertEqual(fields["reset_clock"], "22:40")
@@ -320,7 +340,10 @@ class PackSnapshotTests(unittest.TestCase):
                     expected["reset_seconds"],
                 )
                 self.assertEqual(packet[24], 82)
-                self.assertEqual(_u16(packet, OFFSETS["flags"]), 1)
+                self.assertEqual(
+                    _u16(packet, OFFSETS["flags"]),
+                    _expected_flags(MOCK_LOCAL_SEC),
+                )
                 self.assertEqual(
                     unpack_packet(packet)["reset_clock"], expected["reset_clock"]
                 )
@@ -630,6 +653,76 @@ class PackSnapshotTests(unittest.TestCase):
             self._pack(bad_snap, sequence=1)
         with self.assertRaises(ValueError):
             self._pack([], sequence=1)  # type: ignore[arg-type]
+
+    def test_av1_local_second_meta_golden_bounds_and_legacy_decode(self):
+        snap = _mock(CLAUDE_MOCK)
+        # Explicit golden: sec=73852 (0x1207C) -> high9=0x120 -> flags live +
+        # marker + high<<2 = 0x0001|0x0002|0x0480 = 0x0483; reserved0=0x7C.
+        packet = pack_snapshot(
+            snap, sequence=1, local_second_of_day=73852
+        )
+        self.assertEqual(len(packet), 64)
+        self.assertEqual(_u16(packet, OFFSETS["flags"]), 0x0483)
+        self.assertEqual(packet[25], 0x7C)
+        fields = unpack_packet(packet)
+        self.assertEqual(fields["observed_second_of_day"], 73852)
+        self.assertEqual(fields["flags"], 0x0483)
+
+        for sec in (0, 1, 255, 256, 3600, 43200, 73852, 86399):
+            with self.subTest(sec=sec):
+                pkt = pack_snapshot(snap, sequence=1, local_second_of_day=sec)
+                expected_flags = (
+                    0x0001
+                    | 0x0002
+                    | (((sec >> 8) & 0x1FF) << 2)
+                )
+                self.assertEqual(_u16(pkt, OFFSETS["flags"]), expected_flags)
+                self.assertEqual(expected_flags & 0xF800, 0)
+                self.assertEqual(pkt[25], sec & 0xFF)
+                decoded = unpack_packet(pkt)
+                self.assertEqual(decoded["observed_second_of_day"], sec)
+                self.assertEqual(
+                    (((decoded["flags"] >> 2) & 0x1FF) << 8)
+                    | (pkt[25] & 0xFF),
+                    sec,
+                )
+
+        # Legacy packet with marker bit clear: ignore reserved0 / high bits.
+        legacy = bytearray(packet)
+        legacy[18:20] = struct.pack("<H", 0x0001)
+        legacy[25] = 0x7C
+        decoded = unpack_packet(bytes(legacy))
+        self.assertEqual(decoded["observed_second_of_day"], -1)
+        self.assertEqual(decoded["flags"], 0x0001)
+        legacy[18:20] = struct.pack("<H", 0x0001 | (0x1FF << 2))
+        self.assertEqual(unpack_packet(bytes(legacy))["observed_second_of_day"], -1)
+
+        # Invalid explicit local_second_of_day rejected.
+        for bad in (-1, 86400, 131071, True, False, "10", 1.5):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    pack_snapshot(snap, sequence=1, local_second_of_day=bad)
+
+        # Marker set with sec>86399 or reserved high flags rejected on unpack.
+        bad_high = bytearray(packet)
+        # 0x152<<8 = 86528 > 86399 regardless of low byte.
+        bad_high[18:20] = struct.pack("<H", 0x0001 | 0x0002 | (0x152 << 2))
+        bad_high[25] = 0
+        with self.assertRaises(push_device.PacketValueError):
+            unpack_packet(bytes(bad_high))
+        bad_reserved = bytearray(packet)
+        bad_reserved[18:20] = struct.pack(
+            "<H", 0x0800 | 0x0001 | 0x0002
+        )
+        with self.assertRaises(push_device.PacketValueError):
+            unpack_packet(bytes(bad_reserved))
+
+        # Default derives local seconds-of-day from observed_at timezone.
+        default_packet = pack_snapshot(snap, sequence=1)
+        self.assertEqual(
+            unpack_packet(default_packet)["observed_second_of_day"],
+            MOCK_LOCAL_SEC,
+        )
 
     def test_unpack_packet_size_validation(self):
         packet = self._pack(_mock(CLAUDE_MOCK), sequence=7)

@@ -20,6 +20,9 @@
     "components/app_game_runtime/av_ui_state.c",
     "components/app_game_runtime/av_live.c",
     "components/app_game_runtime/av_remote.c",
-    "components/app_game_runtime/av_hw.c"
+    "components/app_game_runtime/av_hw.c",
+    "components/app_game_runtime/av_agent.c",
+    "components/app_game_runtime/av_agent_screen.c",
+    "components/app_game_runtime/av_voice.c"
   ]
 }

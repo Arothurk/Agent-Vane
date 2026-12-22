@@ -364,6 +364,200 @@ select:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
+/* OpenCode agents                                                     */
+/* ------------------------------------------------------------------ */
+
+.agents-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agents-panel .panel-head {
+  margin-bottom: 10px;
+}
+
+.badge.agents-badge.is-connected {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.badge.agents-badge.is-offline {
+  color: #ff9f98;
+  border-color: rgba(255, 110, 100, 0.38);
+  background: rgba(255, 110, 100, 0.07);
+}
+
+.agents-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 356px;
+  overflow: auto;
+}
+
+.agent-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)),
+    var(--panel-deep);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.agent-row.is-selected {
+  border-color: rgba(var(--accent-rgb), 0.65);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.agent-select {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--bone);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.agent-select:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.agent-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.agent-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--ash);
+  box-shadow: 0 0 0 2px rgba(138, 143, 152, 0.14);
+}
+
+.agent-row.is-running .agent-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
+}
+
+.agent-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.agent-title {
+  display: block;
+  color: var(--bone);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-meta {
+  display: block;
+  color: var(--ash);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-dir {
+  display: block;
+  color: var(--ash-2);
+  font-size: 10px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-interrupt {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.agents-empty {
+  margin-top: 10px;
+  padding: 18px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--ash);
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agents-composer {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-deep);
+}
+
+.agents-selected {
+  margin-bottom: 6px;
+  color: var(--ash-2);
+  font-size: 10.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.agents-prompt-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agents-prompt-field {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.field-inline.agents-prompt-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.field-inline.agents-prompt-field input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ */
 /* Buttons and segmented controls                                      */
 /* ------------------------------------------------------------------ */
 
@@ -1384,6 +1578,30 @@ input[type="range"] {
 
   .slider-controls {
     gap: 6px;
+  }
+
+  .agents-head-actions {
+    width: 100%;
+  }
+
+  .agents-head-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .agents-prompt-field {
+    flex: 1 1 100%;
+  }
+
+  .agents-prompt-row .btn {
+    flex: 1 1 auto;
+  }
+
+  .agent-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agent-interrupt {
+    width: 100%;
   }
 }
 

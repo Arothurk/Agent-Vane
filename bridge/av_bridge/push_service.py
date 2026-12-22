@@ -54,11 +54,18 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 try:  # package import (python -m av_bridge.push_service / tests)
     from . import live as live_mod
     from . import push_device
+    from .agent_worker import AgentWorker
+    from .gateway_raw_rpc import GatewayRawRpc
+    from .opencode_agents import (
+        OpenCodeAgentsError,
+        OpenCodeSessions,
+        state_file_exists as opencode_state_file_exists,
+    )
     from .push_device import (
         DEFAULT_PROJECT,
         DEFAULT_WORKSPACE,
@@ -71,6 +78,13 @@ try:  # package import (python -m av_bridge.push_service / tests)
 except ImportError:  # pragma: no cover - direct script execution fallback
     import live as live_mod  # type: ignore[no-redef]
     import push_device  # type: ignore[no-redef]
+    from agent_worker import AgentWorker  # type: ignore[no-redef]
+    from gateway_raw_rpc import GatewayRawRpc  # type: ignore[no-redef]
+    from opencode_agents import (  # type: ignore[no-redef]
+        OpenCodeAgentsError,
+        OpenCodeSessions,
+        state_file_exists as opencode_state_file_exists,
+    )
     from push_device import (  # type: ignore[no-redef]
         DEFAULT_PROJECT,
         DEFAULT_WORKSPACE,
@@ -80,6 +94,10 @@ except ImportError:  # pragma: no cover - direct script execution fallback
         send_rpc,
         unpack_packet,
     )
+
+_DEFAULT_AGENT_WORKER_CLASS = AgentWorker
+_DEFAULT_GATEWAY_RAW_RPC_CLASS = GatewayRawRpc
+_DEFAULT_OPENCODE_SESSIONS_CLASS = OpenCodeSessions
 
 DEFAULT_SOURCE = "opencode"
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -177,6 +195,31 @@ def _extract_error_code_from_output(text: str) -> str | None:
 
 def _is_sample_snapshot(snapshot: Mapping[str, Any]) -> bool:
     return snapshot.get("demo") is True or snapshot.get("source") == "demo"
+
+
+_AGENT_DECK_DISABLED_VALUES = frozenset({"0", "false", "off", "no"})
+
+
+def _resolve_agent_deck(
+    agent_deck: bool | None,
+    source: str,
+    environ: Mapping[str, str] | None = None,
+) -> bool:
+    """Resolve Agent Deck default: enabled for opencode unless disabled.
+
+    Explicit ``--agent-deck`` / ``--no-agent-deck`` wins; otherwise
+    ``--source opencode`` enables it unless ``TOKEN_DIAL_AGENT_DECK`` is one of
+    ``0/false/off/no``. Other snapshot sources default to disabled.
+    """
+    if agent_deck is not None:
+        return bool(agent_deck)
+    if source != "opencode":
+        return False
+    env = os.environ if environ is None else environ
+    raw = env.get("TOKEN_DIAL_AGENT_DECK")
+    if isinstance(raw, str) and raw.strip().lower() in _AGENT_DECK_DISABLED_VALUES:
+        return False
+    return True
 
 
 def _validate_snapshot_dict(snapshot: Mapping[str, Any]) -> dict[str, Any]:
@@ -364,6 +407,8 @@ class PushService:
         collect_timeout: float = DEFAULT_COLLECT_TIMEOUT_S,
         json_mode: bool = False,
         python: str | None = None,
+        agent_deck: bool | None = None,
+        agent_worker_factory: Callable[[], Any] | None = None,
     ) -> None:
         self.source = source
         self.interval = float(interval)
@@ -391,6 +436,11 @@ class PushService:
         self.collect_timeout = float(collect_timeout)
         self.json_mode = bool(json_mode)
         self.python = python
+        self.agent_deck = _resolve_agent_deck(agent_deck, source)
+        self.agent_worker_factory = agent_worker_factory
+        self.agent_deck_status = "disabled" if not self.agent_deck else "not_started"
+        self._agent_worker: Any = None
+        self._agent_deck_warned = False
         self._last_sequence: int | None = None
 
     # -- collection ---------------------------------------------------------
@@ -792,6 +842,73 @@ class PushService:
         record["error"] = error if not ok else None
         return record
 
+    # -- Agent Deck worker lifecycle ---------------------------------------
+
+    def _create_agent_worker(self) -> Any:
+        if self.agent_worker_factory is not None:
+            return self.agent_worker_factory()
+        default_classes = (
+            AgentWorker is _DEFAULT_AGENT_WORKER_CLASS
+            and GatewayRawRpc is _DEFAULT_GATEWAY_RAW_RPC_CLASS
+            and OpenCodeSessions is _DEFAULT_OPENCODE_SESSIONS_CLASS
+        )
+        if default_classes:
+            try:
+                available = bool(opencode_state_file_exists())
+            except Exception:
+                available = False
+            if not available:
+                raise OpenCodeAgentsError("state_unavailable")
+        gateway = GatewayRawRpc(
+            workspace=self.workspace,
+            project=self.project,
+            python=self.python,
+            device_id=self.device_id,
+        )
+        sessions = OpenCodeSessions()
+        return AgentWorker(rpc=gateway.call, sessions_client=sessions)
+
+    def _start_agent_deck(self, err_stream: Any) -> Any:
+        if not self.agent_deck:
+            self.agent_deck_status = "disabled"
+            return None
+        if self._agent_worker is not None:
+            return self._agent_worker
+        try:
+            worker = self._create_agent_worker()
+            if worker is None:
+                raise RuntimeError("no_worker")
+            start = getattr(worker, "start", None)
+            if callable(start):
+                start()
+            self._agent_worker = worker
+            self.agent_deck_status = "started"
+            return worker
+        except Exception as exc:
+            code = _safe_code(exc, "init_failed")
+            self.agent_deck_status = f"unavailable:{code}"
+            if not self._agent_deck_warned:
+                try:
+                    print(f"warning: agent_deck: {code}", file=err_stream, flush=True)
+                except Exception:
+                    pass
+                self._agent_deck_warned = True
+            return None
+
+    def _stop_agent_deck(self) -> None:
+        worker = self._agent_worker
+        self._agent_worker = None
+        if worker is None:
+            return
+        try:
+            stop = getattr(worker, "stop", None)
+            if callable(stop):
+                stop(timeout=2.0)
+        except Exception:
+            pass
+        if self.agent_deck_status == "started":
+            self.agent_deck_status = "stopped"
+
     # -- loop ---------------------------------------------------------------
 
     def run(
@@ -816,39 +933,45 @@ class PushService:
         ticks = 0
         failures = 0
 
+        self._start_agent_deck(err)
         try:
-            while total is None or ticks < total:
-                ticks += 1
-                is_final = bounded and ticks == total
-                try:
-                    record = self.run_tick(tick=ticks)
-                except KeyboardInterrupt:
-                    raise
-                except Exception:
-                    now = _now_unix()
-                    record = self._base_record(ticks, now)
-                    record["error"] = "internal_error"
-                record["final"] = is_final
-                if not record["ok"]:
-                    failures += 1
-                if self.json_mode:
-                    print(
-                        json.dumps(record, ensure_ascii=False, sort_keys=True),
-                        file=out,
-                        flush=True,
-                    )
-                else:
-                    print(format_log_line(record), file=out, flush=True)
-                if bounded and ticks >= total:
-                    break
-                if self.interval > 0:
-                    time.sleep(self.interval)
-        except KeyboardInterrupt:
-            print("interrupted", file=err, flush=True)
+            try:
+                while total is None or ticks < total:
+                    ticks += 1
+                    is_final = bounded and ticks == total
+                    try:
+                        record = self.run_tick(tick=ticks)
+                    except KeyboardInterrupt:
+                        raise
+                    except Exception:
+                        now = _now_unix()
+                        record = self._base_record(ticks, now)
+                        record["error"] = "internal_error"
+                    record["final"] = is_final
+                    if not record["ok"]:
+                        failures += 1
+                    if self.json_mode:
+                        print(
+                            json.dumps(
+                                record, ensure_ascii=False, sort_keys=True
+                            ),
+                            file=out,
+                            flush=True,
+                        )
+                    else:
+                        print(format_log_line(record), file=out, flush=True)
+                    if bounded and ticks >= total:
+                        break
+                    if self.interval > 0:
+                        time.sleep(self.interval)
+            except KeyboardInterrupt:
+                print("interrupted", file=err, flush=True)
+                return 0
+            if bounded:
+                return 1 if failures else 0
             return 0
-        if bounded:
-            return 1 if failures else 0
-        return 0
+        finally:
+            self._stop_agent_deck()
 
 
 def format_log_line(record: Mapping[str, Any]) -> str:
@@ -986,6 +1109,16 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="S",
         help="collector timeout in seconds (default: 6)",
     )
+    parser.add_argument(
+        "--agent-deck",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "enable/disable the local OpenCode Agent Deck worker "
+            "(default: enabled with --source opencode unless "
+            "TOKEN_DIAL_AGENT_DECK=0)"
+        ),
+    )
     return parser
 
 
@@ -1027,6 +1160,7 @@ def main(argv: list[str] | None = None) -> int:
         rpc_timeout=args.timeout,
         collect_timeout=args.collect_timeout,
         json_mode=args.json,
+        agent_deck=args.agent_deck,
     )
     return service.run(once=args.once, max_ticks=args.max_ticks)
 

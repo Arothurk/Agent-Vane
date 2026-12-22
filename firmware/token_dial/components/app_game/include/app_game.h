@@ -61,6 +61,12 @@ typedef struct {
     int week_reset_seconds;    /* weekly (WK) reset countdown seconds, >= 0; 0 = unknown */
     int extra_left_pct;        /* 30D/extra remaining 0..100; -1 = unavailable */
     int extra_reset_seconds;   /* 30D/extra reset countdown seconds, >= 0; 0 = unknown */
+    int observed_second_of_day; /* 0..86399 local time-of-day from AVL1 meta, -1 unavailable; DEMO=20:25:52(73552) */
+    int burn_pp_per_h_x10;     /* signed tenths of used-pp per hour; 0 = unknown */
+    bool burn_reliable;        /* true after >=2 valid sample deltas (LIVE) or in DEMO sample */
+    int eta_estimate_minutes;  /* >=0 estimated from burn & hero remaining; -1 unknown; DEMO=23 */
+    int16_t burn_history_x10[8]; /* recent burn samples for sparkline */
+    uint8_t burn_history_count; /* 0..8 */
 } av_game_view_t;
 
 /** Copy config and create a caller-owned model; arguments must be non-NULL.

@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/v06-static-contract/v1",
-  "generated_at": "2026-12-22T20:56:04+08:00",
+  "generated_at": "2026-12-23T00:05:54+08:00",
   "tool": "verify_v06_contracts.py",
   "tool_version": "0.6.0",
   "paths": {
@@ -12,17 +12,17 @@
   "mode": {
     "strict": true,
     "self_test": false,
-    "ui_assets_ran": true
+    "ui_assets_ran": false
   },
   "summary": {
     "status": "pass",
     "ok": true,
     "strict_ok": true,
     "exit_code": 0,
-    "passed": 23,
+    "passed": 22,
     "failed": 0,
     "pending": 0,
-    "total": 23,
+    "total": 22,
     "by_category": {
       "live_contract": {
         "PASS": 11,
@@ -53,12 +53,6 @@
         "FAIL": 0,
         "PENDING": 0,
         "total": 5
-      },
-      "ui_assets": {
-        "PASS": 1,
-        "FAIL": 0,
-        "PENDING": 0,
-        "total": 1
       }
     }
   },
@@ -235,7 +229,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 20 sources exist",
+      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 23 sources exist",
       "sources": [
         "main/game_entry.c",
         "components/app_game/app_game.c",
@@ -256,7 +250,10 @@
         "components/app_game_runtime/av_ui_state.c",
         "components/app_game_runtime/av_live.c",
         "components/app_game_runtime/av_remote.c",
-        "components/app_game_runtime/av_hw.c"
+        "components/app_game_runtime/av_hw.c",
+        "components/app_game_runtime/av_agent.c",
+        "components/app_game_runtime/av_agent_screen.c",
+        "components/app_game_runtime/av_voice.c"
       ],
       "missing_required": [],
       "missing_source_files": []
@@ -309,7 +306,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/av_bridge/push_device.py present (37674 bytes)",
+      "detail": "bridge/av_bridge/push_device.py present (41910 bytes)",
       "path": "bridge/av_bridge/push_device.py"
     },
     {
@@ -318,7 +315,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/tests/test_push_device.py present (50066 bytes)",
+      "detail": "bridge/tests/test_push_device.py present (53942 bytes)",
       "path": "bridge/tests/test_push_device.py"
     },
     {
@@ -347,28 +344,6 @@
       "missing": false,
       "detail": "design/polish-v0.6/layout-audit.json present (141395 bytes)",
       "path": "design/polish-v0.6/layout-audit.json"
-    },
-    {
-      "id": "ui_assets_audit",
-      "category": "ui_assets",
-      "status": "PASS",
-      "ok": true,
-      "missing": false,
-      "detail": "verify_ui_assets.py exit=0, errors=0, warnings=11, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only)",
-      "exit_code": 0,
-      "summary": {
-        "status": "pass_with_warnings",
-        "exit_code": 0,
-        "errors": 0,
-        "warnings": 11,
-        "infos": 0,
-        "whitelist_violations": 0,
-        "font_missing": 0,
-        "contrast_error_pairs": 0,
-        "contrast_warn_pairs": 3,
-        "cjk_size_warnings": 0,
-        "settings_consistency_ok": false
-      }
     }
   ],
   "pending": [],
@@ -678,41 +653,7 @@
       "AV_LIVE_PACKET_SIZE"
     ]
   },
-  "ui_assets": {
-    "script": "D:\\Mosaico\\token_dial\\tools\\verify_ui_assets.py",
-    "script_present": true,
-    "runtime_dir": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime",
-    "exit_code": 0,
-    "summary": {
-      "status": "pass_with_warnings",
-      "exit_code": 0,
-      "errors": 0,
-      "warnings": 11,
-      "infos": 0,
-      "whitelist_violations": 0,
-      "font_missing": 0,
-      "contrast_error_pairs": 0,
-      "contrast_warn_pairs": 3,
-      "cjk_size_warnings": 0,
-      "settings_consistency_ok": false
-    },
-    "command": [
-      "D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.exe",
-      "D:\\Mosaico\\token_dial\\tools\\verify_ui_assets.py",
-      "--root",
-      "D:\\Mosaico\\token_dial",
-      "--runtime-dir",
-      "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime",
-      "--out",
-      "C:\\Windows\\Temp\\opencode\\verify_v06_uia_j2gl_c8w",
-      "--json"
-    ],
-    "out_dir_temp": "C:\\Windows\\Temp\\opencode\\verify_v06_uia_j2gl_c8w",
-    "error_categories": {},
-    "error_count_from_list": 0,
-    "first_errors": [],
-    "errors_count": 0
-  },
+  "ui_assets": {},
   "artifacts": {
     "json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.6\\static-contract.json",
     "md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.6\\static-contract.md",

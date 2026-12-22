@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "protocol_version": "2.0",
+  "snapshot_id": "opencode-0bb7020b4b18",
+  "sequence": 3,
+  "state": "normal",
+  "provider": "opencode",
+  "agent_label": "OPENCODE",
+  "source_id": "opencode-main",
+  "source": "official",
+  "raw_source": "opencode_go.usage",
+  "observed_at": "2026-12-22T16:14:32Z",
+  "expires_at": "2026-12-22T16:44:32Z",
+  "utc_offset_minutes": 480,
+  "clock_trust": {
+    "trusted": true,
+    "source": "host_bridge",
+    "synced_at": "2026-12-22T16:14:32Z",
+    "max_error_ms": 50
+  },
+  "master_window_id": "five_hour",
+  "overage_pct": 0,
+  "windows": [
+    {
+      "id": "five_hour",
+      "role": "primary",
+      "label": "5H",
+      "minutes": 300,
+      "used_pct": 5,
+      "resets_at": "2026-12-22T19:45:34Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "seven_day",
+      "role": "weekly",
+      "label": "WK",
+      "minutes": 10080,
+      "used_pct": 75,
+      "resets_at": "2026-12-28T00:00:00Z",
+      "source": "official",
+      "blocked": false
+    },
+    {
+      "id": "extra_monthly",
+      "role": "extra",
+      "label": "30D",
+      "minutes": 43200,
+      "used_pct": 48,
+      "resets_at": "2027-01-17T15:20:24Z",
+      "source": "official",
+      "blocked": false
+    }
+  ],
+  "pace": {
+    "status": "cruise",
+    "burn_pp_per_h": 0.0,
+    "eta_minutes": null,
+    "reliable": false,
+    "gap_pp": -24.66,
+    "sample_count": 0,
+    "sample_span_min": 0
+  },
+  "ledger": {
+    "tokens": 0,
+    "cost_usd_est": 0.0,
+    "estimated": true,
+    "period": "five_hour"
+  },
+  "bridge": {
+    "bridge_id": "bridge-01",
+    "transport": "usb",
+    "heartbeat_interval_s": 5,
+    "last_heartbeat_at": "2026-12-22T16:14:32Z",
+    "missed_heartbeats": 0,
+    "online": true
+  }
+}

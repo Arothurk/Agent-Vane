@@ -1,9 +1,12 @@
-"""Token Dial v0.9 local web console backend.
+"""Token Dial v1.0 local web console backend.
 
 A localhost-only operator console for the Token Dial device:
 
 * Serves a fully offline single-page UI (``bridge/webui/``) with no external
   resources, fonts, CDNs or network calls.
+* Exposes trimmed OpenCode sessions through ``GET /api/agents`` and interrupt /
+  prompt actions through ``POST /api/agents`` using the lazily created or
+  injected ``av_bridge.opencode_agents.OpenCodeSessions`` client.
 * Reads the normalized OpenCode snapshot (``<out>/snapshot_opencode.json``,
   falling back to ``bridge/out``) and exposes trimmed, whitelisted fields.
 * Reads device identity via the official workspace CLI
@@ -67,12 +70,26 @@ from urllib.parse import urlsplit
 
 try:  # package import (python -m av_bridge.webui / tests)
     from . import push_device
+    from .device_gate import quiet_window
     from .push_device import DEFAULT_PROJECT, DEFAULT_WORKSPACE
 except ImportError:  # pragma: no cover - direct script execution fallback
     import push_device  # type: ignore[no-redef]
+    from device_gate import quiet_window  # type: ignore[no-redef]
     from push_device import DEFAULT_PROJECT, DEFAULT_WORKSPACE  # type: ignore[no-redef]
 
-CONSOLE_VERSION = "0.9"
+try:  # optional host module; tests inject fakes when it is absent
+    from .opencode_agents import OpenCodeSessions, OpenCodeAgentsError
+except Exception:  # pragma: no cover - fallback when run as a script
+    try:
+        from av_bridge.opencode_agents import (  # type: ignore[no-redef]
+            OpenCodeSessions,
+            OpenCodeAgentsError,
+        )
+    except Exception:
+        OpenCodeSessions = None  # type: ignore[assignment]
+        OpenCodeAgentsError = None  # type: ignore[assignment]
+
+CONSOLE_VERSION = "1.0"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -96,6 +113,17 @@ SERVICE_INTERVAL_MIN = 2
 SERVICE_INTERVAL_MAX = 12
 SERVICE_DEFAULT_INTERVAL = 4.0
 SERVICE_SOURCES = ("opencode",)
+
+# OpenCode Agents API (v1.0 local console)
+AGENTS_MAX_SESSIONS = 20
+AGENTS_ID_MAX = 128
+AGENTS_TITLE_MAX = 160
+AGENTS_AGENT_MAX = 64
+AGENTS_MODEL_MAX = 96
+AGENTS_DIRECTORY_MAX = 200
+AGENT_PROMPT_MAX_CHARS = 2000
+AGENT_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
+AGENT_ACTIONS = ("interrupt", "prompt")
 
 SNAPSHOT_FILENAME = "snapshot_opencode.json"
 SCREENSHOT_FILENAME = "webui_device_screenshot.png"
@@ -359,6 +387,198 @@ def _safe_exception_detail(exc: BaseException) -> str:
 
 
 # ---------------------------------------------------------------------------
+# OpenCode Agents helpers (v1.0 WebUI)
+# ---------------------------------------------------------------------------
+
+
+def _agents_unavailable() -> ApiError:
+    return ApiError(503, "opencode_unavailable", "OpenCode is not reachable")
+
+
+def _agents_clean_text(value: Any, limit: int) -> str | None:
+    """Redact, collapse control characters and cap one agent string field."""
+    if not isinstance(value, str):
+        return None
+    cleaned = redact_secrets(value)
+    cleaned = "".join(
+        ch if (ord(ch) >= 0x20 and ch != 0x7F) else " " for ch in cleaned
+    )
+    cleaned = " ".join(cleaned.split())
+    if not cleaned:
+        return None
+    if len(cleaned) > limit:
+        if limit <= 1:
+            return cleaned[:limit]
+        cleaned = cleaned[: limit - 1] + "…"
+    return cleaned
+
+
+def _agents_normalize_session(raw: Any) -> dict[str, Any] | None:
+    """Whitelist and trim one OpenCode session mapping for API output."""
+    if not isinstance(raw, Mapping):
+        return None
+    session_id = _agents_clean_text(raw.get("id"), AGENTS_ID_MAX)
+    if not session_id:
+        return None
+    raw_status = raw.get("status")
+    status = (
+        "running"
+        if isinstance(raw_status, str) and raw_status.strip().lower() == "running"
+        else "idle"
+    )
+    updated_ms = raw.get("updated_ms")
+    if _is_int(updated_ms) and updated_ms >= 0:
+        updated_ms = min(int(updated_ms), (1 << 53) - 1)
+    else:
+        updated_ms = None
+    children_running = raw.get("children_running")
+    if not _is_int(children_running) or children_running < 0:
+        children_running = 0
+    else:
+        children_running = min(int(children_running), 9999)
+    children_total = raw.get("children_total")
+    if not _is_int(children_total) or children_total < 0:
+        children_total = 0
+    else:
+        children_total = min(int(children_total), 9999)
+    return {
+        "id": session_id,
+        "title": _agents_clean_text(raw.get("title"), AGENTS_TITLE_MAX),
+        "parent_id": _agents_clean_text(raw.get("parent_id"), AGENTS_ID_MAX),
+        "status": status,
+        "agent": _agents_clean_text(raw.get("agent"), AGENTS_AGENT_MAX),
+        "model": _agents_clean_text(raw.get("model"), AGENTS_MODEL_MAX),
+        "updated_ms": updated_ms,
+        "directory": _agents_clean_text(raw.get("directory"), AGENTS_DIRECTORY_MAX),
+        "children_running": children_running,
+        "children_total": children_total,
+    }
+
+
+def _load_opencode_sessions_classes() -> tuple[Any, Any]:
+    """Resolve the OpenCode client classes, honoring monkeypatched globals."""
+    if OpenCodeSessions is not None:
+        return OpenCodeSessions, OpenCodeAgentsError
+    try:
+        from . import opencode_agents as _module
+    except Exception:
+        try:
+            import opencode_agents as _module  # type: ignore[no-redef]
+        except Exception:
+            return None, None
+    sessions_cls = getattr(_module, "OpenCodeSessions", None)
+    if sessions_cls is None:
+        return None, None
+    error_cls = getattr(_module, "OpenCodeAgentsError", None)
+    globals()["OpenCodeSessions"] = sessions_cls
+    globals()["OpenCodeAgentsError"] = error_cls
+    return sessions_cls, error_cls
+
+
+def _sessions_client(ctx: "ConsoleContext") -> Any:
+    """Return the injected or lazily created OpenCode sessions client."""
+    if ctx.sessions_client is not None:
+        return ctx.sessions_client
+    with ctx.lock:
+        cached = ctx.sessions_client_cache
+        if cached is not None:
+            return cached
+        factory = ctx.sessions_factory
+        if factory is None:
+            factory = _load_opencode_sessions_classes()[0]
+            if factory is None:
+                raise _agents_unavailable()
+        try:
+            client = factory()
+        except Exception:
+            raise _agents_unavailable()
+        if client is None:
+            raise _agents_unavailable()
+        ctx.sessions_client_cache = client
+        return client
+
+
+def _validate_agent_request(body: Any) -> tuple[str, str, str | None]:
+    if not isinstance(body, Mapping):
+        raise ApiError(400, "invalid_request", "request body must be a JSON object")
+    action = body.get("action")
+    if (
+        not isinstance(action, str)
+        or action not in AGENT_ACTIONS
+    ):
+        raise ApiError(
+            400,
+            "invalid_request",
+            'action must be "interrupt" or "prompt"',
+            extra={"field": "action"},
+        )
+    session_id = body.get("session_id")
+    if (
+        not isinstance(session_id, str)
+        or AGENT_SESSION_ID_RE.fullmatch(session_id) is None
+    ):
+        raise ApiError(
+            400,
+            "invalid_request",
+            "session_id must match [A-Za-z0-9_-]{3,80}",
+            extra={"field": "session_id"},
+        )
+    text: str | None = None
+    if action == "prompt":
+        raw_text = body.get("text")
+        if not isinstance(raw_text, str):
+            raise ApiError(
+                400,
+                "invalid_request",
+                f"text must be a non-empty string of at most {AGENT_PROMPT_MAX_CHARS} characters",
+                extra={"field": "text"},
+            )
+        trimmed = raw_text.strip()
+        if not trimmed or len(trimmed) > AGENT_PROMPT_MAX_CHARS:
+            raise ApiError(
+                400,
+                "invalid_request",
+                f"text must be a non-empty string of at most {AGENT_PROMPT_MAX_CHARS} characters",
+                extra={"field": "text"},
+            )
+        text = trimmed
+    return action, session_id, text
+
+
+def api_agents_get(ctx: "ConsoleContext") -> dict[str, Any]:
+    """List trimmed OpenCode sessions from the local service."""
+    client = _sessions_client(ctx)
+    try:
+        raw_sessions = client.list_sessions()
+    except Exception:
+        raise _agents_unavailable()
+    if not isinstance(raw_sessions, (list, tuple)):
+        raise _agents_unavailable()
+    sessions: list[dict[str, Any]] = []
+    for raw in raw_sessions[:AGENTS_MAX_SESSIONS]:
+        normalized = _agents_normalize_session(raw)
+        if normalized is not None:
+            sessions.append(normalized)
+    return {"ok": True, "connected": True, "sessions": sessions}
+
+
+def api_agents_post(ctx: "ConsoleContext", body: Any) -> dict[str, Any]:
+    """Interrupt a running session or send a prompt to a selected session."""
+    action, session_id, text = _validate_agent_request(body)
+    client = _sessions_client(ctx)
+    try:
+        if action == "interrupt":
+            result = client.interrupt(session_id)
+        else:
+            result = client.prompt(session_id, text)
+    except Exception:
+        raise _agents_unavailable()
+    if result is False:
+        raise _agents_unavailable()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------------------
 # AVC1 pack / unpack / validation
 # ---------------------------------------------------------------------------
 
@@ -557,6 +777,8 @@ class ConsoleContext:
     returns a raw snapshot mapping (or ``None``); ``device_loader(ctx)`` returns
     trimmed device fields; ``pid_alive(pid)`` returns a bool; ``terminate_tree``
     stops a managed service process tree; ``now()`` returns epoch seconds.
+    ``sessions_client`` injects a ready OpenCode sessions client;
+    ``sessions_factory()`` lazily creates one when ``sessions_client`` is None.
     """
 
     workspace: Path
@@ -578,6 +800,9 @@ class ConsoleContext:
     service_interval: float | None = None
     service_source: str | None = None
     prefs_cache: dict[str, Any] | None = None
+    sessions_client: Any = None
+    sessions_factory: Callable[[], Any] | None = None
+    sessions_client_cache: Any = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         self.workspace = Path(self.workspace).expanduser()
@@ -1299,35 +1524,46 @@ def _capture_screenshot(ctx: ConsoleContext) -> bytes:
         argv = build_screenshot_command(ctx, target)
     except ValueError as exc:
         raise ScreenshotError(str(exc))
-    outcome = _run_command(ctx, argv, SCREENSHOT_TIMEOUT_S)
-    if outcome.error == "timeout":
-        raise ScreenshotError("timeout")
-    if outcome.error is not None:
-        raise ScreenshotError(outcome.error)
-    if not outcome.ok:
-        raise ScreenshotError(
-            _safe_excerpt(outcome.stderr or outcome.stdout)
-            or f"exit_{outcome.returncode}"
-        )
-    parsed = _parse_json_output(outcome.stdout)
-    if parsed is None or parsed.get("ok") is False:
-        raise ScreenshotError(
-            _safe_excerpt(outcome.stderr or outcome.stdout) or "invalid_response"
-        )
-    try:
-        data = target.read_bytes()
-    except OSError:
-        raise ScreenshotError("screenshot_file_missing")
-    if not data:
-        raise ScreenshotError("screenshot_empty")
-    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise ScreenshotError("invalid_png")
-    capture = parsed.get("capture")
-    if isinstance(capture, Mapping):
-        expected = capture.get("bytes")
-        if _is_int(expected) and expected != len(data):
-            raise ScreenshotError("screenshot_incomplete")
-    return data
+    last_error: ScreenshotError | None = None
+    for attempt in range(3):
+        with quiet_window(settle=0.12):
+            outcome = _run_command(ctx, argv, SCREENSHOT_TIMEOUT_S)
+            if outcome.error == "timeout":
+                raise ScreenshotError("timeout")
+            if outcome.error is not None:
+                raise ScreenshotError(outcome.error)
+            text = _safe_excerpt(outcome.stderr or outcome.stdout)
+            if not outcome.ok:
+                error = ScreenshotError(text or f"exit_{outcome.returncode}")
+                if attempt < 2 and "0x00000103" in (text or ""):
+                    last_error = error
+                    time.sleep(0.12)
+                    continue
+                raise error
+            parsed = _parse_json_output(outcome.stdout)
+            text = _safe_excerpt(outcome.stderr or outcome.stdout)
+            if parsed is None or parsed.get("ok") is False:
+                error = ScreenshotError(text or "invalid_response")
+                if attempt < 2 and "0x00000103" in (text or ""):
+                    last_error = error
+                    time.sleep(0.12)
+                    continue
+                raise error
+            try:
+                data = target.read_bytes()
+            except OSError:
+                raise ScreenshotError("screenshot_file_missing")
+            if not data:
+                raise ScreenshotError("screenshot_empty")
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ScreenshotError("invalid_png")
+            capture = parsed.get("capture")
+            if isinstance(capture, Mapping):
+                expected = capture.get("bytes")
+                if _is_int(expected) and expected != len(data):
+                    raise ScreenshotError("screenshot_incomplete")
+            return data
+    raise last_error or ScreenshotError("screenshot_failed")
 
 
 def api_screenshot(ctx: ConsoleContext) -> bytes:
@@ -1939,9 +2175,10 @@ _GET_API_PATHS = frozenset(
         "/api/prefs",
         "/api/service",
         "/api/screenshot",
+        "/api/agents",
     }
 )
-_POST_API_PATHS = frozenset({"/api/prefs", "/api/remote", "/api/service"})
+_POST_API_PATHS = frozenset({"/api/prefs", "/api/remote", "/api/service", "/api/agents"})
 _GET_ONLY_API_PATHS = _GET_API_PATHS - _POST_API_PATHS
 _POST_ONLY_API_PATHS = _POST_API_PATHS - _GET_API_PATHS
 _KNOWN_PATHS = frozenset(
@@ -1974,7 +2211,7 @@ def api_health(ctx: ConsoleContext) -> dict[str, Any]:
 class ConsoleRequestHandler(BaseHTTPRequestHandler):
     """HTTP/1.1 handler for the local console (no request logging)."""
 
-    server_version = "TokenDialConsole/0.9"
+    server_version = "TokenDialConsole/1.0"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 
@@ -2169,6 +2406,9 @@ class ConsoleRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/device":
             self._send_json(200, api_device(self.ctx))
             return
+        if path == "/api/agents":
+            self._send_json(200, api_agents_get(self.ctx))
+            return
         if path == "/api/prefs":
             self._send_json(200, api_prefs_get(self.ctx))
             return
@@ -2204,6 +2444,10 @@ class ConsoleRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/service":
             body = self._read_json_body()
             self._send_json(200, api_service_post(self.ctx, body))
+            return
+        if path == "/api/agents":
+            body = self._read_json_body()
+            self._send_json(200, api_agents_post(self.ctx, body))
             return
         if path in _GET_ONLY_API_PATHS or path in _STATIC_ROUTES or path == "/favicon.ico":
             self._method_not_allowed("GET")
@@ -2288,6 +2532,8 @@ def create_console_server(
     allow_remote: bool = False,
     fallback_out_dir: str | os.PathLike[str] | None = None,
     context: ConsoleContext | None = None,
+    sessions_client: Any = None,
+    sessions_factory: Callable[[], Any] | None = None,
 ) -> ConsoleServer:
     """Create (but do not start) the local console HTTP server."""
     if not _is_loopback_host(host) and not allow_remote:
@@ -2322,10 +2568,16 @@ def create_console_server(
             out_dir=out,
             fallback_out_dir=fallback,
             python=python,
+            sessions_client=sessions_client,
+            sessions_factory=sessions_factory,
         )
     else:
         _validate_project(context.project)
         _validate_device_id(context.device_id)
+        if sessions_client is not None:
+            context.sessions_client = sessions_client
+        if sessions_factory is not None:
+            context.sessions_factory = sessions_factory
     server = ConsoleServer((host, port), ConsoleRequestHandler)
     server.context = context
     return server
@@ -2491,6 +2743,8 @@ __all__ = [
     "ACTION_HUB",
     "ACTION_MAIN",
     "ACTION_SET_LENS",
+    "AGENTS_MAX_SESSIONS",
+    "AGENT_PROMPT_MAX_CHARS",
     "CONSOLE_VERSION",
     "ConsoleContext",
     "ConsoleServer",
@@ -2500,6 +2754,8 @@ __all__ = [
     "PREF_DEFAULTS",
     "PREF_FIELDS",
     "PREF_OFFSETS",
+    "api_agents_get",
+    "api_agents_post",
     "build_action_payload",
     "build_device_command",
     "build_push_service_command",

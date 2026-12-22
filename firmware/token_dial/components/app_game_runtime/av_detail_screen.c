@@ -1,58 +1,74 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.8 DETAIL screen: PULSE / LEDGER / LOG tabs (480x480).
+ * Token Dial v1.0 DETAIL screen: PULSE / LEDGER / LOG tabs (480x480).
  *
- * v0.8 direct-touch polish:
+ * v1.0 PULSE prototype parity (480x480, safe box [24,456]x[20,460]):
  *   top bar   : 2 px vector back chevron (42,45)->(34,53)->(42,61), BONE;
- *               brand "TOKEN DIAL // 01" starts at x=56; LIVE/DEMO white text
- *               + breathing signal / static sync dot keep right=440, y=44
- *               (same 60-tick breathing as v0.7, dot r=5.5, min alpha 200).
- *   tab strip : rounded gradient capsule x=28..452, y=72..106; three equal
- *               segments PULSE / LEDGER / LOG. The active segment gets the
- *               raised signal gradient pill with a top hairline and void text.
- *               av_detail_hit_tab() mirrors the strip with 4 px tolerance.
- *   content   : y=110..434, switched by ui->tab:
- *     PULSE   : provider + state chip (y=112..144), hero remaining value
- *               (DISPLAY_BOLD 88 + "%" 36, generic LEFT / 剩余 label), OUT/AGE/
- *               OVER status stack, and three window cards (5H / WK / 30D)
- *               x=28/172/316, w=136, gap=8, y=250..430 (h=180). Each card
- *               shows tag + WINDOW/窗口, large remaining %, USED xx%, remaining
- *               fill bar and reset countdown (5H HH:MM:SS or clock; WK compact
- *               XdYYh/XhYYm/Xm with week_reset_clock fallback; 30D compact or
- *               "—"). ui->lens selects one card with a 2 px signal stroke,
- *               subtle gradient highlight and 3 px left signal bar; 30D is
- *               disabled/dimmed and never selected when extra_left_pct < 0.
- *               av_detail_hit_window() returns 0/1/2 for the complete card
- *               rects (+4 px tolerance; 30D disabled still returns 2).
- *     LEDGER  : title + "DEMO LEDGER" / 演示账本 subtitle, upgraded to
- *               "· NOT LIVE" when ui->live; estimate card (x=28..452,
- *               y=148..242) with TOKENS / EST COST / SOURCE demo values
- *               (SOURCE shows "SAMPLE · NOT LIVE" when ui->live); three
- *               window cards (5H / WK / 30D) at the same y=250..430 grid with
- *               real view fields, used bars, USED xx% and reset rows.
- *     LOG     : 7-day peak used bar chart (sample peaks {42,55,78,40,95,64,52})
- *               with >=80 % caution gradient + diagonal hatch, summary
- *               (RESETS 4 · WORST 95% · LOCAL) and privacy pill
- *               (y=396..432). When ui->live a right-aligned
- *               "LOCAL SAMPLE · NOT LIVE" / "本地记录 · NOT LIVE" note sits
- *               above the chart so sample history is never mistaken for live.
- *   hint      : EN Mono 12 tracking 1 "TAP: TAB/WINDOW · DOWN: BACK" /
- *               ZH CJK 13, centered, y_top=442 (ink stays above y=458).
- *
- * v0.9 display themes + 30D toggle + freshness:
- *   - ui->accent_theme recolors the former AV_COL_SIGNAL emphasis positions
- *     (active tab gradient, NORMAL style accent/chip, window-card selection
- *     stroke + left bar, progress bars, card tag/% emphasis) via
- *     av_accent_color(); WARN/CRIT/OVER status colors and the fixed
- *     LIVE/DEMO top-bar dot keep their semantic colors. Theme 0 (SIGNAL)
- *     matches the v0.8 colors exactly.
- *   - ui->show_30d == false disables the PULSE/LEDGER 30D card like a
- *     missing extra window (dimmed "—", never selected). When ui->lens == 2
- *     but 30D is unavailable, PULSE falls back to selecting the 5H card
- *     (lens 0, matching MAIN's fallback); hit-test rects are unchanged.
- *   - PULSE header row shows freshness at the right of the provider row:
- *     "LIVE · {age_seconds}s" when ui->live, else "DEMO SAMPLE" (Mono 12
- *     tracking 1, BONE / ASH), right-aligned 12 px before the state chip.
+ *               brand at x=56 is "PULSE // {provider}" on PULSE,
+ *               "LEDGER // {provider}" on LEDGER, "RUNWAY LOG // 30D" on LOG
+ *               (Mono 16 tracking 1, fitted down to 12 if needed); LIVE/DEMO
+ *               white text + fixed semantic dot keep right=440, y=44 (LIVE
+ *               breathing 60-tick triangle, dot r=5.5, min alpha 200; DEMO
+ *               static sync cyan; accent_theme never recolors the dot).
+ *   tab strip : unchanged v0.8 geometry x=28..452, y=72..106; PULSE / LEDGER
+ *               / LOG; active pill uses the accent-theme gradient.
+ *   PULSE     : replaced v0.9 hero/status/three-card layout with:
+ *     5H card   : x=28..452, y=114..214 (h=100), rounded gradient card.
+ *                 Tag "5H" (Display Bold 28) + "MASTER" filled pill;
+ *                 right hero "64%" (Display Bold 40 + 22) + Mono 12 "LEFT";
+ *                 progress bar x=44..436 y=164..172 (fill = remaining %,
+ *                 bone, status colors for WARN80/CRIT95/OVER, quiet dim bone;
+ *                 accent end cap 4 px, status-colored when escalated, hidden
+ *                 when quiet/unpaired); bottom row left
+ *                 "RESET HH:MM:SS -> HH:MM" (reset_seconds countdown + clock
+ *                 target, or clock / em dash), right "ETA ~ 23m" (prefers
+ *                 view->eta_minutes >= 0, else view->eta_estimate_minutes >= 0,
+ *                 else "ETA —"; compact 23m / 5h12m / 2d16h). Unpaired or
+ *                 hero_left_pct < 0 shows "—" / "ETA —" / "RESET --:--".
+ *     WK card   : x=28..452, y=222..322 (h=100), same structure; tag "WK" +
+ *                 outline "WEEKLY" pill; hero week_left_pct%; bar fill bone
+ *                 (dim bone quiet), cap accent/caution/critical by week
+ *                 headroom; bottom left "RESET 3d03h -> MON 00:00" (compact
+ *                 week_reset_seconds + clock fallback MON 00:00), right
+ *                 "ETA —" (no reliable weekly ETA, never fabricated).
+ *     BURN card : x=28..452, y=330..410 (h=80). Left label
+ *                 "BURN · 燃烧率" / "BURN RATE" + big "{x10/10:.1f}%/h" when
+ *                 burn_reliable && x10 > 0 else "—"; middle 8-slot sparkline
+ *                 from burn_history_x10 (ASH older bars, BONE latest, accent
+ *                 dot when reliable; baseline always drawn); right label
+ *                 "ETA · 用尽" / "ETA" + big "~ 23m" (same ETA resolution;
+ *                 "—" when unavailable).
+ *     source row: y=411..429 (18 px band between BURN card and back pill;
+ *                 moved up from y=416..438 so it never overlaps the fixed
+ *                 back pill y=430..458). Left pill x=28.. with fixed semantic
+ *                 dot: LIVE -> signal dot + "OFFICIAL · 官方 · {age}s"
+ *                 (age_seconds clamped 0..9999, BONE); non-live -> sync dot
+ *                 + "DEMO · 演示" (SYNC text, never OFFICIAL). Right "OBS
+ *                 HH:MM:SS" (observed_second_of_day 0..86399, else
+ *                 "OBS --:--:--") Mono 12 ASH right-aligned at x=452.
+ *                 30D chip: only when ui->show_30d && extra_left_pct >= 0,
+ *                 fixed rect x=220..356, y=411..429, "30D 71% · 27d00h"
+ *                 (Mono 12, compact extra_reset_seconds); 2 px accent stroke
+ *                 + accent text when lens == 2.
+ *     footer    : back pill x=28..116, y=430..458 (r=14, outline, "← 返回" /
+ *                 "← BACK", BONE); right hint vector down-arrow + "下滑 ·
+ *                 DECK" / "SWIPE · DECK" (ASH), right edge 452, center y=444.
+ *   lens      : ui->lens selects 5H (0), WK (1) or the 30D chip (2) with a
+ *               2 px accent stroke + 3 px left bar (cards) / 2 px stroke +
+ *               accent text (chip); accent = av_accent_color(ui->accent_theme).
+ *               lens == 2 with 30D unavailable falls back to 5H. WARN/CRIT/OVER
+ *               semantic colors win over accent on card values/fills/ETA.
+ *   hit tests : av_detail_hit_tab unchanged; av_detail_hit_window returns
+ *               0 for x in [24,456] & y in [110,218), 1 for x in [24,456] &
+ *               y in [218,326], 2 for the 30D chip + 4 px tolerance
+ *               x in [216,360] & y in [407,433] (visibility is gated by draw
+ *               and runtime lens_30d_available), else -1; BURN card -> -1.
+ *               av_detail_hit_back_pill returns x in [24,116] && y in
+ *               [430,460).
+ *   LEDGER/LOG: v0.9 content preserved (NOT LIVE markers, estimate card,
+ *               window cards, log chart/privacy); shared footer draws the
+ *               back pill + right hint on every tab (LOG privacy panel raised
+ *               2 px to y=394..430 so it clears the back pill).
  *
  * All Chinese copy is composed only from characters present in
  * av_ui_cjk_strings.txt and rendered with AV_FACE_CJK at baked sizes. Layout
@@ -63,6 +79,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../app_game/include/app_game.h"
 #include "av_detail_screen.h"
@@ -77,6 +94,8 @@
 #define DT_MIDDOT "\xC2\xB7" /* U+00B7 */
 #define DT_APPROX "\xE2\x89\x88" /* U+2248 */
 #define DT_EMDASH "\xE2\x80\x94" /* U+2014 */
+#define DT_ARROW_R "\xE2\x86\x92" /* U+2192 */
+#define DT_ARROW_L "\xE2\x86\x90" /* U+2190 */
 
 #define DT_ZH_LEFT        "\xE5\x89\xA9\xE4\xBD\x99" /* remaining (sheng yu) */
 #define DT_ZH_OUT         "\xE9\xA2\x84\xE8\xAE\xA1" /* estimate (yu ji) */
@@ -95,13 +114,17 @@
 #define DT_ZH_SOURCE      "\xE6\x9D\xA5\xE6\xBA\x90" /* source (lai yuan) */
 #define DT_ZH_OFFICIAL    "\xE5\xAE\x98\xE6\x96\xB9" /* official (guan fang) */
 #define DT_ZH_DEMO        "\xE6\xBC\x94\xE7\xA4\xBA" /* demo (yan shi) */
+#define DT_ZH_BURN_RATE   "\xE7\x87\x83\xE7\x83\xA7\xE7\x8E\x87" /* burn rate (ran shao lv) */
+#define DT_ZH_ETA_RUNOUT  "\xE7\x94\xA8\xE5\xB0\xBD" /* run out (yong jin) */
+#define DT_ZH_BACK        "\xE8\xBF\x94\xE5\x9B\x9E" /* back (fan hui) */
+#define DT_ZH_SWIPE       "\xE4\xB8\x8B\xE6\xBB\x91" /* swipe down (xia hua) */
 #define DT_ZH_LOG_TITLE   "\xE8\xBF\x91 7 \xE5\xA4\xA9\xE4\xBD\xBF\xE7\x94\xA8\xE5\xB3\xB0\xE5\x80\xBC" /* 7-day peak used */
 #define DT_ZH_WORST       "\xE6\x9C\x80\xE9\xAB\x98" /* worst / highest */
 #define DT_ZH_LOCAL       "\xE6\x9C\xAC\xE5\x9C\xB0\xE8\xAE\xB0\xE5\xBD\x95" /* local records */
 #define DT_ZH_PRIVACY     "\xE4\xBB\x85\xE6\xAF\x8F\xE6\x97\xA5\xE8\x81\x9A\xE5\x90\x88 " DT_MIDDOT " \xE4\xB8\x8D\xE5\xAD\x98\xE6\x8F\x90\xE7\xA4\xBA\xE8\xAF\x8D" /* daily aggregates only, no prompts */
-#define DT_ZH_HINT        "\xE7\x82\xB9\xE5\x87\xBB/\xE6\xA8\xAA\xE6\xBB\x91: \xE6\xA0\x87\xE7\xAD\xBE " DT_MIDDOT " \xE4\xB8\x8B\xE6\xBB\x91: \xE8\xBF\x94\xE5\x9B\x9E" /* tap/swipe tab, down back */
 
-#define DT_HINT_EN "TAP: TAB/WINDOW " DT_MIDDOT " DOWN: BACK"
+#define DT_HINT_EN "SWIPE " DT_MIDDOT " DECK"
+#define DT_ZH_HINT_DECK DT_ZH_SWIPE " " DT_MIDDOT " DECK"
 #define DT_NOT_LIVE_EN "NOT LIVE"
 #define DT_SAMPLE_NOT_LIVE_EN "SAMPLE " DT_MIDDOT " " DT_NOT_LIVE_EN
 #define DT_LOCAL_SAMPLE_NOT_LIVE_EN "LOCAL SAMPLE " DT_MIDDOT " " DT_NOT_LIVE_EN
@@ -114,8 +137,8 @@ enum {
     DT_W = AV_SCREEN_W,
     DT_H = AV_SCREEN_H,
     DT_CX = AV_SCREEN_W / 2,
-    DT_SAFE_X0 = 34,      /* text grid left (hero / labels / header) */
-    DT_SAFE_X1 = 446,     /* text grid right (chip / status column) */
+    DT_SAFE_X0 = 34,      /* legacy text grid left */
+    DT_SAFE_X1 = 446,     /* LEDGER subtitle right grid */
     DT_CARD_X = 28,       /* card / tab container grid: 28..452 */
     DT_CARD_W = 424,
     DT_CARD_RIGHT = 452,
@@ -125,8 +148,33 @@ enum {
     DT_TAB_Y = 72,
     DT_TAB_W = 424,
     DT_TAB_H = 34,
-    DT_HINT_Y = 442,
     DT_HIT_PAD = 4,
+    /* v1.0 PULSE layout */
+    DT_PULSE_CARD_Y0 = 114,
+    DT_PULSE_CARD_H = 100,
+    DT_PULSE_5H_Y = 114,
+    DT_PULSE_WK_Y = 222,
+    DT_PULSE_BURN_Y = 330,
+    DT_PULSE_BURN_H = 80,
+    DT_PULSE_INNER_L = 44,
+    DT_PULSE_INNER_R = 436,
+    DT_PULSE_SRC_Y = 411,     /* 18 px band 411..429, clear of back pill 430 */
+    DT_PULSE_SRC_H = 18,
+    DT_PULSE_SRC_CY = 420,
+    DT_PULSE_CHIP_X = 220,    /* fixed 30D chip rect 220..356 x 411..429 */
+    DT_PULSE_CHIP_W = 136,
+    DT_PULSE_BACK_X = 28,
+    DT_PULSE_BACK_Y = 430,
+    DT_PULSE_BACK_W = 88,
+    DT_PULSE_BACK_H = 28,
+    DT_PULSE_FOOT_CY = 444,
+    DT_PULSE_OBS_RIGHT = 452,
+    DT_PULSE_BURN_SPARK_X0 = 192,
+    DT_PULSE_BURN_SPARK_BAR_W = 8,
+    DT_PULSE_BURN_SPARK_GAP = 7,
+    DT_PULSE_BURN_SPARK_BASE_Y = 386,
+    DT_PULSE_BURN_SPARK_MAX_H = 26,
+    /* LEDGER / LOG (v0.9 preserved) */
     DT_WIN_X0 = 28,       /* 3 cards: 28..164, 172..308, 316..452 */
     DT_WIN_W = 136,
     DT_WIN_GAP = 8,
@@ -143,7 +191,7 @@ enum {
     DT_LOG_DAY_Y = 350,
     DT_LOG_DIVIDER_Y = 362,
     DT_LOG_SUMMARY_Y = 380,
-    DT_LOG_PRIVACY_Y = 396,
+    DT_LOG_PRIVACY_Y = 394, /* raised 2 px to clear the back pill (430) */
     DT_LOG_PRIVACY_H = 36,
     DT_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
     DT_LIVE_BREATH_HALF = 30,
@@ -172,6 +220,8 @@ enum {
 #define DT_HAIRLINE        ((Color){ 150, 164, 184, 255 })
 #define DT_PROGRESS_TRACK  ((Color){ 35, 39, 46, 255 })
 #define DT_BAR_BONE_BOTTOM ((Color){ 196, 193, 182, 255 })
+#define DT_PILL_STROKE     ((Color){ 60, 66, 76, 255 })
+#define DT_SRC_DEMO_STROKE ((Color){ 38, 92, 104, 255 })
 
 /* LOG sample data: 7 daily peak used percentages (M..S), demo sample. */
 static const int DT_LOG_PEAKS[DT_LOG_DAYS] = { 42, 55, 78, 40, 95, 64, 52 };
@@ -195,7 +245,13 @@ static const av_game_view_t DT_EMPTY_VIEW = {
     .week_reset_clock = "--:--",
     .week_reset_seconds = 0,
     .extra_left_pct = -1,
-    .extra_reset_seconds = 0
+    .extra_reset_seconds = 0,
+    .observed_second_of_day = -1,
+    .burn_pp_per_h_x10 = 0,
+    .burn_reliable = false,
+    .eta_estimate_minutes = -1,
+    .burn_history_x10 = { 0 },
+    .burn_history_count = 0
 };
 
 /* ------------------------------------------------------------------------- */
@@ -507,41 +563,6 @@ static void dt_clock_text(const char *src, size_t src_cap, char *out, size_t out
     }
 }
 
-static void dt_build_chip_text(dt_state_t state, const av_game_view_t *view,
-                               char *buf, size_t cap)
-{
-    switch (state) {
-    case DT_NORMAL:
-        snprintf(buf, cap, "CRUISE");
-        break;
-    case DT_PACE:
-    case DT_WARN80:
-        snprintf(buf, cap, "EASE OFF");
-        break;
-    case DT_CRIT95:
-        snprintf(buf, cap, "WRAP UP");
-        break;
-    case DT_OVER:
-        snprintf(buf, cap, "HOLD");
-        break;
-    case DT_STALE:
-    case DT_OFFLINE: {
-        const char *base = (state == DT_STALE) ? "STALE" : "OFFLINE";
-        int age = dt_clamp_int(view->age_minutes, 0, 999);
-        if (age > 0) {
-            snprintf(buf, cap, "%s " DT_MIDDOT " %dm", base, age);
-        } else {
-            snprintf(buf, cap, "%s", base);
-        }
-        break;
-    }
-    case DT_UNPAIRED:
-    default:
-        snprintf(buf, cap, "UNPAIRED");
-        break;
-    }
-}
-
 /* Compact window countdown: XdYYh / XhYYm / Xm; 0/unknown -> em dash. */
 static void dt_format_compact(int seconds, char *out, size_t cap)
 {
@@ -608,8 +629,231 @@ static void dt_format_week_reset(const av_game_view_t *view, char *out, size_t c
     }
 }
 
+/* A reset clock string is usable when it looks like "HH:MM" / "MON 00:00"
+ * (contains a colon, is not the "--:--" placeholder, and is short enough to
+ * fit the card row). Legacy compact countdowns like "3d03h" are rejected so
+ * the WK card can fall back to "MON 00:00" without printing "3d03h -> 3d03h". */
+static bool dt_clock_looks_valid(const char *src, size_t src_cap,
+                                 char *out, size_t out_cap)
+{
+    char tmp[24];
+    dt_copy_ascii(tmp, sizeof(tmp), src, src_cap);
+    if (tmp[0] == '\0' || strcmp(tmp, "--:--") == 0 || strcmp(tmp, "--") == 0) {
+        return false;
+    }
+    if (strchr(tmp, ':') == NULL || strlen(tmp) > 12u) {
+        return false;
+    }
+    if (out && out_cap > 0) {
+        snprintf(out, out_cap, "%s", tmp);
+    }
+    return true;
+}
+
+/* ETA minutes: prefer the host ETA, else the device burn estimate; -1 when
+ * neither is reliable (UNPAIRED / hero unavailable always yields -1). */
+static int dt_resolve_eta_minutes(const av_game_view_t *view, dt_state_t state)
+{
+    if (state == DT_UNPAIRED || view->hero_left_pct < 0) {
+        return -1;
+    }
+    if (view->eta_minutes >= 0) {
+        return view->eta_minutes;
+    }
+    if (view->eta_estimate_minutes >= 0) {
+        return view->eta_estimate_minutes;
+    }
+    return -1;
+}
+
+/* Compact ETA minutes: 23m / 5h12m / 2d16h (7-day cap keeps the row safe). */
+static void dt_format_eta_minutes(int minutes, char *out, size_t cap)
+{
+    if (!out || cap == 0) {
+        return;
+    }
+    if (minutes < 0) {
+        snprintf(out, cap, "%s", DT_EMDASH);
+        return;
+    }
+    if (minutes > 10080) {
+        minutes = 10080;
+    }
+    if (minutes < 60) {
+        snprintf(out, cap, "%dm", minutes);
+    } else if (minutes < 1440) {
+        snprintf(out, cap, "%dh%02dm", minutes / 60, minutes % 60);
+    } else {
+        snprintf(out, cap, "%dd%02dh", minutes / 1440, (minutes % 1440) / 60);
+    }
+}
+
+/* Burn rate: only reliable positive samples are shown ("14.2%/h"). */
+static void dt_format_burn(const av_game_view_t *view, char *out, size_t cap)
+{
+    if (!out || cap == 0) {
+        return;
+    }
+    if (!view->burn_reliable || view->burn_pp_per_h_x10 <= 0) {
+        snprintf(out, cap, "%s", DT_EMDASH);
+        return;
+    }
+    int x10 = view->burn_pp_per_h_x10;
+    if (x10 > 999999) {
+        x10 = 999999;
+    }
+    snprintf(out, cap, "%d.%d%%/h", x10 / 10, x10 % 10);
+}
+
+static void dt_append_text(char *out, size_t cap, size_t *len, const char *text)
+{
+    if (!out || cap == 0u || !len || !text) {
+        return;
+    }
+    while (*text != '\0' && (*len + 1u) < cap) {
+        out[(*len)++] = *text++;
+    }
+    out[*len] = '\0';
+}
+
+static void dt_build_reset_arrow(char *out, size_t cap,
+                                 const char *countdown, const char *clock,
+                                 bool has_clock)
+{
+    size_t len = 0u;
+    if (!out || cap == 0u) {
+        return;
+    }
+    out[0] = '\0';
+    if (!has_clock) {
+        snprintf(out, cap, "RESET %.24s", countdown ? countdown : DT_EMDASH);
+        return;
+    }
+    dt_append_text(out, cap, &len, "RESET ");
+    dt_append_text(out, cap, &len, countdown ? countdown : DT_EMDASH);
+    dt_append_text(out, cap, &len, " " DT_ARROW_R " ");
+    dt_append_text(out, cap, &len, clock ? clock : DT_EMDASH);
+}
+
+/* 5H bottom-left reset row: "RESET HH:MM:SS -> 22:40" (countdown from
+ * reset_seconds + target clock), or "RESET 22:40" / "RESET —". */
+static void dt_build_5h_reset(const av_game_view_t *view, bool unpaired,
+                              char *out, size_t cap)
+{
+    if (unpaired) {
+        snprintf(out, cap, "RESET --:--");
+        return;
+    }
+    char clock[16];
+    bool clock_ok = dt_clock_looks_valid(view->reset_clock, sizeof(view->reset_clock),
+                                         clock, sizeof(clock));
+    if (view->reset_seconds > 0) {
+        char cd[16];
+        dt_format_countdown(view->reset_seconds, view->reset_clock,
+                            sizeof(view->reset_clock), cd, sizeof(cd));
+        dt_build_reset_arrow(out, cap, cd, clock_ok ? clock : NULL, clock_ok);
+    } else if (clock_ok) {
+        snprintf(out, cap, "RESET %.30s", clock);
+    } else {
+        snprintf(out, cap, "RESET %s", DT_EMDASH);
+    }
+}
+
+/* WK bottom-left reset row: "RESET 3d03h -> MON 00:00". Falls back to
+ * "MON 00:00" when the packet carries a compact countdown instead of a clock
+ * (legacy demo packets send "3d03h"). */
+static void dt_build_wk_reset(const av_game_view_t *view, bool unpaired,
+                              char *out, size_t cap)
+{
+    if (unpaired) {
+        snprintf(out, cap, "RESET --:--");
+        return;
+    }
+    char cd[20];
+    if (view->week_reset_seconds > 0) {
+        dt_format_compact(view->week_reset_seconds, cd, sizeof(cd));
+    } else {
+        snprintf(cd, sizeof(cd), "%s", DT_EMDASH);
+    }
+    char clock[20];
+    if (!dt_clock_looks_valid(view->week_reset_clock, sizeof(view->week_reset_clock),
+                              clock, sizeof(clock))) {
+        snprintf(clock, sizeof(clock), "MON 00:00");
+    }
+    dt_build_reset_arrow(out, cap, cd, clock, true);
+}
+
+/* "OBS HH:MM:SS" from local seconds-of-day (0..86399), else "--:--:--". */
+static void dt_format_obs(int second_of_day, char *out, size_t cap)
+{
+    if (!out || cap == 0) {
+        return;
+    }
+    if (second_of_day < 0) {
+        snprintf(out, cap, "OBS --:--:--");
+        return;
+    }
+    if (second_of_day > 86399) {
+        second_of_day = 86399;
+    }
+    snprintf(out, cap, "OBS %02d:%02d:%02d",
+             second_of_day / 3600,
+             (second_of_day % 3600) / 60,
+             second_of_day % 60);
+}
+
+static void dt_build_source_text(bool live, const av_game_view_t *view,
+                                 char *out, size_t cap)
+{
+    if (live) {
+        int age = dt_clamp_int(view->age_seconds, 0, 9999);
+        snprintf(out, cap, "OFFICIAL " DT_MIDDOT " " DT_ZH_OFFICIAL " " DT_MIDDOT " %ds", age);
+    } else {
+        snprintf(out, cap, "DEMO " DT_MIDDOT " " DT_ZH_DEMO);
+    }
+}
+
+/* 30D chip text "30D 71% · 27d00h" (fits the 136 px chip; if an extreme
+ * countdown would overflow, drop the countdown instead of clipping). */
+static void dt_build_30d_text(const av_game_view_t *view, char *out, size_t cap)
+{
+    int pct = dt_clamp_int(view->extra_left_pct, 0, 100);
+    char cd[20];
+    if (view->extra_reset_seconds > 0) {
+        dt_format_compact(view->extra_reset_seconds, cd, sizeof(cd));
+    } else {
+        snprintf(cd, sizeof(cd), "%s", DT_EMDASH);
+    }
+    char full[48];
+    snprintf(full, sizeof(full), "30D %d%% " DT_MIDDOT " %s", pct, cd);
+    if (av_text_measure(AV_FACE_MONO, 12, 0, full) > (DT_PULSE_CHIP_W - 8)) {
+        snprintf(out, cap, "30D %d%%", pct);
+    } else {
+        snprintf(out, cap, "%s", full);
+    }
+}
+
+static void dt_build_brand(const av_ui_state_t *ui, const av_game_view_t *view,
+                           char *out, size_t cap)
+{
+    char prov[24];
+    dt_provider_text(view, prov, sizeof(prov));
+    switch (ui->tab) {
+    case AV_TAB_LEDGER:
+        snprintf(out, cap, "LEDGER // %s", prov);
+        break;
+    case AV_TAB_LOG:
+        snprintf(out, cap, "RUNWAY LOG // 30D");
+        break;
+    case AV_TAB_PULSE:
+    default:
+        snprintf(out, cap, "PULSE // %s", prov);
+        break;
+    }
+}
+
 /* ------------------------------------------------------------------------- */
-/* Shared chrome: top bar, tab strip, bottom hint, hit tests                 */
+/* Shared chrome: top bar, tab strip, footer, hit tests                      */
 /* ------------------------------------------------------------------------- */
 /* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
  * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
@@ -628,12 +872,15 @@ static unsigned dt_live_dot_alpha(uint32_t tick, bool reduce_motion)
            (span * p + half / 2u) / half;
 }
 
-static void dt_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
+static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
+                            uint32_t tick)
 {
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 56;
     const int right_x = 440;
-    const char *left = "TOKEN DIAL // 01";
+    const bool live = ui->live;
+    char left[40];
+    dt_build_brand(ui, view, left, sizeof(left));
     const char *right = live ? "LIVE" : "DEMO";
     const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
     const int right_gap = 18;
@@ -682,7 +929,7 @@ static void dt_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
     Color dot_col = dot_base;
     if (live) {
-        dot_col.a = (uint8_t)dt_live_dot_alpha(tick, reduce_motion);
+        dot_col.a = (uint8_t)dt_live_dot_alpha(tick, ui->reduce_motion);
     }
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 }
@@ -756,14 +1003,53 @@ static void dt_draw_tabs(const av_ui_state_t *ui)
     }
 }
 
-static void dt_draw_hint(const av_ui_state_t *ui)
+/* Shared DETAIL footer: back pill x=28..116, y=430..458 and right-aligned
+ * hint (vector down arrow + "下滑 · DECK" / "SWIPE · DECK"), center y=444. */
+static void dt_draw_footer(const av_ui_state_t *ui)
 {
-    if (ui->lang == AV_LANG_ZH) {
-        av_text_draw_centered(AV_FACE_CJK, 13, 0, DT_ZH_HINT, DT_CX, DT_HINT_Y,
-                              AV_COL_ASH);
+    const bool zh = (ui->lang == AV_LANG_ZH);
+    const float bx = (float)DT_PULSE_BACK_X;
+    const float by = (float)DT_PULSE_BACK_Y;
+    const float bw = (float)DT_PULSE_BACK_W;
+    const float bh = (float)DT_PULSE_BACK_H;
+    const float br = bh * 0.5f;
+    av_draw_round_rect_gradient_v(bx, by, bw, bh, br, DT_CHIP_TOP, DT_CHIP_BOTTOM);
+    av_draw_round_rect_stroke(bx, by, bw, bh, br, 1.0f, DT_PILL_STROKE);
+
+    const int bcy = DT_PULSE_FOOT_CY;
+    if (zh) {
+        const char *back = DT_ARROW_L " " DT_ZH_BACK;
+        int tw = av_text_measure(AV_FACE_CJK, 13, 0, back);
+        av_text_draw(AV_FACE_CJK, 13, 0, back,
+                     DT_PULSE_BACK_X + (DT_PULSE_BACK_W - tw) / 2,
+                     dt_y_top_line_center(AV_FACE_CJK, 13, bcy), AV_COL_BONE);
     } else {
-        av_text_draw_centered(AV_FACE_MONO, 12, 1, DT_HINT_EN, DT_CX, DT_HINT_Y,
-                              AV_COL_ASH);
+        const char *back = DT_ARROW_L " BACK";
+        int tw = av_text_measure(AV_FACE_MONO, 12, 1, back);
+        av_text_draw(AV_FACE_MONO, 12, 1, back,
+                     DT_PULSE_BACK_X + (DT_PULSE_BACK_W - tw) / 2,
+                     dt_y_top_cap_center(AV_FACE_MONO, 12, bcy), AV_COL_BONE);
+    }
+
+    const char *hint = zh ? DT_ZH_HINT_DECK : DT_HINT_EN;
+    int tw = zh ? av_text_measure(AV_FACE_CJK, 13, 0, hint)
+                : av_text_measure(AV_FACE_MONO, 12, 1, hint);
+    int tx = DT_PULSE_OBS_RIGHT - tw;
+    const int arrow_w = 9;
+    const int arrow_x = tx - 5 - arrow_w;
+    const int acy = DT_PULSE_FOOT_CY;
+    av_draw_line_aa((float)(arrow_x + 4), (float)(acy - 5),
+                    (float)(arrow_x + 4), (float)(acy + 5), 1.5f, AV_COL_ASH);
+    av_draw_line_aa((float)arrow_x, (float)(acy + 1),
+                    (float)(arrow_x + 4), (float)(acy + 5), 1.5f, AV_COL_ASH);
+    av_draw_line_aa((float)(arrow_x + 4), (float)(acy + 5),
+                    (float)(arrow_x + 8), (float)(acy + 1), 1.5f, AV_COL_ASH);
+    if (zh) {
+        av_text_draw(AV_FACE_CJK, 13, 0, hint, tx,
+                     dt_y_top_line_center(AV_FACE_CJK, 13, acy), AV_COL_ASH);
+    } else {
+        av_text_draw(AV_FACE_MONO, 12, 1, hint, tx,
+                     dt_y_top_cap_center(AV_FACE_MONO, 12, acy), AV_COL_ASH);
     }
 }
 
@@ -794,23 +1080,33 @@ int av_detail_hit_tab(int x, int y)
 
 int av_detail_hit_window(int x, int y)
 {
-    if (y < DT_WIN_Y - DT_HIT_PAD || y > DT_WIN_Y + DT_WIN_H + DT_HIT_PAD) {
-        return -1;
+    /* v1.0 PULSE hit geometry:
+     *   5H big card: x in [24,456], y in [110,218)  -> 0
+     *   WK big card: x in [24,456], y in [218,326]  -> 1
+     *   30D chip   : drawn rect x=220..356, y=411..429 + 4 px tolerance
+     *                x in [216,360], y in [407,433] -> 2
+     *   BURN card / everything else -> -1.
+     * The 30D chip is only drawn when ui->show_30d && extra_left_pct >= 0,
+     * but this hit test has no ui/view arguments: it always exposes the chip
+     * rect and runtime gates window==2 with lens_30d_available(); drawing and
+     * lens selection fall back to 5H when the chip is unavailable. */
+    if (x >= 24 && x <= 456) {
+        if (y >= 110 && y < 218) {
+            return 0;
+        }
+        if (y >= 218 && y <= 326) {
+            return 1;
+        }
     }
-    if (x < DT_WIN_X0 - DT_HIT_PAD ||
-        x > DT_WIN_X0 + DT_WIN_COUNT * DT_WIN_W + (DT_WIN_COUNT - 1) * DT_WIN_GAP + DT_HIT_PAD) {
-        return -1;
+    if (x >= 216 && x <= 360 && y >= 407 && y <= 433) {
+        return 2;
     }
-    /* Expanded card rects tile exactly because gap=8 and pad=4 on each side. */
-    int stride = DT_WIN_W + DT_WIN_GAP;
-    int idx = (x - (DT_WIN_X0 - DT_HIT_PAD)) / stride;
-    if (idx < 0) {
-        idx = 0;
-    }
-    if (idx >= DT_WIN_COUNT) {
-        idx = DT_WIN_COUNT - 1;
-    }
-    return idx;
+    return -1;
+}
+
+bool av_detail_hit_back_pill(int x, int y)
+{
+    return x >= 24 && x <= 116 && y >= 430 && y < 460;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -838,39 +1134,6 @@ static void dt_draw_card_bg_r(float x, float y, float w, float h, float r,
 static void dt_draw_card_bg(float x, float y, float w, float h)
 {
     dt_draw_card_bg_r(x, y, w, h, DT_CARD_R, DT_CARD_TOP, DT_CARD_BOTTOM);
-}
-
-static int dt_chip_width(const char *text)
-{
-    int tw = av_text_measure(AV_FACE_DISPLAY_BOLD, 18, 1, text);
-    int w = tw + 28;
-    if (w < 82) {
-        w = 82;
-    }
-    return w;
-}
-
-static void dt_draw_chip(float x, float y, float w, float h, const char *text,
-                         const dt_style_t *st)
-{
-    const float r = h * 0.5f;
-    if (st->chip_filled) {
-        av_draw_round_rect_gradient_v(x, y, w, h, r,
-                                      dt_lighten(st->chip_fill, 0.12f),
-                                      st->chip_fill);
-        if (w > r * 2.0f + 12.0f) {
-            av_draw_line_aa(x + r + 4.0f, y + 1.5f, x + w - r - 4.0f,
-                            y + 1.5f, 1.0f, (Color) { 255, 255, 255, 54 });
-        }
-    } else {
-        av_draw_round_rect_gradient_v(x, y, w, h, r, DT_CHIP_TOP, DT_CHIP_BOTTOM);
-        av_draw_round_rect_stroke(x + 1.0f, y + 1.0f, w - 2.0f, h - 2.0f,
-                                  r - 1.0f, 2.0f, st->chip_stroke);
-    }
-    int lh = dt_line_height(AV_FACE_DISPLAY_BOLD, 18);
-    int ty = (int)(y + (h - (float)lh) * 0.5f + 0.5f);
-    av_text_draw_centered(AV_FACE_DISPLAY_BOLD, 18, 1, text,
-                          (int)(x + w * 0.5f + 0.5f), ty, st->chip_text);
 }
 
 /* Horizontal progress bar; pct 0..100 fills from the left. */
@@ -1156,242 +1419,441 @@ static void dt_draw_window_card(int idx, const dt_win_info_t *info,
 }
 
 /* ------------------------------------------------------------------------- */
-/* PULSE tab                                                                 */
+/* v1.0 PULSE tab: 5H / WK big cards, BURN card, source/OBS row, 30D chip    */
 /* ------------------------------------------------------------------------- */
-/* Mixed-face ZH ETA row: CJK label + Rajdhani value + CJK unit. */
-static void dt_draw_eta_zh(int right, int center_y, bool has_eta, int eta,
-                           Color value_col)
+static void dt_draw_card_bar(float x, float y, float w, float h, int left_pct,
+                             Color fill_col, bool show_fill,
+                             Color cap_col, bool show_cap)
 {
-    char num[16];
-    if (has_eta) {
-        snprintf(num, sizeof(num), DT_APPROX " %d", eta);
+    const float r = h * 0.5f;
+    av_draw_round_rect_fill(x, y, w, h, r, DT_PROGRESS_TRACK);
+    if (!show_fill) {
+        return;
+    }
+    int pct = dt_clamp_int(left_pct, 0, 100);
+    if (pct <= 0) {
+        return;
+    }
+    float fw = w * (float)pct / 100.0f;
+    if (fw < h) {
+        fw = h;
+    }
+    if (fw > w) {
+        fw = w;
+    }
+    av_draw_round_rect_gradient_v(x, y, fw, h, r,
+                                  dt_lighten(fill_col, 0.12f), fill_col);
+    if (show_cap) {
+        const float cw = 4.0f;
+        float cx = x + fw - cw;
+        if (cx < x) {
+            cx = x;
+        }
+        if (cx + cw > x + w) {
+            cx = x + w - cw;
+        }
+        av_draw_round_rect_fill(cx, y, cw, h, cw * 0.5f, cap_col);
+    }
+}
+
+typedef struct {
+    int y;
+    const char *tag;
+    const char *pill;
+    bool pill_filled;
+    bool show_pct;
+    int left_pct;
+    Color tag_col;
+    Color num_col;
+    Color pct_col;
+    Color bar_fill;
+    Color bar_cap;
+    bool show_fill;
+    bool show_cap;
+    Color reset_col;
+    char reset[44];
+    char eta[24];
+    Color eta_col;
+    bool selected;
+    Color sel_accent;
+} dt_big_card_t;
+
+static void dt_draw_big_card(const dt_big_card_t *c)
+{
+    const float x = (float)DT_CARD_X;
+    const float y = (float)c->y;
+    const float w = (float)DT_CARD_W;
+    const float h = (float)DT_PULSE_CARD_H;
+    const int inner_l = DT_PULSE_INNER_L;
+    const int inner_r = DT_PULSE_INNER_R;
+    const int row1_cy = c->y + 27;
+
+    dt_draw_card_bg_r(x, y, w, h, DT_CARD_R,
+                      c->selected ? DT_WIN_SEL_TOP : DT_CARD_TOP,
+                      c->selected ? DT_WIN_SEL_BOTTOM : DT_CARD_BOTTOM);
+    if (c->selected) {
+        av_draw_round_rect_stroke(x, y, w, h, DT_CARD_R, 2.0f, c->sel_accent);
+        av_draw_round_rect_fill(x + 4.0f, y + 28.0f, 3.0f, 44.0f, 1.5f,
+                                c->sel_accent);
+    }
+
+    /* Tag + small pill. */
+    int tag_w = av_text_measure(AV_FACE_DISPLAY_BOLD, 28, 1, c->tag);
+    av_text_draw(AV_FACE_DISPLAY_BOLD, 28, 1, c->tag, inner_l,
+                 dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, 28, row1_cy),
+                 c->tag_col);
+    int pill_w = av_text_measure(AV_FACE_MONO, 12, 1, c->pill) + 16;
+    const int pill_h = 18;
+    int pill_x = inner_l + tag_w + 8;
+    int pill_y = row1_cy - pill_h / 2;
+    float pill_r = (float)pill_h * 0.5f;
+    if (c->pill_filled) {
+        av_draw_round_rect_gradient_v((float)pill_x, (float)pill_y,
+                                      (float)pill_w, (float)pill_h, pill_r,
+                                      AV_COL_BONE, dt_scale(AV_COL_BONE, 0.94f));
     } else {
-        snprintf(num, sizeof(num), DT_EMDASH);
+        av_draw_round_rect_gradient_v((float)pill_x, (float)pill_y,
+                                      (float)pill_w, (float)pill_h, pill_r,
+                                      DT_CHIP_TOP, DT_CHIP_BOTTOM);
+        av_draw_round_rect_stroke((float)pill_x, (float)pill_y,
+                                  (float)pill_w, (float)pill_h, pill_r,
+                                  1.0f, DT_PILL_STROKE);
     }
-    const int pre_px = 18;
-    const int num_px = 28;
-    const int unit_px = 20;
-    int w_pre = av_text_measure(AV_FACE_CJK, pre_px, 0, DT_ZH_OUT);
-    int w_num = av_text_measure(AV_FACE_DISPLAY, num_px, 0, num);
-    int w_unit = has_eta ? av_text_measure(AV_FACE_CJK, unit_px, 0, DT_ZH_MIN) : 0;
-    const int gap1 = 6;
-    const int gap2 = 3;
-    int total = w_pre + gap1 + w_num + (has_eta ? gap2 + w_unit : 0);
-    int xs = right - total;
-    int y_num = dt_y_top_cap_top(AV_FACE_DISPLAY, num_px, center_y - 9);
-    av_text_draw(AV_FACE_CJK, pre_px, 0, DT_ZH_OUT, xs,
-                 dt_y_top_line_center(AV_FACE_CJK, pre_px, center_y), AV_COL_ASH);
-    av_text_draw(AV_FACE_DISPLAY, num_px, 0, num, xs + w_pre + gap1,
-                 y_num, value_col);
-    if (has_eta) {
-        av_text_draw(AV_FACE_CJK, unit_px, 0, DT_ZH_MIN,
-                     xs + w_pre + gap1 + w_num + gap2,
-                     dt_y_top_line_center(AV_FACE_CJK, unit_px, center_y),
-                     value_col);
+    av_text_draw_centered(AV_FACE_MONO, 12, 1, c->pill, pill_x + pill_w / 2,
+                          dt_y_top_cap_center(AV_FACE_MONO, 12, row1_cy),
+                          c->pill_filled ? AV_COL_VOID : AV_COL_ASH);
+
+    /* Right value block: number + % + LEFT (baseline aligned). */
+    const int num_px = 40;
+    const int pct_px = 22;
+    const int cap_bottom = row1_cy + 13; /* BOLD 40 cap height 26 */
+    int left_w = av_text_measure(AV_FACE_MONO, 12, 1, "LEFT");
+    int left_x = inner_r - left_w;
+    av_text_draw(AV_FACE_MONO, 12, 1, "LEFT", left_x,
+                 dt_y_top_cap_top(AV_FACE_MONO, 12,
+                                  cap_bottom - dt_cap_height(AV_FACE_MONO, 12)),
+                 AV_COL_ASH);
+    int pct_right = left_x - 7;
+    if (c->show_pct) {
+        char num[8];
+        snprintf(num, sizeof(num), "%d", dt_clamp_int(c->left_pct, 0, 100));
+        dt_draw_pct_right(pct_right, cap_bottom, num, num_px, pct_px,
+                          c->num_col, c->pct_col);
+    } else {
+        dt_draw_value_right(pct_right, cap_bottom, num_px, DT_EMDASH, c->num_col);
     }
+
+    /* Remaining bar + accent cap. */
+    dt_draw_card_bar((float)inner_l, y + 50.0f, (float)(inner_r - inner_l), 8.0f,
+                     c->left_pct, c->bar_fill, c->show_fill,
+                     c->bar_cap, c->show_cap);
+
+    /* Bottom row: RESET left, ETA right. */
+    const int bot_cy = c->y + 77;
+    av_text_draw(AV_FACE_MONO, 14, 0, c->reset, inner_l,
+                 dt_y_top_cap_center(AV_FACE_MONO, 14, bot_cy), c->reset_col);
+    av_text_draw_right(AV_FACE_DISPLAY_BOLD, 18, 0, c->eta, inner_r,
+                       dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, 18, bot_cy),
+                       c->eta_col);
+}
+
+static void dt_draw_burn_card(const av_ui_state_t *ui, const av_game_view_t *view,
+                              dt_state_t state, const dt_style_t *st,
+                              bool unpaired, Color accent)
+{
+    const bool zh = (ui->lang == AV_LANG_ZH);
+    const bool quiet = (state == DT_STALE || state == DT_OFFLINE);
+    const float x = (float)DT_CARD_X;
+    const float y = (float)DT_PULSE_BURN_Y;
+    const float w = (float)DT_CARD_W;
+    const float h = (float)DT_PULSE_BURN_H;
+    const int inner_l = DT_PULSE_INNER_L;
+    const int inner_r = DT_PULSE_INNER_R;
+    const int label_cy = DT_PULSE_BURN_Y + 22;
+    const int value_cy = DT_PULSE_BURN_Y + 50;
+
+    dt_draw_card_bg_r(x, y, w, h, DT_CARD_R, DT_CARD_TOP, DT_CARD_BOTTOM);
+
+    /* Left column: BURN · 燃烧率 + burn rate. */
+    if (zh) {
+        av_text_draw(AV_FACE_CJK, 13, 0, "BURN " DT_MIDDOT " " DT_ZH_BURN_RATE,
+                     inner_l, dt_y_top_line_center(AV_FACE_CJK, 13, label_cy),
+                     AV_COL_ASH);
+    } else {
+        av_text_draw(AV_FACE_MONO, 12, 1, "BURN RATE", inner_l,
+                     dt_y_top_cap_center(AV_FACE_MONO, 12, label_cy), AV_COL_ASH);
+    }
+    char burn[24];
+    dt_format_burn(view, burn, sizeof(burn));
+    bool burn_ok = (view->burn_reliable && view->burn_pp_per_h_x10 > 0);
+    static const int burn_sizes[] = { 24, 22, 20, 18 };
+    int burn_px = dt_fit_px(AV_FACE_DISPLAY_BOLD, burn_sizes, 4, 0, burn, 112);
+    Color burn_col = AV_COL_BONE;
+    if (!burn_ok || unpaired) {
+        burn_col = AV_COL_ASH;
+    } else if (quiet) {
+        burn_col = AV_COL_DIM_BONE;
+    }
+    av_text_draw(AV_FACE_DISPLAY_BOLD, burn_px, 0, burn, inner_l,
+                 dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, burn_px, value_cy),
+                 burn_col);
+
+    /* Middle: 8-slot sparkline with baseline (baseline always drawn). */
+    const int bar_w = DT_PULSE_BURN_SPARK_BAR_W;
+    const int gap = DT_PULSE_BURN_SPARK_GAP;
+    const int base_y = DT_PULSE_BURN_SPARK_BASE_Y;
+    const int max_h = DT_PULSE_BURN_SPARK_MAX_H;
+    const int spark_total_w = 8 * bar_w + 7 * gap;
+    av_draw_rect_aa((float)(DT_PULSE_BURN_SPARK_X0 - 24), (float)base_y,
+                    (float)(spark_total_w + 48), 1.0f, AV_COL_DIVIDER);
+    int count = (int)view->burn_history_count;
+    if (count < 0) {
+        count = 0;
+    }
+    if (count > 8) {
+        count = 8;
+    }
+    if (count > 0) {
+        int max_v = 0;
+        int vals[8];
+        for (int i = 0; i < 8; ++i) {
+            int v = 0;
+            if (i < count) {
+                v = (int)view->burn_history_x10[i];
+                if (v < 0) {
+                    v = 0;
+                }
+                if (v > 32767) {
+                    v = 32767;
+                }
+            }
+            vals[i] = v;
+            if (v > max_v) {
+                max_v = v;
+            }
+        }
+        for (int i = 0; i < count; ++i) {
+            int bh = 3;
+            if (max_v > 0) {
+                bh = 3 + (vals[i] * (max_h - 3) + max_v / 2) / max_v;
+            }
+            if (bh < 3) {
+                bh = 3;
+            }
+            if (bh > max_h) {
+                bh = max_h;
+            }
+            int bx = DT_PULSE_BURN_SPARK_X0 + i * (bar_w + gap);
+            int by = base_y - 1 - bh;
+            bool latest = (i == count - 1);
+            Color bcol = latest ? AV_COL_BONE : AV_COL_ASH;
+            if (quiet) {
+                bcol = latest ? AV_COL_DIM_BONE : AV_COL_ASH;
+            }
+            av_draw_round_rect_fill((float)bx, (float)by, (float)bar_w,
+                                    (float)bh, 2.0f, bcol);
+            if (latest && view->burn_reliable && !unpaired) {
+                float dot_cy = (float)by - 4.0f;
+                if (dot_cy < (float)(DT_PULSE_BURN_Y + 6)) {
+                    dot_cy = (float)(DT_PULSE_BURN_Y + 6);
+                }
+                av_draw_disc((float)bx + (float)bar_w * 0.5f, dot_cy, 2.0f,
+                             quiet ? AV_COL_ASH : accent);
+            }
+        }
+    }
+
+    /* Right column: ETA · 用尽 / ETA + big ≈ 23m / —. */
+    if (zh) {
+        av_text_draw_right(AV_FACE_CJK, 13, 0, "ETA " DT_MIDDOT " " DT_ZH_ETA_RUNOUT,
+                           inner_r,
+                           dt_y_top_line_center(AV_FACE_CJK, 13, label_cy),
+                           AV_COL_ASH);
+    } else {
+        av_text_draw_right(AV_FACE_MONO, 12, 1, "ETA", inner_r,
+                           dt_y_top_cap_center(AV_FACE_MONO, 12, label_cy),
+                           AV_COL_ASH);
+    }
+    char eta_val[24];
+    int eta_min = dt_resolve_eta_minutes(view, state);
+    if (eta_min >= 0) {
+        char e[16];
+        dt_format_eta_minutes(eta_min, e, sizeof(e));
+        snprintf(eta_val, sizeof(eta_val), DT_APPROX " %s", e);
+    } else {
+        snprintf(eta_val, sizeof(eta_val), "%s", DT_EMDASH);
+    }
+    static const int eta_sizes[] = { 24, 22, 20, 18 };
+    int eta_px = dt_fit_px(AV_FACE_DISPLAY_BOLD, eta_sizes, 4, 0, eta_val, 96);
+    Color eta_col = (eta_min >= 0) ? st->eta : AV_COL_ASH;
+    av_text_draw_right(AV_FACE_DISPLAY_BOLD, eta_px, 0, eta_val, inner_r,
+                       dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, eta_px, value_cy),
+                       eta_col);
+}
+
+static void dt_draw_source_row(const av_ui_state_t *ui, const av_game_view_t *view,
+                               Color accent, int lens, bool chip_available)
+{
+    const int cy = DT_PULSE_SRC_CY;
+    const int pill_h = DT_PULSE_SRC_H;
+    const int pill_y = DT_PULSE_SRC_Y;
+    const float pr = (float)pill_h * 0.5f;
+
+    /* Source pill: fixed semantic dot + live/demo text. */
+    char src[48];
+    dt_build_source_text(ui->live, view, src, sizeof(src));
+    int tw = av_text_measure(AV_FACE_CJK, 13, 0, src);
+    int pill_w = tw + 28;
+    int pill_x = DT_CARD_X;
+    av_draw_round_rect_gradient_v((float)pill_x, (float)pill_y, (float)pill_w,
+                                  (float)pill_h, pr, DT_CHIP_TOP, DT_CHIP_BOTTOM);
+    av_draw_round_rect_stroke((float)pill_x, (float)pill_y, (float)pill_w,
+                              (float)pill_h, pr, 1.0f,
+                              ui->live ? DT_PILL_STROKE : DT_SRC_DEMO_STROKE);
+    av_draw_disc((float)pill_x + 11.0f, (float)cy, 3.0f,
+                 ui->live ? AV_COL_SIGNAL : AV_COL_SYNC);
+    av_text_draw(AV_FACE_CJK, 13, 0, src, pill_x + 19,
+                 dt_y_top_line_center(AV_FACE_CJK, 13, cy),
+                 ui->live ? AV_COL_BONE : AV_COL_SYNC);
+
+    /* 30D chip in fixed rect x=220..356, y=411..429. */
+    if (chip_available) {
+        char chip[48];
+        dt_build_30d_text(view, chip, sizeof(chip));
+        const int cx0 = DT_PULSE_CHIP_X;
+        const int cw = DT_PULSE_CHIP_W;
+        bool sel = (lens == 2);
+        av_draw_round_rect_gradient_v((float)cx0, (float)pill_y, (float)cw,
+                                      (float)pill_h, pr, DT_CHIP_TOP,
+                                      DT_CHIP_BOTTOM);
+        if (sel) {
+            av_draw_round_rect_stroke((float)cx0, (float)pill_y, (float)cw,
+                                      (float)pill_h, pr, 2.0f, accent);
+        } else {
+            av_draw_round_rect_stroke((float)cx0, (float)pill_y, (float)cw,
+                                      (float)pill_h, pr, 1.0f, DT_PILL_STROKE);
+        }
+        av_text_draw_centered(AV_FACE_MONO, 12, 0, chip, cx0 + cw / 2,
+                              dt_y_top_cap_center(AV_FACE_MONO, 12, cy),
+                              sel ? accent : AV_COL_BONE);
+    }
+
+    /* OBS HH:MM:SS right-aligned at x=452. */
+    char obs[24];
+    dt_format_obs(view->observed_second_of_day, obs, sizeof(obs));
+    int obs_w = av_text_measure(AV_FACE_MONO, 12, 0, obs);
+    av_text_draw(AV_FACE_MONO, 12, 0, obs, DT_PULSE_OBS_RIGHT - obs_w,
+                 dt_y_top_cap_center(AV_FACE_MONO, 12, cy), AV_COL_ASH);
 }
 
 static void dt_draw_pulse(const av_ui_state_t *ui, const av_game_view_t *view)
 {
-    const bool zh = (ui->lang == AV_LANG_ZH);
     const dt_state_t state = dt_classify_view(view);
     const Color accent = dt_accent(ui);
     const dt_style_t st = dt_style_for(state, accent);
     const bool unpaired = (state == DT_UNPAIRED);
+    const bool quiet = (state == DT_STALE || state == DT_OFFLINE);
+    const bool chip_available = ui->show_30d && view->extra_left_pct >= 0;
 
-    /* --- Header row: provider (left) + freshness + state chip (right) --- */
-    char prov[24];
-    dt_provider_text(view, prov, sizeof(prov));
-    char chip[32];
-    dt_build_chip_text(state, view, chip, sizeof(chip));
-    int chip_w = dt_chip_width(chip);
-    int chip_x = DT_SAFE_X1 - chip_w;
-
-    /* v0.9 freshness indicator: right-aligned on the provider row, 12 px left
-     * of the chip. Mono 12 tracking 1; LIVE · {age}s (BONE) / DEMO SAMPLE
-     * (ASH). Negative age_seconds is clamped to 0. */
-    char fresh[24];
-    if (ui->live) {
-        int age_s = dt_clamp_int(view->age_seconds, 0, 9999);
-        snprintf(fresh, sizeof(fresh), "LIVE " DT_MIDDOT " %ds", age_s);
-    } else {
-        snprintf(fresh, sizeof(fresh), "DEMO SAMPLE");
-    }
-    const int fresh_px = 12;
-    const int fresh_tr = 1;
-    int fresh_w = av_text_measure(AV_FACE_MONO, fresh_px, fresh_tr, fresh);
-    int fresh_x = chip_x - 12 - fresh_w;
-    int prov_max_w = fresh_x - 10 - DT_SAFE_X0;
-    if (prov_max_w < 60) {
-        prov_max_w = 60;
-    }
-
-    static const int prov_sizes[] = { 14, 13, 12 };
-    int prov_px = dt_fit_px(AV_FACE_MONO, prov_sizes, 3, 2, prov, prov_max_w);
-    av_text_draw(AV_FACE_MONO, prov_px, 2, prov, DT_SAFE_X0,
-                 dt_y_top_cap_center(AV_FACE_MONO, prov_px, 128), AV_COL_ASH);
-    av_text_draw(AV_FACE_MONO, fresh_px, fresh_tr, fresh, fresh_x,
-                 dt_y_top_cap_center(AV_FACE_MONO, fresh_px, 128),
-                 ui->live ? AV_COL_BONE : AV_COL_ASH);
-    dt_draw_chip((float)chip_x, 112.0f, (float)chip_w, 32.0f, chip, &st);
-
-    /* --- Hero block: generic LEFT / 剩余 label (not hard-wired to 5H) --- */
-    const int hero_cap_top = 166;
-
-    if (zh) {
-        int lh = dt_line_height(AV_FACE_CJK, 14);
-        av_text_draw(AV_FACE_CJK, 14, 2, DT_ZH_LEFT, DT_SAFE_X0, 152 - lh / 2,
-                     unpaired ? AV_COL_SYNC : AV_COL_ASH);
-    } else {
-        av_text_draw(AV_FACE_MONO, 13, 2, "LEFT", DT_SAFE_X0,
-                     dt_y_top_cap_center(AV_FACE_MONO, 13, 152),
-                     unpaired ? AV_COL_SYNC : AV_COL_ASH);
-    }
-
-    char hero_num[8];
-    if (unpaired) {
-        snprintf(hero_num, sizeof(hero_num), "--");
-    } else {
-        snprintf(hero_num, sizeof(hero_num), "%d", dt_clamp_int(view->hero_left_pct, 0, 100));
-    }
-    const int hero_px = 88;
-    const int pct_px = 36;
-    int y_hero = dt_y_top_cap_top(AV_FACE_DISPLAY_BOLD, hero_px, hero_cap_top);
-    int num_w = av_text_measure(AV_FACE_DISPLAY_BOLD, hero_px, 0, hero_num);
-    av_text_draw(AV_FACE_DISPLAY_BOLD, hero_px, 0, hero_num, DT_SAFE_X0, y_hero, st.digit);
-    if (!unpaired) {
-        int hero_cap = dt_cap_height(AV_FACE_DISPLAY_BOLD, hero_px);
-        int pct_cap = dt_cap_height(AV_FACE_DISPLAY_BOLD, pct_px);
-        int y_pct = dt_y_top_cap_top(AV_FACE_DISPLAY_BOLD, pct_px,
-                                     hero_cap_top + hero_cap - pct_cap) - 2;
-        av_text_draw(AV_FACE_DISPLAY_BOLD, pct_px, 0, "%", DT_SAFE_X0 + num_w + 2,
-                     y_pct, st.accent);
-    }
-
-    /* --- Right status stack --- */
-    const int right = DT_SAFE_X1;
-    if (unpaired) {
-        if (zh) {
-            const int px = 22;
-            av_text_draw_right(AV_FACE_CJK, px, 1, DT_ZH_PAIR, right,
-                               dt_y_top_line_center(AV_FACE_CJK, px, 187), AV_COL_SYNC);
-        } else {
-            av_text_draw_right(AV_FACE_DISPLAY_BOLD, 26, 1, "PAIR TO START", right,
-                               dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, 26, 187),
-                               AV_COL_SYNC);
-        }
-    } else {
-        const int age = dt_clamp_int(view->age_minutes, 0, 999);
-        const int over = dt_clamp_int(view->overage_pct, 0, 999);
-        const bool over_state = (state == DT_OVER);
-
-        /* Line 1: ETA (all states except OVER) or OVER +n%. */
-        if (over_state) {
-            if (zh) {
-                char val[40];
-                if (over > 0) {
-                    snprintf(val, sizeof(val), DT_ZH_OVER " +%d%%", over);
-                } else {
-                    snprintf(val, sizeof(val), DT_ZH_OVER);
-                }
-                const int px = 22;
-                av_text_draw_right(AV_FACE_CJK, px, 1, val, right,
-                                   dt_y_top_line_center(AV_FACE_CJK, px, 188), AV_COL_OVER);
-            } else {
-                char val[24];
-                if (over > 0) {
-                    snprintf(val, sizeof(val), "OVER +%d%%", over);
-                } else {
-                    snprintf(val, sizeof(val), "OVER");
-                }
-                av_text_draw_right(AV_FACE_DISPLAY_BOLD, 28, 0, val, right,
-                                   dt_y_top_cap_top(AV_FACE_DISPLAY_BOLD, 28, 178),
-                                   AV_COL_OVER);
-            }
-        } else {
-            bool has_eta = (view->eta_minutes >= 0);
-            int eta = has_eta ? dt_clamp_int(view->eta_minutes, 0, 9999) : 0;
-            if (zh) {
-                dt_draw_eta_zh(right, 188, has_eta, eta, st.eta);
-            } else {
-                char val[24];
-                if (has_eta) {
-                    snprintf(val, sizeof(val), DT_APPROX " %dm", eta);
-                } else {
-                    snprintf(val, sizeof(val), DT_EMDASH);
-                }
-                const int px = 28;
-                int y = dt_y_top_cap_top(AV_FACE_DISPLAY, px, 178);
-                int w_pre = av_text_measure(AV_FACE_DISPLAY, px, 0, "OUT ");
-                int w_val = av_text_measure(AV_FACE_DISPLAY, px, 0, val);
-                int xs = right - (w_pre + w_val);
-                av_text_draw(AV_FACE_DISPLAY, px, 0, "OUT ", xs, y, AV_COL_ASH);
-                av_text_draw(AV_FACE_DISPLAY, px, 0, val, xs + w_pre, y, st.eta);
-            }
-        }
-
-        /* Line 2: OVER / AGE extras. */
-        const bool has_extra_over = (over > 0 && !over_state);
-        if (has_extra_over && age > 0) {
-            if (zh) {
-                char buf[64];
-                snprintf(buf, sizeof(buf), DT_ZH_OVER " +%d%% " DT_MIDDOT " %d" DT_ZH_AGO,
-                         over, age);
-                av_text_draw_right(AV_FACE_CJK, 14, 0, buf, right,
-                                   dt_y_top_line_center(AV_FACE_CJK, 14, 209), AV_COL_OVER);
-            } else {
-                char buf[48];
-                snprintf(buf, sizeof(buf), "OVER +%d%% " DT_MIDDOT " AGE %dm", over, age);
-                av_text_draw_right(AV_FACE_DISPLAY_BOLD, 20, 0, buf, right,
-                                   dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, 20, 209),
-                                   AV_COL_OVER);
-            }
-        } else if (has_extra_over) {
-            if (zh) {
-                char buf[32];
-                snprintf(buf, sizeof(buf), DT_ZH_OVER " +%d%%", over);
-                av_text_draw_right(AV_FACE_CJK, 16, 1, buf, right,
-                                   dt_y_top_line_center(AV_FACE_CJK, 16, 209), AV_COL_OVER);
-            } else {
-                char buf[24];
-                snprintf(buf, sizeof(buf), "OVER +%d%%", over);
-                av_text_draw_right(AV_FACE_DISPLAY_BOLD, 20, 0, buf, right,
-                                   dt_y_top_cap_center(AV_FACE_DISPLAY_BOLD, 20, 209),
-                                   AV_COL_OVER);
-            }
-        } else if (age > 0) {
-            if (zh) {
-                char buf[32];
-                snprintf(buf, sizeof(buf), "%d" DT_ZH_AGO, age);
-                av_text_draw_right(AV_FACE_CJK, 14, 0, buf, right,
-                                   dt_y_top_line_center(AV_FACE_CJK, 14, 209), AV_COL_ASH);
-            } else {
-                char buf[24];
-                snprintf(buf, sizeof(buf), "AGE %dm", age);
-                av_text_draw_right(AV_FACE_MONO, 14, 1, buf, right,
-                                   dt_y_top_cap_center(AV_FACE_MONO, 14, 209), AV_COL_ASH);
-            }
-        }
-    }
-
-    /* --- 5H / WK / 30D window cards (tap to select MAIN lens) --- */
     int lens = ui->lens;
     if (lens < 0 || lens > 2) {
         lens = 0;
     }
-    /* When ui->lens == 2 but 30D is unavailable (extra missing or show_30d
-     * false), fall back to selecting the 5H card (lens 0), mirroring MAIN's
-     * ms_resolve_lens() fallback. Hit-test geometry is unchanged. */
-    if (lens == 2 && (unpaired || view->extra_left_pct < 0 || !ui->show_30d)) {
+    if (lens == 2 && !chip_available) {
         lens = 0;
     }
-    for (int i = 0; i < DT_WIN_COUNT; ++i) {
-        dt_win_info_t info;
-        dt_build_window_info(i, view, state, &st, unpaired, zh, false,
-                             ui->show_30d, accent, &info);
-        bool selected = (i == lens) && !info.disabled;
-        dt_draw_window_card(i, &info, selected, false, zh, accent);
+
+    /* Resolve ETA once for both 5H card and BURN card. */
+    int eta_min = dt_resolve_eta_minutes(view, state);
+    char eta_5h[24];
+    if (eta_min >= 0) {
+        char e[16];
+        dt_format_eta_minutes(eta_min, e, sizeof(e));
+        snprintf(eta_5h, sizeof(eta_5h), "ETA " DT_APPROX " %s", e);
+    } else {
+        snprintf(eta_5h, sizeof(eta_5h), "ETA %s", DT_EMDASH);
     }
+
+    /* --- 5H big card --- */
+    dt_big_card_t card;
+    memset(&card, 0, sizeof(card));
+    card.y = DT_PULSE_5H_Y;
+    card.tag = "5H";
+    card.pill = "MASTER";
+    card.pill_filled = true;
+    card.show_pct = !unpaired;
+    card.left_pct = unpaired ? 0 : dt_clamp_int(view->hero_left_pct, 0, 100);
+    card.tag_col = unpaired ? AV_COL_ASH : st.accent;
+    card.num_col = st.digit;
+    card.pct_col = st.accent;
+    card.show_fill = !unpaired;
+    card.show_cap = !unpaired && !quiet;
+    switch (state) {
+    case DT_WARN80:
+        card.bar_fill = AV_COL_CAUTION;
+        card.bar_cap = AV_COL_CAUTION;
+        break;
+    case DT_CRIT95:
+        card.bar_fill = AV_COL_CRITICAL;
+        card.bar_cap = AV_COL_CRITICAL;
+        break;
+    case DT_OVER:
+        card.bar_fill = AV_COL_OVER;
+        card.bar_cap = AV_COL_OVER;
+        break;
+    case DT_STALE:
+    case DT_OFFLINE:
+        card.bar_fill = AV_COL_DIM_BONE;
+        card.bar_cap = accent;
+        break;
+    case DT_UNPAIRED:
+        card.bar_fill = AV_COL_ASH;
+        card.bar_cap = AV_COL_ASH;
+        break;
+    case DT_NORMAL:
+    case DT_PACE:
+    default:
+        card.bar_fill = AV_COL_BONE;
+        card.bar_cap = accent;
+        break;
+    }
+    card.reset_col = (unpaired || quiet) ? AV_COL_ASH : AV_COL_BONE;
+    dt_build_5h_reset(view, unpaired, card.reset, sizeof(card.reset));
+    snprintf(card.eta, sizeof(card.eta), "%s", eta_5h);
+    card.eta_col = (eta_min >= 0) ? st.eta : AV_COL_ASH;
+    card.selected = (lens == 0);
+    card.sel_accent = accent;
+    dt_draw_big_card(&card);
+
+    /* --- WK big card (reuse the same stack struct) --- */
+    memset(&card, 0, sizeof(card));
+    card.y = DT_PULSE_WK_Y;
+    card.tag = "WK";
+    card.pill = "WEEKLY";
+    card.pill_filled = false;
+    card.show_pct = !unpaired;
+    card.left_pct = unpaired ? 0 : dt_clamp_int(view->week_left_pct, 0, 100);
+    Color wk_acc = dt_week_accent(view->week_left_pct, state, accent);
+    card.tag_col = unpaired ? AV_COL_ASH : wk_acc;
+    card.num_col = unpaired ? AV_COL_ASH : (quiet ? AV_COL_DIM_BONE : AV_COL_BONE);
+    card.pct_col = unpaired ? AV_COL_ASH : wk_acc;
+    card.bar_fill = quiet ? AV_COL_DIM_BONE : AV_COL_BONE;
+    card.bar_cap = unpaired ? AV_COL_ASH : wk_acc;
+    card.show_fill = !unpaired;
+    card.show_cap = !unpaired && !quiet;
+    card.reset_col = (unpaired || quiet) ? AV_COL_ASH : AV_COL_BONE;
+    dt_build_wk_reset(view, unpaired, card.reset, sizeof(card.reset));
+    snprintf(card.eta, sizeof(card.eta), "ETA %s", DT_EMDASH);
+    card.eta_col = AV_COL_ASH;
+    card.selected = (lens == 1);
+    card.sel_accent = accent;
+    dt_draw_big_card(&card);
+
+    /* --- BURN card --- */
+    dt_draw_burn_card(ui, view, state, &st, unpaired, accent);
+
+    /* --- Source / OBS row + 30D chip --- */
+    dt_draw_source_row(ui, view, accent, lens, chip_available);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1761,7 +2223,7 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
         view = &DT_EMPTY_VIEW;
     }
 
-    dt_draw_top_bar(ui->live, tick, ui->reduce_motion);
+    dt_draw_top_bar(ui, view, tick);
     dt_draw_tabs(ui);
 
     switch (ui->tab) {
@@ -1777,5 +2239,5 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
         break;
     }
 
-    dt_draw_hint(ui);
+    dt_draw_footer(ui);
 }

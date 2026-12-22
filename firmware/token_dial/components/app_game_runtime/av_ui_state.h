@@ -15,7 +15,8 @@ typedef enum {
     AV_UI_DETAIL = 1,
     AV_UI_HUB = 2,
     AV_UI_SUBPAGE = 3,
-    AV_UI_ABOUT = 4
+    AV_UI_ABOUT = 4,
+    AV_UI_AGENTS = 5
 } av_ui_screen_t;
 
 typedef enum {
@@ -80,14 +81,16 @@ typedef struct {
     int default_lens;            /* 0=5H, 1=WK, 2=30D; applied at boot/reset */
     bool live;                   /* runtime-derived: fresh host snapshot active */
     int lens;                    /* MAIN window: 0=5H, 1=WK, 2=30D; transient, default 0 */
+    int agent_selected;          /* AGENTS selected card 0..3; transient, default 0 */
 } av_ui_state_t;
 
 /* Defaults: MAIN/PULSE, hub_row=0, DISPLAY row 0, EN, ACTIVE, USB demo,
  * large_type=false, reduce_motion=false, aod=false, brightness=60,
  * sound_on=false, volume=35, tone=RELAY, adaptive=false, haptics_on=true,
  * haptics_strength=STANDARD, dnd=true, face_dnd=true, accent_theme=0,
- * show_30d=true, default_lens=0, live=false, lens=0.
- * Transient fields including lens are never persisted in NVS. */
+ * show_30d=true, default_lens=0, live=false, lens=0, agent_selected=0.
+ * Transient fields including lens and agent_selected are never persisted in
+ * NVS and are excluded from preference comparisons. */
 void av_ui_state_init(av_ui_state_t *ui);
 
 int av_ui_setting_count(av_ui_subpage_t page);

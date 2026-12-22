@@ -2,6 +2,7 @@
 /* v0.8 DETAIL screen: PULSE / LEDGER / LOG tabs with direct-touch hit tests. */
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 #include "../app_game/include/app_game.h"
 #include "av_ui_state.h"
@@ -19,6 +20,11 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
  * around the drawn tab strip / PULSE window cards). Return -1 when outside. */
 int av_detail_hit_tab(int x, int y);     /* 0=PULSE, 1=LEDGER, 2=LOG, -1 */
 int av_detail_hit_window(int x, int y);  /* 0=5H, 1=WK, 2=30D, -1 */
+
+/* v1.0 DETAIL bottom-left back pill (fixed hot zone x in [24,116],
+ * y in [430,460)). Implemented in av_detail_screen.c; runtime checks this
+ * before tabs/windows so the pill wins over overlapping card hit padding. */
+bool av_detail_hit_back_pill(int x, int y);
 
 #ifdef __cplusplus
 }

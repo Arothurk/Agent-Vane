@@ -1,0 +1,136 @@
+{
+  "tool": "token_dial/tools/qa_v06.py",
+  "version": "1.0",
+  "started_at": "2026-12-22T14:23:49+08:00",
+  "finished_at": "2026-12-22T14:28:04+08:00",
+  "elapsed_seconds": 255.11,
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.6\\quick",
+  "args": {
+    "device": true,
+    "host": false,
+    "analyze": false,
+    "skip_device": false,
+    "quick": true,
+    "skip_live_expiry": false,
+    "live_expiry_wait": 16.5,
+    "live_settle": 1.0,
+    "live_heartbeat_count": 3,
+    "live_heartbeat_interval": 1.0,
+    "live_source": "codex",
+    "force_v06": false,
+    "device_id": null,
+    "replay": "all",
+    "frames": 120,
+    "gesture_wait": 1.2,
+    "screenshot_method": "ctl",
+    "long_press_hold": 0.95,
+    "hold_settle": 0.7,
+    "no_about_zh": false,
+    "zh_detail": false,
+    "skip_nvs": false,
+    "tag": "quick"
+  },
+  "ok": true,
+  "fatal_failures": [],
+  "device": {
+    "status": "completed",
+    "skipped": false,
+    "reason": null,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "app_version": "0.6.0",
+    "firmware_sha256": "1a35296ecd70d913f0923ba92a93cf4c564c801007c96527511ebdda2cbd33af",
+    "quick": true,
+    "screenshots": 7,
+    "missing_required_screenshots": [],
+    "steps": 10,
+    "failed_steps": [],
+    "gestures": 35,
+    "raw_long_presses": 4,
+    "probes": 78,
+    "failures": [],
+    "warnings": [],
+    "safety_zone_violations": [],
+    "about": {
+      "ok": true,
+      "errors": []
+    },
+    "about_zh": {
+      "ok": true,
+      "errors": []
+    },
+    "live": {
+      "activated": true,
+      "restored_demo": true,
+      "ok": true,
+      "errors": [],
+      "codex_checks": {
+        "screen_main": true,
+        "topbar_live": true,
+        "topbar_not_cyan": true,
+        "phase_pace": true,
+        "dial_ring": true,
+        "ring_sweep_52pct": true,
+        "provider_codex": true,
+        "differs_from_demo_normal": true,
+        "differs_from_demo_pace_provider": true,
+        "differs_from_demo_pace_week": true,
+        "differs_from_demo_pace_content": true,
+        "provider_shorter_than_claude_code": true
+      },
+      "heartbeat_checks": {
+        "screen_main": true,
+        "topbar_live": true,
+        "phase_pace": true,
+        "ring_sweep_52pct": true,
+        "provider_codex": true,
+        "still_same_live_view": true
+      },
+      "expiry_checks": {
+        "screen_main": true,
+        "topbar_demo_cyan": true,
+        "phase_normal_demo": true,
+        "ring_sweep_64pct": true,
+        "provider_claude_code": true,
+        "differs_from_live_codex": true,
+        "matches_demo_normal_baseline": true
+      }
+    },
+    "final_state": {
+      "screen": "main",
+      "kind": "main",
+      "phase": "normal",
+      "green_pixels": 1533,
+      "topbar_mode": "demo",
+      "live": false,
+      "lang": "en",
+      "lang_method": "hint+main_label",
+      "large_type_evidence": "hint_kind=text",
+      "battery_indicator_ink": 0,
+      "hub_row_last_verified": 0,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      }
+    },
+    "subpage_languages": {},
+    "cleanup_clean": true,
+    "gateway_started": true
+  },
+  "host": null,
+  "analysis": {
+    "images": 7,
+    "device_images": 7,
+    "host_images": 0,
+    "safety_zone_violations": [],
+    "warnings": [],
+    "analysis_json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.6\\quick\\analysis.json",
+    "summary_md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.6\\quick\\summary.md"
+  },
+  "rerun": "python \"D:\\Mosaico\\token_dial\\tools\\qa_v06.py\" --tag \"quick\" --device --quick"
+}

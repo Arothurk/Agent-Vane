@@ -142,6 +142,7 @@ typedef struct {
     int battery_soc;
     bool on_battery;
     bool charging;
+    bool live;
 } ms_ui_t;
 
 typedef struct {
@@ -302,6 +303,7 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->battery_soc = 0;
     out->on_battery = false;
     out->charging = false;
+    out->live = false;
     if (!ui) {
         return;
     }
@@ -309,6 +311,7 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->zh = (out->lang == AV_LANG_ZH);
     out->large = ui->large_type;
     out->reduce_motion = ui->reduce_motion;
+    out->live = ui->live;
 
     int soc = 0;
     bool on_battery = false;
@@ -1096,7 +1099,8 @@ static void draw_top_bar(const ms_ui_t *U)
     const int left_x = 34;
     const int right_x = 446;
     const char *left = "TOKEN DIAL // 01";
-    const char *right = "DEMO";
+    const char *right = U->live ? "LIVE" : "DEMO";
+    const Color right_col = U->live ? AV_COL_SIGNAL : AV_COL_SYNC;
     const int right_gap = 18; /* gap between left text and right group */
     const int dot_gap = 11;   /* dot center to right text */
     const float dot_r = 4.5f;
@@ -1136,8 +1140,8 @@ static void draw_top_bar(const ms_ui_t *U)
     float dot_cy = (float)y + (float)lh * 0.5f;
 
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_SYNC);
-    av_draw_disc(dot_cx, dot_cy, dot_r, AV_COL_SYNC);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, right_col);
+    av_draw_disc(dot_cx, dot_cy, dot_r, right_col);
 
     if (U->on_battery) {
         int min_left = left_x + lw + 10;

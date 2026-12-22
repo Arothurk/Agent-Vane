@@ -226,23 +226,25 @@ static int ab_pick_pair_size(const int *sizes, int count, av_font_face_t face,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome: top bar, title row, bottom hint                            */
 /* ------------------------------------------------------------------------- */
-static void ab_draw_top_bar(void)
+static void ab_draw_top_bar(bool live)
 {
     const int px = AB_TOPBAR_PX;
     const int tracking = AB_TOPBAR_TRACK;
+    const char *right = live ? "LIVE" : "DEMO";
+    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
 
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  AB_TOPBAR_X, AB_TOPBAR_Y, AV_COL_BONE);
 
-    int rw = av_text_measure(AV_FACE_MONO, px, tracking, "DEMO");
+    int rw = av_text_measure(AV_FACE_MONO, px, tracking, right);
     int rx = AB_TOPBAR_RIGHT - rw;
-    av_text_draw(AV_FACE_MONO, px, tracking, "DEMO", rx, AB_TOPBAR_Y,
-                 AV_COL_SYNC);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, AB_TOPBAR_Y,
+                 right_col);
 
     float dot_x = (float)rx - 11.0f;
     float dot_y = (float)AB_TOPBAR_Y +
                   (float)ab_line_height(AV_FACE_MONO, px) * 0.5f;
-    av_draw_disc(dot_x, dot_y, 4.5f, AV_COL_SYNC);
+    av_draw_disc(dot_x, dot_y, 4.5f, right_col);
 }
 
 static void ab_draw_title(av_ui_lang_t lang)
@@ -261,7 +263,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v0.5.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v0.6.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -473,7 +475,7 @@ void av_about_draw(const av_ui_state_t *ui, uint32_t tick)
     const bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    ab_draw_top_bar();
+    ab_draw_top_bar(ui->live);
     ab_draw_title(lang);
     ab_draw_privacy_card(lang, tick, reduce_motion);
     ab_draw_guide_card(lang);

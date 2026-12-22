@@ -1,9 +1,19 @@
-# Token Dial 固件 v0.5「打磨 + 真实功能」（Agent Vane）
+# Token Dial 固件 v0.6「真机 LIVE 数据 + 硬件反馈」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.5.0`**（Vibe Mode `0.5.1`）。当前仍为演示固件（`demo=true`），非量产。
+> 设备已安装 **Token Dial `0.6.0`**（Vibe Mode `0.5.1`）。当前仍提供 DEMO 回退样例，非量产。
 
-## v0.5 更新（在 v0.4 基础上）
+## v0.6 更新（在 v0.5 基础上）
+
+- **Host → 设备实时数据**：新增 `av_live.[ch]`（ESP-Iris RPC `0x2001/1`，64B `AVL1` 包校验/sequence/线程安全/15s fresh）；runtime 优先用 fresh LIVE 视图并将 `ui.live=true`，过期回退 DEMO。`bridge/av_bridge/push_device.py` 打包 v2 snapshot 并经 `mosaico.py iris rpc 0x2001 1 --payload-hex` 推送，支持 `--dry-run/--hex/--once/--repeat/--interval`。真机实测：推送 codex_pace 后显示 `● LIVE` / CODEX 52% EASE OFF；>15s 无包回弹 `● DEMO` / CLAUDE 64%。
+- **统一顶栏**：MAIN/DETAIL/HUB/ABOUT 顶栏按 `ui->live` 显示 `● LIVE`（signal `#C7FF3A`）或 `● DEMO`（sync `#4DE8FF`），位置/字号同 v0.5。
+- **硬件触觉**：新增 `av_hw.[ch]`（`av_hw_init/shutdown/tick/haptic_pulse/haptic_stop/haptic_available`）；设备端调用 `raylib_lite_example_board_haptic_init/set`（GPIO8 LEDC 马达），runtime 在点击/设置调整/phase/provider 切换时发非阻塞脉冲（遵循 `haptics_on` 与 LIGHT/STANDARD 强度）；host no-op。
+- **IMU 翻面**：runtime 处理 `RAYLIB_LITE_GAME_INPUT_IMU`（board 50Hz，`value_x/y/z` 单位 g）；`value_z <= -0.70g` 持续 0.8s 且 `face_dnd && power==ACTIVE` → SLEEP；`value_z >= +0.30g` 持续 0.3s 或指针按下 → 唤醒并吞手势（不穿透）；手动 AOD/DIM/SLEEP 预览不受影响。物理翻面轴/误触发未真机标定。
+- **验证工具**：`tools/qa_v06.py` 修复 v0.5 ABOUT 导航（几何分类 + 实际选行探测）并新增 LIVE/心跳/过期回退验证；`qa_v06.py --device --quick --tag quick` → **ok=True**（ABOUT EN/ZH、LIVE、心跳、过期 DEMO、final DEMO/EN/NORMAL 均过）；`tools/verify_v06_contracts.py` 40/40 自检；`bridge` 测试 96 项 OK（含 push_device 32）；Host 仿真 `host_render_ms=0.4274`。
+- **设计/预检**：`design/polish-v0.6/`、`docs/polish-v0.6.md`；`evidence/polish-v0.6/hw/report.md` 记录已链接组件（`esp_iris`、`examples_common`、`board_manager`）、RPC 已用 4/8 handlers、触觉/IMU 事实以及仍未接的 BQ27220/CO5300 亮度/AI 键/ES8311。
+- **限制**：触觉马达脉冲与翻面阈值未做物理/仪器验证；未运行完整（非 quick）`qa_v06 --device`；`push_device --once` 默认从 snapshot sequence 取序号，重复单次调用可能被设备严格递增拒绝，请用 `--repeat` 心跳或递增 snapshot sequence。
+
+## v0.5 更新（仍保留）
 
 - **ABOUT / 手势指南**：SYSTEM 关于行进入 ABOUT 屏（版本 `TOKEN DIAL v0.5.0`、隐私句、MAIN/DETAIL/HUB/SUBPAGE 手势速查卡、EN/ZH）；tap/长按/上下滑返回 SYSTEM row3，横滑忽略。
 - **转场淡出**：屏幕/tab/subpage/power 变化时 6 tick（约 200ms）黑色淡出（alpha 150→0）；`reduce_motion` 跳过；不改静态最终帧。

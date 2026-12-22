@@ -1,0 +1,58 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.6 live host data via ESP-Iris RPC + hardware haptics/IMU config",
+  "recorded_at": "2026-12-22T14:30:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.6.0",
+    "boot_id": "6718848519544632136",
+    "system_update_operation_id": "f290c644-de69-4ea3-b624-bc621070da9a",
+    "app_sha256": "371975999fa6a68d9f98ebce19ab48aff6cf5988af9ce606fb8ee7062ab8e25c",
+    "elf_sha256": "1a35296ecd70d913f0923ba92a93cf4c564c801007c96527511ebdda2cbd33af",
+    "bundle_sha256": "d6dd2fdb64150e542bdd1638ad7043cdf58b577a5e848a5237fa4d9600920154",
+    "bundle_size_bytes": 1441006,
+    "firmware_size_bytes": 2463776,
+    "crash_count": 0
+  },
+  "changes": [
+    "ESP-Iris custom RPC service 0x2001 method 1: av_live.c accepts 64-byte AVL1 packets, validates all fields/sequence/flags, thread-safe commit, freshness 450 ticks (15 s), converts to av_game_view_t with live countdown",
+    "Runtime: live view priority when fresh, fallback to DEMO view when expired; ui.live drives topbar LIVE/DEMO; haptic pulses via board haptic capability (tap/settings/phase/provider; respects haptics_on/strength); BMI270 face-down sleep (value_z <= -0.70 g for 0.8 s) and wake (+0.30 g for 0.3 s or pointer, swallowed); NVS prefs/ABOUT/transition preserved",
+    "All four topbars (MAIN/DETAIL/HUB/ABOUT) render ● LIVE in signal green or ● DEMO in sync cyan from ui->live",
+    "Host push tool bridge/av_bridge/push_device.py packs AVL1 from v2 snapshots and sends via mosaico.py iris rpc 0x2001 1 --payload-hex; supports --dry-run/--hex/--once/--repeat/--interval; bridge tests 96 OK",
+    "QA v0.6 harness fixes ABOUT navigation (geometry-based screen probe, rows==4, hub row via pixel probe) and validates LIVE/heartbeat/expiry fallback plus final DEMO/EN/NORMAL state",
+    "Design/architecture v0.6 + hardware preflight (D7): ESP-Iris already linked (4 handlers -> 5/8), board haptic API available via examples_common, IMU sample 50Hz in g; BQ27220/CO5300 brightness/AI key/ES8311 remain not wired",
+    "Version 0.6.0"
+  ],
+  "verification": {
+    "host_sim": "PASS 120 frames, host_render_ms=0.4274, state_hash=069b0478",
+    "build": "mosaico.py game build --target iris PASS, 2.35 MiB, app_version=0.6.0",
+    "install": "iris system-update --bundle succeeded, healthy=true",
+    "live_push": "push_device sent mock snapshot_codex_pace (seq 102) via ESP-Iris RPC 0x2001/1; response 0x00; device showed ● LIVE (signal green), CODEX · 5H 52% EASE OFF OUT 40m RESET 03:11:59 -> 23:38 WK 67%",
+    "live_expiry": "after >15 s with no heartbeat, device fell back to ● DEMO (cyan), CLAUDE CODE 5H 64% CRUISE",
+    "qa_v06_quick": "qa_v06.py --device --quick --tag quick: ok=True (255.11s); ABOUT EN/ZH pass, LIVE heartbeat + expiry pass, final main DEMO/EN/NORMAL, 7 screenshots/35 gestures/4 raw long presses/78 probes, gateway cleanup clean",
+    "bridge": "96 tests OK (incl. push_device 32)",
+    "static_contracts": "verify_v06_contracts.py self-test 40/40; verify_ui_assets 0 errors",
+    "hardware_limits": "Haptic pulses and IMU face-down not physically measured; BQ27220 battery/CO5300 brightness/AI key/ES8311 audio not wired; full qa_v06 --device (non-quick) not run"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.6/build/token_dial-system-update.irisfw",
+    "qa_quick_dir": "evidence/firmware/v0.6/quick/",
+    "manual_device_dir": "evidence/firmware/v0.6/device/",
+    "preflight": "evidence/polish-v0.6/hw/report.md",
+    "live_selftest": "evidence/polish-v0.6/live/",
+    "source_snapshot": "firmware/token_dial/",
+    "push_tool": "bridge/av_bridge/push_device.py",
+    "qa_tool": "tools/qa_v06.py"
+  },
+  "notes": [
+    "Device remains demo=true fallback; LIVE data comes from host-pushed snapshots over ESP-Iris RPC.",
+    "Known tooling issue: push_device one-shot defaults sequence from snapshot (102); repeated one-shot invocations with the same snapshot may be rejected by strict monotonic sequence on device; use --repeat/heartbeat or a snapshot with higher sequence (qa_v06 handles by temp bumped sequence).",
+    "Preflash backups remain in D:\\Mosaico\\backup\\agent-vane-preflash; Homing freeze backup untouched."
+  ]
+}

@@ -1,0 +1,6113 @@
+{
+  "generated_by": "design/polish-v0.6/render_targets_v06.py",
+  "summary": {
+    "screens_audited": 3,
+    "saved_480_targets": [
+      "main_live_en",
+      "about_live_en"
+    ],
+    "auxiliary_screens": [
+      "main_demo_en"
+    ],
+    "all_checks_passed": true,
+    "all_text_within_canvas": true,
+    "all_text_within_safe_area_24_20": true,
+    "no_text_ink_overlap": true,
+    "min_font_px_ge_12": true,
+    "font_sizes_baked": true,
+    "cjk_from_curated_set": true,
+    "text_contrast_ge_4_5": true,
+    "no_cjk_in_latin_face": true,
+    "hint_ink_bottom_le_458": true,
+    "min_contrast": 5.38,
+    "min_font_px": 12,
+    "topbar_live_contrast_ge_4_5": true,
+    "topbar_demo_contrast_ge_4_5": true,
+    "topbar_live_contrast_on_void": 17.79,
+    "topbar_demo_contrast_on_void": 14.3,
+    "topbar_spec": {
+      "live": {
+        "label": "● LIVE",
+        "text": "LIVE",
+        "color": "signal",
+        "hex": "#C7FF3A",
+        "dot_r_px": 4.5,
+        "dot_diameter_px": 9.0,
+        "dot_center_x": 391.5,
+        "dot_gap_px": 11.5,
+        "font": "AV_FACE_MONO",
+        "px": 16,
+        "tracking": 1,
+        "y_top": 40,
+        "right_edge_x": 446,
+        "contrast_on_void": 17.79,
+        "motion": "static full alpha; optional subtle breathing 204..255 over 60 ticks (2.0 s); reduce_motion -> static"
+      },
+      "demo": {
+        "label": "● DEMO",
+        "text": "DEMO",
+        "color": "sync",
+        "hex": "#4DE8FF",
+        "dot_r_px": 4.5,
+        "dot_diameter_px": 9.0,
+        "dot_center_x": 391.5,
+        "dot_gap_px": 11.5,
+        "font": "AV_FACE_MONO",
+        "px": 16,
+        "tracking": 1,
+        "y_top": 40,
+        "right_edge_x": 446,
+        "contrast_on_void": 14.3,
+        "motion": "static"
+      },
+      "same_geometry_as_v05": true,
+      "text_and_dot_same_color": true,
+      "screens": "MAIN / DETAIL / HUB / ABOUT (SUBPAGE has no topbar in v0.5/v0.6 design)"
+    },
+    "cjk_source": "firmware/token_dial/components/app_game_runtime/av_ui_cjk_strings.txt (119 lines; sha256=bee7ca62580c2c42)",
+    "cjk_sha256": "bee7ca62580c2c42e0270dc48ff0c89a1b6d7cb27827b50b99ec58a00ac34f06",
+    "cjk_strings_count": 119,
+    "cjk_weight_variation": 500,
+    "cjk_used_in_v06_targets": [],
+    "cjk_note": "all v0.6 target screens and sheets are English; no new CJK chars; runtime table unchanged",
+    "safe_area": {
+      "x_min": 24,
+      "x_max": 456,
+      "y_min": 20,
+      "y_max": 460
+    },
+    "hint_contract": {
+      "y_top": 442,
+      "en_ink": [
+        444,
+        456
+      ],
+      "zh_ink": [
+        443,
+        458
+      ]
+    },
+    "font_size_contract": {
+      "display": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        36,
+        40,
+        48,
+        64
+      ],
+      "bold": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        40,
+        48,
+        64,
+        88,
+        104,
+        112
+      ],
+      "mono": [
+        12,
+        13,
+        14,
+        16,
+        18,
+        20
+      ],
+      "cjk": [
+        12,
+        13,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36
+      ]
+    },
+    "sheets_all_checks_passed": true,
+    "compare_sheet": {
+      "file": "target_main_demo_vs_live_compare.png",
+      "size": [
+        1620,
+        930
+      ],
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true
+      }
+    },
+    "hardware_storyboard": {
+      "file": "target_hardware_feedback_storyboard.png",
+      "size": [
+        1600,
+        960
+      ],
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "sleep_frame_pure_black": true,
+        "three_frames_480x480": true
+      },
+      "frames": 3,
+      "frame_size": [
+        480,
+        480
+      ],
+      "sleep_frame_nonblack_max": 0,
+      "accel_thresholds_g": {
+        "sleep": -0.7,
+        "wake": 0.3
+      },
+      "debounce_ticks": {
+        "sleep": 24,
+        "wake": 9
+      },
+      "debounce_seconds_at_30hz": {
+        "sleep": 0.8,
+        "wake": 0.3
+      },
+      "haptic_envelope": {
+        "strength_pct": "30-100",
+        "duration_ms": "40-200 (SETTING tick 30 ms)",
+        "api_ceiling": "duration_ms <= 600"
+      },
+      "haptic_profiles": [
+        {
+          "event": "tap",
+          "strength": "35% LIGHT / 60% STANDARD",
+          "duration_ms": 40
+        },
+        {
+          "event": "settings adjust",
+          "strength": "30%",
+          "duration_ms": 30
+        },
+        {
+          "event": "phase/provider switch",
+          "strength": "50%",
+          "duration_ms": 50
+        },
+        {
+          "event": "WARN80",
+          "strength": "60%",
+          "duration_ms": 80
+        },
+        {
+          "event": "CRIT95",
+          "strength": "80%",
+          "duration_ms": 120
+        },
+        {
+          "event": "OVER",
+          "strength": "100%",
+          "duration_ms": 200
+        }
+      ],
+      "wake": "flip-back az >= +0.30 g x9 ticks OR pointer down (press swallowed); no dedicated wake pulse in v0.6"
+    },
+    "live_data_flow": {
+      "file": "target_live_data_flow_diagram.png",
+      "size": [
+        1600,
+        1090
+      ],
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true
+      },
+      "service_id": "0x2001",
+      "method_id": 1,
+      "packet_size": 64,
+      "stale_ticks": 450,
+      "tick_hz": 30,
+      "stale_seconds": 15,
+      "host_heartbeat_s": 2
+    }
+  },
+  "screens": {
+    "main_live_en": {
+      "screen": "main_live_en",
+      "title": "MAIN LIVE (EN, v0.6)",
+      "meta": {
+        "lang": "en",
+        "variant": "live_pace",
+        "hint_visible": true,
+        "content_boxes": [],
+        "inset_checks": [
+          {
+            "box": "chip_box",
+            "prefixes": [
+              "chip"
+            ],
+            "pads": [
+              8,
+              4,
+              8,
+              4
+            ]
+          }
+        ],
+        "live": true,
+        "provider": "CODEX",
+        "phase": "PACE",
+        "hero_left_pct": 59,
+        "week_left_pct": 67,
+        "eta_minutes": 45,
+        "overage_pct": 0,
+        "reset_seconds": 13208,
+        "reset_target_local": "00:06",
+        "week_reset_clock": "MON 00:00",
+        "battery_soc": 82,
+        "on_battery": false,
+        "charging": false,
+        "data_kind": "live host snapshot (illustrative CODEX PACE values)",
+        "live_transport": "ESP-Iris RPC service 0x2001 method 1",
+        "live_age_max_ticks": 450,
+        "live_stale_seconds": 15,
+        "accent_state": "PACE / EASE OFF -> caution #FFC400"
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "text_clears_ring_band": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "text_inside_containers": true,
+        "topbar_present": true,
+        "topbar_label_exact": true,
+        "topbar_geometry_v05": true,
+        "topbar_right_ink_inside_safe": true,
+        "topbar_contrast_ge_4_5": true,
+        "topbar_live_contrast_ge_4_5": true,
+        "topbar_dot_text_color_match": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 6.46,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "chip_box": {
+          "bbox": [
+            177.0,
+            273.0,
+            303.0,
+            309.0
+          ],
+          "radius": 18.0
+        }
+      },
+      "geometry": {
+        "topbar": {
+          "mode": "live",
+          "label": "LIVE",
+          "color": "signal",
+          "hex": "#C7FF3A",
+          "font": "AV_FACE_MONO",
+          "px": 16,
+          "tracking": 1,
+          "y_top": 40,
+          "x_title": 34,
+          "title_right": 209,
+          "text_x": 403,
+          "text_width": 43,
+          "right_edge_target": 446,
+          "dot_cx": 391.5,
+          "dot_cy": 51.0,
+          "dot_r": 4.5,
+          "dot_diameter_px": 9.0,
+          "dot_gap_px": 11.5,
+          "contrast_on_void": 17.79,
+          "motion_suggestion": "static target at full alpha; optional breathing 204..255 over 60 ticks (2.0 s), reduce_motion -> static",
+          "text_ink_bbox": [
+            405,
+            45,
+            445,
+            57
+          ],
+          "title_ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "dot_bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "contrast_text_on_void": 17.79,
+          "recorded_text_contrast": 17.79,
+          "dot_text_color_match": true
+        },
+        "ring": {
+          "cx": 240.0,
+          "cy": 212.0,
+          "r": 146.0,
+          "width": 16.0,
+          "start_deg": 120.0,
+          "sweep_deg": 300.0,
+          "active_sweep_deg": 177.0,
+          "active_end_deg": 297.0,
+          "arc_color": "bone",
+          "cap": {
+            "x": 306.28,
+            "y": 81.91,
+            "r": 9.0
+          }
+        },
+        "hero": {
+          "x": 163,
+          "ink_top": 145.0,
+          "ink_bottom": 218.0,
+          "digit_px": 112,
+          "pct_px": 40,
+          "value": 59,
+          "digits_color": "bone",
+          "percent_color": "caution"
+        },
+        "chip": {
+          "x": 177,
+          "y": 273,
+          "w": 126,
+          "h": 36,
+          "style": "outline_caution",
+          "label": "EASE OFF",
+          "stroke_color": "caution",
+          "text_color": "caution"
+        },
+        "reset_row": {
+          "x0": 114,
+          "x1": 366,
+          "cy": 362.0
+        },
+        "week_row": {
+          "x0": 35.5,
+          "x1": 444.5,
+          "width": 409.0,
+          "cy": 404.0,
+          "bar_x": 62.5,
+          "bar_w": 216.0,
+          "week_left_pct": 67
+        },
+        "text_ring_overlap_px": 0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "signal",
+          "live": true
+        },
+        {
+          "name": "cap_glow",
+          "kind": "glow",
+          "bbox": [
+            280.28,
+            55.91,
+            332.28,
+            107.91
+          ],
+          "halo": 26,
+          "color": "signal",
+          "alpha": 0.3
+        },
+        {
+          "name": "cap",
+          "kind": "disc",
+          "bbox": [
+            297.28,
+            72.91,
+            315.28,
+            90.91
+          ],
+          "r": 9.0,
+          "color": "signal"
+        },
+        {
+          "name": "chip_box",
+          "kind": "round_rect",
+          "bbox": [
+            177.0,
+            273.0,
+            303.0,
+            309.0
+          ],
+          "radius": 18.0,
+          "style": "outline_caution",
+          "label": "EASE OFF"
+        },
+        {
+          "name": "week_bar",
+          "kind": "segments",
+          "bbox": [
+            62.5,
+            397.0,
+            278.5,
+            411.0
+          ],
+          "segs": 10,
+          "seg_w": 18.0,
+          "seg_h": 14.0,
+          "gap": 4.0,
+          "filled_pct": 67
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_live",
+          "kind": "text",
+          "text": "LIVE",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "signal",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            405,
+            45,
+            445,
+            57
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "provider",
+          "kind": "text",
+          "text": "CODEX · 5H",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 186,
+          "y_top": 106,
+          "width": 109,
+          "ink_bbox": [
+            187,
+            111,
+            294,
+            123
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_digits",
+          "kind": "text",
+          "text": "59",
+          "face": "bold",
+          "px": 112,
+          "tracking": 0,
+          "color": "bone",
+          "x": 163,
+          "y_top": 113,
+          "width": 116,
+          "ink_bbox": [
+            168,
+            145,
+            273,
+            218
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_percent",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 40,
+          "tracking": 0,
+          "color": "caution",
+          "x": 287,
+          "y_top": 180,
+          "width": 30,
+          "ink_bbox": [
+            289,
+            192,
+            315,
+            218
+          ],
+          "contrast": 13.15,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 222,
+          "y_top": 220,
+          "width": 35,
+          "ink_bbox": [
+            223,
+            225,
+            257,
+            235
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_prefix",
+          "kind": "text",
+          "text": "OUT ",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "ash",
+          "x": 174,
+          "y_top": 238,
+          "width": 54,
+          "ink_bbox": [
+            175,
+            247,
+            221,
+            266
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_value",
+          "kind": "text",
+          "text": "≈ 45m",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "caution",
+          "x": 228,
+          "y_top": 238,
+          "width": 78,
+          "ink_bbox": [
+            230,
+            247,
+            304,
+            266
+          ],
+          "contrast": 13.15,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "chip",
+          "kind": "text",
+          "text": "EASE OFF",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "caution",
+          "x": 199,
+          "y_top": 278,
+          "width": 82,
+          "ink_bbox": [
+            200,
+            284,
+            281,
+            297
+          ],
+          "contrast": 11.34,
+          "bg_median_rgb": [
+            19,
+            22,
+            26
+          ]
+        },
+        {
+          "name": "reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "ash",
+          "x": 114,
+          "y_top": 346,
+          "width": 60,
+          "ink_bbox": [
+            115,
+            354,
+            175,
+            369
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_clock",
+          "kind": "text",
+          "text": "03:40:08",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 182,
+          "y_top": 346,
+          "width": 87,
+          "ink_bbox": [
+            183,
+            354,
+            268,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_arrow",
+          "kind": "arrow",
+          "text": null,
+          "face": null,
+          "px": null,
+          "tracking": null,
+          "color": "#F0EEE4",
+          "x": null,
+          "y_top": null,
+          "width": null,
+          "ink_bbox": [
+            278,
+            355,
+            302,
+            369
+          ],
+          "contrast": null,
+          "bg_median_rgb": null
+        },
+        {
+          "name": "reset_target",
+          "kind": "text",
+          "text": "00:06",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 310,
+          "y_top": 346,
+          "width": 56,
+          "ink_bbox": [
+            311,
+            354,
+            366,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_label",
+          "kind": "text",
+          "text": "WK",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 36,
+          "y_top": 394,
+          "width": 17,
+          "ink_bbox": [
+            36,
+            399,
+            53,
+            409
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_pct",
+          "kind": "text",
+          "text": "67%",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 290,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            290,
+            398,
+            322,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_dot",
+          "kind": "text",
+          "text": " · ",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 322,
+          "y_top": 392,
+          "width": 32,
+          "ink_bbox": [
+            336,
+            402,
+            340,
+            405
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_weekday",
+          "kind": "text",
+          "text": "MON",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 354,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            355,
+            398,
+            385,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_clock",
+          "kind": "text",
+          "text": "00:00",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 390,
+          "y_top": 393,
+          "width": 54,
+          "ink_bbox": [
+            391,
+            398,
+            443,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP: STATE · SWIPE: SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 136,
+          "y_top": 442,
+          "width": 207,
+          "ink_bbox": [
+            136,
+            446,
+            343,
+            455
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "about_live_en": {
+      "screen": "about_live_en",
+      "title": "ABOUT LIVE (EN, v0.6)",
+      "meta": {
+        "lang": "en",
+        "screen": "ABOUT",
+        "version": "TOKEN DIAL v0.6.0",
+        "privacy": "QUOTA HERE. CREDENTIALS STAY HOME.",
+        "live": true,
+        "content_boxes": [
+          "about_privacy",
+          "about_gestures"
+        ],
+        "inset_checks": [
+          {
+            "box": "about_privacy",
+            "prefixes": [
+              "about_privacy_text"
+            ],
+            "pads": [
+              12,
+              6,
+              12,
+              6
+            ]
+          },
+          {
+            "box": "about_gestures",
+            "prefixes": [
+              "about_key_",
+              "about_main_",
+              "about_detail_",
+              "about_hub_",
+              "about_subpage_",
+              "about_hdr_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true,
+        "about_required_texts_present": true,
+        "about_version_v060": true,
+        "about_privacy_sentence_exact": true,
+        "about_back_hint_exact": true,
+        "topbar_present": true,
+        "topbar_label_exact": true,
+        "topbar_geometry_v05": true,
+        "topbar_right_ink_inside_safe": true,
+        "topbar_contrast_ge_4_5": true,
+        "topbar_live_contrast_ge_4_5": true,
+        "topbar_dot_text_color_match": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.38,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "about_privacy": {
+          "bbox": [
+            28,
+            110,
+            452,
+            168
+          ],
+          "radius": 12
+        },
+        "about_gestures": {
+          "bbox": [
+            28,
+            178,
+            452,
+            424
+          ],
+          "radius": 12
+        }
+      },
+      "geometry": {
+        "topbar": {
+          "mode": "live",
+          "label": "LIVE",
+          "color": "signal",
+          "hex": "#C7FF3A",
+          "font": "AV_FACE_MONO",
+          "px": 16,
+          "tracking": 1,
+          "y_top": 40,
+          "x_title": 34,
+          "title_right": 209,
+          "text_x": 403,
+          "text_width": 43,
+          "right_edge_target": 446,
+          "dot_cx": 391.5,
+          "dot_cy": 51.0,
+          "dot_r": 4.5,
+          "dot_diameter_px": 9.0,
+          "dot_gap_px": 11.5,
+          "contrast_on_void": 17.79,
+          "motion_suggestion": "static target at full alpha; optional breathing 204..255 over 60 ticks (2.0 s), reduce_motion -> static",
+          "text_ink_bbox": [
+            405,
+            45,
+            445,
+            57
+          ],
+          "title_ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "dot_bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "contrast_text_on_void": 17.79,
+          "recorded_text_contrast": 17.79,
+          "dot_text_color_match": true
+        },
+        "hint_gap_min_px": 20
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "signal",
+          "live": true
+        },
+        {
+          "name": "about_privacy",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            110.0,
+            452.0,
+            168.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "about_lock",
+          "kind": "icon_lock",
+          "bbox": [
+            44.0,
+            131.5,
+            60.0,
+            147.5
+          ],
+          "color": "ash"
+        },
+        {
+          "name": "about_gestures",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            178.0,
+            452.0,
+            424.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_live",
+          "kind": "text",
+          "text": "LIVE",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "signal",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            405,
+            45,
+            445,
+            57
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "ABOUT",
+          "face": "bold",
+          "px": 36,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 59,
+          "width": 96,
+          "ink_bbox": [
+            28,
+            70,
+            124,
+            93
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "version",
+          "kind": "text",
+          "text": "TOKEN DIAL v0.6.0",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 294,
+          "y_top": 72,
+          "width": 152,
+          "ink_bbox": [
+            294,
+            77,
+            446,
+            87
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "about_privacy_text",
+          "kind": "text",
+          "text": "QUOTA HERE. CREDENTIALS STAY HOME.",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "bone",
+          "x": 74,
+          "y_top": 128,
+          "width": 305,
+          "ink_bbox": [
+            75,
+            133,
+            377,
+            146
+          ],
+          "contrast": 15.76,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_hdr_left",
+          "kind": "text",
+          "text": "GESTURES",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 44,
+          "y_top": 190,
+          "width": 63,
+          "ink_bbox": [
+            45,
+            194,
+            107,
+            203
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_hdr_right",
+          "kind": "text",
+          "text": "TAP · SWIPE · HOLD",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 293,
+          "y_top": 190,
+          "width": 143,
+          "ink_bbox": [
+            293,
+            194,
+            436,
+            203
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_key_main",
+          "kind": "text",
+          "text": "MAIN",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 232,
+          "width": 42,
+          "ink_bbox": [
+            45,
+            238,
+            85,
+            249
+          ],
+          "contrast": 15.39,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "about_main_line1",
+          "kind": "text",
+          "text": "TAP: STATE · SWIPE: SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 226,
+          "width": 207,
+          "ink_bbox": [
+            132,
+            230,
+            339,
+            239
+          ],
+          "contrast": 5.48,
+          "bg_median_rgb": [
+            20,
+            24,
+            29
+          ]
+        },
+        {
+          "name": "about_main_line2",
+          "kind": "text",
+          "text": "UP/HOLD: DETAIL · DOWN: HUB",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 243,
+          "width": 215,
+          "ink_bbox": [
+            133,
+            245,
+            347,
+            257
+          ],
+          "contrast": 5.53,
+          "bg_median_rgb": [
+            20,
+            23,
+            28
+          ]
+        },
+        {
+          "name": "about_key_detail",
+          "kind": "text",
+          "text": "DETAIL",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 282,
+          "width": 55,
+          "ink_bbox": [
+            45,
+            288,
+            99,
+            299
+          ],
+          "contrast": 15.76,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_detail_line1",
+          "kind": "text",
+          "text": "TAP/SWIPE: TAB",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 277,
+          "width": 111,
+          "ink_bbox": [
+            132,
+            279,
+            243,
+            291
+          ],
+          "contrast": 5.62,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_detail_line2",
+          "kind": "text",
+          "text": "DOWN/HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 293,
+          "width": 119,
+          "ink_bbox": [
+            133,
+            295,
+            251,
+            307
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "about_key_hub",
+          "kind": "text",
+          "text": "HUB",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 332,
+          "width": 32,
+          "ink_bbox": [
+            45,
+            338,
+            75,
+            349
+          ],
+          "contrast": 16.11,
+          "bg_median_rgb": [
+            16,
+            18,
+            22
+          ]
+        },
+        {
+          "name": "about_hub_line1",
+          "kind": "text",
+          "text": "SWIPE: SELECT · TAP: OPEN",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 326,
+          "width": 199,
+          "ink_bbox": [
+            132,
+            330,
+            331,
+            339
+          ],
+          "contrast": 5.74,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "about_hub_line2",
+          "kind": "text",
+          "text": "UP/DOWN/HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 343,
+          "width": 143,
+          "ink_bbox": [
+            133,
+            345,
+            275,
+            357
+          ],
+          "contrast": 5.78,
+          "bg_median_rgb": [
+            15,
+            18,
+            21
+          ]
+        },
+        {
+          "name": "about_key_subpage",
+          "kind": "text",
+          "text": "SUBPAGE",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 382,
+          "width": 75,
+          "ink_bbox": [
+            45,
+            388,
+            118,
+            399
+          ],
+          "contrast": 16.43,
+          "bg_median_rgb": [
+            13,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "about_subpage_line1",
+          "kind": "text",
+          "text": "UP/DOWN: ROW · TAP/SWIPE: CHANGE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 377,
+          "width": 255,
+          "ink_bbox": [
+            133,
+            379,
+            387,
+            391
+          ],
+          "contrast": 5.86,
+          "bg_median_rgb": [
+            14,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "about_subpage_line2",
+          "kind": "text",
+          "text": "HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 392,
+          "width": 79,
+          "ink_bbox": [
+            133,
+            396,
+            211,
+            405
+          ],
+          "contrast": 5.9,
+          "bg_median_rgb": [
+            13,
+            15,
+            18
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP / SWIPE: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 172,
+          "y_top": 442,
+          "width": 135,
+          "ink_bbox": [
+            172,
+            444,
+            307,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "main_demo_en": {
+      "screen": "main_demo_en",
+      "title": "MAIN DEMO (EN, v0.5 baseline for compare)",
+      "meta": {
+        "lang": "en",
+        "variant": "demo_normal",
+        "hint_visible": true,
+        "content_boxes": [],
+        "inset_checks": [
+          {
+            "box": "chip_box",
+            "prefixes": [
+              "chip"
+            ],
+            "pads": [
+              8,
+              4,
+              8,
+              4
+            ]
+          }
+        ],
+        "live": false,
+        "provider": "CLAUDE CODE",
+        "phase": "NORMAL",
+        "hero_left_pct": 64,
+        "week_left_pct": 41,
+        "eta_minutes": 23,
+        "overage_pct": 0,
+        "reset_seconds": 8048,
+        "reset_target_local": "22:40",
+        "week_reset_clock": "MON 00:00",
+        "battery_soc": 82,
+        "on_battery": false,
+        "charging": false,
+        "data_kind": "built-in DEMO sample table (v0.5 baseline)",
+        "auxiliary": true
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "text_clears_ring_band": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "text_inside_containers": true,
+        "topbar_present": true,
+        "topbar_label_exact": true,
+        "topbar_geometry_v05": true,
+        "topbar_right_ink_inside_safe": true,
+        "topbar_contrast_ge_4_5": true,
+        "topbar_demo_contrast_ge_4_5": true,
+        "topbar_dot_text_color_match": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 6.46,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "chip_box": {
+          "bbox": [
+            178.0,
+            273.0,
+            302.0,
+            309.0
+          ],
+          "radius": 18.0
+        }
+      },
+      "geometry": {
+        "topbar": {
+          "mode": "demo",
+          "label": "DEMO",
+          "color": "sync",
+          "hex": "#4DE8FF",
+          "font": "AV_FACE_MONO",
+          "px": 16,
+          "tracking": 1,
+          "y_top": 40,
+          "x_title": 34,
+          "title_right": 209,
+          "text_x": 403,
+          "text_width": 43,
+          "right_edge_target": 446,
+          "dot_cx": 391.5,
+          "dot_cy": 51.0,
+          "dot_r": 4.5,
+          "dot_diameter_px": 9.0,
+          "dot_gap_px": 11.5,
+          "contrast_on_void": 14.3,
+          "motion_suggestion": "static target at full alpha; optional breathing 204..255 over 60 ticks (2.0 s), reduce_motion -> static",
+          "text_ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "title_ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "dot_bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "contrast_text_on_void": 14.3,
+          "recorded_text_contrast": 14.3,
+          "dot_text_color_match": true
+        },
+        "ring": {
+          "cx": 240.0,
+          "cy": 212.0,
+          "r": 146.0,
+          "width": 16.0,
+          "start_deg": 120.0,
+          "sweep_deg": 300.0,
+          "active_sweep_deg": 192.0,
+          "active_end_deg": 312.0,
+          "arc_color": "bone",
+          "cap": {
+            "x": 337.69,
+            "y": 103.5,
+            "r": 9.0
+          }
+        },
+        "hero": {
+          "x": 161,
+          "ink_top": 145.0,
+          "ink_bottom": 218.0,
+          "digit_px": 112,
+          "pct_px": 40,
+          "value": 64,
+          "digits_color": "bone",
+          "percent_color": "signal"
+        },
+        "chip": {
+          "x": 178,
+          "y": 273,
+          "w": 124,
+          "h": 36,
+          "style": "outline_signal",
+          "label": "CRUISE",
+          "stroke_color": "signal",
+          "text_color": "signal"
+        },
+        "reset_row": {
+          "x0": 116,
+          "x1": 364,
+          "cy": 362.0
+        },
+        "week_row": {
+          "x0": 35.5,
+          "x1": 444.5,
+          "width": 409.0,
+          "cy": 404.0,
+          "bar_x": 62.5,
+          "bar_w": 216.0,
+          "week_left_pct": 41
+        },
+        "text_ring_overlap_px": 0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync",
+          "live": false
+        },
+        {
+          "name": "cap_glow",
+          "kind": "glow",
+          "bbox": [
+            311.69,
+            77.5,
+            363.69,
+            129.5
+          ],
+          "halo": 26,
+          "color": "signal",
+          "alpha": 0.3
+        },
+        {
+          "name": "cap",
+          "kind": "disc",
+          "bbox": [
+            328.69,
+            94.5,
+            346.69,
+            112.5
+          ],
+          "r": 9.0,
+          "color": "signal"
+        },
+        {
+          "name": "chip_box",
+          "kind": "round_rect",
+          "bbox": [
+            178.0,
+            273.0,
+            302.0,
+            309.0
+          ],
+          "radius": 18.0,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        {
+          "name": "week_bar",
+          "kind": "segments",
+          "bbox": [
+            62.5,
+            397.0,
+            278.5,
+            411.0
+          ],
+          "segs": 10,
+          "seg_w": 18.0,
+          "seg_h": 14.0,
+          "gap": 4.0,
+          "filled_pct": 41
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "provider",
+          "kind": "text",
+          "text": "CLAUDE CODE · 5H",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 152,
+          "y_top": 106,
+          "width": 175,
+          "ink_bbox": [
+            153,
+            111,
+            326,
+            123
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_digits",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 112,
+          "tracking": 0,
+          "color": "bone",
+          "x": 161,
+          "y_top": 113,
+          "width": 120,
+          "ink_bbox": [
+            166,
+            145,
+            280,
+            218
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_percent",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 40,
+          "tracking": 0,
+          "color": "signal",
+          "x": 289,
+          "y_top": 180,
+          "width": 30,
+          "ink_bbox": [
+            291,
+            192,
+            317,
+            218
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 222,
+          "y_top": 220,
+          "width": 35,
+          "ink_bbox": [
+            223,
+            225,
+            257,
+            235
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_prefix",
+          "kind": "text",
+          "text": "OUT ",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "ash",
+          "x": 174,
+          "y_top": 238,
+          "width": 54,
+          "ink_bbox": [
+            175,
+            247,
+            221,
+            266
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_value",
+          "kind": "text",
+          "text": "≈ 23m",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "bone",
+          "x": 228,
+          "y_top": 238,
+          "width": 77,
+          "ink_bbox": [
+            230,
+            247,
+            303,
+            266
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "chip",
+          "kind": "text",
+          "text": "CRUISE",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 208,
+          "y_top": 278,
+          "width": 64,
+          "ink_bbox": [
+            209,
+            284,
+            271,
+            297
+          ],
+          "contrast": 15.35,
+          "bg_median_rgb": [
+            19,
+            22,
+            26
+          ]
+        },
+        {
+          "name": "reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "ash",
+          "x": 116,
+          "y_top": 346,
+          "width": 60,
+          "ink_bbox": [
+            117,
+            354,
+            177,
+            369
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_clock",
+          "kind": "text",
+          "text": "02:14:08",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 184,
+          "y_top": 346,
+          "width": 82,
+          "ink_bbox": [
+            185,
+            354,
+            265,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_arrow",
+          "kind": "arrow",
+          "text": null,
+          "face": null,
+          "px": null,
+          "tracking": null,
+          "color": "#F0EEE4",
+          "x": null,
+          "y_top": null,
+          "width": null,
+          "ink_bbox": [
+            276,
+            355,
+            300,
+            369
+          ],
+          "contrast": null,
+          "bg_median_rgb": null
+        },
+        {
+          "name": "reset_target",
+          "kind": "text",
+          "text": "22:40",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 308,
+          "y_top": 346,
+          "width": 55,
+          "ink_bbox": [
+            309,
+            354,
+            362,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_label",
+          "kind": "text",
+          "text": "WK",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 36,
+          "y_top": 394,
+          "width": 17,
+          "ink_bbox": [
+            36,
+            399,
+            53,
+            409
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_pct",
+          "kind": "text",
+          "text": "41%",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 290,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            291,
+            398,
+            322,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_dot",
+          "kind": "text",
+          "text": " · ",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 322,
+          "y_top": 392,
+          "width": 32,
+          "ink_bbox": [
+            336,
+            402,
+            340,
+            405
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_weekday",
+          "kind": "text",
+          "text": "MON",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 354,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            355,
+            398,
+            385,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_clock",
+          "kind": "text",
+          "text": "00:00",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 390,
+          "y_top": 393,
+          "width": 54,
+          "ink_bbox": [
+            391,
+            398,
+            443,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP: STATE · SWIPE: SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 136,
+          "y_top": 442,
+          "width": 207,
+          "ink_bbox": [
+            136,
+            446,
+            343,
+            455
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "sheets": {
+    "compare_demo_vs_live": {
+      "sheet": "compare_demo_vs_live",
+      "size": [
+        1620,
+        930
+      ],
+      "meta": {
+        "frames": {
+          "demo": {
+            "x": 40,
+            "y": 150,
+            "w": 480,
+            "h": 480
+          },
+          "live": {
+            "x": 590,
+            "y": 150,
+            "w": 480,
+            "h": 480
+          }
+        },
+        "topbar_highlight": {
+          "local_bbox": [
+            378,
+            36,
+            452,
+            64
+          ],
+          "demo_global": [
+            418,
+            186,
+            492,
+            214
+          ],
+          "live_global": [
+            968,
+            186,
+            1042,
+            214
+          ]
+        },
+        "data_rows": 6
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true
+      },
+      "text_count": 48,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "texts": [
+        {
+          "name": "h_title",
+          "text": "DEMO vs LIVE · v0.6 REAL HOST DATA",
+          "face": "display",
+          "px": 32,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 22,
+          "width": 471,
+          "ink_bbox": [
+            42,
+            32,
+            510,
+            52
+          ]
+        },
+        {
+          "name": "h_right",
+          "text": "ESP-IRIS RPC 0x2001/1 · AVL1 64 B · 15 s FRESHNESS",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "x": 1131,
+          "y_top": 32,
+          "width": 449,
+          "ink_bbox": [
+            1132,
+            35,
+            1580,
+            49
+          ]
+        },
+        {
+          "name": "h_sub",
+          "text": "Left: built-in DEMO sample (CLAUDE CODE · NORMAL · 64%)   |   Right: LIVE host snapshot (CODEX · PACE · 59%, caution)   |   same geometry, state changes only",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 40,
+          "y_top": 66,
+          "width": 1255,
+          "ink_bbox": [
+            41,
+            68,
+            1295,
+            81
+          ]
+        },
+        {
+          "name": "col_demo",
+          "text": "DEMO · BUILT-IN SAMPLE",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "x": 40,
+          "y_top": 98,
+          "width": 241,
+          "ink_bbox": [
+            41,
+            105,
+            280,
+            119
+          ]
+        },
+        {
+          "name": "col_demo_sub",
+          "text": "static demo sample table · no host link",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 124,
+          "width": 273,
+          "ink_bbox": [
+            40,
+            127,
+            313,
+            139
+          ]
+        },
+        {
+          "name": "col_live",
+          "text": "LIVE · HOST SNAPSHOT",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "x": 590,
+          "y_top": 98,
+          "width": 220,
+          "ink_bbox": [
+            591,
+            105,
+            810,
+            119
+          ]
+        },
+        {
+          "name": "col_live_sub",
+          "text": "av_live fresh view · RPC 0x2001/1 · age <= 15 s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 590,
+          "y_top": 124,
+          "width": 329,
+          "ink_bbox": [
+            590,
+            126,
+            919,
+            139
+          ]
+        },
+        {
+          "name": "zoom_title",
+          "text": "TOPBAR · 3× ZOOM (NEAREST)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 1126,
+          "y_top": 160,
+          "width": 207,
+          "ink_bbox": [
+            1126,
+            162,
+            1332,
+            175
+          ]
+        },
+        {
+          "name": "zoom_geom",
+          "text": "v0.5 GEOMETRY",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 1461,
+          "y_top": 160,
+          "width": 103,
+          "ink_bbox": [
+            1461,
+            164,
+            1564,
+            173
+          ]
+        },
+        {
+          "name": "zoom_demo_label",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "x": 1398,
+          "y_top": 185,
+          "width": 43,
+          "ink_bbox": [
+            1399,
+            190,
+            1440,
+            202
+          ]
+        },
+        {
+          "name": "zoom_demo_hex",
+          "text": "DEMO · #4DE8FF",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 212,
+          "width": 98,
+          "ink_bbox": [
+            1383,
+            216,
+            1480,
+            225
+          ]
+        },
+        {
+          "name": "zoom_demo_contrast",
+          "text": "14.30:1 on void",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 230,
+          "width": 105,
+          "ink_bbox": [
+            1383,
+            233,
+            1487,
+            243
+          ]
+        },
+        {
+          "name": "zoom_demo_geom",
+          "text": "dot r 4.5 · right 446",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 248,
+          "width": 147,
+          "ink_bbox": [
+            1383,
+            251,
+            1529,
+            263
+          ]
+        },
+        {
+          "name": "zoom_live_label",
+          "text": "LIVE",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "x": 1398,
+          "y_top": 295,
+          "width": 43,
+          "ink_bbox": [
+            1400,
+            300,
+            1440,
+            312
+          ]
+        },
+        {
+          "name": "zoom_live_hex",
+          "text": "LIVE · #C7FF3A",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 322,
+          "width": 98,
+          "ink_bbox": [
+            1383,
+            326,
+            1480,
+            335
+          ]
+        },
+        {
+          "name": "zoom_live_contrast",
+          "text": "17.79:1 on void",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 340,
+          "width": 105,
+          "ink_bbox": [
+            1383,
+            343,
+            1487,
+            353
+          ]
+        },
+        {
+          "name": "zoom_live_geom",
+          "text": "dot r 4.5 · right 446",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1382,
+          "y_top": 358,
+          "width": 147,
+          "ink_bbox": [
+            1383,
+            361,
+            1529,
+            373
+          ]
+        },
+        {
+          "name": "zoom_footer",
+          "text": "Mono 16 tr1 · y_top 40 · dot center x 391.5 · gap 11.5",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1126,
+          "y_top": 404,
+          "width": 378,
+          "ink_bbox": [
+            1126,
+            408,
+            1504,
+            419
+          ]
+        },
+        {
+          "name": "changes_title",
+          "text": "WHAT CHANGES ON LIVE",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 1110,
+          "y_top": 446,
+          "width": 215,
+          "ink_bbox": [
+            1110,
+            452,
+            1324,
+            465
+          ]
+        },
+        {
+          "name": "change_1",
+          "text": "· topbar label  LIVE (signal #C7FF3A)  vs  DEMO (sync #4DE8FF)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 480,
+          "width": 434,
+          "ink_bbox": [
+            1112,
+            482,
+            1543,
+            495
+          ]
+        },
+        {
+          "name": "change_2",
+          "text": "· dot + text switch color together; both 43 px wide → no reflow",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 502,
+          "width": 441,
+          "ink_bbox": [
+            1112,
+            505,
+            1551,
+            517
+          ]
+        },
+        {
+          "name": "change_3",
+          "text": "· LIVE view = fresh av_live_get_view() packet (age <= 15 s)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 524,
+          "width": 413,
+          "ink_bbox": [
+            1112,
+            526,
+            1522,
+            539
+          ]
+        },
+        {
+          "name": "change_4",
+          "text": "· no fresh packet → built-in av_game_view() DEMO sample",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 546,
+          "width": 385,
+          "ink_bbox": [
+            1112,
+            548,
+            1495,
+            561
+          ]
+        },
+        {
+          "name": "change_5",
+          "text": "· host snapshot supplies provider, phase and all numbers",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 568,
+          "width": 392,
+          "ink_bbox": [
+            1112,
+            571,
+            1502,
+            583
+          ]
+        },
+        {
+          "name": "change_6",
+          "text": "· LIVE VIA ESP-IRIS RPC 0x2001/1 · 64 B AVL1 · sequence++",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1110,
+          "y_top": 590,
+          "width": 399,
+          "ink_bbox": [
+            1112,
+            592,
+            1509,
+            605
+          ]
+        },
+        {
+          "name": "diff_title",
+          "text": "DATA DIFFERENCES · DEMO SAMPLE vs LIVE SNAPSHOT",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 664,
+          "width": 487,
+          "ink_bbox": [
+            61,
+            670,
+            547,
+            683
+          ]
+        },
+        {
+          "name": "diff_note",
+          "text": "target data is illustrative · QA asserts pushed packet values, not these exact numbers",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 958,
+          "y_top": 672,
+          "width": 602,
+          "ink_bbox": [
+            958,
+            675,
+            1560,
+            687
+          ]
+        },
+        {
+          "name": "th_field",
+          "text": "FIELD",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 700,
+          "width": 39,
+          "ink_bbox": [
+            61,
+            704,
+            99,
+            713
+          ]
+        },
+        {
+          "name": "th_demo",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 380,
+          "y_top": 700,
+          "width": 31,
+          "ink_bbox": [
+            381,
+            704,
+            411,
+            713
+          ]
+        },
+        {
+          "name": "th_live",
+          "text": "LIVE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 820,
+          "y_top": 700,
+          "width": 31,
+          "ink_bbox": [
+            821,
+            704,
+            851,
+            713
+          ]
+        },
+        {
+          "name": "row_1_field",
+          "text": "TOPBAR",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 736,
+          "width": 47,
+          "ink_bbox": [
+            60,
+            740,
+            107,
+            749
+          ]
+        },
+        {
+          "name": "row_1_demo",
+          "text": "● DEMO · sync #4DE8FF · 14.30:1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 736,
+          "width": 217,
+          "ink_bbox": [
+            379,
+            740,
+            597,
+            751
+          ]
+        },
+        {
+          "name": "row_1_live",
+          "text": "● LIVE · signal #C7FF3A · 17.79:1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 736,
+          "width": 231,
+          "ink_bbox": [
+            819,
+            739,
+            1051,
+            751
+          ]
+        },
+        {
+          "name": "row_2_field",
+          "text": "SOURCE / STATE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 762,
+          "width": 111,
+          "ink_bbox": [
+            60,
+            764,
+            171,
+            776
+          ]
+        },
+        {
+          "name": "row_2_demo",
+          "text": "CLAUDE CODE · 5H · NORMAL",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 762,
+          "width": 175,
+          "ink_bbox": [
+            381,
+            766,
+            555,
+            775
+          ]
+        },
+        {
+          "name": "row_2_live",
+          "text": "CODEX · 5H · PACE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 762,
+          "width": 119,
+          "ink_bbox": [
+            821,
+            766,
+            939,
+            775
+          ]
+        },
+        {
+          "name": "row_3_field",
+          "text": "STATE CHIP",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 788,
+          "width": 79,
+          "ink_bbox": [
+            60,
+            792,
+            139,
+            801
+          ]
+        },
+        {
+          "name": "row_3_demo",
+          "text": "CRUISE · signal outline",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 788,
+          "width": 161,
+          "ink_bbox": [
+            381,
+            791,
+            541,
+            803
+          ]
+        },
+        {
+          "name": "row_3_live",
+          "text": "EASE OFF · caution #FFC400 outline",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 788,
+          "width": 238,
+          "ink_bbox": [
+            821,
+            791,
+            1058,
+            801
+          ]
+        },
+        {
+          "name": "row_4_field",
+          "text": "HERO / ETA",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 814,
+          "width": 79,
+          "ink_bbox": [
+            61,
+            816,
+            139,
+            828
+          ]
+        },
+        {
+          "name": "row_4_demo",
+          "text": "64% · OUT ≈ 23m",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 814,
+          "width": 105,
+          "ink_bbox": [
+            380,
+            818,
+            485,
+            827
+          ]
+        },
+        {
+          "name": "row_4_live",
+          "text": "59% · OUT ≈ 45m (caution)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 814,
+          "width": 175,
+          "ink_bbox": [
+            820,
+            816,
+            994,
+            829
+          ]
+        },
+        {
+          "name": "row_5_field",
+          "text": "RESET / WEEK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 840,
+          "width": 95,
+          "ink_bbox": [
+            61,
+            842,
+            155,
+            854
+          ]
+        },
+        {
+          "name": "row_5_demo",
+          "text": "02:14:08 → 22:40 · WK 41%",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 840,
+          "width": 175,
+          "ink_bbox": [
+            380,
+            844,
+            556,
+            853
+          ]
+        },
+        {
+          "name": "row_5_live",
+          "text": "03:40:08 → 00:06 · WK 67%",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 840,
+          "width": 175,
+          "ink_bbox": [
+            820,
+            844,
+            996,
+            853
+          ]
+        },
+        {
+          "name": "row_6_field",
+          "text": "FRESHNESS",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 866,
+          "width": 71,
+          "ink_bbox": [
+            61,
+            870,
+            131,
+            879
+          ]
+        },
+        {
+          "name": "row_6_demo",
+          "text": "built-in demo table (never stale)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 380,
+          "y_top": 866,
+          "width": 231,
+          "ink_bbox": [
+            381,
+            868,
+            610,
+            881
+          ]
+        },
+        {
+          "name": "row_6_live",
+          "text": "host snapshot fresh <= 15 s; else DEMO fallback",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 820,
+          "y_top": 866,
+          "width": 329,
+          "ink_bbox": [
+            821,
+            870,
+            1149,
+            881
+          ]
+        }
+      ]
+    },
+    "hardware_feedback_storyboard": {
+      "sheet": "hardware_feedback_storyboard",
+      "size": [
+        1600,
+        960
+      ],
+      "meta": {
+        "frames": 3,
+        "frame_size": [
+          480,
+          480
+        ],
+        "frame_positions": [
+          [
+            40,
+            122
+          ],
+          [
+            560,
+            122
+          ],
+          [
+            1080,
+            122
+          ]
+        ],
+        "sleep_frame_nonblack_max": 0,
+        "frame_labels": [
+          "1 · ACTIVE · NORMAL (LIVE)",
+          "2 · SLEEP · FACE-DOWN (0.8 s)",
+          "3 · WAKE · FLIP BACK / TOUCH"
+        ],
+        "accel_thresholds_g": {
+          "sleep": -0.7,
+          "wake": 0.3
+        },
+        "debounce_ticks": {
+          "sleep": 24,
+          "wake": 9
+        },
+        "debounce_seconds_at_30hz": {
+          "sleep": 0.8,
+          "wake": 0.3
+        },
+        "haptic_envelope": {
+          "strength_pct": "30-100",
+          "duration_ms": "40-200 (SETTING tick 30 ms)",
+          "api_ceiling": "duration_ms <= 600"
+        },
+        "haptic_profiles": [
+          {
+            "event": "tap",
+            "strength": "35% LIGHT / 60% STANDARD",
+            "duration_ms": 40
+          },
+          {
+            "event": "settings adjust",
+            "strength": "30%",
+            "duration_ms": 30
+          },
+          {
+            "event": "phase/provider switch",
+            "strength": "50%",
+            "duration_ms": 50
+          },
+          {
+            "event": "WARN80",
+            "strength": "60%",
+            "duration_ms": 80
+          },
+          {
+            "event": "CRIT95",
+            "strength": "80%",
+            "duration_ms": 120
+          },
+          {
+            "event": "OVER",
+            "strength": "100%",
+            "duration_ms": 200
+          }
+        ],
+        "wake": "flip-back az >= +0.30 g x9 ticks OR pointer down (press swallowed); no dedicated wake pulse in v0.6",
+        "reduce_motion": "haptics unaffected; live dot breathing static"
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "sleep_frame_pure_black": true,
+        "three_frames_480x480": true
+      },
+      "text_count": 46,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "texts": [
+        {
+          "name": "h_title",
+          "text": "HARDWARE FEEDBACK · FACE-DOWN SLEEP & HAPTIC PULSE",
+          "face": "display",
+          "px": 32,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 22,
+          "width": 773,
+          "ink_bbox": [
+            42,
+            32,
+            812,
+            52
+          ]
+        },
+        {
+          "name": "h_right",
+          "text": "v0.6 · av_hw + BMI270 · 30 Hz tick",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "x": 1255,
+          "y_top": 32,
+          "width": 305,
+          "ink_bbox": [
+            1255,
+            36,
+            1560,
+            49
+          ]
+        },
+        {
+          "name": "h_sub",
+          "text": "3 device frames 480×480 · face_dnd=true · power ACTIVE · flip: az <= -0.70 g for 24 ticks (0.8 s) · wake: az >= +0.30 g for 9 ticks (0.3 s) OR pointer down",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 66,
+          "width": 1085,
+          "ink_bbox": [
+            40,
+            68,
+            1125,
+            81
+          ]
+        },
+        {
+          "name": "frame_1_label",
+          "text": "1 · ACTIVE · NORMAL (LIVE)",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "x": 40,
+          "y_top": 610,
+          "width": 256,
+          "ink_bbox": [
+            40,
+            617,
+            295,
+            634
+          ]
+        },
+        {
+          "name": "frame_1_sub_1",
+          "text": "t < 0.8 s face-down debounce · display on",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 638,
+          "width": 287,
+          "ink_bbox": [
+            40,
+            641,
+            327,
+            653
+          ]
+        },
+        {
+          "name": "frame_1_sub_2",
+          "text": "LIVE data fresh via ESP-Iris RPC 0x2001/1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 654,
+          "width": 287,
+          "ink_bbox": [
+            41,
+            656,
+            327,
+            668
+          ]
+        },
+        {
+          "name": "frame_1_sub_3",
+          "text": "haptic events active per ui.haptics_on / strength",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 670,
+          "width": 343,
+          "ink_bbox": [
+            41,
+            672,
+            383,
+            685
+          ]
+        },
+        {
+          "name": "frame_2_label",
+          "text": "2 · SLEEP · FACE-DOWN (0.8 s)",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "x": 560,
+          "y_top": 610,
+          "width": 294,
+          "ink_bbox": [
+            561,
+            617,
+            853,
+            634
+          ]
+        },
+        {
+          "name": "frame_2_sub_1",
+          "text": "az <= -0.70 g for 24 ticks (0.8 s) · face_sleep=true",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 560,
+          "y_top": 638,
+          "width": 364,
+          "ink_bbox": [
+            560,
+            640,
+            924,
+            653
+          ]
+        },
+        {
+          "name": "frame_2_sub_2",
+          "text": "display off: pure black (0 nonblack px) · face_dnd=true required",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 560,
+          "y_top": 654,
+          "width": 448,
+          "ink_bbox": [
+            561,
+            656,
+            1008,
+            669
+          ]
+        },
+        {
+          "name": "frame_2_sub_3",
+          "text": "manual power preview and tap-wake path unchanged",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 560,
+          "y_top": 670,
+          "width": 336,
+          "ink_bbox": [
+            560,
+            673,
+            896,
+            685
+          ]
+        },
+        {
+          "name": "frame_3_label",
+          "text": "3 · WAKE · FLIP BACK / TOUCH",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "x": 1080,
+          "y_top": 610,
+          "width": 290,
+          "ink_bbox": [
+            1081,
+            617,
+            1369,
+            631
+          ]
+        },
+        {
+          "name": "frame_3_sub_1",
+          "text": "az >= +0.30 g for 9 ticks (0.3 s) OR any pointer down",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1080,
+          "y_top": 638,
+          "width": 371,
+          "ink_bbox": [
+            1080,
+            640,
+            1451,
+            653
+          ]
+        },
+        {
+          "name": "frame_3_sub_2",
+          "text": "→ ACTIVE · pointer wake press is swallowed (no leaked tap)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1080,
+          "y_top": 654,
+          "width": 406,
+          "ink_bbox": [
+            1080,
+            656,
+            1485,
+            669
+          ]
+        },
+        {
+          "name": "frame_3_sub_3",
+          "text": "haptic pulse on UI events: 30-100% / 40-200 ms (see profiles)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1080,
+          "y_top": 670,
+          "width": 427,
+          "ink_bbox": [
+            1081,
+            672,
+            1506,
+            685
+          ]
+        },
+        {
+          "name": "timeline_title",
+          "text": "BMI270 ACCEL Z · SLEEP / WAKE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 56,
+          "y_top": 704,
+          "width": 231,
+          "ink_bbox": [
+            57,
+            706,
+            287,
+            718
+          ]
+        },
+        {
+          "name": "timeline_title_r",
+          "text": "30 Hz · 24 ticks = 0.8 s · 9 ticks = 0.3 s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 606,
+          "y_top": 704,
+          "width": 294,
+          "ink_bbox": [
+            606,
+            707,
+            900,
+            717
+          ]
+        },
+        {
+          "name": "axis_p1",
+          "text": "+1.0 g",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 751,
+          "width": 42,
+          "ink_bbox": [
+            56,
+            755,
+            98,
+            766
+          ]
+        },
+        {
+          "name": "axis_wake",
+          "text": "+0.30 g wake",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 778,
+          "width": 84,
+          "ink_bbox": [
+            56,
+            782,
+            140,
+            793
+          ]
+        },
+        {
+          "name": "axis_sleep",
+          "text": "-0.70 g sleep",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 817,
+          "width": 91,
+          "ink_bbox": [
+            57,
+            821,
+            147,
+            832
+          ]
+        },
+        {
+          "name": "axis_m1",
+          "text": "-1.0 g",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 829,
+          "width": 42,
+          "ink_bbox": [
+            57,
+            833,
+            98,
+            844
+          ]
+        },
+        {
+          "name": "bracket_sleep",
+          "text": "24 ticks = 0.8 s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 318,
+          "y_top": 714,
+          "width": 112,
+          "ink_bbox": [
+            318,
+            717,
+            430,
+            727
+          ]
+        },
+        {
+          "name": "bracket_wake",
+          "text": "9 ticks = 0.3 s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 538,
+          "y_top": 714,
+          "width": 105,
+          "ink_bbox": [
+            538,
+            717,
+            643,
+            727
+          ]
+        },
+        {
+          "name": "ev_flip",
+          "text": "flip",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 296,
+          "y_top": 848,
+          "width": 28,
+          "ink_bbox": [
+            296,
+            851,
+            324,
+            863
+          ]
+        },
+        {
+          "name": "ev_sleep",
+          "text": "SLEEP",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 412,
+          "y_top": 848,
+          "width": 35,
+          "ink_bbox": [
+            412,
+            852,
+            447,
+            861
+          ]
+        },
+        {
+          "name": "ev_back",
+          "text": "flip back",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 528,
+          "y_top": 848,
+          "width": 63,
+          "ink_bbox": [
+            528,
+            851,
+            591,
+            863
+          ]
+        },
+        {
+          "name": "ev_wake",
+          "text": "WAKE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 600,
+          "y_top": 848,
+          "width": 28,
+          "ink_bbox": [
+            600,
+            852,
+            628,
+            861
+          ]
+        },
+        {
+          "name": "timeline_note_1",
+          "text": "requires face_dnd=true AND power==ACTIVE · wake: az >= +0.30 g x9 ticks OR pointer down",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 866,
+          "width": 609,
+          "ink_bbox": [
+            57,
+            869,
+            665,
+            881
+          ]
+        },
+        {
+          "name": "timeline_note_2",
+          "text": "SLEEP = display off (pure black) + face_sleep=true · manual power preview unchanged · no NVS writes",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 884,
+          "width": 693,
+          "ink_bbox": [
+            56,
+            886,
+            749,
+            899
+          ]
+        },
+        {
+          "name": "timeline_note_3",
+          "text": "wake pulse is not auto-fired in v0.6 · haptic pulse 30-100% / 40-200 ms on events",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 902,
+          "width": 567,
+          "ink_bbox": [
+            56,
+            904,
+            623,
+            917
+          ]
+        },
+        {
+          "name": "haptic_title",
+          "text": "HAPTIC PULSE · 30-100% / 40-200 ms · board haptic via av_hw",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 940,
+          "y_top": 704,
+          "width": 471,
+          "ink_bbox": [
+            941,
+            706,
+            1411,
+            719
+          ]
+        },
+        {
+          "name": "hap_label_1",
+          "text": "TAP",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 726,
+          "width": 21,
+          "ink_bbox": [
+            940,
+            730,
+            961,
+            739
+          ]
+        },
+        {
+          "name": "hap_profile_1",
+          "text": "35/60% · 40 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1446,
+          "y_top": 726,
+          "width": 98,
+          "ink_bbox": [
+            1446,
+            728,
+            1544,
+            740
+          ]
+        },
+        {
+          "name": "hap_label_2",
+          "text": "SETTING",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 750,
+          "width": 49,
+          "ink_bbox": [
+            940,
+            754,
+            989,
+            763
+          ]
+        },
+        {
+          "name": "hap_profile_2",
+          "text": "30% · 30 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1467,
+          "y_top": 750,
+          "width": 77,
+          "ink_bbox": [
+            1467,
+            754,
+            1544,
+            763
+          ]
+        },
+        {
+          "name": "hap_label_3",
+          "text": "SWITCH",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 776,
+          "width": 42,
+          "ink_bbox": [
+            940,
+            780,
+            982,
+            789
+          ]
+        },
+        {
+          "name": "hap_profile_3",
+          "text": "50% · 50 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1467,
+          "y_top": 776,
+          "width": 77,
+          "ink_bbox": [
+            1467,
+            780,
+            1544,
+            789
+          ]
+        },
+        {
+          "name": "hap_label_4",
+          "text": "WARN80",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 800,
+          "width": 42,
+          "ink_bbox": [
+            940,
+            804,
+            982,
+            813
+          ]
+        },
+        {
+          "name": "hap_profile_4",
+          "text": "60% · 80 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1467,
+          "y_top": 800,
+          "width": 77,
+          "ink_bbox": [
+            1467,
+            804,
+            1544,
+            813
+          ]
+        },
+        {
+          "name": "hap_label_5",
+          "text": "CRIT95",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 826,
+          "width": 42,
+          "ink_bbox": [
+            941,
+            830,
+            982,
+            839
+          ]
+        },
+        {
+          "name": "hap_profile_5",
+          "text": "80% · 120 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1460,
+          "y_top": 826,
+          "width": 84,
+          "ink_bbox": [
+            1460,
+            830,
+            1544,
+            839
+          ]
+        },
+        {
+          "name": "hap_label_6",
+          "text": "OVER",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 850,
+          "width": 28,
+          "ink_bbox": [
+            941,
+            854,
+            968,
+            863
+          ]
+        },
+        {
+          "name": "hap_profile_6",
+          "text": "100% · 200 ms",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1453,
+          "y_top": 850,
+          "width": 91,
+          "ink_bbox": [
+            1454,
+            854,
+            1544,
+            863
+          ]
+        },
+        {
+          "name": "hap_note_1",
+          "text": "haptics_on=false -> av_hw_haptic_stop(), no trigger",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 880,
+          "width": 357,
+          "ink_bbox": [
+            941,
+            882,
+            1297,
+            895
+          ]
+        },
+        {
+          "name": "hap_note_2",
+          "text": "tap 35% LIGHT / 60% STANDARD · strength follows ui.haptics_strength",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 897,
+          "width": 469,
+          "ink_bbox": [
+            940,
+            899,
+            1409,
+            912
+          ]
+        },
+        {
+          "name": "hap_note_3",
+          "text": "strength 0..100% · duration capped <= 600 ms · host build no-op",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 940,
+          "y_top": 914,
+          "width": 441,
+          "ink_bbox": [
+            940,
+            917,
+            1381,
+            929
+          ]
+        }
+      ]
+    },
+    "live_data_flow": {
+      "sheet": "live_data_flow",
+      "size": [
+        1600,
+        1090
+      ],
+      "meta": {
+        "flow": [
+          "Host sources (Claude/Codex/OpenCode read-only)",
+          "snapshot_<source>.json (schema v2 whitelist)",
+          "push_device.py -> AVL1 64 B little-endian",
+          "mosaico.py iris rpc 0x2001 1 --payload-hex (128 hex)",
+          "ESP-Iris USB HS (CDC0/CDC1)",
+          "av_live RPC handler (validate + atomic commit)",
+          "av_live_get_view fresh <= 450 ticks = 15 s",
+          "runtime LIVE view -> topbar LIVE signal #C7FF3A",
+          "timeout/no packet -> DEMO fallback -> topbar DEMO sync #4DE8FF"
+        ],
+        "packet_size": 64,
+        "packet_fields": [
+          {
+            "name": "magic",
+            "bytes": 4,
+            "kind": "hdr"
+          },
+          {
+            "name": "ver",
+            "bytes": 2,
+            "kind": "hdr"
+          },
+          {
+            "name": "prv",
+            "bytes": 1,
+            "kind": "num"
+          },
+          {
+            "name": "ph",
+            "bytes": 1,
+            "kind": "num"
+          },
+          {
+            "name": "hero",
+            "bytes": 2,
+            "kind": "num"
+          },
+          {
+            "name": "week",
+            "bytes": 2,
+            "kind": "num"
+          },
+          {
+            "name": "eta",
+            "bytes": 2,
+            "kind": "num"
+          },
+          {
+            "name": "over",
+            "bytes": 2,
+            "kind": "num"
+          },
+          {
+            "name": "age",
+            "bytes": 2,
+            "kind": "num"
+          },
+          {
+            "name": "flags",
+            "bytes": 2,
+            "kind": "hdr"
+          },
+          {
+            "name": "reset_s",
+            "bytes": 4,
+            "kind": "num"
+          },
+          {
+            "name": "soc",
+            "bytes": 1,
+            "kind": "num"
+          },
+          {
+            "name": "r0",
+            "bytes": 1,
+            "kind": "num"
+          },
+          {
+            "name": "reset_clk",
+            "bytes": 8,
+            "kind": "clk"
+          },
+          {
+            "name": "week_clk",
+            "bytes": 16,
+            "kind": "clk"
+          },
+          {
+            "name": "seq",
+            "bytes": 4,
+            "kind": "hdr"
+          },
+          {
+            "name": "obs",
+            "bytes": 4,
+            "kind": "hdr"
+          },
+          {
+            "name": "rsv",
+            "bytes": 6,
+            "kind": "clk"
+          }
+        ],
+        "service_id": "0x2001",
+        "method_id": 1,
+        "stale_ticks": 450,
+        "tick_hz": 30,
+        "stale_seconds": 15,
+        "host_heartbeat_s": 2,
+        "credentials": "stay on host; never in packet"
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "no_text_ink_overlap": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true
+      },
+      "text_count": 125,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "texts": [
+        {
+          "name": "h_title",
+          "text": "LIVE DATA FLOW · HOST SNAPSHOT TO DEVICE LIVE VIEW",
+          "face": "display",
+          "px": 32,
+          "tracking": 0,
+          "x": 40,
+          "y_top": 22,
+          "width": 720,
+          "ink_bbox": [
+            42,
+            32,
+            759,
+            52
+          ]
+        },
+        {
+          "name": "h_right",
+          "text": "Token Dial v0.6 · ESP-Mosaico ESP32-S31 · 480×480 AMOLED",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "x": 1057,
+          "y_top": 32,
+          "width": 503,
+          "ink_bbox": [
+            1057,
+            36,
+            1560,
+            47
+          ]
+        },
+        {
+          "name": "h_sub_1",
+          "text": "Host Bridge → snapshot JSON → push_device (AVL1 64 B) → mosaico.py iris rpc 0x2001 1 → ESP-Iris USB HS",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 40,
+          "y_top": 66,
+          "width": 815,
+          "ink_bbox": [
+            41,
+            68,
+            855,
+            81
+          ]
+        },
+        {
+          "name": "h_sub_2",
+          "text": "→ device av_live RPC handler → runtime LIVE view (fresh <= 15 s) → topbar LIVE · timeout / no fresh packet → DEMO fallback",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 40,
+          "y_top": 84,
+          "width": 975,
+          "ink_bbox": [
+            40,
+            86,
+            1015,
+            99
+          ]
+        },
+        {
+          "name": "host_title",
+          "text": "HOST (PC) · CREDENTIALS STAY HERE",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 124,
+          "width": 330,
+          "ink_bbox": [
+            61,
+            130,
+            389,
+            145
+          ]
+        },
+        {
+          "name": "host_sub",
+          "text": "tokens · cookies · prompts · paths never leave host",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 152,
+          "width": 407,
+          "ink_bbox": [
+            60,
+            155,
+            467,
+            167
+          ]
+        },
+        {
+          "name": "src_title",
+          "text": "SOURCES · LOCAL READ-ONLY",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 74,
+          "y_top": 192,
+          "width": 224,
+          "ink_bbox": [
+            74,
+            196,
+            298,
+            206
+          ]
+        },
+        {
+          "name": "src_line_1",
+          "text": "Claude Code statusline · rate_limits.five_hour / seven_day",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 214,
+          "width": 406,
+          "ink_bbox": [
+            75,
+            216,
+            480,
+            229
+          ]
+        },
+        {
+          "name": "src_line_2",
+          "text": "Codex rollout · token_count.rate_limits",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 232,
+          "width": 273,
+          "ink_bbox": [
+            75,
+            235,
+            347,
+            247
+          ]
+        },
+        {
+          "name": "src_line_3",
+          "text": "OpenCode Go · usage limits (5H / WK)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 250,
+          "width": 252,
+          "ink_bbox": [
+            75,
+            252,
+            325,
+            265
+          ]
+        },
+        {
+          "name": "src_line_4",
+          "text": "prompt text, session paths, tokens discarded here",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 268,
+          "width": 343,
+          "ink_bbox": [
+            75,
+            271,
+            417,
+            283
+          ]
+        },
+        {
+          "name": "norm_title",
+          "text": "NORMALIZE · snapshot_<source>.json",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 74,
+          "y_top": 330,
+          "width": 305,
+          "ink_bbox": [
+            75,
+            333,
+            378,
+            347
+          ]
+        },
+        {
+          "name": "norm_line_1",
+          "text": "schema v2 · whitelist fields · derived values recomputed",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 354,
+          "width": 392,
+          "ink_bbox": [
+            74,
+            357,
+            466,
+            369
+          ]
+        },
+        {
+          "name": "norm_line_2",
+          "text": "windows: 5H/WK used_pct + resets_at · pace.eta_minutes",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 372,
+          "width": 378,
+          "ink_bbox": [
+            74,
+            374,
+            452,
+            387
+          ]
+        },
+        {
+          "name": "norm_line_3",
+          "text": "provider enums · observed_at · clock_trust",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 390,
+          "width": 294,
+          "ink_bbox": [
+            75,
+            393,
+            368,
+            405
+          ]
+        },
+        {
+          "name": "norm_line_4",
+          "text": "mock/snapshot_*.json · bridge/out/snapshot_*.json",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 408,
+          "width": 343,
+          "ink_bbox": [
+            74,
+            410,
+            417,
+            423
+          ]
+        },
+        {
+          "name": "push_title",
+          "text": "bridge/av_bridge/push_device.py · PACK AVL1",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 74,
+          "y_top": 486,
+          "width": 386,
+          "ink_bbox": [
+            75,
+            488,
+            460,
+            503
+          ]
+        },
+        {
+          "name": "push_line_1",
+          "text": "av_live_packet_t 64 B, little-endian, #pragma pack(1)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 510,
+          "width": 371,
+          "ink_bbox": [
+            74,
+            512,
+            444,
+            525
+          ]
+        },
+        {
+          "name": "push_line_2",
+          "text": "provider 0..2 · phase 0..8 · flags bit0 must be 1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 528,
+          "width": 343,
+          "ink_bbox": [
+            75,
+            531,
+            417,
+            543
+          ]
+        },
+        {
+          "name": "push_line_3",
+          "text": "hero_left_pct = 100 - used_pct (or -1 if missing)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 546,
+          "width": 343,
+          "ink_bbox": [
+            75,
+            548,
+            416,
+            561
+          ]
+        },
+        {
+          "name": "push_line_4",
+          "text": "reset_seconds = resets_at - now · reset_clock HH:MM",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 564,
+          "width": 357,
+          "ink_bbox": [
+            75,
+            568,
+            431,
+            579
+          ]
+        },
+        {
+          "name": "push_line_5",
+          "text": "week_reset_clock \"MON 00:00\" · sequence++ · observed_unix",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 582,
+          "width": 399,
+          "ink_bbox": [
+            74,
+            585,
+            473,
+            597
+          ]
+        },
+        {
+          "name": "push_line_6",
+          "text": "heartbeat ≈ 2 s (--repeat N --interval 2) · --once · --dry-run",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 600,
+          "width": 434,
+          "ink_bbox": [
+            75,
+            602,
+            508,
+            615
+          ]
+        },
+        {
+          "name": "sec_title",
+          "text": "SECURITY BOUNDARY",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 74,
+          "y_top": 668,
+          "width": 152,
+          "ink_bbox": [
+            74,
+            672,
+            226,
+            682
+          ]
+        },
+        {
+          "name": "sec_line_1",
+          "text": "credentials, tokens, prompts, paths stay on host",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 692,
+          "width": 336,
+          "ink_bbox": [
+            75,
+            695,
+            410,
+            707
+          ]
+        },
+        {
+          "name": "sec_line_2",
+          "text": "packet = quota numbers + clocks + provider/phase enums",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 710,
+          "width": 378,
+          "ink_bbox": [
+            75,
+            712,
+            452,
+            725
+          ]
+        },
+        {
+          "name": "sec_line_3",
+          "text": "+ battery_soc + flags + sequence + observed_unix",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 728,
+          "width": 336,
+          "ink_bbox": [
+            74,
+            731,
+            410,
+            743
+          ]
+        },
+        {
+          "name": "sec_line_4",
+          "text": "no prompts, account IDs, emails, or project paths",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 746,
+          "width": 343,
+          "ink_bbox": [
+            75,
+            749,
+            417,
+            761
+          ]
+        },
+        {
+          "name": "sec_line_5",
+          "text": "device is display-only: no quota write-back, no shell",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 764,
+          "width": 371,
+          "ink_bbox": [
+            75,
+            767,
+            445,
+            779
+          ]
+        },
+        {
+          "name": "sec_line_6",
+          "text": "no remote approval; device never receives credentials",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 782,
+          "width": 371,
+          "ink_bbox": [
+            75,
+            785,
+            445,
+            797
+          ]
+        },
+        {
+          "name": "sec_line_7",
+          "text": "RPC validates 64 B, magic, version, ranges, clocks, sequence",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 74,
+          "y_top": 800,
+          "width": 420,
+          "ink_bbox": [
+            75,
+            803,
+            494,
+            815
+          ]
+        },
+        {
+          "name": "tr_title",
+          "text": "TRANSPORT",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 592,
+          "y_top": 124,
+          "width": 104,
+          "ink_bbox": [
+            592,
+            130,
+            696,
+            143
+          ]
+        },
+        {
+          "name": "tr_sub",
+          "text": "USB HS · ESP-Iris",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 152,
+          "width": 119,
+          "ink_bbox": [
+            593,
+            155,
+            711,
+            165
+          ]
+        },
+        {
+          "name": "cli_title",
+          "text": "mosaico.py iris",
+          "face": "mono",
+          "px": 13,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 252,
+          "width": 120,
+          "ink_bbox": [
+            602,
+            255,
+            721,
+            269
+          ]
+        },
+        {
+          "name": "cli_line_1",
+          "text": "rpc 0x2001 1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 276,
+          "width": 84,
+          "ink_bbox": [
+            603,
+            280,
+            686,
+            291
+          ]
+        },
+        {
+          "name": "cli_line_2",
+          "text": "--payload-hex",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 293,
+          "width": 91,
+          "ink_bbox": [
+            603,
+            297,
+            693,
+            308
+          ]
+        },
+        {
+          "name": "cli_line_3",
+          "text": "<128 hex>",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 310,
+          "width": 63,
+          "ink_bbox": [
+            603,
+            314,
+            665,
+            323
+          ]
+        },
+        {
+          "name": "cli_line_4",
+          "text": "--project <proj>",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 327,
+          "width": 112,
+          "ink_bbox": [
+            603,
+            330,
+            714,
+            342
+          ]
+        },
+        {
+          "name": "cli_line_5",
+          "text": "--device-id <id>",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 344,
+          "width": 112,
+          "ink_bbox": [
+            603,
+            347,
+            714,
+            357
+          ]
+        },
+        {
+          "name": "cli_line_6",
+          "text": "--json",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 361,
+          "width": 42,
+          "ink_bbox": [
+            603,
+            364,
+            644,
+            376
+          ]
+        },
+        {
+          "name": "cli_line_7",
+          "text": "64 B payload",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 378,
+          "width": 84,
+          "ink_bbox": [
+            602,
+            382,
+            686,
+            393
+          ]
+        },
+        {
+          "name": "usb_title",
+          "text": "ESP-Iris USB HS",
+          "face": "mono",
+          "px": 13,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 476,
+          "width": 120,
+          "ink_bbox": [
+            603,
+            479,
+            721,
+            490
+          ]
+        },
+        {
+          "name": "usb_line_1",
+          "text": "CDC0 control",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 500,
+          "width": 84,
+          "ink_bbox": [
+            603,
+            504,
+            686,
+            513
+          ]
+        },
+        {
+          "name": "usb_line_2",
+          "text": "CDC1 data",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 517,
+          "width": 63,
+          "ink_bbox": [
+            603,
+            521,
+            665,
+            530
+          ]
+        },
+        {
+          "name": "usb_line_3",
+          "text": "RPC envelope",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 534,
+          "width": 84,
+          "ink_bbox": [
+            603,
+            538,
+            686,
+            549
+          ]
+        },
+        {
+          "name": "usb_line_4",
+          "text": "service 0x2001",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 551,
+          "width": 98,
+          "ink_bbox": [
+            602,
+            554,
+            700,
+            564
+          ]
+        },
+        {
+          "name": "usb_line_5",
+          "text": "method 1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 568,
+          "width": 56,
+          "ink_bbox": [
+            602,
+            572,
+            658,
+            581
+          ]
+        },
+        {
+          "name": "usb_line_6",
+          "text": "request 64 B",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 585,
+          "width": 84,
+          "ink_bbox": [
+            603,
+            589,
+            686,
+            600
+          ]
+        },
+        {
+          "name": "usb_line_7",
+          "text": "response 1 B (opt.)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 602,
+          "y_top": 602,
+          "width": 133,
+          "ink_bbox": [
+            603,
+            604,
+            734,
+            617
+          ]
+        },
+        {
+          "name": "tr_note_1",
+          "text": "15 s = 3 × 5 s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 664,
+          "width": 98,
+          "ink_bbox": [
+            593,
+            668,
+            690,
+            677
+          ]
+        },
+        {
+          "name": "tr_note_2",
+          "text": "budget; ~2 s push",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 682,
+          "width": 119,
+          "ink_bbox": [
+            593,
+            686,
+            711,
+            697
+          ]
+        },
+        {
+          "name": "tr_note_3",
+          "text": "keeps live fresh",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 700,
+          "width": 112,
+          "ink_bbox": [
+            593,
+            703,
+            704,
+            715
+          ]
+        },
+        {
+          "name": "tr_note_4",
+          "text": "sequence rejects",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 718,
+          "width": 112,
+          "ink_bbox": [
+            592,
+            721,
+            704,
+            733
+          ]
+        },
+        {
+          "name": "tr_note_5",
+          "text": "replay / dupes",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 736,
+          "width": 98,
+          "ink_bbox": [
+            593,
+            738,
+            690,
+            751
+          ]
+        },
+        {
+          "name": "tr_note_6",
+          "text": "USB only (Wi-Fi/TCP",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 754,
+          "width": 133,
+          "ink_bbox": [
+            593,
+            756,
+            725,
+            769
+          ]
+        },
+        {
+          "name": "tr_note_7",
+          "text": "backup not in v0.6)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 592,
+          "y_top": 772,
+          "width": 133,
+          "ink_bbox": [
+            593,
+            774,
+            724,
+            787
+          ]
+        },
+        {
+          "name": "dev_title",
+          "text": "ESP32-S31 DEVICE · TOKEN DIAL v0.6",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 860,
+          "y_top": 124,
+          "width": 328,
+          "ink_bbox": [
+            861,
+            130,
+            1188,
+            143
+          ]
+        },
+        {
+          "name": "dev_sub",
+          "text": "esp_iris_rpc_register(0x2001, 1, av_live_rpc_handler) · 30 Hz runtime loop",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 860,
+          "y_top": 152,
+          "width": 518,
+          "ink_bbox": [
+            860,
+            154,
+            1378,
+            167
+          ]
+        },
+        {
+          "name": "hdl_title",
+          "text": "av_live RPC handler · service 0x2001 / method 1",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 874,
+          "y_top": 194,
+          "width": 422,
+          "ink_bbox": [
+            874,
+            196,
+            1296,
+            210
+          ]
+        },
+        {
+          "name": "hdl_line_1",
+          "text": "payload_size == 64 → validate magic \"AVL1\" · version 1",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 218,
+          "width": 378,
+          "ink_bbox": [
+            875,
+            221,
+            1252,
+            233
+          ]
+        },
+        {
+          "name": "hdl_line_2",
+          "text": "provider 0..2 · phase 0..8 · pct -1/0..100 · clocks ASCII",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 236,
+          "width": 399,
+          "ink_bbox": [
+            875,
+            238,
+            1272,
+            251
+          ]
+        },
+        {
+          "name": "hdl_line_3",
+          "text": "sequence strictly increases → reject duplicate / old packets",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 254,
+          "width": 420,
+          "ink_bbox": [
+            874,
+            256,
+            1294,
+            269
+          ]
+        },
+        {
+          "name": "hdl_line_4",
+          "text": "all fields validated before one atomic commit (critical section)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 272,
+          "width": 448,
+          "ink_bbox": [
+            874,
+            274,
+            1321,
+            287
+          ]
+        },
+        {
+          "name": "hdl_line_5",
+          "text": "rx_tick anchored on first view/age call (loop tick domain)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 290,
+          "width": 406,
+          "ink_bbox": [
+            875,
+            292,
+            1279,
+            305
+          ]
+        },
+        {
+          "name": "hdl_line_6",
+          "text": "returns 0 + status byte 0x00 accepted / 0x01 rejected",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 308,
+          "width": 371,
+          "ink_bbox": [
+            875,
+            310,
+            1245,
+            323
+          ]
+        },
+        {
+          "name": "view_title",
+          "text": "av_live_get_view(&view, tick) · FRESHNESS",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 874,
+          "y_top": 362,
+          "width": 368,
+          "ink_bbox": [
+            874,
+            365,
+            1241,
+            379
+          ]
+        },
+        {
+          "name": "view_line_1",
+          "text": "fresh iff (uint32_t)(tick - rx_tick) <= 450  (450 / 30 Hz = 15 s)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 386,
+          "width": 455,
+          "ink_bbox": [
+            874,
+            388,
+            1328,
+            401
+          ]
+        },
+        {
+          "name": "view_line_2",
+          "text": "wrap-safe age compare; new valid packet resets rx_tick",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 404,
+          "width": 378,
+          "ink_bbox": [
+            874,
+            407,
+            1252,
+            419
+          ]
+        },
+        {
+          "name": "view_line_3",
+          "text": "countdown anchored to rx_tick: max(0, reset_seconds - elapsed)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 422,
+          "width": 434,
+          "ink_bbox": [
+            875,
+            424,
+            1307,
+            437
+          ]
+        },
+        {
+          "name": "view_line_4",
+          "text": "demo = (phase == DEMO) → false for live phases · fills provider / phase / numbers",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 440,
+          "width": 567,
+          "ink_bbox": [
+            875,
+            442,
+            1441,
+            455
+          ]
+        },
+        {
+          "name": "run_title",
+          "text": "runtime + screens · ui.live = fresh",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 874,
+          "y_top": 502,
+          "width": 314,
+          "ink_bbox": [
+            875,
+            505,
+            1187,
+            516
+          ]
+        },
+        {
+          "name": "run_line_1",
+          "text": "fresh true → use av_live view (priority) · topbar ● LIVE signal #C7FF3A",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 526,
+          "width": 497,
+          "ink_bbox": [
+            874,
+            528,
+            1371,
+            541
+          ]
+        },
+        {
+          "name": "run_line_2",
+          "text": "not fresh → built-in av_game_view() DEMO sample · topbar ● DEMO sync #4DE8FF",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 544,
+          "width": 532,
+          "ink_bbox": [
+            875,
+            546,
+            1406,
+            559
+          ]
+        },
+        {
+          "name": "run_line_3",
+          "text": "topbar shared across MAIN / DETAIL / HUB / ABOUT · right edge 446",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 562,
+          "width": 455,
+          "ink_bbox": [
+            874,
+            564,
+            1329,
+            577
+          ]
+        },
+        {
+          "name": "run_line_4",
+          "text": "Mono 16 tr1 · dot r 4.5 (9 px) · LIVE/DEMO same width → no layout shift",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 580,
+          "width": 497,
+          "ink_bbox": [
+            874,
+            582,
+            1371,
+            595
+          ]
+        },
+        {
+          "name": "run_line_5",
+          "text": "live dot optional breathing 204..255 · reduce_motion → static",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 598,
+          "width": 427,
+          "ink_bbox": [
+            874,
+            601,
+            1301,
+            613
+          ]
+        },
+        {
+          "name": "run_line_6",
+          "text": "ui.live not persisted in NVS · runtime-derived every frame",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 616,
+          "width": 406,
+          "ink_bbox": [
+            875,
+            619,
+            1280,
+            631
+          ]
+        },
+        {
+          "name": "timeout_label",
+          "text": "timeout > 15 s / link down / rejected packet",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1212,
+          "y_top": 646,
+          "width": 308,
+          "ink_bbox": [
+            1212,
+            648,
+            1520,
+            661
+          ]
+        },
+        {
+          "name": "fb_title",
+          "text": "FALLBACK · DEMO (no fresh packet)",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "x": 874,
+          "y_top": 686,
+          "width": 296,
+          "ink_bbox": [
+            875,
+            689,
+            1168,
+            703
+          ]
+        },
+        {
+          "name": "fb_line_1",
+          "text": "av_live_get_view() false → runtime uses built-in av_game_view()",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 710,
+          "width": 441,
+          "ink_bbox": [
+            874,
+            712,
+            1314,
+            725
+          ]
+        },
+        {
+          "name": "fb_line_2",
+          "text": "topbar switches ● DEMO sync #4DE8FF · clearly marked sample data",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 728,
+          "width": 448,
+          "ink_bbox": [
+            874,
+            731,
+            1322,
+            743
+          ]
+        },
+        {
+          "name": "fb_line_3",
+          "text": "no fake LIVE / stale data shown as fresh · countdown frozen to demo",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 746,
+          "width": 469,
+          "ink_bbox": [
+            875,
+            748,
+            1343,
+            760
+          ]
+        },
+        {
+          "name": "fb_line_4",
+          "text": "new valid packet arrives → fresh true → topbar returns ● LIVE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 764,
+          "width": 427,
+          "ink_bbox": [
+            875,
+            767,
+            1301,
+            779
+          ]
+        },
+        {
+          "name": "fb_line_5",
+          "text": "timeout = 450 ticks = 15 s at 30 Hz; never accepted stale seq",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 782,
+          "width": 427,
+          "ink_bbox": [
+            874,
+            785,
+            1301,
+            797
+          ]
+        },
+        {
+          "name": "fb_line_6",
+          "text": "ui.live = false on boot until first valid packet arrives",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 874,
+          "y_top": 800,
+          "width": 392,
+          "ink_bbox": [
+            875,
+            803,
+            1266,
+            815
+          ]
+        },
+        {
+          "name": "pkt_title",
+          "text": "AVL1 PACKET · 64 BYTES · LITTLE-ENDIAN · PACKED",
+          "face": "display",
+          "px": 20,
+          "tracking": 1,
+          "x": 60,
+          "y_top": 872,
+          "width": 453,
+          "ink_bbox": [
+            60,
+            878,
+            512,
+            891
+          ]
+        },
+        {
+          "name": "pkt_right",
+          "text": "AV_LIVE_PACKET_SIZE 64 · AV_LIVE_SERVICE_ID 0x2001 · AV_LIVE_METHOD_ID 1 · AV_LIVE_STALE_TICKS 450",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 854,
+          "y_top": 880,
+          "width": 686,
+          "ink_bbox": [
+            854,
+            884,
+            1540,
+            895
+          ]
+        },
+        {
+          "name": "pkt_magic",
+          "text": "magic \"AVL1\"",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 64,
+          "y_top": 908,
+          "width": 84,
+          "ink_bbox": [
+            64,
+            911,
+            147,
+            923
+          ]
+        },
+        {
+          "name": "pkt_ver",
+          "text": "ver",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 165,
+          "y_top": 908,
+          "width": 21,
+          "ink_bbox": [
+            165,
+            914,
+            186,
+            921
+          ]
+        },
+        {
+          "name": "pkt_hero",
+          "text": "hero",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 254,
+          "y_top": 908,
+          "width": 28,
+          "ink_bbox": [
+            255,
+            912,
+            282,
+            921
+          ]
+        },
+        {
+          "name": "pkt_week",
+          "text": "week",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 300,
+          "y_top": 908,
+          "width": 28,
+          "ink_bbox": [
+            300,
+            912,
+            328,
+            921
+          ]
+        },
+        {
+          "name": "pkt_eta",
+          "text": "eta",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 350,
+          "y_top": 908,
+          "width": 21,
+          "ink_bbox": [
+            350,
+            912,
+            371,
+            921
+          ]
+        },
+        {
+          "name": "pkt_over",
+          "text": "over",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 393,
+          "y_top": 908,
+          "width": 28,
+          "ink_bbox": [
+            393,
+            914,
+            421,
+            921
+          ]
+        },
+        {
+          "name": "pkt_age",
+          "text": "age",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 443,
+          "y_top": 908,
+          "width": 21,
+          "ink_bbox": [
+            443,
+            914,
+            464,
+            923
+          ]
+        },
+        {
+          "name": "pkt_flags",
+          "text": "flags",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 482,
+          "y_top": 908,
+          "width": 35,
+          "ink_bbox": [
+            482,
+            912,
+            517,
+            923
+          ]
+        },
+        {
+          "name": "pkt_reset_s",
+          "text": "reset_s",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 544,
+          "y_top": 908,
+          "width": 49,
+          "ink_bbox": [
+            545,
+            912,
+            593,
+            923
+          ]
+        },
+        {
+          "name": "pkt_r0",
+          "text": "r0",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 643,
+          "y_top": 908,
+          "width": 14,
+          "ink_bbox": [
+            644,
+            912,
+            657,
+            921
+          ]
+        },
+        {
+          "name": "pkt_reset_clk",
+          "text": "reset_clock[8]",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 705,
+          "y_top": 908,
+          "width": 98,
+          "ink_bbox": [
+            706,
+            910,
+            801,
+            923
+          ]
+        },
+        {
+          "name": "pkt_week_clk",
+          "text": "week_reset_clock[16]",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 961,
+          "y_top": 908,
+          "width": 140,
+          "ink_bbox": [
+            961,
+            910,
+            1099,
+            923
+          ]
+        },
+        {
+          "name": "pkt_seq",
+          "text": "sequence",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1234,
+          "y_top": 908,
+          "width": 56,
+          "ink_bbox": [
+            1234,
+            914,
+            1290,
+            923
+          ]
+        },
+        {
+          "name": "pkt_rsv",
+          "text": "reserved[6]",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1432,
+          "y_top": 908,
+          "width": 77,
+          "ink_bbox": [
+            1433,
+            910,
+            1507,
+            923
+          ]
+        },
+        {
+          "name": "pkt_off_0",
+          "text": "0",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 56,
+          "y_top": 934,
+          "width": 7,
+          "ink_bbox": [
+            56,
+            938,
+            63,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_4",
+          "text": "4",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 149,
+          "y_top": 934,
+          "width": 7,
+          "ink_bbox": [
+            149,
+            938,
+            155,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_6",
+          "text": "6",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 195,
+          "y_top": 934,
+          "width": 7,
+          "ink_bbox": [
+            195,
+            938,
+            202,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_7",
+          "text": "7",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 218,
+          "y_top": 934,
+          "width": 7,
+          "ink_bbox": [
+            218,
+            938,
+            225,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_8",
+          "text": "8",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 242,
+          "y_top": 934,
+          "width": 7,
+          "ink_bbox": [
+            242,
+            938,
+            249,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_10",
+          "text": "10",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 284,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            285,
+            938,
+            298,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_12",
+          "text": "12",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 330,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            331,
+            938,
+            344,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_14",
+          "text": "14",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 377,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            378,
+            938,
+            390,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_16",
+          "text": "16",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 423,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            424,
+            938,
+            437,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_18",
+          "text": "18",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 469,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            470,
+            938,
+            483,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_20",
+          "text": "20",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 516,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            516,
+            938,
+            530,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_24",
+          "text": "24",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 608,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            608,
+            938,
+            621,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_25",
+          "text": "25",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 631,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            631,
+            938,
+            645,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_26",
+          "text": "26",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 654,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            654,
+            938,
+            668,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_34",
+          "text": "34",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 839,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            839,
+            938,
+            852,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_50",
+          "text": "50",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1209,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            1209,
+            938,
+            1223,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_54",
+          "text": "54",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1302,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            1302,
+            938,
+            1315,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_58",
+          "text": "58",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1394,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            1394,
+            938,
+            1408,
+            947
+          ]
+        },
+        {
+          "name": "pkt_off_64",
+          "text": "64",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 1533,
+          "y_top": 934,
+          "width": 14,
+          "ink_bbox": [
+            1533,
+            938,
+            1546,
+            947
+          ]
+        },
+        {
+          "name": "pkt_legend_1",
+          "text": "0 magic[4] \"AVL1\" · 4 version u16 (1) · 6 provider u8 (0 claude, 1 codex, 2 opencode) · 7 phase u8 (av_phase_t 0..8)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 60,
+          "y_top": 968,
+          "width": 812,
+          "ink_bbox": [
+            60,
+            970,
+            871,
+            983
+          ]
+        },
+        {
+          "name": "pkt_legend_2",
+          "text": "8 hero_left_pct i16 (-1 / 0..100) · 10 week_left_pct i16 (0..100) · 12 eta_minutes i16 (-1 / >=0) · 14 overage_pct i16 (0..100)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 60,
+          "y_top": 987,
+          "width": 889,
+          "ink_bbox": [
+            60,
+            989,
+            948,
+            1002
+          ]
+        },
+        {
+          "name": "pkt_legend_3",
+          "text": "16 age_minutes i16 (>=0) · 18 flags u16 (bit0 must be 1) · 20 reset_seconds i32 (>=0) · 24 battery_soc u8 (0..100) · 25 reserved0 · 26 reset_clock[8] \"HH:MM\"",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 60,
+          "y_top": 1006,
+          "width": 1099,
+          "ink_bbox": [
+            61,
+            1008,
+            1158,
+            1021
+          ]
+        },
+        {
+          "name": "pkt_legend_4",
+          "text": "34 week_reset_clock[16] \"MON 00:00\" · 50 sequence u32 (strictly increasing) · 54 observed_unix u32 · 58 reserved[6] (zero)",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 60,
+          "y_top": 1025,
+          "width": 854,
+          "ink_bbox": [
+            60,
+            1027,
+            913,
+            1040
+          ]
+        },
+        {
+          "name": "pkt_security_note",
+          "text": "packet carries only quota numbers, clocks, enums, battery SOC, flags, sequence, observed_unix — no prompts, tokens, paths or accounts.",
+          "face": "mono",
+          "px": 12,
+          "tracking": 0,
+          "x": 60,
+          "y_top": 1042,
+          "width": 938,
+          "ink_bbox": [
+            61,
+            1045,
+            996,
+            1057
+          ]
+        }
+      ]
+    }
+  }
+}

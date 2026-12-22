@@ -1,0 +1,30 @@
+[PASS] repo.files: required project headers/runtime/manifest present
+[PASS] repo.integration_sources: av_live.c and av_hw.c are present
+[PASS] docs.hardware_fusion: hardware-fusion.md present (az<=-0.70g, 0.8s reference)
+[PASS] cmake.app_game_runtime: app_game_runtime CMake wires av_live.c/av_hw.c, esp_iris, nvs_flash, examples_common
+[PASS] host.game_sim: game.sim.json includes av_live.c/av_hw.c and all sources exist
+[PASS] host.compile_flags: host sim: no ESP_PLATFORM, -DRAYLIB_LITE_HOST_SIMULATION=1, -std=c11 -Wall -Wextra -Werror
+[PASS] av_live.struct_layout: av_live.h packed 64B layout matches Python struct format and all 18 field offsets
+[PASS] av_live.header_api: av_live.h declares the expected API and does not include esp_iris.h
+[PASS] av_live.implementation: av_live.c defines API, guards esp_iris.h with ESP_PLATFORM, registers 0x2001/1 via 6-arg adapter
+[PASS] av_hw.header: av_hw.h declares init/shutdown/tick/haptic_pulse/haptic_stop/haptic_available
+[PASS] av_hw.implementation: av_hw.c defines all av_hw functions with host-safe ESP_PLATFORM guard
+[PASS] wrapper.components: wrapper build links esp_iris, esp_board_manager, examples_common, nvs_flash, app_game_runtime, board and service components
+[PASS] wrapper.component_paths: component directories, include headers (esp_iris.h, raylib_lite_example_board.h) and archives exist
+[PASS] wrapper.build_metadata: wrapper dependencies.lock, CMakeCache.txt and build/config/sdkconfig.h present
+[PASS] wrapper.sdkconfig: Iris enabled: USB transport, 8 RPC handlers, 1024B RPC body, PSRAM service state, recovery-first OTA
+[PASS] wrapper.compile_commands: app_game_runtime device compile flags verified (ESP_PLATFORM, gnu23, -Werror, examples_common/nvs_flash/ESP-Iris includes; av_live.c/av_hw.c entries present)
+[PASS] wrapper.build_freshness: wrapper build metadata is at least as new as app_game_runtime sources
+[WARN] wrapper.build_artifacts_freshness: wrapper reconfigure has v0.6 sources/esp_iris include, but app objects/archive/ELF still predate v0.6 sources (actual compile/link pending)
+[PASS] iris.rpc_conflict_and_limits: 0x2001/1 is free; product uses 4/8 handler slots; RPC body cap 1024B covers 64B packet; register is allowed before/after start
+[PASS] iris.rpc_impl: esp_iris_rpc_register rejects zero ids/NULL (INVALID_ARG), duplicates (INVALID_STATE), full table (NO_MEM); handler invoked on Iris worker with 1024B response capacity
+[PASS] iris.startup_order: native_services boot(): esp_iris_boot_probe -> iris_ota_support_start registers OTA/recovery RPCs -> esp_iris_start(); pointer RPC registers in attach; av_live_init runs later in game initialize
+[PASS] host.rpc_cli: mosaico.py iris rpc supports --payload-hex (auto Gateway); esp_iris.py ctl rpc-raw supports base64 stdin only (needs running Gateway)
+[PASS] board.imu_config: wrapper uses weak default board config enable_imu=true, imu_sample_ms=20 (50 Hz); board.c emits IMU events as mg; native_module_main maps to value_z g
+[PASS] board.imu_driver: BMI270 adapter probes 0x69/0x68, 100 Hz +/-4 g, scale 4/32768 (matches hardware docs)
+[PASS] board.haptic_contract: raylib_lite_example_board_haptic_init/set declared in examples_common header and defined in board.c -> mosaico_hardware_haptic_set (GPIO8 LEDC, 0..100, no duration)
+[PASS] board.native_feedback_helper: examples_common/native_feedback.c provides esp_timer-based pulse helper over the same board haptic contract
+[PASS] board.device_gaps: board_devices.yaml has vibration_motor/imu_sensor/display_lcd/lcd_touch/audio_dac; no battery (BQ27220) or button (AI key) device; audio_dac init_skip=true; board .audio=NULL
+SUMMARY status=pass pass=26 warn=1 fail=0 strict=False
+wrapper_build=D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project\build
+sample_packet_hex=41564c3101000101350046007800000000000100100e0000570032323a34300000004d4f4e2030303a3030000000000000000100000000204969000000000000

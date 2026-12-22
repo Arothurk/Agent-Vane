@@ -75,6 +75,7 @@ typedef struct {
     int haptics_strength;        /* 0 LIGHT, 1 STANDARD */
     bool dnd;
     bool face_dnd;
+    bool live;                   /* runtime-derived: fresh host snapshot active */
 } av_ui_state_t;
 
 /* Defaults: MAIN/PULSE, hub_row=0, DISPLAY row 0, EN, ACTIVE, USB demo,

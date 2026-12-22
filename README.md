@@ -4,10 +4,10 @@
 >
 > 设计代号：**RUNWAY // 余量开环**  
 > 一句话：`还剩多少，一眼知道。/ Know your runway.`  
-> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + Host Bridge v0.2 + Token Dial 固件 v0.5「打磨 + 真实功能」（英/中双语、OFL 抗锯齿与解析 AA、MAIN / DETAIL 三标签 / Hub / 6 子页 / ABOUT 手势指南、转场淡出、NVS 设置持久化、DIM/AOD/SLEEP 预览；真机已安装 `0.5.0`；Host 仿真 0.51ms；Host Bridge live 采集 64 测试通过）**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/` 源码。  
+> 状态：**设计基线 + 硬件融合研究 + 交互原型 v0.2 + 静态视觉稿 v0.2 + Bridge Mock v2 + Host Bridge v0.2 + Token Dial 固件 v0.6「真机 LIVE 数据 + 硬件反馈」（英/中双语、OFL 抗锯齿与解析 AA、MAIN / DETAIL 三标签 / Hub / 6 子页 / ABOUT 手势指南、转场、NVS 持久化、DIM/AOD/SLEEP、**ESP-Iris RPC 0x2001/1 实时快照 → `● LIVE` / 15s 过期回退 `● DEMO`**、触觉脉冲、BMI270 翻面睡眠；真机已安装 `0.6.0`；`qa_v06 --quick` ok=true；Host 仿真 0.43ms）**；未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/` 源码。  
 >
-> **发布状态（v0.2 设计包 + v0.5 固件 · 非量产）**：公开仓库包含设计/原型、Host Bridge（适配器 + daemon + live 采集）、Token Dial 固件源码/证据，以及真机安装与验证证据。真机当前运行 Token Dial `0.5.0` 演示固件（`demo=true`，样例数据，未把实时 Host Bridge 接入固件；电源/AOD 为预览，非硬件融合实测；无真实声音/触觉驱动与 Runway Log 持久化）；真机能力仍以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
-> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`）；Host Bridge 位于 `bridge/`；固件源码快照位于 `firmware/token_dial/`（独立官方 Vibe 工作区 `D:\Mosaico\agent_vane_ws` 的构建副本）；构建、QA、备份清单、刷机与真机验证证据位于 `evidence/firmware/`；各版目标图与规格见 `design/polish-v0.3|v0.4|v0.5/` 与 `docs/polish-v0.3|v0.4|v0.5.md`。
+> **发布状态（v0.2 设计包 + v0.6 固件 · 非量产）**：公开仓库包含设计/原型、Host Bridge（适配器 + daemon + live 采集 + 推送设备）、Token Dial 固件源码/证据，以及真机安装与验证证据。真机当前运行 Token Dial `0.6.0`（`● DEMO` 默认回退样例；接受 Host 经 USB ESP-Iris RPC 推送的真实 v2 快照时显示 `● LIVE`；15s 无心跳自动回退 DEMO；电源/AOD 仍为 UI 预览；BQ27220/CO5300 亮度/AI 按键/ES8311 声音尚未接硬件）；真机能力仍以 `docs/hardware-fusion.md` 的 Wave 0 验证结论为准。  
+> **项目结构**：设计文档、视觉稿、Mock 与交互原型在根目录（`docs/`、`design/`、`prototype/`、`mock/`）；Host Bridge 位于 `bridge/`；固件源码快照位于 `firmware/token_dial/`（独立官方 Vibe 工作区 `D:\Mosaico\agent_vane_ws` 的构建副本）；构建、QA、备份清单、刷机与真机验证证据位于 `evidence/firmware/`；各版目标图与规格见 `design/polish-v0.3|v0.4|v0.5|v0.6/` 与 `docs/polish-v0.3|v0.4|v0.5|v0.6.md`。
 
 ---
 
@@ -171,6 +171,7 @@ token_dial/
    │  ├─ v0.3/                              v0.3 构建（1.47 MiB `.irisfw` 846,370 B）、真机安装日志、final QA 矩阵（32 图）
    │  ├─ v0.4/                              v0.4 构建（2.33 MiB `.irisfw` 1,425,599 B）、final QA（30 图/93 手势/13 长按）、verified/ 复核
    │  ├─ v0.5/                              v0.5 构建（2.35 MiB `.irisfw` 1,438,334 B）、final QA（30 图/NVS/AOD/子页/安全区）、device/ 手工 ABOUT + NVS 跨重启
+   │  ├─ v0.6/                              v0.6 构建（2.35 MiB `.irisfw` 1,441,006 B）、QA quick、LIVE 推送/过期回退截图、契约/preflight
    │  ├─ device/                            v0.1 刷机/安装记录、备份清单与实机截图
    │  └─ platform-report.md                 平台/构建/刷机预检与执行补记
    ├─ release/github-push.json              公开仓库发布记录与提交 SHA
@@ -205,7 +206,14 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
   - Host 仿真 `python mosaico.py game sim --project projects/token_dial --headless --frames 120` PASS（480×480，exit 0）；tap / swipe_right / swipe_left 三组回放产生互不相同的 480×480 帧，分别验证 PACE、CODEX、OPENCODE 状态切换。
   - Iris 构建 PASS：`.irisfw` = `evidence/firmware/build/token_dial-system-update.irisfw`，**468,395 B**，SHA-256 `5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4`；固件 819.5 KiB，0 warnings。首次失败原因为 `DEG2RAD` 重复定义，已加 `#ifndef` 保护后重跑成功。
   - 当前固件为 **ASCII 演示主屏 + 触摸 tap 切状态 / 横滑切来源**；三来源在固件内以样例表呈现（`demo=true`，顶栏 `● DEMO`，不伪造 `LIVE`）。中文点阵、AOD/电源/设置 Hub/Runway Log 持久化、声音/触觉、Host Bridge 真机传输仍属后续 Wave 0/真机阶段。
-- **Token Dial 固件 v0.5「打磨 + 真实功能」（2026-12-22，真机已安装 `0.5.0`）**：
+- **Token Dial 固件 v0.6「真机 LIVE 数据 + 硬件反馈」（2026-12-22，真机已安装 `0.6.0`）**：
+  - **构建/安装**：`game build --target iris` PASS（2.35 MiB，`0.6.0`）；`evidence/firmware/v0.6/build/token_dial-system-update.irisfw` **1,441,006 B**，SHA-256 `d6dd2fdb64150e542bdd1638ad7043cdf58b577a5e848a5237fa4d9600920154`；`system-update` op `f290c644-de69-4ea3-b624-bc621070da9a`（应用 2,463,776 B，boot_id `6718848519544632136`，healthy）。
+  - **真实数据链路**：`bridge/av_bridge/push_device.py` 把 v2 快照打包为 64B `AVL1` 包，经官方 `mosaico.py iris rpc 0x2001 1 --payload-hex` 通过 USB ESP-Iris 推送到设备；固件 `av_live.c` 校验/临界区提交并在 450 tick（15s）内以 LIVE 视图渲染（自带倒计时），过期自动回退 DEMO 视图。实测推送 mock `codex_pace` 后设备显示 `● LIVE`（signal 绿）`CODEX · 5H 52% EASE OFF OUT ≈ 40m RESET 03:11:59 → 23:38 WK 67%`；>15s 无包后回退 `● DEMO`（sync 青）`CLAUDE CODE 64% CRUISE`。
+  - **硬件反馈**：`av_hw.c` 通过 board haptic 能力（examples_common）实现非阻塞触觉脉冲（点击/设置/阶段/来源切换，遵循 `haptics_on` 与强度设置）；runtime 处理 BMI270 `RAYLIB_LITE_GAME_INPUT_IMU`（`value_z <= -0.70g` 持续 0.8s → SLEEP，`>= +0.30g` 0.3s 或点击 → 唤醒，遵守 `face_dnd`）；v0.5 的 ABOUT/转场/NVS/中文全部保留。
+  - **顶栏统一**：MAIN/DETAIL/HUB/ABOUT 均按 `ui->live` 显示 `● LIVE`（signal 绿）或 `● DEMO`（sync 青）。
+  - **验证**：Host 仿真 120 帧 `host_render_ms=0.4274`；Bridge **96 测试 OK**（含 push_device 32）；`qa_v06.py --device --quick --tag quick` → **ok=True**（255s，7 图/35 手势/4 长按/78 探针；ABOUT EN/ZH、LIVE/心跳/过期 DEMO、final DEMO EN NORMAL 全部通过）；`verify_v06_contracts.py --self-test` 40/40、`verify_ui_assets` 0 ERROR；预检报告 `evidence/polish-v0.6/hw/report.md`。
+  - **限制**：触觉脉冲与 BMI270 翻面阈值尚未物理手感/翻面验证；BQ27220 电量、CO5300 AOD/亮度、AI 按键、ES8311 声音仍未接硬件（Wave 0）；固件仍保留 DEMO 回退数据；未运行非 quick 完整 `qa_v06 --device` 矩阵；`push_device --once` 默认序列来自 snapshot，重复单次调用需递增 sequence 或使用心跳循环。
+- **Token Dial 固件 v0.5「打磨 + 真实功能」（历史，已归档）**：
   - **构建/安装**：`game build --target iris` PASS（2.35 MiB）；`evidence/firmware/v0.5/build/token_dial-system-update.irisfw` **1,438,334 B**，SHA-256 `a00af3cd64157975e3753c683bfb5403f5264b28cedf5c187cee7757d9d8b909`；系统更新 operation `3dc7c6b2-3096-4d89-baab-3d64288781aa`（应用 2,459,840 B，`app_version=0.5.0`）。
   - **功能/美学**：ABOUT 屏（版本、隐私句、四页手势速查，EN/ZH，支持 tap/长按/上下滑返回、横滑忽略）；6 tick 转场淡出（`reduce_motion` 关闭）；**NVS 设置持久化**（`token_dial` 命名空间，28B CRC blob，仅 13 项偏好；已实测语言跨重启保留）；DETAIL 胶囊 tab/大标题/隐私锁面板；HUB 2px 选中描边+呼吸；主屏目标对齐（`预计 ≈ 23分` 混排、矢量箭头、`周一 00:00`、低电 pill、信号帽柔光、渐变章）；AOD 极简环+帽柔光；全部屏 hint 移至安全区 y≈442。
   - **性能**：`av_font.c`/`av_draw.c` 优化，24 帧 RGB565 逐字节等价；Host 仿真 QA 记录 `render_ms=0.5114`（v0.4 为 0.6578），最重 LEDGER 0.693ms。
@@ -243,7 +251,7 @@ python D:\Mosaico\token_dial\tools\verify_deliverables.py     # 交付物总审�
 5. **存储/安全**：NAND LittleFS `fsync`/rename 掉电原子语义、P/E 与写放大、日志损坏重建；Host Bridge 的 USB Iris RPC / Wi-Fi TCP 时延与重连、配对时钟同步；v1.1 多来源/BLE 仍未实现。
 6. **渲染/物理规格**：GSP 场景 + Canvas 主表盘真机 30fps/局部重绘；中文 TTF 子集与 Reserved Font Name；QSPI 40MHz 下整帧约 24.3ms 与 AOD/亮度的真机实测；面板 AOD 电流历史值 10mA 仅为待复核线索。
 7. **平台边界**：Vibe 偏好读取（`brightness/lang/timeout/haptics` 只读）与 Vibe Mode 的 DFS/light sleep/AOD 不自动继承；正常应用自行持有 display；平台锁屏/充电 AOD 抢占 display 时让出并等待。
-8. **设备状态 / 回滚**：设备已安装 **Vibe Mode `0.5.1` + Token Dial `0.5.0`**（原 Homing 固件/分区布局已被替换，/nand 文件未由本流程主动写入）。刷前 16 MiB NOR 备份位于 `D:\Mosaico\backup\agent-vane-preflash\nor-16mb-preflash.bin`（SHA-256 `c35ca83e…82a8`），既有 `backup\20261221-freeze` 保持不动；如需回滚到 Homing 须另行明确批准并按 `evidence/firmware/platform-report.md` §5.7 执行（不要 `erase-flash` 或格式化 NAND）。真机 `recover` 在此环境应**省略 `--hardware-mac`**（额外的 `esptool read-mac` 探测会复位 S31 出下载态，导致写入前失败）；设备命令带 `--device-id` 更稳定（`iris restart --project` 偶发选不到设备，`--device-id` 可成功）。详见 `evidence/firmware/device/device-report.md`。
+8. **设备状态 / 回滚**：设备已安装 **Vibe Mode `0.5.1` + Token Dial `0.6.0`**（原 Homing 固件/分区布局已被替换，/nand 文件未由本流程主动写入）。刷前 16 MiB NOR 备份位于 `D:\Mosaico\backup\agent-vane-preflash\nor-16mb-preflash.bin`（SHA-256 `c35ca83e…82a8`），既有 `backup\20261221-freeze` 保持不动；如需回滚到 Homing 须另行明确批准并按 `evidence/firmware/platform-report.md` §5.7 执行（不要 `erase-flash` 或格式化 NAND）。真机 `recover` 在此环境应**省略 `--hardware-mac`**（额外的 `esptool read-mac` 探测会复位 S31 出下载态，导致写入前失败）；设备命令带 `--device-id` 更稳定（`iris restart --project` 偶发选不到设备，`--device-id` 可成功）。详见 `evidence/firmware/device/device-report.md`。
 
 **原型已知限制**：电池/模式/翻面/声音/触觉为前端模拟；设置与 Runway Log 不持久化（刷新回样本）；AOD 仅静态 2px 位移演示；Test Tone 需一次用户手势才能发声；未实现自动演示循环与 FIELD SLIP 主题。**固件 v0.4 限制**：仍为演示样例数据（`demo=true`）；LEDGER/LOG 为静态 DEMO 样本；设置仅内存状态，未接 NVS/NAND 持久化、真实声音/触觉/背光或 Host Bridge 实时数据；AOD/DIM/SLEEP 与低电为 UI 预览，未做 CO5300 AOD 电流/烧屏或 BQ27220 电量实测；EN/ZH 仅覆盖当前精选字符串；真机触摸验证经 ESP-Iris pointer RPC 注入（含 raw hold 长按），物理手指触感、功耗、面板温度/烧屏尚未实测（Wave 0）。
 

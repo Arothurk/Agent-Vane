@@ -1,0 +1,408 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * Token Dial v0.6 live snapshot transport (av_live.h implementation).
+ *
+ * Device (ESP_PLATFORM): registers the ESP-Iris RPC handler for service
+ * 0x2001 / method 1. The RPC task validates and stages packets; the main loop
+ * reads views through av_live_get_view() / av_live_age_ticks(). A single
+ * short portMUX critical section protects the small static snapshot record
+ * (no heap, no logging, no long work under the lock).
+ *
+ * Host: no IDF or ESP-Iris headers/symbols. av_live_init()/av_live_shutdown()
+ * are no-ops; the packet/view logic is identical for host tests.
+ *
+ * Tick domain: av_live_set_packet() stores the caller tick verbatim (host
+ * tests and any direct caller own the tick domain). The RPC handler runs on
+ * the Iris worker task and cannot observe the runtime loop's tick, so an
+ * RPC-accepted packet is marked "rx pending" and av_live_get_view() /
+ * av_live_age_ticks() stamp rx_tick with the first tick seen from the loop.
+ * This keeps staleness and the reset countdown in the caller's own 30 Hz tick
+ * domain without cross-task clock assumptions (tick wrap-around works because
+ * all age math is unsigned modulo 2^32).
+ */
+#include "av_live.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#if defined(ESP_PLATFORM)
+#include "esp_err.h"
+#include "esp_iris.h"
+#include "freertos/FreeRTOS.h"
+#endif
+
+/* ------------------------------------------------------------------------- */
+/* Protocol constants                                                        */
+/* ------------------------------------------------------------------------- */
+enum {
+    LIVE_VERSION = 1,
+    LIVE_PROVIDER_MAX = 2,          /* claude 0, codex 1, opencode 2 */
+    LIVE_PHASE_MAX = 8,             /* AV_PHASE_COUNT - 1 */
+    LIVE_HERO_MIN = -1,
+    LIVE_HERO_MAX = 100,
+    LIVE_WEEK_MIN = 0,
+    LIVE_WEEK_MAX = 100,
+    LIVE_ETA_MIN = -1,
+    LIVE_ETA_MAX = 100000,
+    LIVE_OVERAGE_MIN = 0,
+    LIVE_OVERAGE_MAX = 100,
+    LIVE_AGE_MIN = 0,
+    LIVE_AGE_MAX = 100000,
+    LIVE_RESET_SECONDS_MIN = 0,
+    LIVE_RESET_SECONDS_MAX = 10000000,
+    LIVE_BATTERY_MIN = 0,
+    LIVE_BATTERY_MAX = 100,
+    LIVE_TICKS_PER_SECOND = 30,
+    AV_LIVE_RPC_STATUS_OK = 0x00,
+    AV_LIVE_RPC_STATUS_REJECTED = 0x01
+};
+
+#define LIVE_FLAG_LIVE 0x0001u /* bit 0 set: snapshot is live; other bits ignored */
+#define LIVE_CLOCK_FALLBACK "--:--"
+
+_Static_assert(LIVE_PROVIDER_MAX == (int)AV_PROVIDER_COUNT - 1,
+               "provider range must match av_provider_t");
+_Static_assert(LIVE_PHASE_MAX == (int)AV_PHASE_COUNT - 1,
+               "phase range must match av_phase_t");
+
+/* ------------------------------------------------------------------------- */
+/* RPC request descriptor                                                    */
+/* ------------------------------------------------------------------------- */
+/*
+ * Device: the real esp_iris_rpc_request_t passed by ESP-Iris.
+ * Host: a layout-identical mirror so av_live_rpc_handler() can be exercised
+ * without pulling ESP-Iris headers into the host build. Field order/types must
+ * stay identical to esp_iris_rpc_request_t (av_live.h documents this).
+ */
+#if defined(ESP_PLATFORM)
+typedef esp_iris_rpc_request_t live_rpc_request_t;
+#else
+typedef struct {
+    uint16_t service_id;
+    uint16_t method_id;
+    uint32_t request_id;
+    uint32_t deadline_ms;
+    const uint8_t *payload;
+    size_t payload_size;
+} live_rpc_request_t;
+#endif
+
+/* ------------------------------------------------------------------------- */
+/* Static snapshot state (all small, no heap)                                */
+/* ------------------------------------------------------------------------- */
+static bool s_valid;
+static bool s_rx_pending; /* RPC-accepted packet waiting for a loop tick */
+static uint32_t s_rx_tick;
+static bool s_has_sequence;
+static uint32_t s_last_sequence;
+static av_live_packet_t s_packet;
+
+#if defined(ESP_PLATFORM)
+static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
+static bool s_registered;
+
+#define LIVE_LOCK()   do { taskENTER_CRITICAL(&s_lock); } while (0)
+#define LIVE_UNLOCK() do { taskEXIT_CRITICAL(&s_lock); } while (0)
+#else
+#define LIVE_LOCK()   ((void)0)
+#define LIVE_UNLOCK() ((void)0)
+#endif
+
+/* ------------------------------------------------------------------------- */
+/* Validation (pure, operates on locals; commits nothing)                    */
+/* ------------------------------------------------------------------------- */
+static void live_sanitize_clock(char *dst, size_t dst_cap, const char *src,
+                                size_t src_len, const char *fallback)
+{
+    if (dst == NULL || dst_cap == 0u) {
+        return;
+    }
+    size_t n = 0u;
+    for (size_t i = 0u; i < src_len && (n + 1u) < dst_cap; ++i) {
+        unsigned char c = (unsigned char)src[i];
+        if (c == 0u) {
+            break;
+        }
+        if (c >= 32u && c <= 126u) {
+            dst[n++] = (char)c;
+        }
+    }
+    if (n == 0u && fallback != NULL) {
+        size_t i = 0u;
+        while (fallback[i] != '\0' && (i + 1u) < dst_cap) {
+            dst[i] = fallback[i];
+            ++i;
+        }
+        n = i;
+    }
+    dst[n] = '\0';
+}
+
+/*
+ * Validate a 64-byte AVL1 packet and build the sanitized internal copy.
+ * Rejects non-printable/missing clocks? No: clocks are sanitized to printable
+ * ASCII 32..126, stopped at the first NUL or field end, always NUL-terminated,
+ * and fall back to "--:--" when nothing printable remains.
+ * Reserved bytes and flags above bit 0 are accepted/ignored.
+ */
+static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
+{
+    if (data == NULL || out == NULL || len != (size_t)AV_LIVE_PACKET_SIZE) {
+        return false;
+    }
+    av_live_packet_t raw;
+    memcpy(&raw, data, sizeof(raw));
+
+    if (raw.magic[0] != 'A' || raw.magic[1] != 'V' ||
+        raw.magic[2] != 'L' || raw.magic[3] != '1') {
+        return false;
+    }
+    if (raw.version != (uint16_t)LIVE_VERSION) {
+        return false;
+    }
+    if (raw.provider > (uint8_t)LIVE_PROVIDER_MAX) {
+        return false;
+    }
+    if (raw.phase > (uint8_t)LIVE_PHASE_MAX) {
+        return false;
+    }
+    if (raw.hero_left_pct < LIVE_HERO_MIN || raw.hero_left_pct > LIVE_HERO_MAX) {
+        return false;
+    }
+    if (raw.week_left_pct < LIVE_WEEK_MIN || raw.week_left_pct > LIVE_WEEK_MAX) {
+        return false;
+    }
+    int32_t eta = (int32_t)raw.eta_minutes;
+    if (eta < LIVE_ETA_MIN || eta > LIVE_ETA_MAX) {
+        return false;
+    }
+    if (raw.overage_pct < LIVE_OVERAGE_MIN ||
+        raw.overage_pct > LIVE_OVERAGE_MAX) {
+        return false;
+    }
+    int32_t age = (int32_t)raw.age_minutes;
+    if (age < LIVE_AGE_MIN || age > LIVE_AGE_MAX) {
+        return false;
+    }
+    if ((raw.flags & LIVE_FLAG_LIVE) == 0u) {
+        return false;
+    }
+    if (raw.reset_seconds < LIVE_RESET_SECONDS_MIN ||
+        raw.reset_seconds > LIVE_RESET_SECONDS_MAX) {
+        return false;
+    }
+    /* battery_soc is uint8_t, so the lower bound 0 is guaranteed. */
+    if (raw.battery_soc > (uint8_t)LIVE_BATTERY_MAX) {
+        return false;
+    }
+
+    av_live_packet_t clean;
+    memset(&clean, 0, sizeof(clean));
+    memcpy(&clean, &raw, sizeof(clean));
+    live_sanitize_clock(clean.reset_clock, sizeof(clean.reset_clock),
+                        raw.reset_clock, sizeof(raw.reset_clock),
+                        LIVE_CLOCK_FALLBACK);
+    live_sanitize_clock(clean.week_reset_clock, sizeof(clean.week_reset_clock),
+                        raw.week_reset_clock, sizeof(raw.week_reset_clock),
+                        LIVE_CLOCK_FALLBACK);
+    memcpy(out, &clean, sizeof(clean));
+    return true;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Atomic commit (sequence check + state write under one lock)               */
+/* ------------------------------------------------------------------------- */
+static bool live_commit(const av_live_packet_t *pkt, uint32_t tick,
+                        bool defer_rx_tick)
+{
+    bool accepted = false;
+    LIVE_LOCK();
+    if (!s_has_sequence || pkt->sequence > s_last_sequence) {
+        memcpy(&s_packet, pkt, sizeof(s_packet));
+        s_last_sequence = pkt->sequence;
+        s_has_sequence = true;
+        s_valid = true;
+        if (defer_rx_tick) {
+            s_rx_pending = true;
+        } else {
+            s_rx_tick = tick;
+            s_rx_pending = false;
+        }
+        accepted = true;
+    }
+    LIVE_UNLOCK();
+    return accepted;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Public API: packet / view / age                                           */
+/* ------------------------------------------------------------------------- */
+bool av_live_set_packet(const void *data, size_t len, uint32_t tick)
+{
+    av_live_packet_t pkt;
+    if (!live_validate(data, len, &pkt)) {
+        return false;
+    }
+    return live_commit(&pkt, tick, false);
+}
+
+bool av_live_get_view(av_game_view_t *out, uint32_t tick)
+{
+    if (out == NULL) {
+        return false;
+    }
+
+    av_live_packet_t pkt;
+    uint32_t age_ticks = 0u;
+    LIVE_LOCK();
+    if (!s_valid) {
+        LIVE_UNLOCK();
+        return false;
+    }
+    if (s_rx_pending) {
+        s_rx_tick = tick;
+        s_rx_pending = false;
+        age_ticks = 0u;
+    } else {
+        age_ticks = tick - s_rx_tick; /* unsigned wrap-around safe */
+    }
+    if (age_ticks > (uint32_t)AV_LIVE_STALE_TICKS) {
+        LIVE_UNLOCK();
+        return false;
+    }
+    memcpy(&pkt, &s_packet, sizeof(pkt));
+    LIVE_UNLOCK();
+
+    int32_t elapsed_s = (int32_t)(age_ticks / (uint32_t)LIVE_TICKS_PER_SECOND);
+    int32_t remaining = pkt.reset_seconds - elapsed_s;
+    if (remaining < 0) {
+        remaining = 0;
+    }
+
+    av_game_view_t view;
+    memset(&view, 0, sizeof(view));
+    view.provider = (av_provider_t)pkt.provider;
+    view.phase = (av_phase_t)pkt.phase;
+    view.demo = (pkt.phase == (uint8_t)AV_PHASE_DEMO);
+    view.hero_left_pct = (int)pkt.hero_left_pct;
+    view.week_left_pct = (int)pkt.week_left_pct;
+    view.eta_minutes = (int)pkt.eta_minutes;
+    view.overage_pct = (int)pkt.overage_pct;
+    view.age_minutes = (int)pkt.age_minutes;
+    view.reset_seconds = (int)remaining;
+    view.battery_soc = (int)pkt.battery_soc;
+    view.on_battery = false;
+    view.charging = false;
+    memcpy(view.reset_clock, pkt.reset_clock, sizeof(view.reset_clock));
+    memcpy(view.week_reset_clock, pkt.week_reset_clock,
+           sizeof(view.week_reset_clock));
+    view.reset_clock[sizeof(view.reset_clock) - 1u] = '\0';
+    view.week_reset_clock[sizeof(view.week_reset_clock) - 1u] = '\0';
+
+    *out = view;
+    return true;
+}
+
+uint32_t av_live_age_ticks(uint32_t tick)
+{
+    uint32_t age_ticks;
+    LIVE_LOCK();
+    if (!s_valid) {
+        LIVE_UNLOCK();
+        return 0xFFFFFFFFu;
+    }
+    if (s_rx_pending) {
+        s_rx_tick = tick;
+        s_rx_pending = false;
+        age_ticks = 0u;
+    } else {
+        age_ticks = tick - s_rx_tick; /* unsigned wrap-around safe */
+    }
+    LIVE_UNLOCK();
+    return age_ticks;
+}
+
+/* ------------------------------------------------------------------------- */
+/* RPC handler (exposed entry + device adapter)                              */
+/* ------------------------------------------------------------------------- */
+int av_live_rpc_handler(const void *request, uint8_t *response,
+                        size_t response_capacity, size_t *response_size)
+{
+    if (response_size == NULL) {
+        return -1;
+    }
+    *response_size = 0u;
+    if (request == NULL) {
+        return -1;
+    }
+
+    const live_rpc_request_t *req = (const live_rpc_request_t *)request;
+    uint8_t status = (uint8_t)AV_LIVE_RPC_STATUS_REJECTED;
+    if (req->payload_size == (size_t)AV_LIVE_PACKET_SIZE) {
+        av_live_packet_t pkt;
+        if (live_validate(req->payload, req->payload_size, &pkt) &&
+            live_commit(&pkt, 0u, true)) {
+            status = (uint8_t)AV_LIVE_RPC_STATUS_OK;
+        }
+    }
+    if (response != NULL && response_capacity >= 1u) {
+        response[0] = status;
+        *response_size = 1u;
+    }
+    return 0;
+}
+
+#if defined(ESP_PLATFORM)
+static esp_err_t live_iris_rpc_handler(const esp_iris_rpc_request_t *request,
+                                       uint8_t *response,
+                                       size_t response_capacity,
+                                       size_t *response_size, void *user_ctx)
+{
+    (void)user_ctx;
+    size_t written = 0u;
+    int rc = av_live_rpc_handler(request, response, response_capacity, &written);
+    if (response_size != NULL) {
+        *response_size = written;
+    }
+    return rc == 0 ? ESP_OK : ESP_ERR_INVALID_ARG;
+}
+
+void av_live_init(void)
+{
+    if (s_registered) {
+        return;
+    }
+    /* Duplicate/already-registered (ESP_ERR_INVALID_STATE), disabled Iris
+     * (ESP_ERR_NOT_SUPPORTED), table full, etc. are non-fatal and silent. */
+    if (esp_iris_rpc_register(AV_LIVE_SERVICE_ID, AV_LIVE_METHOD_ID,
+                              live_iris_rpc_handler, NULL) == ESP_OK) {
+        s_registered = true;
+    }
+}
+
+void av_live_shutdown(void)
+{
+    if (!s_registered) {
+        return;
+    }
+    esp_err_t err = esp_iris_rpc_unregister(AV_LIVE_SERVICE_ID,
+                                            AV_LIVE_METHOD_ID);
+    /* Keep the flag on busy (ESP_ERR_INVALID_STATE) so a later shutdown can
+     * retry; every other result means the entry is gone or cannot exist. */
+    if (err != ESP_ERR_INVALID_STATE) {
+        s_registered = false;
+    }
+}
+#else
+void av_live_init(void)
+{
+    /* Host: no ESP-Iris RPC service to register. */
+}
+
+void av_live_shutdown(void)
+{
+    /* Host: no ESP-Iris RPC service to unregister. */
+}
+#endif

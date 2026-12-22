@@ -17,6 +17,8 @@
     "components/app_game_runtime/av_power_view.c",
     "components/app_game_runtime/av_prefs.c",
     "components/app_game_runtime/av_secondary.c",
-    "components/app_game_runtime/av_ui_state.c"
+    "components/app_game_runtime/av_ui_state.c",
+    "components/app_game_runtime/av_live.c",
+    "components/app_game_runtime/av_hw.c"
   ]
 }

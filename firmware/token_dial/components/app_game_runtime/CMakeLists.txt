@@ -13,8 +13,10 @@ idf_component_register(SRCS "app_game_runtime.c"
     "av_prefs.c"
     "av_secondary.c"
     "av_ui_state.c"
+    "av_live.c"
+    "av_hw.c"
     INCLUDE_DIRS "include"
     PRIV_INCLUDE_DIRS "private"
     REQUIRES examples_common
-    PRIV_REQUIRES app_game raylib-lite-engine nvs_flash)
+    PRIV_REQUIRES app_game raylib-lite-engine nvs_flash esp_iris)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE RAYLIB_LITE_GAME_NATIVE=1)

@@ -16,6 +16,8 @@
 #include "../app_game/include/app_game.h"
 #include "av_ui_state.h"
 #include "av_prefs.h"
+#include "av_live.h"
+#include "av_hw.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
 #include "av_hub_screen.h"
@@ -28,6 +30,11 @@
 /* Fixed milestone label shown by the screen modules (always demo data). */
 #define AV_MILESTONE_LABEL "DEMO"
 
+/* v0.6 IMU face-down sleep and face-up wake thresholds (accel z in g). */
+#define AV_IMU_FACE_DOWN_Z          (-0.70f)
+#define AV_IMU_FACE_DOWN_RELEASE_Z  (-0.55f)
+#define AV_IMU_FACE_UP_Z            0.30f
+
 /* ------------------------------------------------------------------------- */
 /* Gesture recognition (runtime-owned, small and allocation-free)            */
 /* ------------------------------------------------------------------------- */
@@ -37,7 +44,22 @@ enum {
     TAP_MAX_TICKS = 15,      /* ~500 ms at 30 Hz fixed tick */
     LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
     FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
-    FADE_ALPHA_MAX = 150     /* first-frame black overlay alpha */
+    FADE_ALPHA_MAX = 150,    /* first-frame black overlay alpha */
+    FACE_DOWN_TICKS = 24,    /* ~0.8 s face-down debounce at 30 Hz */
+    FACE_UP_TICKS = 9,       /* ~0.3 s face-up wake debounce at 30 Hz */
+    HAPTIC_TAP_LIGHT_PCT = 35,
+    HAPTIC_TAP_STANDARD_PCT = 60,
+    HAPTIC_TAP_MS = 40,
+    HAPTIC_SETTING_PCT = 30,
+    HAPTIC_SETTING_MS = 30,
+    HAPTIC_SWITCH_PCT = 50,
+    HAPTIC_SWITCH_MS = 50,
+    HAPTIC_WARN_PCT = 60,
+    HAPTIC_WARN_MS = 80,
+    HAPTIC_CRIT_PCT = 80,
+    HAPTIC_CRIT_MS = 120,
+    HAPTIC_OVER_PCT = 100,
+    HAPTIC_OVER_MS = 200
 };
 
 typedef struct {
@@ -73,6 +95,13 @@ typedef struct {
     int32_t last_x;
     int32_t last_y;
     uint32_t press_tick;
+
+    /* v0.6 IMU face-down sleep / face-up wake tracking. */
+    uint32_t face_down_since_tick;
+    uint32_t face_up_since_tick;
+    bool face_down_active;
+    bool face_up_active;
+    bool face_sleep_latched;  /* sleep came from face-down, not a manual preview */
 } host_state_t;
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
@@ -144,6 +173,80 @@ static bool ui_state_equal(const av_ui_state_t *a, const av_ui_state_t *b)
            a->dnd == b->dnd && a->face_dnd == b->face_dnd;
 }
 
+static void face_down_reset(host_state_t *state)
+{
+    state->face_down_active = false;
+    state->face_down_since_tick = 0;
+}
+
+static void face_tracking_clear(host_state_t *state)
+{
+    face_down_reset(state);
+    state->face_up_active = false;
+    state->face_up_since_tick = 0;
+}
+
+static void haptics_pulse(host_state_t *state, uint8_t strength_pct,
+                          uint16_t duration_ms)
+{
+    if (!state->ui.haptics_on) {
+        av_hw_haptic_stop();
+        return;
+    }
+    av_hw_haptic_pulse(strength_pct, duration_ms);
+}
+
+static uint8_t haptic_tap_strength(const host_state_t *state)
+{
+    return state->ui.haptics_strength == 0
+               ? (uint8_t)HAPTIC_TAP_LIGHT_PCT
+               : (uint8_t)HAPTIC_TAP_STANDARD_PCT;
+}
+
+static void haptic_tap(host_state_t *state)
+{
+    haptics_pulse(state, haptic_tap_strength(state), (uint16_t)HAPTIC_TAP_MS);
+}
+
+static void haptic_setting_adjust(host_state_t *state)
+{
+    if (!state->ui.haptics_on) {
+        av_hw_haptic_stop();
+        return;
+    }
+    av_hw_haptic_pulse((uint8_t)HAPTIC_SETTING_PCT,
+                       (uint16_t)HAPTIC_SETTING_MS);
+}
+
+static void haptic_phase_switch(host_state_t *state, av_phase_t phase)
+{
+    if (!state->ui.haptics_on) {
+        av_hw_haptic_stop();
+        return;
+    }
+    switch (phase) {
+    case AV_PHASE_WARN80:
+        av_hw_haptic_pulse((uint8_t)HAPTIC_WARN_PCT, (uint16_t)HAPTIC_WARN_MS);
+        break;
+    case AV_PHASE_CRIT95:
+        av_hw_haptic_pulse((uint8_t)HAPTIC_CRIT_PCT, (uint16_t)HAPTIC_CRIT_MS);
+        break;
+    case AV_PHASE_OVER:
+        av_hw_haptic_pulse((uint8_t)HAPTIC_OVER_PCT, (uint16_t)HAPTIC_OVER_MS);
+        break;
+    default:
+        av_hw_haptic_pulse((uint8_t)HAPTIC_SWITCH_PCT,
+                           (uint16_t)HAPTIC_SWITCH_MS);
+        break;
+    }
+}
+
+static void haptic_provider_switch(host_state_t *state)
+{
+    haptics_pulse(state, (uint8_t)HAPTIC_SWITCH_PCT,
+                  (uint16_t)HAPTIC_SWITCH_MS);
+}
+
 /* Adjust the selected setting, then persist only when the state actually
  * changed (read-only rows and clamped limits remain no-ops). */
 static void adjust_setting(host_state_t *state, int direction)
@@ -152,7 +255,11 @@ static void adjust_setting(host_state_t *state, int direction)
     av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row,
                          direction);
     if (!ui_state_equal(&before, &state->ui)) {
+        if (before.power != state->ui.power) {
+            face_down_reset(state);
+        }
         av_prefs_save(&state->ui);
+        haptic_setting_adjust(state);
     }
 }
 
@@ -168,13 +275,15 @@ static void about_handle_back(host_state_t *state)
     state->ui.sub_row = 3;
 }
 
-static void handle_tap(host_state_t *state)
+/* Returns true when the tap should produce the generic tap pulse. Setting
+ * adjustments and phase transitions emit their own targeted feedback. */
+static bool handle_tap(host_state_t *state)
 {
     switch (state->ui.screen) {
     case AV_UI_DETAIL:
         state->ui.tab =
             (av_ui_tab_t)(((int)state->ui.tab + 1) % (int)AV_TAB_COUNT);
-        break;
+        return true;
     case AV_UI_HUB: {
         int row = state->ui.hub_row;
         if (row < 0 || row >= (int)AV_SUB_COUNT) {
@@ -183,22 +292,25 @@ static void handle_tap(host_state_t *state)
         state->ui.subpage = (av_ui_subpage_t)row;
         state->ui.sub_row = 0;
         state->ui.screen = AV_UI_SUBPAGE;
-        break;
+        return true;
     }
     case AV_UI_SUBPAGE:
         if (state->ui.subpage == AV_SUB_SYSTEM && state->ui.sub_row == 3) {
             state->ui.screen = AV_UI_ABOUT;
-        } else {
-            adjust_setting(state, 1);
+            return true;
         }
-        break;
+        adjust_setting(state, 1);
+        return false;
     case AV_UI_ABOUT:
         about_handle_back(state);
-        break;
+        return true;
     case AV_UI_MAIN:
-    default:
+    default: {
         av_game_next_phase(state->game);
-        break;
+        const av_game_view_t next = av_game_view(state->game);
+        haptic_phase_switch(state, next.phase);
+        return false;
+    }
     }
 }
 
@@ -255,6 +367,7 @@ static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
     case AV_UI_MAIN:
     default:
         av_game_next_provider(state->game, dir);
+        haptic_provider_switch(state);
         break;
     }
 }
@@ -301,6 +414,14 @@ static void handle_vertical_swipe(host_state_t *state, bool downward)
 
 static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
 {
+    if (state->face_sleep_latched) {
+        state->face_sleep_latched = false;
+        face_tracking_clear(state);
+        (void)av_ui_power_wake(&state->ui);
+        state->gesture_fired = true;
+        state->pointer_down = false;
+        return;
+    }
     int32_t end_x = x;
     int32_t end_y = y;
     /* Some Host streams repeat the press coordinates on release; fall back
@@ -333,6 +454,8 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
                 adjust_setting(state, dx > 0 ? 1 : -1);
             } else {
                 (void)av_ui_power_wake(&state->ui);
+                face_down_reset(state);
+                haptic_tap(state);
             }
             state->gesture_fired = true;
         }
@@ -355,7 +478,9 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             handle_vertical_swipe(state, dy > 0);
         } else if (!state->moved_far && held <= TAP_MAX_TICKS) {
             state->gesture_fired = true;
-            handle_tap(state);
+            if (handle_tap(state)) {
+                haptic_tap(state);
+            }
         }
     }
     state->pointer_down = false;
@@ -400,6 +525,8 @@ static void reset_session_state(host_state_t *state)
     state->countdown_anchor_tick = state->clock_ticks;
     state->countdown_last_provider = -1;
     state->countdown_last_phase = -1;
+    face_tracking_clear(state);
+    state->face_sleep_latched = false;
     gesture_clear(state);
     av_main_screen_reset();
     /* Boot/reset always snaps without a fade. */
@@ -489,6 +616,74 @@ static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *v
     }
 }
 
+/* Resolve one frame's view. A fresh host snapshot takes priority and already
+ * carries its own countdown from av_live_get_view(), so the demo countdown is
+ * only applied to the fallback model view. */
+static void resolve_view(host_state_t *state, av_game_view_t *view)
+{
+    *view = av_game_view(state->game);
+    normalize_view(view);
+    apply_countdown(state, view);
+
+    av_game_view_t live_view;
+    if (av_live_get_view(&live_view, state->clock_ticks)) {
+        normalize_view(&live_view);
+        *view = live_view;
+        state->ui.live = true;
+    } else {
+        state->ui.live = false;
+    }
+}
+
+/* Track face-down (<= -0.70 g for ~0.8 s) and face-up (>= +0.30 g for ~0.3 s)
+ * IMU streaks using the fixed-tick clock. A deadband down to -0.55 g keeps an
+ * active face-down streak from resetting on small movements. Manual power
+ * previews are never overridden; only a latched face-down sleep may be woken
+ * by IMU face-up events. */
+static void imu_handle(host_state_t *state, float z)
+{
+    if (state->face_sleep_latched) {
+        face_down_reset(state);
+        if (z >= AV_IMU_FACE_UP_Z) {
+            if (!state->face_up_active) {
+                state->face_up_active = true;
+                state->face_up_since_tick = state->clock_ticks;
+            } else if ((state->clock_ticks - state->face_up_since_tick) >=
+                       (uint32_t)FACE_UP_TICKS) {
+                state->face_sleep_latched = false;
+                face_tracking_clear(state);
+                (void)av_ui_power_wake(&state->ui);
+            }
+        } else {
+            state->face_up_active = false;
+            state->face_up_since_tick = 0;
+        }
+        return;
+    }
+
+    state->face_up_active = false;
+    state->face_up_since_tick = 0;
+
+    if (!state->ui.face_dnd || state->ui.power != AV_POWER_ACTIVE) {
+        face_down_reset(state);
+        return;
+    }
+
+    if (z <= AV_IMU_FACE_DOWN_Z) {
+        if (!state->face_down_active) {
+            state->face_down_active = true;
+            state->face_down_since_tick = state->clock_ticks;
+        } else if ((state->clock_ticks - state->face_down_since_tick) >=
+                   (uint32_t)FACE_DOWN_TICKS) {
+            state->ui.power = AV_POWER_SLEEP;
+            state->face_sleep_latched = true;
+            face_down_reset(state);
+        }
+    } else if (z > AV_IMU_FACE_DOWN_RELEASE_Z) {
+        face_down_reset(state);
+    }
+}
+
 static int initialize(void *value, const char *asset_root)
 {
     (void)asset_root;
@@ -500,6 +695,8 @@ static int initialize(void *value, const char *asset_root)
     if (app_game_create(&config, &state->game) != APP_GAME_OK) {
         return -1;
     }
+    av_live_init();
+    av_hw_init();
     reset_session_state(state);
     av_prefs_load(&state->ui);
     transition_sync(state);
@@ -512,6 +709,11 @@ static int initialize(void *value, const char *asset_root)
 static void shutdown(void *value)
 {
     host_state_t *state = value;
+    if (!state) {
+        return;
+    }
+    av_live_shutdown();
+    av_hw_shutdown();
     app_game_destroy(&state->game);
 }
 
@@ -529,15 +731,24 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         if (pressed) {
             if (!state->pointer_down) {
                 gesture_begin(state, x, y);
-                /* Any pointer press while a power preview is shown wakes to
-                 * ACTIVE and is swallowed, except on the SYSTEM power-mode row
-                 * where release handling allows cycling previews or waking. */
-                if (state->ui.power != AV_POWER_ACTIVE) {
+                /* A face-down induced sleep wakes on any pointer press and
+                 * swallows the gesture so it cannot leak to the active UI. */
+                if (state->face_sleep_latched) {
+                    state->face_sleep_latched = false;
+                    face_tracking_clear(state);
+                    (void)av_ui_power_wake(&state->ui);
+                    state->gesture_fired = true;
+                } else if (state->ui.power != AV_POWER_ACTIVE) {
+                    /* Any pointer press while a power preview is shown wakes
+                     * to ACTIVE and is swallowed, except on the SYSTEM
+                     * power-mode row where release handling allows cycling
+                     * previews or waking. */
                     bool power_row = state->ui.screen == AV_UI_SUBPAGE &&
                                      state->ui.subpage == AV_SUB_SYSTEM &&
                                      state->ui.sub_row == 2;
                     if (!power_row) {
                         (void)av_ui_power_wake(&state->ui);
+                        face_down_reset(state);
                         state->gesture_fired = true;
                     }
                 }
@@ -547,6 +758,8 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         } else if (state->pointer_down) {
             gesture_finish(state, x, y);
         }
+    } else if (event->type == RAYLIB_LITE_GAME_INPUT_IMU) {
+        imu_handle(state, event->value_z);
     } else if (event->type == RAYLIB_LITE_GAME_INPUT_CONTROL) {
         switch (event->code) {
         case RAYLIB_LITE_GAME_CONTROL_PAUSE: app_game_set_paused(state->game, true); break;
@@ -578,6 +791,7 @@ static void update(void *value)
     }
     state->clock_ticks++;
     app_game_update(state->game);
+    av_hw_tick(state->clock_ticks);
 
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
@@ -586,6 +800,7 @@ static void update(void *value)
         state->clock_ticks - state->press_tick >= LONG_PRESS_TICKS) {
         state->gesture_fired = true;
         handle_long_press(state);
+        haptic_tap(state);
     }
 }
 
@@ -600,9 +815,8 @@ static int render(void *value)
         EndDrawing();
         return 0;
     }
-    av_game_view_t view = av_game_view(state->game);
-    normalize_view(&view);
-    apply_countdown(state, &view);
+    av_game_view_t view;
+    resolve_view(state, &view);
     transition_note(state);
     ClearBackground(AV_COL_VOID);
     DrawCurrentScreen(state, &view);

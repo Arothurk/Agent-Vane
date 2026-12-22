@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+/* Token Dial v0.6 live host snapshot transport (ESP-Iris RPC service 0x2001/1). */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "../app_game/include/app_game.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define AV_LIVE_SERVICE_ID 0x2001U
+#define AV_LIVE_METHOD_ID 1U
+#define AV_LIVE_PACKET_SIZE 64U
+#define AV_LIVE_STALE_TICKS 450U /* 15 s at 30 Hz (3 x 5 s heartbeat budget) */
+
+#pragma pack(push, 1)
+typedef struct {
+    char magic[4];             /* "AVL1" */
+    uint16_t version;          /* 1 */
+    uint8_t provider;          /* 0 claude, 1 codex, 2 opencode */
+    uint8_t phase;             /* av_phase_t value 0..8 */
+    int16_t hero_left_pct;     /* -1 allowed (= "no data"), else 0..100 */
+    int16_t week_left_pct;     /* 0..100 */
+    int16_t eta_minutes;       /* -1 allowed, else >= 0 */
+    int16_t overage_pct;       /* 0..100 */
+    int16_t age_minutes;       /* >= 0 */
+    uint16_t flags;            /* bit0 snapshot live, others 0 */
+    int32_t reset_seconds;     /* >= 0 */
+    uint8_t battery_soc;       /* 0..100 */
+    uint8_t reserved0;
+    char reset_clock[8];       /* "22:40" */
+    char week_reset_clock[16]; /* "MON 00:00" */
+    uint32_t sequence;         /* monotonically increasing */
+    uint32_t observed_unix;    /* host observation time, Unix seconds */
+    uint8_t reserved[6];       /* zero */
+} av_live_packet_t;
+#pragma pack(pop)
+
+_Static_assert(sizeof(av_live_packet_t) == AV_LIVE_PACKET_SIZE, "AVL1 packet size must be 64");
+
+/* Register the ESP-Iris RPC handler on device (no-op on host). */
+void av_live_init(void);
+void av_live_shutdown(void);
+
+/* Validate + store a packet (used by the RPC handler and host tests). Rejects
+ * bad magic/version/size/sequence/out-of-range fields atomically. */
+bool av_live_set_packet(const void *data, size_t len, uint32_t tick);
+
+/* Fill a view from the newest accepted packet and compute countdown against
+ * tick. Returns true only when fresh (age <= AV_LIVE_STALE_TICKS). Returns
+ * false and leaves *out untouched when no fresh snapshot exists. */
+bool av_live_get_view(av_game_view_t *out, uint32_t tick);
+
+/* 0xFFFFFFFF when no packet has ever been accepted. */
+uint32_t av_live_age_ticks(uint32_t tick);
+
+/* ESP-Iris RPC handler entry (exposed for device build/tests).
+ * `request` points to an esp_iris_rpc_request_t (device) or a layout-identical
+ * host struct: uint16 service_id, uint16 method_id, uint32 request_id,
+ * uint32 deadline_ms, const uint8_t *payload, size_t payload_size.
+ * Returns 0 when handled (response optionally receives one status byte:
+ * 0x00 = accepted, 0x01 = rejected; *response_size = 1 when capacity >= 1,
+ * else 0) and non-zero for invalid arguments without changing live state.
+ * RPC-accepted packets anchor their receive tick on the first view/age call
+ * so the main-loop tick domain is used for freshness and countdown. */
+int av_live_rpc_handler(const void *request, uint8_t *response,
+                        size_t response_capacity, size_t *response_size);
+
+#ifdef __cplusplus
+}
+#endif

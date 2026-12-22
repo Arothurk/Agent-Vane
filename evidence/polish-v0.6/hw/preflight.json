@@ -1,0 +1,486 @@
+{
+  "schema": "token-dial-polish-v0.6-hw-preflight/1",
+  "generated_utc": "2026-12-22T06:18:24.774717+00:00",
+  "status": "pass",
+  "strict": false,
+  "summary": {
+    "pass": 26,
+    "warn": 1,
+    "fail": 0
+  },
+  "paths": {
+    "workspace": "D:\\Mosaico\\agent_vane_ws",
+    "project": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
+    "wrapper_build": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build",
+    "token_dial_evidence": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.6\\hw"
+  },
+  "checks": [
+    {
+      "id": "repo.files",
+      "status": "pass",
+      "message": "required project headers/runtime/manifest present",
+      "details": {
+        "files": 8
+      }
+    },
+    {
+      "id": "repo.integration_sources",
+      "status": "pass",
+      "message": "av_live.c and av_hw.c are present",
+      "details": {
+        "files": [
+          "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_live.c",
+          "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_hw.c"
+        ]
+      }
+    },
+    {
+      "id": "docs.hardware_fusion",
+      "status": "pass",
+      "message": "hardware-fusion.md present (az<=-0.70g, 0.8s reference)",
+      "details": {
+        "az_threshold": true,
+        "debounce": true
+      }
+    },
+    {
+      "id": "cmake.app_game_runtime",
+      "status": "pass",
+      "message": "app_game_runtime CMake wires av_live.c/av_hw.c, esp_iris, nvs_flash, examples_common",
+      "details": {
+        "REQUIRES": [
+          "examples_common"
+        ],
+        "PRIV_REQUIRES": [
+          "app_game",
+          "raylib-lite-engine",
+          "nvs_flash",
+          "esp_iris"
+        ],
+        "sources_has_av_live": true,
+        "sources_has_av_hw": true
+      }
+    },
+    {
+      "id": "host.game_sim",
+      "status": "pass",
+      "message": "game.sim.json includes av_live.c/av_hw.c and all sources exist",
+      "details": {
+        "source_count": 19,
+        "has_av_live": true,
+        "has_av_hw": true
+      }
+    },
+    {
+      "id": "host.compile_flags",
+      "status": "pass",
+      "message": "host sim: no ESP_PLATFORM, -DRAYLIB_LITE_HOST_SIMULATION=1, -std=c11 -Wall -Wextra -Werror",
+      "details": {
+        "defines_esp_platform": false,
+        "defines_host_simulation": true,
+        "std_c11": true,
+        "werror": true,
+        "includes_examples_common": true
+      }
+    },
+    {
+      "id": "av_live.struct_layout",
+      "status": "pass",
+      "message": "av_live.h packed 64B layout matches Python struct format and all 18 field offsets",
+      "details": {
+        "constants": {
+          "AV_LIVE_SERVICE_ID": "0x2001U",
+          "AV_LIVE_METHOD_ID": "1U",
+          "AV_LIVE_PACKET_SIZE": "64U",
+          "AV_LIVE_STALE_TICKS": "450U"
+        },
+        "header_size": 64,
+        "python_size": 64,
+        "sample_packet_hex": "41564c3101000101350046007800000000000100100e0000570032323a34300000004d4f4e2030303a3030000000000000000100000000204969000000000000",
+        "sample_packet_base64": "QVZMMQEAAQE1AEYAeAAAAAAAAQAQDgAAVwAyMjo0MAAAAE1PTiAwMDowMAAAAAAAAAABAAAAACBJaQAAAAAAAA==",
+        "offsets": {
+          "magic": 0,
+          "version": 4,
+          "provider": 6,
+          "phase": 7,
+          "hero_left_pct": 8,
+          "week_left_pct": 10,
+          "eta_minutes": 12,
+          "overage_pct": 14,
+          "age_minutes": 16,
+          "flags": 18,
+          "reset_seconds": 20,
+          "battery_soc": 24,
+          "reserved0": 25,
+          "reset_clock": 26,
+          "week_reset_clock": 34,
+          "sequence": 50,
+          "observed_unix": 54,
+          "reserved": 58
+        }
+      }
+    },
+    {
+      "id": "av_live.header_api",
+      "status": "pass",
+      "message": "av_live.h declares the expected API and does not include esp_iris.h",
+      "details": {
+        "functions": [
+          "av_live_init",
+          "av_live_shutdown",
+          "av_live_set_packet",
+          "av_live_get_view",
+          "av_live_age_ticks",
+          "av_live_rpc_handler"
+        ]
+      }
+    },
+    {
+      "id": "av_live.implementation",
+      "status": "pass",
+      "message": "av_live.c defines API, guards esp_iris.h with ESP_PLATFORM, registers 0x2001/1 via 6-arg adapter",
+      "details": {
+        "include_guard": true,
+        "has_adapter": true
+      }
+    },
+    {
+      "id": "av_hw.header",
+      "status": "pass",
+      "message": "av_hw.h declares init/shutdown/tick/haptic_pulse/haptic_stop/haptic_available",
+      "details": {
+        "functions": [
+          "av_hw_init",
+          "av_hw_shutdown",
+          "av_hw_tick",
+          "av_hw_haptic_pulse",
+          "av_hw_haptic_stop",
+          "av_hw_haptic_available"
+        ]
+      }
+    },
+    {
+      "id": "av_hw.implementation",
+      "status": "pass",
+      "message": "av_hw.c defines all av_hw functions with host-safe ESP_PLATFORM guard"
+    },
+    {
+      "id": "wrapper.components",
+      "status": "pass",
+      "message": "wrapper build links esp_iris, esp_board_manager, examples_common, nvs_flash, app_game_runtime, board and service components",
+      "details": {
+        "component_count": 174,
+        "target": "esp32s31",
+        "esp_iris_dir": "D:/Mosaico/agent_vane_ws/submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris",
+        "examples_common_dir": "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/common_components/examples_common",
+        "board_dir": "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico"
+      }
+    },
+    {
+      "id": "wrapper.component_paths",
+      "status": "pass",
+      "message": "component directories, include headers (esp_iris.h, raylib_lite_example_board.h) and archives exist",
+      "details": {
+        "esp_iris_header": "D:\\Mosaico\\agent_vane_ws\\submodule\\esp-mosaico-utils\\ESP-Iris\\components\\esp_iris\\include\\esp_iris.h",
+        "examples_common_header": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\toolchains\\raylib-lite-engine\\040b84e75640c325bca45515a4135f4b1640fd82\\examples\\common_components\\examples_common\\include\\raylib_lite_example_board.h"
+      }
+    },
+    {
+      "id": "wrapper.build_metadata",
+      "status": "pass",
+      "message": "wrapper dependencies.lock, CMakeCache.txt and build/config/sdkconfig.h present",
+      "details": {
+        "lock_versions": {
+          "espressif/esp_board_manager": "0.7.6",
+          "espressif2022/raylib-lite-engine": "0.1.1",
+          "espressif2022/bmi270": "1.1.0~2",
+          "espressif/esp_codec_dev": "2.0.0-rc2",
+          "idf": "6.2.0"
+        },
+        "cmake_cache_exists": true,
+        "sdkconfig_header_exists": true
+      }
+    },
+    {
+      "id": "wrapper.sdkconfig",
+      "status": "pass",
+      "message": "Iris enabled: USB transport, 8 RPC handlers, 1024B RPC body, PSRAM service state, recovery-first OTA",
+      "details": {
+        "relevant": {
+          "CONFIG_ESP_IRIS_ENABLE": "1",
+          "CONFIG_ESP_IRIS_MAX_RPC_HANDLERS": "8",
+          "CONFIG_ESP_IRIS_RPC_BODY_BYTES": "1024",
+          "CONFIG_ESP_IRIS_SERVICE_STATE_PSRAM": "1",
+          "CONFIG_ESP_IRIS_OTA_DEFAULT_VIA_RECOVERY": "1",
+          "CONFIG_ESP_IRIS_TRANSPORT_USB": "1",
+          "CONFIG_ESP_IRIS_OTA": null,
+          "CONFIG_ESP_MOSAICO_APP_AUTO_ACCEPT": null
+        }
+      }
+    },
+    {
+      "id": "wrapper.compile_commands",
+      "status": "pass",
+      "message": "app_game_runtime device compile flags verified (ESP_PLATFORM, gnu23, -Werror, examples_common/nvs_flash/ESP-Iris includes; av_live.c/av_hw.c entries present)",
+      "details": {
+        "compile_flags": {
+          "esp_platform": true,
+          "raylib_lite_game_native": true,
+          "gnu23": true,
+          "werror": true,
+          "format_truncation_overridden": false,
+          "examples_common_include": true,
+          "nvs_flash_include": true,
+          "esp_iris_include": true
+        },
+        "native_services_enabled": true,
+        "av_live_entry": true,
+        "av_hw_entry": true
+      }
+    },
+    {
+      "id": "wrapper.build_freshness",
+      "status": "pass",
+      "message": "wrapper build metadata is at least as new as app_game_runtime sources"
+    },
+    {
+      "id": "wrapper.build_artifacts_freshness",
+      "status": "warn",
+      "message": "wrapper reconfigure has v0.6 sources/esp_iris include, but app objects/archive/ELF still predate v0.6 sources (actual compile/link pending)",
+      "details": {
+        "newest_source": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_live.c",
+        "newest_source_mtime": "2026-12-22T06:12:54.618709+00:00",
+        "missing_v0_6_objects": [
+          "av_live.c.obj",
+          "av_hw.c.obj"
+        ],
+        "stale_artifacts": [
+          {
+            "artifact": "app_archive",
+            "path": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build\\esp-idf\\app_game_runtime\\libapp_game_runtime.a",
+            "mtime": "2026-12-22T05:15:09.126777+00:00"
+          },
+          {
+            "artifact": "app_elf",
+            "path": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build\\token_dial.elf",
+            "mtime": "2026-12-22T05:16:49.554956+00:00"
+          },
+          {
+            "artifact": "app_bin",
+            "path": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build\\token_dial.bin",
+            "mtime": "2026-12-22T05:16:50.540660+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iris.rpc_conflict_and_limits",
+      "status": "pass",
+      "message": "0x2001/1 is free; product uses 4/8 handler slots; RPC body cap 1024B covers 64B packet; register is allowed before/after start",
+      "details": {
+        "handler_table_size": 8,
+        "rpc_body_bytes": 1024,
+        "product_registered_pairs": [
+          [
+            4097,
+            1
+          ],
+          [
+            4608,
+            1
+          ],
+          [
+            4608,
+            2
+          ],
+          [
+            32767,
+            2
+          ]
+        ],
+        "0x2001_mentions_in_esp_iris": [],
+        "requires_esp_iris_started_to_register": false,
+        "handler_runs_on_iris_worker_nonblocking": true
+      }
+    },
+    {
+      "id": "iris.rpc_impl",
+      "status": "pass",
+      "message": "esp_iris_rpc_register rejects zero ids/NULL (INVALID_ARG), duplicates (INVALID_STATE), full table (NO_MEM); handler invoked on Iris worker with 1024B response capacity",
+      "details": {
+        "service_state_psram": "1",
+        "signature": "esp_err_t (*)(const esp_iris_rpc_request_t*, uint8_t*, size_t, size_t*, void*)"
+      }
+    },
+    {
+      "id": "iris.startup_order",
+      "status": "pass",
+      "message": "native_services boot(): esp_iris_boot_probe -> iris_ota_support_start registers OTA/recovery RPCs -> esp_iris_start(); pointer RPC registers in attach; av_live_init runs later in game initialize",
+      "details": {
+        "native_services_boot_probe": true,
+        "native_services_ota_start": true,
+        "ota_start_calls_esp_iris_start": true,
+        "cmake_sets_native_service_component": true,
+        "ota_registers_3_handlers": true,
+        "display_input_registers_pointer": true
+      }
+    },
+    {
+      "id": "host.rpc_cli",
+      "status": "pass",
+      "message": "mosaico.py iris rpc supports --payload-hex (auto Gateway); esp_iris.py ctl rpc-raw supports base64 stdin only (needs running Gateway)",
+      "details": {
+        "mosaico_rpc_payload_hex": true,
+        "mosaico_rpc_payload_base64_stdin_conversion": true,
+        "mosaico_rpc_auto_gateway": true,
+        "ctl_rpc_raw_base64_stdin": true,
+        "ctl_rpc_raw_no_payload_hex": true,
+        "ctl_default_url": true,
+        "ctl_int_base0_ids": true
+      }
+    },
+    {
+      "id": "board.imu_config",
+      "status": "pass",
+      "message": "wrapper uses weak default board config enable_imu=true, imu_sample_ms=20 (50 Hz); board.c emits IMU events as mg; native_module_main maps to value_z g",
+      "details": {
+        "enable_imu": true,
+        "imu_sample_ms": 20,
+        "touch_points": 2,
+        "project_overrides": [],
+        "imu_sample_hz": 50,
+        "axis_units": "g (int32 mg -> /1000.0f in native_module_main.c)",
+        "game_input_fields": [
+          "type=RAYLIB_LITE_GAME_INPUT_IMU",
+          "value_x",
+          "value_y",
+          "value_z"
+        ],
+        "board_imu_init_failure_fails_board_create": true,
+        "bmi270_init": {
+          "addresses_probed": [
+            "0x69",
+            "0x68"
+          ],
+          "accel_odr": "100 Hz",
+          "accel_range": "+/-4 g",
+          "scale": "4.0f / 32768.0f"
+        }
+      }
+    },
+    {
+      "id": "board.imu_driver",
+      "status": "pass",
+      "message": "BMI270 adapter probes 0x69/0x68, 100 Hz +/-4 g, scale 4/32768 (matches hardware docs)",
+      "details": {
+        "probe_both": true
+      }
+    },
+    {
+      "id": "board.haptic_contract",
+      "status": "pass",
+      "message": "raylib_lite_example_board_haptic_init/set declared in examples_common header and defined in board.c -> mosaico_hardware_haptic_set (GPIO8 LEDC, 0..100, no duration)",
+      "details": {
+        "header_declarations": true,
+        "board_definitions": true,
+        "strength_range": "0..100 (board returns ESP_ERR_INVALID_ARG >100; duty = strength*1023/100)",
+        "duration": "software-timed only; board API has no duration argument",
+        "device_path": "examples_common/include/raylib_lite_example_board.h -> esp-mosaico lib (board.c + mosaico_hardware.c)",
+        "board_component_sources": [
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/board.c",
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/mosaico_video.c",
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/mosaico_audio_codec.c",
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/mosaico_hardware.c",
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/mosaico_setup_device.c",
+          "D:/Mosaico/agent_vane_ws/.codex-runs/mosaico/toolchains/raylib-lite-engine/040b84e75640c325bca45515a4135f4b1640fd82/examples/boards/esp-mosaico/mosaico_setup_imu.c"
+        ],
+        "examples_common_in_CMake_REQUIRES": true,
+        "device_vibration_motor": {
+          "gpio": 8,
+          "ledc_freq_hz": 20000,
+          "resolution": "LEDC_TIMER_10_BIT (10-bit / 1023)",
+          "init_skip": false
+        },
+        "examples_common_native_feedback_esp_timer_helper": true,
+        "host_sim_links_board": false,
+        "host_noop_required": true
+      }
+    },
+    {
+      "id": "board.native_feedback_helper",
+      "status": "pass",
+      "message": "examples_common/native_feedback.c provides esp_timer-based pulse helper over the same board haptic contract",
+      "details": {
+        "header": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\toolchains\\raylib-lite-engine\\040b84e75640c325bca45515a4135f4b1640fd82\\examples\\common_components\\examples_common\\include\\native_feedback.h"
+      }
+    },
+    {
+      "id": "board.device_gaps",
+      "status": "pass",
+      "message": "board_devices.yaml has vibration_motor/imu_sensor/display_lcd/lcd_touch/audio_dac; no battery (BQ27220) or button (AI key) device; audio_dac init_skip=true; board .audio=NULL",
+      "details": {
+        "devices": [
+          "board_power",
+          "lcd_power_ctrl",
+          "display_lcd",
+          "lcd_touch",
+          "audio_dac",
+          "vibration_motor",
+          "imu_sensor"
+        ],
+        "battery_device_present": false,
+        "button_device_present": false,
+        "bsp_or_battery_component_present": false,
+        "audio_dac_init_skip": true,
+        "imu_sensor_init_skip": true,
+        "vibration_motor_init_skip": false,
+        "board_audio_service_null": true,
+        "board_button_event_emitted": false,
+        "board_brightness_or_aod_api": false,
+        "wrapper_has_bsp_component": false
+      }
+    }
+  ],
+  "facts": {
+    "project_root": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
+    "script": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.6\\hw\\static_preflight.py",
+    "sample_packet": {
+      "format": "<4sHBBhhhhhHIBB8s16sII6s",
+      "hex": "41564c3101000101350046007800000000000100100e0000570032323a34300000004d4f4e2030303a3030000000000000000100000000204969000000000000",
+      "hex_bytes": 64,
+      "base64": "QVZMMQEAAQE1AEYAeAAAAAAAAQAQDgAAVwAyMjo0MAAAAE1PTiAwMDowMAAAAAAAAAABAAAAACBJaQAAAAAAAA==",
+      "fields": {
+        "magic": "AVL1",
+        "version": 1,
+        "provider": 1,
+        "phase": 1,
+        "hero_left_pct": 53,
+        "week_left_pct": 70,
+        "eta_minutes": 120,
+        "overage_pct": 0,
+        "age_minutes": 0,
+        "flags": 1,
+        "reset_seconds": 3600,
+        "battery_soc": 87,
+        "reserved0": 0,
+        "reset_clock": "22:40",
+        "week_reset_clock": "MON 00:00",
+        "sequence": 1,
+        "observed_unix": 1766400000,
+        "reserved": ""
+      }
+    },
+    "wrapper_build": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\raylib-iris\\token_dial-bmgr-e2412caf0226\\project\\build",
+    "compile_flags": {
+      "esp_platform": true,
+      "raylib_lite_game_native": true,
+      "gnu23": true,
+      "werror": true,
+      "format_truncation_overridden": false,
+      "examples_common_include": true,
+      "nvs_flash_include": true,
+      "esp_iris_include": true
+    },
+    "wrapper_build_predates_sources": false
+  }
+}

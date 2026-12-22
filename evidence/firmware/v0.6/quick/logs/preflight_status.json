@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "running": false,
+  "session": null,
+  "orphaned_sessions": null,
+  "raw": {
+    "running": false,
+    "session": null
+  },
+  "exit_code": 0,
+  "stderr_tail": ""
+}

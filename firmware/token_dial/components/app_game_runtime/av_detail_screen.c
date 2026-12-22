@@ -469,13 +469,14 @@ static void dt_build_chip_text(dt_state_t state, const av_game_view_t *view,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome: top bar, tab strip, bottom hint                            */
 /* ------------------------------------------------------------------------- */
-static void dt_draw_top_bar(void)
+static void dt_draw_top_bar(bool live)
 {
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 34;
     const int right_x = 446;
     const char *left = "TOKEN DIAL // 01";
-    const char *right = "DEMO";
+    const char *right = live ? "LIVE" : "DEMO";
+    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
     const int right_gap = 18;
     const int dot_gap = 11;
     const float dot_r = 4.5f;
@@ -515,8 +516,8 @@ static void dt_draw_top_bar(void)
     float dot_cy = (float)y + (float)lh * 0.5f;
 
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_SYNC);
-    av_draw_disc(dot_cx, dot_cy, dot_r, AV_COL_SYNC);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, right_col);
+    av_draw_disc(dot_cx, dot_cy, dot_r, right_col);
 }
 
 static void dt_draw_tabs(const av_ui_state_t *ui)
@@ -1375,7 +1376,7 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
     }
 
     (void)tick;
-    dt_draw_top_bar();
+    dt_draw_top_bar(ui->live);
     dt_draw_tabs(ui);
 
     switch (ui->tab) {

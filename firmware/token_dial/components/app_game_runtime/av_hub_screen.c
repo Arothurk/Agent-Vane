@@ -262,21 +262,23 @@ static void hs_truncate_in_place(char *text, av_font_face_t face, int px,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome                                                             */
 /* ------------------------------------------------------------------------- */
-static void hs_draw_top_bar(void)
+static void hs_draw_top_bar(bool live)
 {
     const int px = HS_TOPBAR_PX;
     const int tracking = HS_TOPBAR_TRACK;
+    const char *right = live ? "LIVE" : "DEMO";
+    const Color right_col = live ? AV_COL_SIGNAL : AV_COL_SYNC;
 
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  HS_TOPBAR_X, HS_TOPBAR_Y, AV_COL_BONE);
 
-    int rw = av_text_measure(AV_FACE_MONO, px, tracking, "DEMO");
+    int rw = av_text_measure(AV_FACE_MONO, px, tracking, right);
     int rx = HS_TOPBAR_RIGHT - rw;
-    av_text_draw(AV_FACE_MONO, px, tracking, "DEMO", rx, HS_TOPBAR_Y, AV_COL_SYNC);
+    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, HS_TOPBAR_Y, right_col);
 
     float dot_x = (float)rx - 11.0f;
     float dot_y = (float)HS_TOPBAR_Y + (float)hs_line_height(AV_FACE_MONO, px) * 0.5f;
-    av_draw_disc(dot_x, dot_y, 4.5f, AV_COL_SYNC);
+    av_draw_disc(dot_x, dot_y, 4.5f, right_col);
 }
 
 static void hs_draw_hint(av_ui_lang_t lang, const char *en, const char *zh)
@@ -438,7 +440,7 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar();
+    hs_draw_top_bar(ui->live);
     hs_draw_hub_title(ui->lang);
     hs_draw_page_count(selected + 1);
 
@@ -630,7 +632,7 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     bool reduce_motion = ui->reduce_motion;
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar();
+    hs_draw_top_bar(ui->live);
     const char *title = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)page);
     hs_draw_subpage_title(ui->lang, title);
     hs_draw_page_count(page + 1);

@@ -14,7 +14,8 @@ typedef enum {
     AV_UI_MAIN = 0,
     AV_UI_DETAIL = 1,
     AV_UI_HUB = 2,
-    AV_UI_SUBPAGE = 3
+    AV_UI_SUBPAGE = 3,
+    AV_UI_ABOUT = 4
 } av_ui_screen_t;
 
 typedef enum {

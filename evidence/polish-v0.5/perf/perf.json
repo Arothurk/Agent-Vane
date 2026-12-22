@@ -1,0 +1,440 @@
+{
+  "schema": "token-dial-polish-v0.5-perf/v1",
+  "agent": "A4 Render Performance",
+  "date": "2026-12-22",
+  "compiler": "zig cc (host-cc) -std=c11 -Wall -Wextra -Werror -O2; zero warnings for av_font.c and av_draw.c",
+  "method": {
+    "microbench": "C host harness with RGB565 DrawPixel stub (same blend arithmetic as engine) + call counter; min of 5 runs per case.",
+    "frames": "Real Raylib Lite Engine host sources (RGB565, same as host sim) + frozen v0.4 screen sources; only av_font.c/av_draw.c swapped between baseline and optimized builds; min of 3 runs per scenario.",
+    "frozen_source_note": "Screen/runtime files are frozen snapshots taken before other v0.5 agents edited them; baseline and optimized frame builds share the same frozen screen sources. Shared build/sim not run; no device access.",
+    "v04_reference_host_render_ms": 0.6578
+  },
+  "modified_files": {
+    "components/app_game_runtime/av_font.c": "sha256:192183E36EC82828A2ABAAA7E53A7F2CAD777B6BF4F2B0370DD6571314B4D800",
+    "components/app_game_runtime/av_draw.c": "sha256:035F6C86AA47006BD81008FAF8CB6AD9848E6137EDC5788AD7A1CAA71D54D3E0",
+    "components/app_game_runtime/av_font_internal.h": "unchanged (sha256:F12FACC4C15AA1CF7BBB6DA471FC77B090A72F8830E9084700EE8A8FC1C6EB89)"
+  },
+  "frozen_screen_sources": {
+    "av_main_screen.c": "sha256:428BAE76B2684BCE69BF6F1B3D0D72E36E072080025DA09BDAB372D16E81FCE1",
+    "av_detail_screen.c": "sha256:5E34E72C8400CB5E3107944E7BBA6F2530AB869652E18950A088CD6D5BF50016",
+    "av_hub_screen.c": "sha256:DFDC3EA4D0B661184A93DD19E036584514329184581921632DEE845DBCBDFCF4",
+    "av_power_view.c": "sha256:DE30ABC557908F85603FBBFD8E4B02F87C7EC7E5A226FDE0DFDB69318745DC4F"
+  },
+  "microbench": {
+    "av_text_draw_bold112_64": {
+      "baseline_ms": 0.01983,
+      "optimized_ms": 0.014434,
+      "speedup": 1.374,
+      "drawpixel_calls": 4696,
+      "calls_identical": true
+    },
+    "av_text_draw_bold36_OVER": {
+      "baseline_ms": 0.008568,
+      "optimized_ms": 0.007995,
+      "speedup": 1.072,
+      "drawpixel_calls": 1039,
+      "calls_identical": true
+    },
+    "av_text_draw_cjk36_eta": {
+      "baseline_ms": 0.009091,
+      "optimized_ms": 0.00799,
+      "speedup": 1.138,
+      "drawpixel_calls": 1097,
+      "calls_identical": true
+    },
+    "av_text_draw_centered_cjk14_hint": {
+      "baseline_ms": 0.009203,
+      "optimized_ms": 0.008246,
+      "speedup": 1.116,
+      "drawpixel_calls": 994,
+      "calls_identical": true
+    },
+    "av_text_draw_mono16_topbar": {
+      "baseline_ms": 0.008291,
+      "optimized_ms": 0.007737,
+      "speedup": 1.072,
+      "drawpixel_calls": 757,
+      "calls_identical": true
+    },
+    "av_text_measure_cjk14_hint": {
+      "baseline_ms": 0.005459,
+      "optimized_ms": 0.005432,
+      "speedup": 1.005,
+      "drawpixel_calls": 0,
+      "calls_identical": true
+    },
+    "av_draw_ring_arc_300_full": {
+      "baseline_ms": 0.127858,
+      "optimized_ms": 0.06558,
+      "speedup": 1.95,
+      "drawpixel_calls": 13212,
+      "calls_identical": true
+    },
+    "av_draw_ring_arc_192_partial": {
+      "baseline_ms": 0.101549,
+      "optimized_ms": 0.048529,
+      "speedup": 2.093,
+      "drawpixel_calls": 8540,
+      "calls_identical": true
+    },
+    "av_draw_ring_dashed_300": {
+      "baseline_ms": 0.266647,
+      "optimized_ms": 0.196489,
+      "speedup": 1.357,
+      "drawpixel_calls": 3874,
+      "calls_identical": true
+    },
+    "av_draw_ring_hatch_300": {
+      "baseline_ms": 0.294022,
+      "optimized_ms": 0.221103,
+      "speedup": 1.33,
+      "drawpixel_calls": 6973,
+      "calls_identical": true
+    },
+    "av_draw_round_rect_gradient_v_400x80_opaque": {
+      "baseline_ms": 0.144665,
+      "optimized_ms": 0.061552,
+      "speedup": 2.35,
+      "drawpixel_calls": 31824,
+      "calls_identical": true
+    },
+    "av_draw_round_rect_gradient_v_208x140_alpha": {
+      "baseline_ms": 0.19921,
+      "optimized_ms": 0.092625,
+      "speedup": 2.151,
+      "drawpixel_calls": 28942,
+      "calls_identical": true
+    },
+    "av_draw_circle_glow_R8_H24_a120": {
+      "baseline_ms": 0.018301,
+      "optimized_ms": 0.018146,
+      "speedup": 1.009,
+      "drawpixel_calls": 1649,
+      "calls_identical": true
+    },
+    "av_draw_circle_glow_R20_H60_a255": {
+      "baseline_ms": 0.083826,
+      "optimized_ms": 0.083506,
+      "speedup": 1.004,
+      "drawpixel_calls": 10660,
+      "calls_identical": true
+    },
+    "av_draw_round_rect_fill_400x80": {
+      "baseline_ms": 0.142412,
+      "optimized_ms": 0.059562,
+      "speedup": 2.391,
+      "drawpixel_calls": 31824,
+      "calls_identical": true
+    },
+    "av_draw_round_rect_stroke_400x80": {
+      "baseline_ms": 0.109545,
+      "optimized_ms": 0.022799,
+      "speedup": 4.805,
+      "drawpixel_calls": 1896,
+      "calls_identical": true
+    },
+    "av_draw_disc_R100": {
+      "baseline_ms": 0.119536,
+      "optimized_ms": 0.082491,
+      "speedup": 1.449,
+      "drawpixel_calls": 31700,
+      "calls_identical": true
+    },
+    "av_draw_line_aa_diag": {
+      "baseline_ms": 0.20445,
+      "optimized_ms": 0.024494,
+      "speedup": 8.347,
+      "drawpixel_calls": 2736,
+      "calls_identical": true
+    },
+    "av_draw_rect_aa_440x200": {
+      "baseline_ms": 0.381935,
+      "optimized_ms": 0.207734,
+      "speedup": 1.839,
+      "drawpixel_calls": 88000,
+      "calls_identical": true
+    }
+  },
+  "frames": {
+    "main_normal_en": {
+      "baseline_ms": 0.457315,
+      "optimized_ms": 0.30954,
+      "speedup": 1.477,
+      "drawpixel_calls": 43562,
+      "baseline_hash": "26d64c29ea043e5e",
+      "optimized_hash": "26d64c29ea043e5e",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_normal_zh": {
+      "baseline_ms": 0.470486,
+      "optimized_ms": 0.318951,
+      "speedup": 1.475,
+      "drawpixel_calls": 44398,
+      "baseline_hash": "ca9a82e68e52601f",
+      "optimized_hash": "ca9a82e68e52601f",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_large_en": {
+      "baseline_ms": 0.477558,
+      "optimized_ms": 0.325697,
+      "speedup": 1.466,
+      "drawpixel_calls": 45936,
+      "baseline_hash": "7156fadf7ede8508",
+      "optimized_hash": "7156fadf7ede8508",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_warn80_en": {
+      "baseline_ms": 0.433253,
+      "optimized_ms": 0.323322,
+      "speedup": 1.34,
+      "drawpixel_calls": 40496,
+      "baseline_hash": "381a109f154c9811",
+      "optimized_hash": "381a109f154c9811",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_crit95_en": {
+      "baseline_ms": 0.355406,
+      "optimized_ms": 0.262598,
+      "speedup": 1.353,
+      "drawpixel_calls": 35139,
+      "baseline_hash": "58c0fc5bf8b3c01a",
+      "optimized_hash": "58c0fc5bf8b3c01a",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_over_en": {
+      "baseline_ms": 0.821793,
+      "optimized_ms": 0.578505,
+      "speedup": 1.421,
+      "drawpixel_calls": 52896,
+      "baseline_hash": "c837135f86da363c",
+      "optimized_hash": "c837135f86da363c",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_stale_en": {
+      "baseline_ms": 0.669523,
+      "optimized_ms": 0.484997,
+      "speedup": 1.38,
+      "drawpixel_calls": 38228,
+      "baseline_hash": "3872c06034b578ed",
+      "optimized_hash": "3872c06034b578ed",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_lowbatt_en": {
+      "baseline_ms": 0.513122,
+      "optimized_ms": 0.350578,
+      "speedup": 1.464,
+      "drawpixel_calls": 50152,
+      "baseline_hash": "2317cd150ddd397f",
+      "optimized_hash": "2317cd150ddd397f",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_unpaired_en": {
+      "baseline_ms": 0.561303,
+      "optimized_ms": 0.417736,
+      "speedup": 1.344,
+      "drawpixel_calls": 29801,
+      "baseline_hash": "5a2b8489cb1c0ba9",
+      "optimized_hash": "5a2b8489cb1c0ba9",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "main_codex_en": {
+      "baseline_ms": 0.48611,
+      "optimized_ms": 0.330883,
+      "speedup": 1.469,
+      "drawpixel_calls": 45389,
+      "baseline_hash": "a8ede8ca897e8d20",
+      "optimized_hash": "a8ede8ca897e8d20",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "detail_pulse_en": {
+      "baseline_ms": 0.997974,
+      "optimized_ms": 0.520596,
+      "speedup": 1.917,
+      "drawpixel_calls": 106248,
+      "baseline_hash": "7e75617ca0177fcf",
+      "optimized_hash": "7e75617ca0177fcf",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "detail_ledger_en": {
+      "baseline_ms": 1.305779,
+      "optimized_ms": 0.692685,
+      "speedup": 1.885,
+      "drawpixel_calls": 144504,
+      "baseline_hash": "f4e02a7ecd7a1a4e",
+      "optimized_hash": "f4e02a7ecd7a1a4e",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "detail_log_zh": {
+      "baseline_ms": 0.524906,
+      "optimized_ms": 0.352286,
+      "speedup": 1.49,
+      "drawpixel_calls": 59380,
+      "baseline_hash": "b074bbe902e63971",
+      "optimized_hash": "b074bbe902e63971",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "detail_pulse_zh": {
+      "baseline_ms": 0.973208,
+      "optimized_ms": 0.533463,
+      "speedup": 1.824,
+      "drawpixel_calls": 106397,
+      "baseline_hash": "a1138e35b82e3902",
+      "optimized_hash": "a1138e35b82e3902",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "hub_row0_en": {
+      "baseline_ms": 1.272847,
+      "optimized_ms": 0.670555,
+      "speedup": 1.898,
+      "drawpixel_calls": 140894,
+      "baseline_hash": "473216bde23da7c9",
+      "optimized_hash": "473216bde23da7c9",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "hub_row3_zh": {
+      "baseline_ms": 1.272864,
+      "optimized_ms": 0.671378,
+      "speedup": 1.896,
+      "drawpixel_calls": 139852,
+      "baseline_hash": "ce562193185a0ad4",
+      "optimized_hash": "ce562193185a0ad4",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "hub_row5_en": {
+      "baseline_ms": 1.268905,
+      "optimized_ms": 0.672733,
+      "speedup": 1.886,
+      "drawpixel_calls": 140904,
+      "baseline_hash": "c577d51ccc9e691f",
+      "optimized_hash": "c577d51ccc9e691f",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "subpage_display_en": {
+      "baseline_ms": 1.067475,
+      "optimized_ms": 0.558345,
+      "speedup": 1.912,
+      "drawpixel_calls": 118800,
+      "baseline_hash": "2e57d649590cdb1c",
+      "optimized_hash": "2e57d649590cdb1c",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "subpage_sound_en": {
+      "baseline_ms": 1.069887,
+      "optimized_ms": 0.552021,
+      "speedup": 1.938,
+      "drawpixel_calls": 118320,
+      "baseline_hash": "ef99ab5568639ef5",
+      "optimized_hash": "ef99ab5568639ef5",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "subpage_system_zh": {
+      "baseline_ms": 1.08135,
+      "optimized_ms": 0.566918,
+      "speedup": 1.907,
+      "drawpixel_calls": 119002,
+      "baseline_hash": "9b1fd55e3fe1e151",
+      "optimized_hash": "9b1fd55e3fe1e151",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "aod_normal_en": {
+      "baseline_ms": 0.112812,
+      "optimized_ms": 0.073499,
+      "speedup": 1.535,
+      "drawpixel_calls": 7524,
+      "baseline_hash": "3725a2df2cfd894a",
+      "optimized_hash": "3725a2df2cfd894a",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "aod_stale_en": {
+      "baseline_ms": 0.210479,
+      "optimized_ms": 0.168113,
+      "speedup": 1.252,
+      "drawpixel_calls": 6864,
+      "baseline_hash": "6d94e921ef44aae3",
+      "optimized_hash": "6d94e921ef44aae3",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "dim_normal_en": {
+      "baseline_ms": 0.64068,
+      "optimized_ms": 0.50399,
+      "speedup": 1.271,
+      "drawpixel_calls": 43562,
+      "baseline_hash": "a7ac26421c7762dd",
+      "optimized_hash": "a7ac26421c7762dd",
+      "hash_match": true,
+      "calls_match": true
+    },
+    "sleep_en": {
+      "baseline_ms": 0.012602,
+      "optimized_ms": 0.012258,
+      "speedup": 1.028,
+      "drawpixel_calls": 0,
+      "baseline_hash": "1a5bcfc145f96383",
+      "optimized_hash": "1a5bcfc145f96383",
+      "hash_match": true,
+      "calls_match": true
+    }
+  },
+  "summary": {
+    "microbench_cases": 19,
+    "microbench_calls_identical": true,
+    "frame_scenarios": 24,
+    "frame_hash_matches": 24,
+    "frame_calls_matches": 24,
+    "frame_raw_bytes_identical": true,
+    "frame_speedup_min": 1.028,
+    "frame_speedup_max": 1.938,
+    "main_normal_en_baseline_ms": 0.457315,
+    "main_normal_en_optimized_ms": 0.30954,
+    "worst_frame_optimized_ms": 0.692685,
+    "worst_frame_optimized_name": "detail_ledger_en",
+    "micro_speedup_min": 1.004,
+    "micro_speedup_max": 8.347
+  },
+  "regression_tests": {
+    "v03_av_draw_harness": {
+      "result": "ALL CHECKS PASSED",
+      "plates_pixel_identical": 8,
+      "plates_total": 8,
+      "perf_main_mimic_ms": 0.165,
+      "perf_over_hatch_ms": 0.355,
+      "perf_dashed_thick_ms": 0.435
+    },
+    "v04_av_fx_harness": {
+      "result": "ALL FX CHECKS PASSED",
+      "raw_plates_pixel_identical": 3,
+      "raw_plates_total": 3,
+      "perf_gradient_400x80_ms": 0.12,
+      "perf_gradient_alpha_208x140_ms": 0.15,
+      "perf_glow_R8_H24_ms": 0.029,
+      "perf_glow_R20_H60_ms": 0.124
+    },
+    "v03_av_font_test": {
+      "result": "ALL C CHECKS PASSED",
+      "hash_cases_identical": 17,
+      "hash_cases_total": 17
+    }
+  }
+}

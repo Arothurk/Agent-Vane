@@ -1,31 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.4 main RUNWAY dial screen (crisp vector + OFL font renderer).
+ * Token Dial v0.5 main RUNWAY dial screen (crisp vector + OFL font renderer).
  *
  * Layout (480x480, ring center 240/212, R146, stroke 16):
  *   - top bar   : "TOKEN DIAL // 01" (Mono 16, bone, left 34), "(dot) DEMO"
  *                 (sync disc + Mono 16, right 446) and, on battery only, a
- *                 vector battery glyph + percent left of DEMO.
+ *                 vector battery glyph (18x11 + 3x5 nub) + percent left of DEMO.
  *   - dial      : 300-degree open ring (gap at bottom 60..120 deg), 15-degree
  *                 ticks outside the ring, animated sweep with 260 ms cubic
  *                 ease-out, state hatches for WARN80/CRIT95/OVER, 9 px signal
- *                 cap at the active arc end with a restrained halo glow.
+ *                 cap at the active arc end with a restrained breathing halo
+ *                 glow (halo 26, fixed when reduce_motion is set).
  *   - inner text: provider (Mono 14/16, ash), hero digits (Rajdhani Bold
- *                 112/104/88) + "%" (40/36) + optional vector "~", LEFT
- *                 (Mono 14 / CJK 14), OUT line (Rajdhani 26/28/30 normal,
- *                 Rajdhani 36 / CJK 36 large), WARN/CRIT hint (Mono 12 / CJK
- *                 14), status pill (Rajdhani Bold 20/18 normal, 22/20/18
- *                 large) with a subtle vertical gradient fill.
- *   - below ring: RESET countdown -> clock (Rajdhani 24 normal / 32 large),
- *                 weekly 10-segment bar (Mono 14/16/18 + 18x14 normal or
- *                 18x16 large segments), low-battery bar replacing the bottom
- *                 hint when on battery and soc <= 5, bottom hint (Mono 12 /
- *                 CJK 14).
+ *                 112/104/88, optically aligned with "%") + "%" (40/36) +
+ *                 optional vector "~", LEFT (Mono 14 / CJK 14), ETA line
+ *                 (EN: Rajdhani 26/28/30 normal, 36 large, brighter prefix;
+ *                 ZH: CJK 18/20 prefix + Rajdhani 30/36 value + CJK 20/24
+ *                 unit), WARN/CRIT subtext (Mono 12 / CJK 14), status pill
+ *                 (Rajdhani Bold 20/22, min width 124, gradient fill or
+ *                 gradient + 2 px signal stroke + hairline highlight).
+ *   - below ring: RESET countdown -> clock with vector arrow (Rajdhani 24
+ *                 normal / 28 large, label CJK 20/22), weekly 10-segment bar
+ *                 (Mono 16/18, 18x14 normal or 19x16 large segments, ZH weekday
+ *                 "周一" from the curated CJK table), low-battery pill
+ *                 replacing the bottom hint when on battery and soc <= 5,
+ *                 bottom hint at y_top 442 (Mono 12 / CJK 13).
  *
  * v0.4 additions: bilingual EN/ZH via AV_FACE_CJK, large-type layout,
  * battery demo indicator, reduce_motion snapping (arc transition and glow
- * breathing), and restrained card/glow material polish. The legacy entry
- * av_main_screen_draw() is an equivalent default-UI wrapper.
+ * breathing), and restrained card/glow material polish. v0.5 refines main
+ * screen parity with the target (mixed-face ZH ETA, chip geometry/material,
+ * vector reset arrow, week-row alignment, low-battery pill) while keeping
+ * the legacy entry av_main_screen_draw() as an equivalent default-UI wrapper.
  *
  * All coordinates are static/stack only; animation state is a small static
  * struct, so the render path performs no heap allocation.
@@ -56,6 +62,7 @@
 #define MS_ZH_MIN "\xE5\x88\x86"                                      /* 分 */
 #define MS_ZH_RESET "\xE9\x87\x8D\xE7\xBD\xAE"                        /* 重置 */
 #define MS_ZH_WEEK "\xE5\x91\xA8"                                     /* 周 */
+#define MS_ZH_WEEKDAY "\xE5\x91\xA8\xE4\xB8\x80"                      /* 周一 */
 #define MS_ZH_WARN_SUB "\xE7\x95\x99\xE7\x82\xB9\xE4\xBD\x99\xE9\x87\x8F\xE3\x80\x82" /* 留点余量。 */
 #define MS_ZH_CRIT_SUB "\xE7\x95\x99\xE6\x8A\x8A\xE5\x8A\xB2\xEF\xBC\x8C\xE7\xAD\x89\xE9\x87\x8D\xE7\xBD\xAE\xE3\x80\x82" /* 留把劲，等重置。 */
 #define MS_ZH_HINT "\xE7\x82\xB9\xE5\x87\xBB\xE7\x8A\xB6\xE6\x80\x81 \xC2\xB7 \xE6\xA8\xAA\xE6\xBB\x91\xE6\x9D\xA5\xE6\xBA\x90" /* 点击状态 · 横滑来源 */
@@ -69,10 +76,13 @@ enum {
     MS_ARC_STEPS = 8,                 /* 8 ticks @30 Hz = 267 ms (~260 ms) */
     MS_HERO_CAP_TOP = 145,            /* top of hero digit caps */
     MS_CHIP_H = 36,
-    MS_RESET_CAP_CY = 364,            /* visual cap center of reset row */
-    MS_WEEK_CY = 404,
-    MS_HINT_Y = 447,                  /* ink ends at y=460: 20 px safe margin */
-    MS_LOW_BATT_Y = 431,
+    MS_CHIP_Y = 273,                  /* target capsule top (normal type) */
+    MS_CHIP_Y_LARGE = 276,            /* target capsule top (large type) */
+    MS_RESET_CAP_CY = 362,            /* visual cap center of reset row */
+    MS_WEEK_CY_NORMAL = 400,          /* target week row center (normal) */
+    MS_WEEK_CY_LARGE = 404,           /* target week row center (large) */
+    MS_HINT_Y = 442,                  /* ink ends ~y=456-458 inside safe area */
+    MS_LOW_BATT_Y = 430,              /* low-battery pill top (h=24 -> 454) */
     MS_LOW_BATT_H = 24,
     MS_TOPBAR_Y = 40,
     MS_PROVIDER_Y = 104,
@@ -81,7 +91,11 @@ enum {
     MS_WEEK_SEGMENTS = 10,
     MS_WEEK_SEG_W = 18,
     MS_WEEK_SEG_H = 14,
-    MS_WEEK_SEG_GAP = 4
+    MS_WEEK_SEG_GAP = 4,
+    MS_ETA_GAP_PREFIX = 8,
+    MS_ETA_GAP_UNIT = 3,
+    MS_RESET_LABEL_GAP = 8,
+    MS_RESET_ARROW_GAP = 10
 };
 
 typedef enum {
@@ -102,6 +116,7 @@ typedef struct {
     Color percent;
     Color eta_value;
     Color chip_fill;
+    Color chip_fill_top;
     Color chip_stroke;
     Color chip_text;
     Color subtext;
@@ -156,6 +171,11 @@ typedef struct {
     int chip_h;
     int chip_w;
     int chip_tr;
+    bool eta_mixed;        /* ZH mixed-face ETA: CJK prefix + DISPLAY value + CJK unit */
+    int eta_center_y;
+    int eta_prefix_px;
+    int eta_value_px;
+    int eta_unit_px;
     bool has_left;
     bool has_eta;
     bool has_sub;
@@ -202,7 +222,7 @@ static Color color_set_alpha(Color c, unsigned alpha)
     return c;
 }
 
-static Color color_lighten(Color c, float t)
+static Color color_mix(Color a, Color b, float t)
 {
     if (t < 0.0f) {
         t = 0.0f;
@@ -211,12 +231,22 @@ static Color color_lighten(Color c, float t)
         t = 1.0f;
     }
     Color out = {
-        (uint8_t)((float)c.r + (255.0f - (float)c.r) * t + 0.5f),
-        (uint8_t)((float)c.g + (255.0f - (float)c.g) * t + 0.5f),
-        (uint8_t)((float)c.b + (255.0f - (float)c.b) * t + 0.5f),
-        c.a
+        (uint8_t)((float)a.r + ((float)b.r - (float)a.r) * t + 0.5f),
+        (uint8_t)((float)a.g + ((float)b.g - (float)a.g) * t + 0.5f),
+        (uint8_t)((float)a.b + ((float)b.b - (float)a.b) * t + 0.5f),
+        a.a
     };
     return out;
+}
+
+/* v0.5 ETA prefix: brighter than ash for legibility, still clearly below the
+ * bone value digits (roughly 9.5:1 vs 18:1 on void). */
+static Color eta_prefix_color_for(const char *prefix)
+{
+    if (prefix && strstr(prefix, MS_UTF8_APPROX) != NULL) {
+        return color_mix(AV_COL_ASH, AV_COL_BONE, 0.34f);
+    }
+    return AV_COL_ASH;
 }
 
 /* Copy a bounded ASCII field, replacing non-printable bytes and trimming. */
@@ -340,7 +370,8 @@ static ms_style_t style_for(ms_state_t state)
         return (ms_style_t) {
             .arc = AV_COL_CAUTION, .cap = AV_COL_BONE, .digit = AV_COL_BONE,
             .percent = AV_COL_CAUTION, .eta_value = AV_COL_CAUTION,
-            .chip_fill = AV_COL_CAUTION, .chip_stroke = AV_COL_CAUTION, .chip_text = AV_COL_VOID,
+            .chip_fill = AV_COL_CAUTION, .chip_fill_top = { 255, 213, 58, 255 },
+            .chip_stroke = AV_COL_CAUTION, .chip_text = AV_COL_VOID,
             .subtext = AV_COL_CAUTION,
             .tick_minor = AV_COL_TICK_WARN, .tick_major = AV_COL_CAUTION,
             .week_fill = AV_COL_BONE, .week_pct = AV_COL_BONE, .week_clock = AV_COL_ASH,
@@ -350,7 +381,8 @@ static ms_style_t style_for(ms_state_t state)
         return (ms_style_t) {
             .arc = AV_COL_CRITICAL, .cap = AV_COL_BONE, .digit = AV_COL_BONE,
             .percent = AV_COL_CRITICAL, .eta_value = AV_COL_CRITICAL,
-            .chip_fill = AV_COL_CRITICAL, .chip_stroke = AV_COL_CRITICAL, .chip_text = AV_COL_VOID,
+            .chip_fill = AV_COL_CRITICAL, .chip_fill_top = { 255, 128, 40, 255 },
+            .chip_stroke = AV_COL_CRITICAL, .chip_text = AV_COL_VOID,
             .subtext = AV_COL_CRITICAL,
             .tick_minor = AV_COL_TICK_CRIT, .tick_major = AV_COL_CRITICAL,
             .week_fill = AV_COL_BONE, .week_pct = AV_COL_BONE, .week_clock = AV_COL_ASH,
@@ -361,7 +393,8 @@ static ms_style_t style_for(ms_state_t state)
         return (ms_style_t) {
             .arc = AV_COL_OVER, .cap = AV_COL_OVER, .digit = AV_COL_OVER,
             .percent = AV_COL_OVER, .eta_value = AV_COL_OVER,
-            .chip_fill = AV_COL_OVER, .chip_stroke = AV_COL_OVER, .chip_text = AV_COL_VOID,
+            .chip_fill = AV_COL_OVER, .chip_fill_top = { 255, 70, 94, 255 },
+            .chip_stroke = AV_COL_OVER, .chip_text = AV_COL_VOID,
             .subtext = AV_COL_OVER,
             .tick_minor = AV_COL_TICK_OVER_MINOR, .tick_major = AV_COL_TICK_OVER_MAJOR,
             .week_fill = AV_COL_WEEK_DIM, .week_pct = AV_COL_ASH, .week_clock = AV_COL_ASH,
@@ -674,6 +707,42 @@ static void build_chip_text(ms_state_t state, const av_game_view_t *view,
     }
 }
 
+/* Split the localized ZH ETA strings into the mixed-face pieces used by the
+ * target layout: CJK "预计" + DISPLAY "≈ 23" + CJK "分". */
+static void zh_eta_split(const char *prefix, const char *value, bool *has_approx,
+                         char *num, size_t cap, bool *has_unit)
+{
+    *has_approx = (prefix && strstr(prefix, MS_UTF8_APPROX) != NULL);
+    *has_unit = false;
+    const char *v = value ? value : "";
+    size_t len = strlen(v);
+    size_t unit_len = strlen(MS_ZH_MIN);
+    if (len >= unit_len && strcmp(v + len - unit_len, MS_ZH_MIN) == 0) {
+        *has_unit = true;
+        len -= unit_len;
+    }
+    if (cap == 0) {
+        return;
+    }
+    if (len >= cap) {
+        len = cap - 1;
+    }
+    memcpy(num, v, len);
+    num[len] = '\0';
+}
+
+static void zh_eta_value_text(bool has_approx, const char *num, char *out, size_t cap)
+{
+    if (cap == 0) {
+        return;
+    }
+    if (has_approx) {
+        snprintf(out, cap, MS_UTF8_APPROX " %s", num);
+    } else {
+        snprintf(out, cap, "%s", num);
+    }
+}
+
 /* ------------------------------------------------------------------------- */
 /* Layout                                                                    */
 /* ------------------------------------------------------------------------- */
@@ -709,54 +778,6 @@ static int choose_eta_px_caps(int preferred, int cap_top, const char *prefix,
     return sizes[count - 1];
 }
 
-/* Chinese ETA row: centered line box, measured with the CJK face. */
-static int choose_eta_px_cjk(int preferred, int center_y, const char *prefix,
-                             const char *value, int *out_y_top, int *out_lh)
-{
-    static const int sizes[] = { 36, 32, 28, 26, 24, 22, 20, 18, 16 };
-    const int count = (int)(sizeof(sizes) / sizeof(sizes[0]));
-    int start = count - 1;
-    for (int i = 0; i < count; ++i) {
-        if (sizes[i] <= preferred) {
-            start = i;
-            break;
-        }
-    }
-    int chosen = sizes[count - 1];
-    int chosen_y = 0;
-    int chosen_lh = 0;
-    for (int i = start; i < count; ++i) {
-        int px = sizes[i];
-        int lh = face_line_height(AV_FACE_CJK, px, 5, 4);
-        int y_top = center_y - lh / 2;
-        int w = 0;
-        if (prefix[0] != '\0') {
-            w += av_text_measure(AV_FACE_CJK, px, 0, prefix);
-        }
-        if (value[0] != '\0') {
-            w += av_text_measure(AV_FACE_CJK, px, 0, value);
-        }
-        if (fits_inner_span(y_top, y_top + lh, w, 6)) {
-            chosen = px;
-            chosen_y = y_top;
-            chosen_lh = lh;
-            break;
-        }
-    }
-    if (chosen_lh == 0) {
-        chosen = sizes[count - 1];
-        chosen_lh = face_line_height(AV_FACE_CJK, chosen, 5, 4);
-        chosen_y = center_y - chosen_lh / 2;
-    }
-    if (out_y_top) {
-        *out_y_top = chosen_y;
-    }
-    if (out_lh) {
-        *out_lh = chosen_lh;
-    }
-    return chosen;
-}
-
 static bool chip_metrics_fit_ex(const char *chip_text, int chip_px, int chip_tr,
                                 int chip_y, int chip_h, int hpad, int min_w, int *out_w)
 {
@@ -781,9 +802,9 @@ static void choose_chip(bool large, const char *chip_text, int chip_y,
         int min_w;
         int tr;
     } large_opts[] = {
-        { 22, 42, 18, 104, 1 },
-        { 20, 40, 14, 92, 1 },
-        { 18, 38, 12, 92, 1 },
+        { 22, 42, 22, 124, 1 },
+        { 20, 40, 16, 112, 1 },
+        { 18, 38, 12, 100, 1 },
         { 18, 38, 10, 92, 0 }
     };
     static const struct {
@@ -793,8 +814,8 @@ static void choose_chip(bool large, const char *chip_text, int chip_y,
         int min_w;
         int tr;
     } normal_opts[] = {
-        { 20, 36, 18, 92, 1 },
-        { 18, 36, 14, 92, 1 },
+        { 20, 36, 22, 124, 1 },
+        { 18, 36, 16, 108, 1 },
         { 18, 36, 10, 92, 0 }
     };
     int count = large ? 4 : 3;
@@ -843,7 +864,7 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
         L.pct_px = pct_sizes[i];
         L.tilde_w = tilde_widths[i];
         L.tilde_gap = (hero_sizes[i] >= 104) ? 7 : 6;
-        L.pct_gap = 2;
+        L.pct_gap = 8;
         L.hero_cap_top = MS_HERO_CAP_TOP;
         L.hero_cap_h = face_cap_height(AV_FACE_DISPLAY_BOLD, L.hero_px);
         L.hero_cap_bottom = L.hero_cap_top + L.hero_cap_h;
@@ -882,11 +903,11 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                 L.eta_face = AV_FACE_DISPLAY;
                 L.eta_tracking = 0;
                 L.eta_px = choose_eta_px_caps(eta_pref, eta_cap_top, eta_prefix, eta_value, false);
-                int eta_ch = face_cap_height(AV_FACE_DISPLAY, L.eta_px);
-                int eta_cap_bottom = eta_cap_top + eta_ch;
                 L.eta_y_top = y_top_for_cap_top(AV_FACE_DISPLAY, L.eta_px, eta_cap_top);
 
                 if (L.has_sub) {
+                    int eta_ch = face_cap_height(AV_FACE_DISPLAY, L.eta_px);
+                    int eta_cap_bottom = eta_cap_top + eta_ch;
                     int sub_ch = av_font_cap_height(AV_FACE_MONO, 12);
                     if (sub_ch < 1) {
                         sub_ch = 8;
@@ -898,7 +919,7 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                     L.sub_y_top = y_top_for_cap_top(AV_FACE_MONO, 12, sub_cap_top);
                     L.chip_y = sub_cap_top + sub_ch + 8;
                 } else {
-                    L.chip_y = eta_cap_bottom + 12;
+                    L.chip_y = MS_CHIP_Y;
                 }
             } else {
                 /* Large type EN: bigger LEFT / ETA / chip, hero stays 112. */
@@ -915,10 +936,8 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                 L.eta_face = AV_FACE_DISPLAY;
                 L.eta_tracking = 0;
                 L.eta_px = choose_eta_px_caps(36, eta_cap_top, eta_prefix, eta_value, true);
-                int eta_ch = face_cap_height(AV_FACE_DISPLAY, L.eta_px);
-                int eta_cap_bottom = eta_cap_top + eta_ch;
                 L.eta_y_top = y_top_for_cap_top(AV_FACE_DISPLAY, L.eta_px, eta_cap_top);
-                L.chip_y = eta_cap_bottom + 12;
+                L.chip_y = MS_CHIP_Y_LARGE;
             }
         } else {
             /* Chinese: CJK labels and line-box-centered row bands. */
@@ -936,17 +955,20 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                 L.eta_tracking = 0;
                 L.eta_px = choose_eta_px_caps(large ? 36 : 28, eta_cap_top,
                                               eta_prefix, eta_value, large);
-                int eta_ch = face_cap_height(AV_FACE_DISPLAY, L.eta_px);
                 L.eta_y_top = y_top_for_cap_top(AV_FACE_DISPLAY, L.eta_px, eta_cap_top);
-                L.chip_y = eta_cap_top + eta_ch + 12;
+                L.chip_y = large ? MS_CHIP_Y_LARGE : MS_CHIP_Y;
             } else {
-                L.eta_face = AV_FACE_CJK;
+                /* Target mixed-face ETA: CJK 预计 + DISPLAY ≈ 23 + CJK 分. */
+                L.eta_mixed = true;
+                L.eta_face = AV_FACE_DISPLAY;
                 L.eta_tracking = 0;
-                int pref = large ? 36 : (L.has_sub ? 26 : 28);
-                int center = large ? 258 : (L.has_sub ? 254 : 255);
-                int eta_lh = 0;
-                L.eta_px = choose_eta_px_cjk(pref, center, eta_prefix, eta_value,
-                                             &L.eta_y_top, &eta_lh);
+                L.eta_center_y = large ? 258 : (L.has_sub ? 254 : 256);
+                L.eta_prefix_px = large ? 20 : 18;
+                L.eta_value_px = large ? 36 : 30;
+                L.eta_unit_px = large ? 24 : 20;
+                L.eta_px = L.eta_value_px;
+                L.eta_y_top = y_top_for_line_center(AV_FACE_DISPLAY, L.eta_value_px,
+                                                    L.eta_center_y);
                 if (L.has_sub) {
                     const char *sub_txt = (state == MS_WARN80) ? MS_ZH_WARN_SUB : MS_ZH_CRIT_SUB;
                     static const int sub_sizes[] = { 14, 13, 12 };
@@ -971,7 +993,7 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                     L.sub_y_top = sub_y;
                     L.chip_y = sub_y + sub_lh + 3;
                 } else {
-                    L.chip_y = L.eta_y_top + eta_lh + (large ? 4 : 8);
+                    L.chip_y = large ? MS_CHIP_Y_LARGE : MS_CHIP_Y;
                 }
             }
         }
@@ -1013,12 +1035,12 @@ static Color battery_color(int soc)
 
 static void draw_battery_glyph(const ms_ui_t *U, float right_x, float center_y, int min_left)
 {
-    char pct_text[8];
+    char pct_text[16];
     snprintf(pct_text, sizeof(pct_text), "%d%%", U->battery_soc);
 
-    const int icon_w = 20;
+    const int icon_w = 18;
     const int icon_h = 11;
-    const int nub_w = 2;
+    const int nub_w = 3;
     const int gap = 4;
     static const int pct_sizes[] = { 14, 13, 12 };
     int pct_px = pct_sizes[2];
@@ -1043,17 +1065,20 @@ static void draw_battery_glyph(const ms_ui_t *U, float right_x, float center_y, 
     float ix = (float)x0;
     float iy = center_y - (float)icon_h * 0.5f;
 
-    av_draw_round_rect_stroke(ix, iy, (float)icon_w, (float)icon_h, 3.0f, 1.4f, col);
-    av_draw_round_rect_fill(ix + (float)icon_w + 1.0f, center_y - 2.5f,
+    av_draw_round_rect_stroke(ix, iy, (float)icon_w, (float)icon_h, 2.5f, 1.5f, col);
+    av_draw_round_rect_fill(ix + (float)icon_w + 0.8f, center_y - 2.5f,
                             (float)nub_w, 5.0f, 1.0f, col);
 
-    float inner_x = ix + 2.6f;
-    float inner_y = iy + 2.6f;
-    float inner_max_w = (float)icon_w - 5.2f;
-    float inner_h = (float)icon_h - 5.2f;
+    float inner_x = ix + 2.8f;
+    float inner_y = iy + 2.8f;
+    float inner_max_w = 12.0f;
+    float inner_h = (float)icon_h - 5.6f;
     float fill_w = inner_max_w * (float)U->battery_soc / 100.0f;
     if (U->battery_soc > 0 && fill_w < 2.0f) {
         fill_w = 2.0f;
+    }
+    if (fill_w > inner_max_w) {
+        fill_w = inner_max_w;
     }
     if (fill_w > 0.0f) {
         av_draw_round_rect_fill(inner_x, inner_y, fill_w, inner_h, 1.2f, col);
@@ -1175,11 +1200,11 @@ static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base)
     float phase = (float)(tick % 72u) / 72.0f;
     float wave = sinf(phase * MS_TWO_PI);
     int a = (int)base + (int)(wave * 12.0f);
-    if (a < 32) {
-        a = 32;
+    if (a < 48) {
+        a = 48;
     }
-    if (a > 120) {
-        a = 120;
+    if (a > 104) {
+        a = 104;
     }
     return (unsigned)a;
 }
@@ -1222,8 +1247,8 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
             float x, y;
             polar_point(AV_RING_START_DEG + sweep, r, &x, &y);
             Color glow = color_set_alpha(cap_glow_color(state, style),
-                                         glow_alpha_for(U, tick, 62u));
-            av_draw_circle_glow(x, y, 9.0f, 22.0f, glow);
+                                         glow_alpha_for(U, tick, 72u));
+            av_draw_circle_glow(x, y, 9.0f, 26.0f, glow);
             av_draw_disc(x, y, 9.0f, style->cap);
         }
     }
@@ -1303,7 +1328,12 @@ static void draw_tilde(float x, float w, int cap_top, int cap_h, Color color, in
 static void draw_hero(ms_state_t state, const ms_style_t *style, const ms_layout_t *L,
                       const char *num_text)
 {
-    int y_digits = y_top_for_cap_top(AV_FACE_DISPLAY_BOLD, L->hero_px, L->hero_cap_top);
+    /* Optical baseline fix: the baked hero glyph ink sits 2 px above the
+     * cap-height box, so nudge digits/tilde down to align the digit bottom
+     * with "%" at y=217 (target ink top/bottom 144/145..217). */
+    const int hero_shift = 2;
+    int y_digits = y_top_for_cap_top(AV_FACE_DISPLAY_BOLD, L->hero_px, L->hero_cap_top) +
+                   hero_shift;
     int num_w = av_text_measure(AV_FACE_DISPLAY_BOLD, L->hero_px, 0, num_text);
 
     if (state == MS_UNPAIRED) {
@@ -1317,8 +1347,8 @@ static void draw_hero(ms_state_t state, const ms_style_t *style, const ms_layout
     int total = tilde_part + num_w + L->pct_gap + pct_w;
     int x = AV_CX - total / 2;
     if (L->has_tilde) {
-        draw_tilde((float)x, (float)L->tilde_w, L->hero_cap_top, L->hero_cap_h,
-                   style->digit, L->hero_px);
+        draw_tilde((float)x, (float)L->tilde_w, L->hero_cap_top + hero_shift,
+                   L->hero_cap_h, style->digit, L->hero_px);
         x += tilde_part;
     }
     av_text_draw(AV_FACE_DISPLAY_BOLD, L->hero_px, 0, num_text, x, y_digits, style->digit);
@@ -1333,6 +1363,38 @@ static void draw_hero(ms_state_t state, const ms_style_t *style, const ms_layout
 static void draw_eta_row(const ms_style_t *style, const ms_layout_t *L,
                          const char *prefix, const char *value)
 {
+    if (L->eta_mixed) {
+        bool has_approx = false;
+        bool has_unit = false;
+        char num[24];
+        char val[32];
+        zh_eta_split(prefix, value, &has_approx, num, sizeof(num), &has_unit);
+        zh_eta_value_text(has_approx, num, val, sizeof(val));
+
+        int pre_px = L->eta_prefix_px;
+        int val_px = L->eta_value_px;
+        int unit_px = L->eta_unit_px;
+        int w_pre = av_text_measure(AV_FACE_CJK, pre_px, 0, MS_ZH_OUT);
+        int w_val = av_text_measure(AV_FACE_DISPLAY, val_px, 0, val);
+        int w_unit = has_unit ? av_text_measure(AV_FACE_CJK, unit_px, 0, MS_ZH_MIN) : 0;
+        int total = w_pre + MS_ETA_GAP_PREFIX + w_val +
+                    (has_unit ? MS_ETA_GAP_UNIT + w_unit : 0);
+        int x = AV_CX - total / 2;
+        int y_pre = y_top_for_line_center(AV_FACE_CJK, pre_px, L->eta_center_y);
+        int y_val = y_top_for_line_center(AV_FACE_DISPLAY, val_px, L->eta_center_y);
+        int y_unit = y_top_for_line_center(AV_FACE_CJK, unit_px, L->eta_center_y);
+        Color pre_col = has_approx ? eta_prefix_color_for(prefix) : AV_COL_ASH;
+        av_text_draw(AV_FACE_CJK, pre_px, 0, MS_ZH_OUT, x, y_pre, pre_col);
+        x += w_pre + MS_ETA_GAP_PREFIX;
+        av_text_draw(AV_FACE_DISPLAY, val_px, 0, val, x, y_val, style->eta_value);
+        if (has_unit) {
+            x += w_val + MS_ETA_GAP_UNIT;
+            av_text_draw(AV_FACE_CJK, unit_px, 0, MS_ZH_MIN, x, y_unit,
+                         style->eta_value);
+        }
+        return;
+    }
+
     int px = L->eta_px;
     av_font_face_t face = L->eta_face;
     int tr = L->eta_tracking;
@@ -1340,7 +1402,8 @@ static void draw_eta_row(const ms_style_t *style, const ms_layout_t *L,
     int w_val = (value[0] != '\0') ? av_text_measure(face, px, tr, value) : 0;
     int x = AV_CX - (w_pre + w_val) / 2;
     if (w_pre > 0) {
-        av_text_draw(face, px, tr, prefix, x, L->eta_y_top, AV_COL_ASH);
+        av_text_draw(face, px, tr, prefix, x, L->eta_y_top,
+                     eta_prefix_color_for(prefix));
     }
     if (w_val > 0) {
         av_text_draw(face, px, tr, value, x + w_pre, L->eta_y_top, style->eta_value);
@@ -1369,14 +1432,16 @@ static void draw_chip(const ms_style_t *style, const ms_layout_t *L, const char 
     float r = h * 0.5f;
 
     if (style->chip_filled) {
-        Color top = color_lighten(style->chip_fill, 0.12f);
+        Color top = style->chip_fill_top;
         av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, style->chip_fill);
     } else {
-        Color top = { 27, 30, 34, 255 };
+        Color top = { 25, 29, 34, 255 };
         Color bottom = { 13, 15, 18, 255 };
         av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, bottom);
-        av_draw_round_rect_stroke((float)x + 1.0f, (float)y + 1.0f,
-                                  w - 2.0f, h - 2.0f, r - 1.0f, 2.0f, style->chip_stroke);
+        av_draw_round_rect_stroke((float)x, (float)y, w, h, r, 2.0f, style->chip_stroke);
+        Color hair = { 72, 80, 94, 128 };
+        av_draw_line_aa((float)x + r, (float)y + 2.0f,
+                        (float)x + w - r, (float)y + 2.0f, 1.0f, hair);
     }
     int lh = av_font_line_height(AV_FACE_DISPLAY_BOLD, L->chip_px);
     int ty = y + (L->chip_h - lh) / 2;
@@ -1387,14 +1452,28 @@ static void draw_chip(const ms_style_t *style, const ms_layout_t *L, const char 
 /* ------------------------------------------------------------------------- */
 /* Drawing: reset row, week row, low battery, hint                           */
 /* ------------------------------------------------------------------------- */
+static void draw_reset_arrow(float x0, float cy, float w, Color color, float stroke_w)
+{
+    float tip = x0 + w;
+    float head_x = tip - w * 0.32f;
+    float head_dy = w * 0.25f;
+    av_draw_line_aa(x0 + 1.0f, cy, tip - 0.5f, cy, stroke_w, color);
+    av_draw_line_aa(tip, cy, head_x, cy - head_dy, stroke_w, color);
+    av_draw_line_aa(tip, cy, head_x, cy + head_dy, stroke_w, color);
+}
+
 static void draw_reset_row(ms_state_t state, const av_game_view_t *view, const ms_ui_t *U)
 {
     char clock[12];
     copy_ascii_bounded(clock, sizeof(clock), view->reset_clock, sizeof(view->reset_clock));
 
+    char time_text[24];
     char text[64];
+    time_text[0] = '\0';
+    text[0] = '\0';
     const char *label = U->zh ? MS_ZH_RESET : "RESET";
     bool show_label = false;
+    bool show_target = false;
     Color label_color = AV_COL_ASH;
     Color text_color = AV_COL_BONE;
 
@@ -1419,62 +1498,83 @@ static void draw_reset_row(ms_state_t state, const av_game_view_t *view, const m
         int hh = total / 3600;
         int mm = (total % 3600) / 60;
         int ss = total % 60;
-        if (clock[0] != '\0') {
-            snprintf(text, sizeof(text), "%02d:%02d:%02d " "\xE2\x86\x92" " %s",
-                     hh, mm, ss, clock);
-        } else {
-            snprintf(text, sizeof(text), "%02d:%02d:%02d", hh, mm, ss);
-        }
+        snprintf(time_text, sizeof(time_text), "%02d:%02d:%02d", hh, mm, ss);
         show_label = true;
+        show_target = (clock[0] != '\0');
         label_color = AV_COL_ASH;
         text_color = AV_COL_BONE;
     }
 
     static const int sizes_normal[] = { 24, 22, 20, 18 };
-    static const int sizes_large[] = { 32, 30, 28, 26, 24, 22, 20, 18 };
+    static const int sizes_large[] = { 28, 26, 24, 22, 20, 18 };
     const int *sizes = U->large ? sizes_large : sizes_normal;
     int count = U->large ? (int)(sizeof(sizes_large) / sizeof(sizes_large[0]))
                          : (int)(sizeof(sizes_normal) / sizeof(sizes_normal[0]));
-    int label_cjk_px = U->large ? 24 : 20;
-    int label_cjk_tr = 1;
-    int gap = U->large ? 10 : 8;
+    int label_cjk_px = U->large ? 22 : 20;
+    int arrow_w = U->large ? 24 : 22;
+    float arrow_stroke = U->large ? 2.4f : 2.2f;
 
     int chosen = sizes[count - 1];
-    int lw = 0, mw = 0;
+    int lw = 0, tw1 = 0, tw2 = 0;
     for (int i = 0; i < count; ++i) {
         int px = sizes[i];
-        if (!show_label) {
-            lw = 0;
-        } else if (U->zh) {
-            lw = av_text_measure(AV_FACE_CJK, label_cjk_px, label_cjk_tr, label);
-        } else {
-            lw = av_text_measure(AV_FACE_DISPLAY, px, 0, label);
-        }
-        mw = av_text_measure(AV_FACE_DISPLAY, px, 0, text);
         chosen = px;
-        int total = lw + (show_label ? gap : 0) + mw;
-        if (total + 2 * MS_SAFE_SIDE <= AV_SCREEN_W) {
-            break;
+        if (show_label) {
+            if (U->zh) {
+                lw = av_text_measure(AV_FACE_CJK, label_cjk_px, 0, label);
+            } else {
+                lw = av_text_measure(AV_FACE_DISPLAY, px, 0, label);
+            }
+            tw1 = av_text_measure(AV_FACE_DISPLAY, px, 0, time_text);
+            tw2 = show_target ? av_text_measure(AV_FACE_DISPLAY, px, 0, clock) : 0;
+            int total = lw + MS_RESET_LABEL_GAP + tw1 +
+                        (show_target ? (2 * MS_RESET_ARROW_GAP + arrow_w + tw2) : 0);
+            if (total + 2 * MS_SAFE_SIDE <= AV_SCREEN_W) {
+                break;
+            }
+        } else {
+            lw = 0;
+            tw1 = av_text_measure(AV_FACE_DISPLAY, px, 0, text);
+            tw2 = 0;
+            if (tw1 + 2 * MS_SAFE_SIDE <= AV_SCREEN_W) {
+                break;
+            }
         }
     }
-    int total_w = lw + (show_label ? gap : 0) + mw;
+
+    int total_w;
+    if (show_label) {
+        total_w = lw + MS_RESET_LABEL_GAP + tw1 +
+                  (show_target ? (2 * MS_RESET_ARROW_GAP + arrow_w + tw2) : 0);
+    } else {
+        total_w = tw1;
+    }
     int x = AV_CX - total_w / 2;
     if (x < MS_SAFE_SIDE) {
         x = MS_SAFE_SIDE;
     }
     int y = y_top_for_cap_center(AV_FACE_DISPLAY, chosen, MS_RESET_CAP_CY);
-    if (show_label) {
-        if (U->zh) {
-            int lh = face_line_height(AV_FACE_CJK, label_cjk_px, 5, 4);
-            int y_label = MS_RESET_CAP_CY - lh / 2;
-            av_text_draw(AV_FACE_CJK, label_cjk_px, label_cjk_tr, label,
-                         x, y_label, label_color);
-        } else {
-            av_text_draw(AV_FACE_DISPLAY, chosen, 0, label, x, y, label_color);
-        }
-        av_text_draw(AV_FACE_DISPLAY, chosen, 0, text, x + lw + gap, y, text_color);
-    } else {
+    if (!show_label) {
         av_text_draw_centered(AV_FACE_DISPLAY, chosen, 0, text, AV_CX, y, text_color);
+        return;
+    }
+
+    if (U->zh) {
+        int lh = face_line_height(AV_FACE_CJK, label_cjk_px, 5, 4);
+        int y_label = MS_RESET_CAP_CY - lh / 2;
+        av_text_draw(AV_FACE_CJK, label_cjk_px, 0, label, x, y_label, label_color);
+    } else {
+        av_text_draw(AV_FACE_DISPLAY, chosen, 0, label, x, y, label_color);
+    }
+    int cur = x + lw + MS_RESET_LABEL_GAP;
+    av_text_draw(AV_FACE_DISPLAY, chosen, 0, time_text, cur, y, text_color);
+    cur += tw1;
+    if (show_target) {
+        cur += MS_RESET_ARROW_GAP;
+        draw_reset_arrow((float)cur, (float)MS_RESET_CAP_CY, (float)arrow_w,
+                         text_color, arrow_stroke);
+        cur += arrow_w + MS_RESET_ARROW_GAP;
+        av_text_draw(AV_FACE_DISPLAY, chosen, 0, clock, cur, y, text_color);
     }
 }
 
@@ -1502,9 +1602,25 @@ static week_val_w_t week_value_widths(ms_state_t state, int val_px, int tr, int 
     return w;
 }
 
+static bool zh_week_split_clock(const char *clock, char *weekday, size_t wd_cap,
+                                char *time_text, size_t tm_cap)
+{
+    if (!clock || strncmp(clock, "MON ", 4) != 0 || clock[4] == '\0') {
+        return false;
+    }
+    if (weekday && wd_cap > 0) {
+        snprintf(weekday, wd_cap, "%s", MS_ZH_WEEKDAY);
+    }
+    if (time_text && tm_cap > 0) {
+        snprintf(time_text, tm_cap, "%s", clock + 4);
+    }
+    return true;
+}
+
 static void draw_week_row(ms_state_t state, const av_game_view_t *view,
                           const ms_style_t *style, const ms_ui_t *U)
 {
+    const int week_cy = U->large ? MS_WEEK_CY_LARGE : MS_WEEK_CY_NORMAL;
     char clock[20];
     copy_ascii_bounded(clock, sizeof(clock), view->week_reset_clock, sizeof(view->week_reset_clock));
     if (clock[0] == '\0') {
@@ -1514,10 +1630,11 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
     char pct_text[12];
     snprintf(pct_text, sizeof(pct_text), "%d%%", pct);
     const char *dot = MS_UTF8_MIDDOT;
+    const char *dot_sp = " " MS_UTF8_MIDDOT " ";
     const char *wk = U->zh ? MS_ZH_WEEK : "WK";
     av_font_face_t wk_face = U->zh ? AV_FACE_CJK : AV_FACE_MONO;
-    int wk_px = U->zh ? (U->large ? 18 : 14) : (U->large ? 16 : 14);
-    int wk_tr = U->zh ? 1 : (U->large ? 2 : 1);
+    int wk_px = U->zh ? (U->large ? 16 : 14) : (U->large ? 16 : 14);
+    int wk_tr = U->zh ? 0 : (U->large ? 2 : 1);
     int wk_w = av_text_measure(wk_face, wk_px, wk_tr, wk);
 
     int val_px = 12;
@@ -1526,13 +1643,58 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
     int seg_w = MS_WEEK_SEG_W;
     int seg_h = U->large ? 16 : MS_WEEK_SEG_H;
     int seg_gap = MS_WEEK_SEG_GAP;
+    float seg_r = U->large ? 3.0f : 2.5f;
     int gap1 = 8;
     int gap2 = 8;
     week_val_w_t vw = { 0, 0, 0, 0, 0 };
     int bar_w = 0;
     int total = AV_SCREEN_W;
 
-    if (!U->large) {
+    bool zh_weekday = false;
+    char weekday[16] = { 0 };
+    char time_text[16] = { 0 };
+    if (U->zh && state != MS_UNPAIRED) {
+        zh_weekday = zh_week_split_clock(clock, weekday, sizeof(weekday),
+                                         time_text, sizeof(time_text));
+    }
+    int pct_w = 0;
+    int dot_sp_w = 0;
+    int wd_px = U->large ? 16 : 14;
+    int wd_w = 0;
+    int time_w = 0;
+    int small_gap = U->large ? 3 : 4;
+
+    if (zh_weekday) {
+        val_px = U->large ? 18 : 16;
+        tr = 1;
+        seg_w = U->large ? 19 : 18;
+        seg_h = U->large ? 16 : 14;
+        seg_gap = MS_WEEK_SEG_GAP;
+        seg_r = U->large ? 3.0f : 2.5f;
+        gap1 = U->large ? 6 : 10;
+        gap2 = U->large ? 6 : 12;
+        wd_px = U->large ? 16 : 14;
+        pct_w = av_text_measure(AV_FACE_MONO, val_px, tr, pct_text);
+        dot_sp_w = av_text_measure(AV_FACE_MONO, val_px, tr, dot_sp);
+        wd_w = av_text_measure(AV_FACE_CJK, wd_px, 0, weekday);
+        time_w = av_text_measure(AV_FACE_MONO, val_px, tr, time_text);
+        bar_w = MS_WEEK_SEGMENTS * seg_w + (MS_WEEK_SEGMENTS - 1) * seg_gap;
+        total = wk_w + gap1 + bar_w + gap2 + pct_w + dot_sp_w + wd_w + small_gap + time_w;
+        if (total + 2 * MS_SAFE_SIDE > AV_SCREEN_W) {
+            val_px = U->large ? 16 : 14;
+            wd_px = U->large ? 14 : 12;
+            small_gap = 3;
+            pct_w = av_text_measure(AV_FACE_MONO, val_px, tr, pct_text);
+            dot_sp_w = av_text_measure(AV_FACE_MONO, val_px, tr, dot_sp);
+            wd_w = av_text_measure(AV_FACE_CJK, wd_px, 0, weekday);
+            time_w = av_text_measure(AV_FACE_MONO, val_px, tr, time_text);
+            total = wk_w + gap1 + bar_w + gap2 + pct_w + dot_sp_w + wd_w + small_gap + time_w;
+        }
+        vw.pct = pct_w;
+        vw.dot = dot_sp_w;
+        vw.clock = time_w;
+        vw.total = pct_w + dot_sp_w + wd_w + small_gap + time_w;
+    } else if (!U->large) {
         static const int val_sizes[] = { 16, 14, 13, 12 };
         for (int i = 0; i < 4; ++i) {
             val_px = val_sizes[i];
@@ -1586,16 +1748,17 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
         x = MS_SAFE_SIDE;
     }
 
-    int wk_y = y_top_for_line_center(wk_face, wk_px, MS_WEEK_CY);
+    int wk_y = y_top_for_line_center(wk_face, wk_px, week_cy);
     av_text_draw(wk_face, wk_px, wk_tr, wk, x, wk_y, AV_COL_ASH);
 
     int bx = x + wk_w + gap1;
-    int by = MS_WEEK_CY - seg_h / 2;
+    int by = week_cy - seg_h / 2;
     const int pitch = seg_w + seg_gap;
+    Color week_track = { 35, 39, 46, 255 };
     for (int i = 0; i < MS_WEEK_SEGMENTS; ++i) {
         av_draw_round_rect_fill((float)(bx + i * pitch), (float)by,
                                 (float)seg_w, (float)seg_h,
-                                2.5f, AV_COL_TRACK);
+                                seg_r, week_track);
     }
 
     if (state != MS_UNPAIRED) {
@@ -1608,7 +1771,7 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
         for (int i = 0; i < full; ++i) {
             av_draw_round_rect_fill((float)(bx + i * pitch), (float)by,
                                     (float)seg_w, (float)seg_h,
-                                    2.5f, style->week_fill);
+                                    seg_r, style->week_fill);
         }
         if (full < MS_WEEK_SEGMENTS && rem > 0) {
             int part = (seg_w * rem + 50) / 100;
@@ -1619,8 +1782,8 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
                 part = seg_w;
             }
             float pr = (float)part * 0.5f;
-            if (pr > 2.5f) {
-                pr = 2.5f;
+            if (pr > seg_r) {
+                pr = seg_r;
             }
             av_draw_round_rect_fill((float)(bx + full * pitch), (float)by,
                                     (float)part, (float)seg_h,
@@ -1629,10 +1792,21 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
     }
 
     int vx = bx + bar_w + gap2;
-    int vy = y_top_for_line_center(AV_FACE_MONO, val_px, MS_WEEK_CY);
     if (state == MS_UNPAIRED) {
+        int vy = y_top_for_line_center(AV_FACE_MONO, val_px, week_cy);
         av_text_draw(AV_FACE_MONO, val_px, tr, "--", vx, vy, AV_COL_ASH);
+    } else if (zh_weekday) {
+        int vy_mono = y_top_for_line_center(AV_FACE_MONO, val_px, week_cy);
+        int vy_wd = y_top_for_line_center(AV_FACE_CJK, wd_px, week_cy);
+        av_text_draw(AV_FACE_MONO, val_px, tr, pct_text, vx, vy_mono, style->week_pct);
+        vx += pct_w;
+        av_text_draw(AV_FACE_MONO, val_px, tr, dot_sp, vx, vy_mono, AV_COL_ASH);
+        vx += dot_sp_w;
+        av_text_draw(AV_FACE_CJK, wd_px, 0, weekday, vx, vy_wd, style->week_clock);
+        vx += wd_w + small_gap;
+        av_text_draw(AV_FACE_MONO, val_px, tr, time_text, vx, vy_mono, style->week_clock);
     } else {
+        int vy = y_top_for_line_center(AV_FACE_MONO, val_px, week_cy);
         av_text_draw(AV_FACE_MONO, val_px, tr, pct_text, vx, vy, style->week_pct);
         vx += vw.pct + dot_gap;
         av_text_draw(AV_FACE_MONO, val_px, tr, dot, vx, vy, AV_COL_ASH);
@@ -1643,36 +1817,71 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
 
 static void draw_low_battery_bar(const ms_ui_t *U)
 {
-    char text[64];
-    av_font_face_t face;
-    int px;
-    int tracking;
+    const int bar_y = MS_LOW_BATT_Y;
+    const int bar_h = MS_LOW_BATT_H;
+    const Color top = { 32, 14, 18, 255 };
+    const Color bottom = { 12, 8, 9, 255 };
+    const Color stroke = color_set_alpha(AV_COL_OVER, 230);
+
     if (U->zh) {
-        snprintf(text, sizeof(text),
-                 MS_ZH_LOW_POWER " " MS_UTF8_MIDDOT " %d%% " MS_UTF8_MIDDOT " " MS_ZH_PLUG_IN,
-                 U->battery_soc);
-        face = AV_FACE_CJK;
-        px = 14;
-        tracking = 0;
-        if (av_text_measure(face, px, tracking, text) + 28 + 2 * MS_SAFE_SIDE > AV_SCREEN_W) {
-            px = 13;
+        const int lpx = 14;
+        const int dpx = 13;
+        const int ppx = 14;
+        const char *lbl = MS_ZH_LOW_POWER;
+        const char *plug = MS_ZH_PLUG_IN;
+        char pct_text[16];
+        snprintf(pct_text, sizeof(pct_text), "%d%%", U->battery_soc);
+        int w_lbl = av_text_measure(AV_FACE_CJK, lpx, 0, lbl);
+        int w_dot = av_text_measure(AV_FACE_MONO, dpx, 0, MS_UTF8_MIDDOT);
+        int w_pct = av_text_measure(AV_FACE_MONO, ppx, 0, pct_text);
+        int w_plug = av_text_measure(AV_FACE_CJK, lpx, 0, plug);
+        const int g1 = 3, g2 = 4, g3 = 4, g4 = 3;
+        int content_w = w_lbl + g1 + w_dot + g2 + w_pct + g3 + w_dot + g4 + w_plug;
+        int bar_w = content_w + 36;
+        int max_w = AV_SCREEN_W - 2 * MS_SAFE_SIDE;
+        if (bar_w > max_w) {
+            bar_w = max_w;
         }
-        if (av_text_measure(face, px, tracking, text) + 28 + 2 * MS_SAFE_SIDE > AV_SCREEN_W) {
-            px = 12;
+        int bar_x = AV_CX - bar_w / 2;
+        if (bar_x < MS_SAFE_SIDE) {
+            bar_x = MS_SAFE_SIDE;
         }
-    } else {
-        snprintf(text, sizeof(text),
-                 "LOW POWER " MS_UTF8_MIDDOT " %d%% " MS_UTF8_MIDDOT " PLUG IN",
-                 U->battery_soc);
-        face = AV_FACE_MONO;
-        px = 13;
-        tracking = 1;
-        if (av_text_measure(face, px, tracking, text) + 28 + 2 * MS_SAFE_SIDE > AV_SCREEN_W) {
-            px = 12;
+        if (bar_x + bar_w > AV_SCREEN_W - MS_SAFE_SIDE) {
+            bar_x = AV_SCREEN_W - MS_SAFE_SIDE - bar_w;
         }
+        av_draw_round_rect_gradient_v((float)bar_x, (float)bar_y, (float)bar_w,
+                                      (float)bar_h, 12.0f, top, bottom);
+        av_draw_round_rect_stroke((float)bar_x, (float)bar_y, (float)bar_w,
+                                  (float)bar_h, 12.0f, 1.2f, stroke);
+        int x = bar_x + (bar_w - content_w) / 2;
+        int cy = bar_y + bar_h / 2;
+        int y_lbl = y_top_for_line_center(AV_FACE_CJK, lpx, cy);
+        int y_dot = y_top_for_line_center(AV_FACE_MONO, dpx, cy);
+        int y_pct = y_top_for_line_center(AV_FACE_MONO, ppx, cy);
+        av_text_draw(AV_FACE_CJK, lpx, 0, lbl, x, y_lbl, AV_COL_OVER);
+        x += w_lbl + g1;
+        av_text_draw(AV_FACE_MONO, dpx, 0, MS_UTF8_MIDDOT, x, y_dot, AV_COL_ASH);
+        x += w_dot + g2;
+        av_text_draw(AV_FACE_MONO, ppx, 0, pct_text, x, y_pct, AV_COL_OVER);
+        x += w_pct + g3;
+        av_text_draw(AV_FACE_MONO, dpx, 0, MS_UTF8_MIDDOT, x, y_dot, AV_COL_ASH);
+        x += w_dot + g4;
+        av_text_draw(AV_FACE_CJK, lpx, 0, plug, x, y_lbl, AV_COL_OVER);
+        return;
     }
-    int tw = av_text_measure(face, px, tracking, text);
-    int bar_w = tw + 28;
+
+    char text[64];
+    snprintf(text, sizeof(text),
+             "LOW POWER " MS_UTF8_MIDDOT " %d%% " MS_UTF8_MIDDOT " PLUG IN",
+             U->battery_soc);
+    int px = 13;
+    int tracking = 1;
+    int tw = av_text_measure(AV_FACE_MONO, px, tracking, text);
+    if (tw + 36 + 2 * MS_SAFE_SIDE > AV_SCREEN_W) {
+        px = 12;
+        tw = av_text_measure(AV_FACE_MONO, px, tracking, text);
+    }
+    int bar_w = tw + 36;
     int bar_x = AV_CX - bar_w / 2;
     if (bar_x < MS_SAFE_SIDE) {
         bar_x = MS_SAFE_SIDE;
@@ -1680,36 +1889,28 @@ static void draw_low_battery_bar(const ms_ui_t *U)
     if (bar_x + bar_w > AV_SCREEN_W - MS_SAFE_SIDE) {
         bar_x = AV_SCREEN_W - MS_SAFE_SIDE - bar_w;
     }
-    int bar_y = MS_LOW_BATT_Y;
-    Color top = { 46, 18, 25, 255 };
-    Color bottom = { 25, 10, 15, 255 };
     av_draw_round_rect_gradient_v((float)bar_x, (float)bar_y, (float)bar_w,
-                                  (float)MS_LOW_BATT_H, 12.0f, top, bottom);
+                                  (float)bar_h, 12.0f, top, bottom);
     av_draw_round_rect_stroke((float)bar_x, (float)bar_y, (float)bar_w,
-                              (float)MS_LOW_BATT_H, 12.0f, 1.0f,
-                              color_set_alpha(AV_COL_OVER, 120));
-    int lh = face_line_height(face, px, 5, 4);
-    int ty = bar_y + (MS_LOW_BATT_H - lh) / 2;
-    av_text_draw_centered(face, px, tracking, text, AV_CX, ty, AV_COL_OVER);
+                              (float)bar_h, 12.0f, 1.2f, stroke);
+    int cy = bar_y + bar_h / 2;
+    int ty = y_top_for_line_center(AV_FACE_MONO, px, cy);
+    av_text_draw_centered(AV_FACE_MONO, px, tracking, text, AV_CX, ty, AV_COL_OVER);
 }
 
 static void draw_hint(const ms_ui_t *U)
 {
     if (U->zh) {
-        /* CJK 14 line box height 17: y_top 444 keeps ink bottom at 460. */
-        static const int sizes[] = { 14, 13, 12 };
-        int px = sizes[2];
-        int y = 444;
-        for (int i = 0; i < 3; ++i) {
+        static const int sizes[] = { 13, 12 };
+        int px = sizes[1];
+        for (int i = 0; i < 2; ++i) {
             px = sizes[i];
-            int lh = face_line_height(AV_FACE_CJK, px, 5, 4);
-            y = 461 - lh;
-            int w = av_text_measure(AV_FACE_CJK, px, 1, MS_ZH_HINT);
+            int w = av_text_measure(AV_FACE_CJK, px, 0, MS_ZH_HINT);
             if (w + 2 * MS_SAFE_SIDE <= AV_SCREEN_W) {
                 break;
             }
         }
-        av_text_draw_centered(AV_FACE_CJK, px, 1, MS_ZH_HINT, AV_CX, y, AV_COL_ASH);
+        av_text_draw_centered(AV_FACE_CJK, px, 0, MS_ZH_HINT, AV_CX, MS_HINT_Y, AV_COL_ASH);
     } else {
         av_text_draw_centered(AV_FACE_MONO, 12, 1,
                               "TAP: STATE " MS_UTF8_MIDDOT " SWIPE: SOURCE",

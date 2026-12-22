@@ -1,31 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.4 COMMAND DECK hub + six settings subpages.
+ * Token Dial v0.5 COMMAND DECK hub + six settings subpages.
  *
  * Hub (av_hub_draw_ui):
  *   - shared top bar (TOKEN DIAL // 01 / dot DEMO), title
  *     COMMAND DECK // SETTINGS (EN) or 指令舱 // 设置 (ZH), page count 01..06.
- *   - six 424x48 cards at x=28 / y=114..432 (gap 6, radius 10). Unselected
- *     cards use a subtle CARBON->CARD vertical gradient, 1 px divider stroke
- *     and a 4 px TRACK bar; the selected card uses a slightly brighter
- *     gradient, 1.5 px signal stroke, taller signal bar and a faint breathing
- *     glow (fixed alpha when reduce_motion is set).
- *   - row content: Mono 12 index, DISPLAY_BOLD 22 / CJK 22 label from
- *     av_ui_subpage_title(), right-aligned Mono 13 / CJK 13 summary from
+ *   - six 424x50 cards at x=28 / y=108..428 (gap 4, radius 10). Unselected
+ *     cards use a subtle (23,27,32)->(12,15,20) vertical gradient, 1 px track
+ *     stroke, top hairline and a 4 x 20 track bar; the selected card uses a
+ *     lifted (28,34,39)->(14,16,19) gradient, 2 px signal stroke, 4 x 28 signal
+ *     bar, soft halo and a fixed 1.0 alpha when reduce_motion is set.
+ *   - row content: Mono 14 index, DISPLAY_BOLD 24 / CJK 22 label from
+ *     av_ui_subpage_title(), right-aligned Mono 14 / CJK 14 summary from
  *     av_ui_hub_summary() (shrunk/truncated if it would touch the label).
- *   - bottom hint at y_top=456.
+ *   - bottom hint at y_top=442 (EN Mono 12 tr1 / ZH CJK 13 tr0).
  *
  * Subpage (av_subpage_draw_ui):
- *   - shared top bar, subpage title (DISPLAY_BOLD 28 / CJK 32, shrinkable),
- *     page count, 2..4 setting cards centered between y=118 and y=430:
+ *   - shared top bar, subpage title (DISPLAY_BOLD 36 / CJK 28, shrinkable),
+ *     page count (Mono 14, right 446), 2..4 setting cards centered between
+ *     y=118 and y=430:
  *       count 4: h=62 gap=10 (y 135..413)
  *       count 3: h=66 gap=12 (y 163..385)
  *       count 2: h=76 gap=14 (y 191..357)
- *   - labels/values come from av_ui_setting_text(); EN labels DISPLAY_BOLD 22,
- *     values Mono 18; ZH labels CJK 20, values CJK 18; PAIR row 0 uses
- *     DISPLAY_BOLD 26 for the "123 456" code. Long labels/values shrink and
- *     finally truncate on UTF-8 boundaries so they never collide or clip.
- *   - bottom hint at y_top=456.
+ *   - labels/values come from av_ui_setting_text(); EN labels DISPLAY 26,
+ *     values Mono 18 tracking 1; ZH labels CJK 22, values CJK 18; PAIR row 0
+ *     uses DISPLAY_BOLD 26 for the "123 456" code. Long labels/values shrink
+ *     and finally truncate on UTF-8 boundaries so they never collide or clip.
+ *   - selected row: shared 2 px signal stroke + 4 x 32 signal bar + halo,
+ *     lighter gradient and restrained breathing (frozen when reduce_motion).
+ *   - bottom hint at y_top=442.
  *
  * All strings beyond those supplied by av_ui_state use only characters in
  * av_ui_cjk_strings.txt; Chinese text is drawn with AV_FACE_CJK using the
@@ -54,8 +57,9 @@ enum {
     HS_TOPBAR_Y = 40,
     HS_TOPBAR_PX = 16,
     HS_TOPBAR_TRACK = 1,
-    HS_HINT_Y = 456,
+    HS_HINT_Y = 442,
     HS_HINT_PX = 12,
+    HS_HINT_CJK_PX = 13,
     HS_HINT_TRACK = 1,
     HS_HINT_MAX_W = 432, /* 480 - 2 * 24 safety margin */
 
@@ -65,51 +69,53 @@ enum {
     HS_CARD_RIGHT = 452, /* 28 + 424 */
     HS_CARD_RADIUS = 10,
     HS_TITLE_BASE = 94,
-    HS_TITLE_CAP_CY = 85, /* baseline 94 - 18px cap / 2 (EN 28px title) */
-    HS_TITLE_PX = 28,
-    HS_TITLE_CJK_PX = 32,
+    HS_TITLE_CAP_CY = 85, /* baseline 94 - 18px cap / 2 (EN title) */
+    HS_TITLE_PX = 36,
+    HS_TITLE_CJK_PX = 28,
+    HS_TITLE_SUFFIX_PX = 14,
     HS_TITLE_ZH_SUFFIX_PX = 16,
-    HS_TITLE_SUFFIX_CY = 89, /* cap centre of Mono 12 on baseline 94 */
-    HS_PAGE_PX = 12,
+    HS_TITLE_SUFFIX_CY = 89, /* cap centre of suffix on the title row */
+    HS_PAGE_RIGHT = 446,
+    HS_PAGE_PX = 14,
     HS_PAGE_TRACK = 1,
-    HS_PAGE_RESERVE = 74, /* page count width + gap on the title row */
+    HS_PAGE_RESERVE = 80, /* page count width + gap on the title row */
 
-    /* Shared selection bar + restrained 2 s breathing (60 ticks @30 Hz). */
+    /* Shared selection bar + restrained ~2.4 s breathing (72 ticks @30 Hz). */
     HS_BAR_X = 40, /* margin + 12 */
     HS_BAR_W = 4,
     HS_BAR_RADIUS = 2,
-    HS_BREATH_TICKS = 60,
-    HS_BREATH_HALF = 30,
+    HS_BREATH_TICKS = 72,
+    HS_BREATH_HALF = 36,
 
     /* Hub. */
-    HS_HUB_ROW_Y0 = 114,
-    HS_HUB_ROW_H = 48,
-    HS_HUB_ROW_GAP = 6,
+    HS_HUB_ROW_Y0 = 108,
+    HS_HUB_ROW_H = 50,
+    HS_HUB_ROW_GAP = 4,
     HS_HUB_INDEX_X = 56,        /* margin + 28 */
     HS_HUB_LABEL_X = 84,        /* margin + 56 */
-    HS_HUB_SUMMARY_RIGHT = 434, /* margin + 424 - 18 */
-    HS_HUB_INDEX_PX = 12,
+    HS_HUB_SUMMARY_RIGHT = 436, /* margin + 424 - 16 */
+    HS_HUB_INDEX_PX = 14,
     HS_HUB_INDEX_TRACK = 1,
-    HS_HUB_LABEL_PX = 22,
+    HS_HUB_LABEL_PX = 24,
     HS_HUB_LABEL_TRACK = 1,
     HS_HUB_LABEL_CJK_PX = 22,
-    HS_HUB_SUMMARY_PX = 13,
-    HS_HUB_SUMMARY_CJK_PX = 13,
+    HS_HUB_SUMMARY_PX = 14,
+    HS_HUB_SUMMARY_CJK_PX = 14,
     HS_HUB_SUMMARY_TRACK = 1,
-    HS_HUB_BAR_SEL_H = 24,
+    HS_HUB_BAR_SEL_H = 28,
     HS_HUB_BAR_IDLE_H = 20,
 
     /* Subpages. */
     HS_SUB_REGION_TOP = 118,
     HS_SUB_REGION_BOTTOM = 430,
     HS_SUB_LABEL_X = 56,
-    HS_SUB_RIGHT = 434,
+    HS_SUB_RIGHT = 436,
     HS_SUB_GAP = 16,
-    HS_SUB_LABEL_PX = 22,
-    HS_SUB_LABEL_CJK_PX = 20,
+    HS_SUB_LABEL_PX = 26,
+    HS_SUB_LABEL_CJK_PX = 22,
     HS_SUB_VALUE_PX = 18,
     HS_SUB_PAIR_PX = 26,
-    HS_SUB_BAR_SEL_H = 26,
+    HS_SUB_BAR_SEL_H = 32,
     HS_SUB_BAR_IDLE_H = 20,
     HS_SUB_ROW_H4 = 62,
     HS_SUB_ROW_H3 = 66,
@@ -120,13 +126,22 @@ enum {
 };
 
 /* Fallback size ladders are all within the baked face size lists. */
-static const int kSizeLabelEn[] = { 22, 20, 18 };
-static const int kSizeLabelCjk[] = { 20, 18, 16 };
+static const int kSizeLabelEn[] = { 26, 24, 22, 20, 18 };
+static const int kSizeLabelCjk[] = { 22, 20, 18, 16, 14, 13, 12 };
 static const int kSizeValueMono[] = { 18, 16, 14, 13, 12 };
 static const int kSizeValueCjk[] = { 18, 16, 14, 13, 12 };
 static const int kSizePairCode[] = { 26, 24, 22, 20, 18 };
-static const int kSizeTitleEn[] = { 28, 24, 22, 20, 18 };
-static const int kSizeTitleCjk[] = { 32, 28, 24, 22, 20, 18 };
+static const int kSizeTitleEn[] = { 36, 32, 28, 24, 22, 20, 18 };
+static const int kSizeTitleCjk[] = { 28, 26, 24, 22, 20, 18 };
+static const int kSizeSummaryEn[] = { 14, 13, 12 };
+static const int kSizeSummaryCjk[] = { 14, 13, 12 };
+
+/* Restrained material endpoints for hub/subpage cards. */
+#define HS_CARD_TOP        ((Color){ 23, 27, 32, 255 })
+#define HS_CARD_BOTTOM     ((Color){ 12, 15, 20, 255 })
+#define HS_CARD_SEL_TOP    ((Color){ 28, 34, 39, 255 })
+#define HS_CARD_SEL_BOTTOM ((Color){ 14, 16, 19, 255 })
+#define HS_HAIRLINE        ((Color){ 150, 164, 184, 255 })
 
 /* ------------------------------------------------------------------------- */
 /* Small helpers                                                             */
@@ -268,11 +283,22 @@ static void hs_draw_hint(av_ui_lang_t lang, const char *en, const char *zh)
 {
     bool zh_lang = (lang == AV_LANG_ZH);
     av_font_face_t face = zh_lang ? AV_FACE_CJK : AV_FACE_MONO;
+    int px = zh_lang ? HS_HINT_CJK_PX : HS_HINT_PX;
+    int tracking = zh_lang ? 0 : HS_HINT_TRACK;
     const char *text = zh_lang ? zh : en;
-    int w = av_text_measure(face, HS_HINT_PX, HS_HINT_TRACK, text);
-    int tracking = (w <= HS_HINT_MAX_W) ? HS_HINT_TRACK : 0;
-    av_text_draw_centered(face, HS_HINT_PX, tracking, text, AV_CX,
-                          HS_HINT_Y, AV_COL_ASH);
+    int w = av_text_measure(face, px, tracking, text);
+    if (w > HS_HINT_MAX_W) {
+        tracking = 0;
+    }
+    int y = HS_HINT_Y;
+    if (zh_lang) {
+        /* CJK glyphs sit lower in the line box; keep ink <= 458. */
+        int lh = hs_line_height(AV_FACE_CJK, px);
+        if (y + lh > 459) {
+            y = 459 - lh;
+        }
+    }
+    av_text_draw_centered(face, px, tracking, text, AV_CX, y, AV_COL_ASH);
 }
 
 static void hs_draw_page_count(int page_one_based)
@@ -280,7 +306,7 @@ static void hs_draw_page_count(int page_one_based)
     char buf[16];
     snprintf(buf, sizeof(buf), "%02d / %02d", page_one_based, (int)AV_SUB_COUNT);
     av_text_draw_right(AV_FACE_MONO, HS_PAGE_PX, HS_PAGE_TRACK, buf,
-                       HS_CARD_RIGHT,
+                       HS_PAGE_RIGHT,
                        hs_y_baseline(AV_FACE_MONO, HS_PAGE_PX, HS_TITLE_BASE),
                        AV_COL_ASH);
 }
@@ -294,28 +320,25 @@ static void hs_draw_hub_title(av_ui_lang_t lang)
                      hs_y_center_line(AV_FACE_CJK, px, HS_TITLE_CAP_CY),
                      AV_COL_BONE);
         int x = HS_MARGIN + av_text_measure(AV_FACE_CJK, px, 0, title) + 12;
-        int sy = hs_y_center_line(AV_FACE_CJK, HS_TITLE_ZH_SUFFIX_PX,
-                                  HS_TITLE_SUFFIX_CY);
-        av_text_draw(AV_FACE_CJK, HS_TITLE_ZH_SUFFIX_PX, 0, "//", x, sy,
-                     AV_COL_WEEK_DIM);
-        x += av_text_measure(AV_FACE_CJK, HS_TITLE_ZH_SUFFIX_PX, 0, "//") + 8;
-        av_text_draw(AV_FACE_CJK, HS_TITLE_ZH_SUFFIX_PX, 0, "设置", x, sy,
-                     AV_COL_ASH);
+        const int spx = HS_TITLE_ZH_SUFFIX_PX;
+        int sy = hs_y_center_line(AV_FACE_CJK, spx, HS_TITLE_SUFFIX_CY);
+        av_text_draw(AV_FACE_CJK, spx, 0, "//", x, sy, AV_COL_ASH);
+        x += av_text_measure(AV_FACE_CJK, spx, 0, "//") + 8;
+        av_text_draw(AV_FACE_CJK, spx, 0, "设置", x, sy, AV_COL_ASH);
         return;
     }
 
+    const int spx = HS_TITLE_SUFFIX_PX;
+    int sx = hs_y_baseline(AV_FACE_MONO, spx, HS_TITLE_BASE);
     const int px = HS_TITLE_PX;
     int tx = HS_MARGIN;
     av_text_draw(AV_FACE_DISPLAY_BOLD, px, 0, "COMMAND DECK", tx,
                  hs_y_baseline(AV_FACE_DISPLAY_BOLD, px, HS_TITLE_BASE),
                  AV_COL_BONE);
     tx += av_text_measure(AV_FACE_DISPLAY_BOLD, px, 0, "COMMAND DECK") + 10;
-    av_text_draw(AV_FACE_MONO, 12, 1, "//", tx,
-                 hs_y_baseline(AV_FACE_MONO, 12, HS_TITLE_BASE),
-                 AV_COL_WEEK_DIM);
-    tx += av_text_measure(AV_FACE_MONO, 12, 1, "//") + 8;
-    av_text_draw(AV_FACE_MONO, 12, 1, "SETTINGS", tx,
-                 hs_y_baseline(AV_FACE_MONO, 12, HS_TITLE_BASE), AV_COL_ASH);
+    av_text_draw(AV_FACE_MONO, spx, 1, "//", tx, sx, AV_COL_ASH);
+    tx += av_text_measure(AV_FACE_MONO, spx, 1, "//") + 7;
+    av_text_draw(AV_FACE_MONO, spx, 1, "SETTINGS", tx, sx, AV_COL_ASH);
 }
 
 static void hs_draw_subpage_title(av_ui_lang_t lang, const char *title)
@@ -323,7 +346,7 @@ static void hs_draw_subpage_title(av_ui_lang_t lang, const char *title)
     if (!title) {
         title = "";
     }
-    int max_w = HS_CARD_RIGHT - HS_PAGE_RESERVE - HS_MARGIN;
+    int max_w = HS_PAGE_RIGHT - HS_PAGE_RESERVE - HS_MARGIN;
     if (lang == AV_LANG_ZH) {
         int n = (int)(sizeof(kSizeTitleCjk) / sizeof(kSizeTitleCjk[0]));
         int px = hs_pick_size(kSizeTitleCjk, n, AV_FACE_CJK, 0, title, max_w);
@@ -345,25 +368,25 @@ static void hs_draw_subpage_title(av_ui_lang_t lang, const char *title)
 static void hs_breath_alphas(bool reduce_motion, uint32_t tick,
                              Color *stroke, Color *bar, Color *glow)
 {
-    unsigned p = 15u; /* fixed mid-point when motion is reduced */
+    unsigned p = (unsigned)HS_BREATH_HALF; /* static peak when motion is reduced */
     if (!reduce_motion) {
         uint32_t ph = tick % (uint32_t)HS_BREATH_TICKS;
         p = (ph < (uint32_t)HS_BREATH_HALF) ? (unsigned)ph
-                                           : (unsigned)(HS_BREATH_TICKS - ph);
+                                            : (unsigned)(HS_BREATH_TICKS - ph);
     }
-    stroke->a = (unsigned char)(204u + (51u * p + 15u) / 30u);
-    bar->a = (unsigned char)(176u + (79u * p + 15u) / 30u);
-    glow->a = (unsigned char)(22u + (26u * p + 15u) / 30u);
+    stroke->a = (unsigned char)(224u + (31u * p + 17u) / 36u);
+    bar->a = (unsigned char)(196u + (59u * p + 17u) / 36u);
+    glow->a = (unsigned char)(26u + (26u * p + 17u) / 36u);
 }
 
 static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
                                bool selected, uint32_t tick, bool reduce_motion,
                                float sel_bar_h, float idle_bar_h)
 {
-    /* Unselected: very light CARBON -> CARD vertical gradient.
-     * Selected: slightly lifted neutral gradient (top/bottom +~11/6). */
-    Color top = selected ? (Color){ 31, 35, 37, 255 } : AV_COL_CARBON;
-    Color bottom = selected ? (Color){ 21, 24, 27, 255 } : AV_COL_CARD;
+    /* Unselected: dark (23,27,32)->(12,15,20) vertical gradient.
+     * Selected: lifted (28,34,39)->(14,16,19) gradient + 2 px signal stroke. */
+    Color top = selected ? HS_CARD_SEL_TOP : HS_CARD_TOP;
+    Color bottom = selected ? HS_CARD_SEL_BOTTOM : HS_CARD_BOTTOM;
     av_draw_round_rect_gradient_v(x, y, w, h, radius, top, bottom);
 
     float cy = y + h * 0.5f;
@@ -376,17 +399,27 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
         Color bar = AV_COL_SIGNAL;
         Color glow = AV_COL_SIGNAL;
         hs_breath_alphas(reduce_motion, tick, &stroke, &bar, &glow);
-        /* Very light halo behind the signal bar (halo radius 18 keeps it
-         * inside the card except for ~4 px of nearly invisible falloff). */
-        av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f, 18.0f, glow);
-        av_draw_round_rect_stroke(x, y, w, h, radius, 1.5f, stroke);
+        /* Light halo behind the signal bar (radius 17 keeps the falloff inside
+         * the card except for ~3 px of nearly invisible edge spill). */
+        av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f, 17.0f, glow);
+        av_draw_round_rect_stroke(x, y, w, h, radius, 2.0f, stroke);
         av_draw_round_rect_fill(bx, by, (float)HS_BAR_W, bar_h,
                                 (float)HS_BAR_RADIUS, bar);
     } else {
-        av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f, AV_COL_DIVIDER);
+        av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f, AV_COL_TRACK);
         av_draw_round_rect_fill(bx, by, (float)HS_BAR_W, bar_h,
                                 (float)HS_BAR_RADIUS, AV_COL_TRACK);
     }
+    /* Subtle 1 px top edge hairline (drawn after the stroke so it stays
+     * visible just inside the rounded top edge). */
+    float inset = radius + 2.0f;
+    if (inset < 12.0f) {
+        inset = 12.0f;
+    }
+    float hy = selected ? y + 2.5f : y + 1.5f;
+    Color hairline = HS_HAIRLINE;
+    hairline.a = (unsigned char)(selected ? 48u : 34u);
+    av_draw_line_aa(x + inset, hy, x + w - inset, hy, 1.0f, hairline);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -425,9 +458,9 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         av_text_draw(AV_FACE_MONO, HS_HUB_INDEX_PX, HS_HUB_INDEX_TRACK, index,
                      HS_HUB_INDEX_X,
                      hs_y_center_line(AV_FACE_MONO, HS_HUB_INDEX_PX, cy),
-                     selected_row ? AV_COL_SIGNAL : AV_COL_WEEK_DIM);
+                     selected_row ? AV_COL_SIGNAL : AV_COL_ASH);
 
-        /* Row label: DISPLAY_BOLD 22 or CJK 22. */
+        /* Row label: DISPLAY_BOLD 24 or CJK 22. */
         const char *label = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)i);
         if (!label) {
             label = "";
@@ -438,26 +471,24 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         int label_track = label_cjk ? 0 : HS_HUB_LABEL_TRACK;
         int label_w = av_text_measure(label_face, label_px, label_track, label);
         av_text_draw(label_face, label_px, label_track, label, HS_HUB_LABEL_X,
-                     hs_y_center_line(label_face, label_px, cy),
-                     selected_row ? AV_COL_BONE : AV_COL_DIM_BONE);
+                     hs_y_center_line(label_face, label_px, cy), AV_COL_BONE);
 
-        /* Right-aligned summary: Mono 13 (CJK 13), shrunk to 12 and finally
+        /* Right-aligned summary: Mono 14 / CJK 14, shrunk to 13/12 and finally
          * truncated so it never reaches the label. */
         char summary[48];
         av_ui_hub_summary(ui, i, summary, sizeof(summary));
         if (summary[0] != '\0') {
             bool sum_cjk = hs_has_non_ascii(summary);
             av_font_face_t sum_face = sum_cjk ? AV_FACE_CJK : AV_FACE_MONO;
-            int sum_px = sum_cjk ? HS_HUB_SUMMARY_CJK_PX : HS_HUB_SUMMARY_PX;
             int sum_track = sum_cjk ? 0 : HS_HUB_SUMMARY_TRACK;
+            const int *sum_ladder = sum_cjk ? kSizeSummaryCjk : kSizeSummaryEn;
+            int sum_n = (int)(sizeof(kSizeSummaryEn) / sizeof(kSizeSummaryEn[0]));
             int avail = HS_HUB_SUMMARY_RIGHT - (HS_HUB_LABEL_X + label_w + 12);
             if (avail < 0) {
                 avail = 0;
             }
-            if (sum_px > 12 &&
-                av_text_measure(sum_face, sum_px, sum_track, summary) > avail) {
-                sum_px = 12;
-            }
+            int sum_px = hs_pick_size(sum_ladder, sum_n, sum_face, sum_track,
+                                      summary, avail);
             hs_truncate_in_place(summary, sum_face, sum_px, sum_track, avail);
             if (summary[0] != '\0') {
                 av_text_draw_right(sum_face, sum_px, sum_track, summary,
@@ -514,10 +545,12 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
                        label, sizeof(label), value, sizeof(value));
 
     bool label_cjk = hs_has_non_ascii(label);
-    av_font_face_t label_face = label_cjk ? AV_FACE_CJK : AV_FACE_DISPLAY_BOLD;
-    int label_track = label_cjk ? 0 : 1;
+    av_font_face_t label_face = label_cjk ? AV_FACE_CJK : AV_FACE_DISPLAY;
+    int label_track = 0;
     const int *label_sizes = label_cjk ? kSizeLabelCjk : kSizeLabelEn;
-    int label_size_count = (int)(sizeof(kSizeLabelEn) / sizeof(kSizeLabelEn[0]));
+    int label_size_count = label_cjk
+        ? (int)(sizeof(kSizeLabelCjk) / sizeof(kSizeLabelCjk[0]))
+        : (int)(sizeof(kSizeLabelEn) / sizeof(kSizeLabelEn[0]));
 
     bool pair_code = (page == (int)AV_SUB_PAIR && row == 0);
     bool value_cjk = hs_has_non_ascii(value);
@@ -537,7 +570,7 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
         value_size_count = (int)(sizeof(kSizeValueCjk) / sizeof(kSizeValueCjk[0]));
     } else {
         value_face = AV_FACE_MONO;
-        value_track = 0;
+        value_track = 1;
         value_sizes = kSizeValueMono;
         value_size_count = (int)(sizeof(kSizeValueMono) / sizeof(kSizeValueMono[0]));
     }
@@ -567,13 +600,12 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
 
     if (label[0] != '\0') {
         av_text_draw(label_face, label_px, label_track, label, HS_SUB_LABEL_X,
-                     hs_y_center_line(label_face, label_px, cy),
-                     selected ? AV_COL_BONE : AV_COL_DIM_BONE);
+                     hs_y_center_line(label_face, label_px, cy), AV_COL_BONE);
     }
     if (value[0] != '\0') {
         av_text_draw_right(value_face, value_px, value_track, value, HS_SUB_RIGHT,
                            hs_y_center_line(value_face, value_px, cy),
-                           selected ? AV_COL_SIGNAL : AV_COL_ASH);
+                           selected ? AV_COL_BONE : AV_COL_ASH);
     }
 }
 

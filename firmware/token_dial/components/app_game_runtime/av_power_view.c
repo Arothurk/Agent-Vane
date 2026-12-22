@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.4 power preview screens (DIM / AOD / SLEEP).
+ * Token Dial v0.5 power preview screens (DIM / AOD / SLEEP).
  *
  * DIM  : draws the normal main dial with power forced to ACTIVE, then lays a
  *        full-screen black veil (alpha 165) on top. The engine's DrawRectangle
@@ -11,8 +11,9 @@
  *        Solid arc + end cap for live states, bead chain for stale/offline
  *        (ash) and unpaired (sync), full 300-degree ring for OVER. All colors
  *        use the theme tokens dimmed through Color.a; no text other than
- *        "5H", digits, "%" and "--". tick is ignored so the preview is static
- *        (low-power friendly; the 2 px burn-in shift needs wall-clock minutes).
+ *        "5H", digits, "%" and "--". v0.5 adds a very faint breathing halo at
+ *        the signal cap (fixed and slightly weaker when reduce_motion is on)
+ *        and drops the old cardinal dots so the preview stays minimal.
  * SLEEP: pure black framebuffer, nothing drawn.
  *
  * Allocation-free: only a small stack copy of av_ui_state_t / av_game_view_t
@@ -65,21 +66,21 @@ enum {
     PW_A_PERCENT_DIM = 165,
     PW_A_LABEL = 190,
     PW_A_LABEL_DIM = 150,
-    PW_A_BEAD = 165,
-    PW_A_DOT = 95,
-    PW_A_DOT_DIM = 75
+    PW_A_BEAD = 165
 };
 
 #define PW_RING_START_DEG 120.0f
 #define PW_RING_SWEEP_DEG 300.0f
-#define PW_AOD_CARDINAL_R 106.5f
 #define PW_AOD_CAP_R 3.2f
-#define PW_AOD_CARDINAL_DOT_R 1.7f
 /* Round-capped bead chain: 30 beads over the 300-degree sweep (pitch 10 deg,
  * ~6 px clear gap at radius 84 with an 8 px stroke). */
 #define PW_AOD_BEAD_DASH_DEG 0.2f
 #define PW_AOD_BEAD_GAP_DEG 9.8f
-
+/* v0.5 AOD cap halo: barely-there signal glow; breathing alpha stays well
+ * below the main dial cap so the always-on preview remains low-power. */
+#define PW_AOD_GLOW_BASE 30u
+#define PW_AOD_GLOW_HALO 14.0f
+#define PW_AOD_GLOW_PERIOD 96u
 #define PW_DEG2RAD 0.01745329251994329577f
 
 /* ------------------------------------------------------------------------- */
@@ -162,7 +163,6 @@ typedef struct {
     Color digit;
     Color percent;
     Color label;
-    Color dot;
     bool dashed;
     bool full_ring;
     bool show_cap;
@@ -200,8 +200,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
 {
     const Color track = pw_alpha(AV_COL_TRACK, PW_A_TRACK);
     const Color track_dim = pw_alpha(AV_COL_TRACK, PW_A_TRACK_DIM);
-    const Color dot = pw_alpha(AV_COL_TICK_MAJOR, PW_A_DOT);
-    const Color dot_dim = pw_alpha(AV_COL_TICK_MAJOR, PW_A_DOT_DIM);
 
     switch (state) {
     case PW_ST_PACE:
@@ -212,7 +210,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_BONE, PW_A_DIGIT),
             .percent = pw_alpha(AV_COL_CAUTION, PW_A_PERCENT),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL),
-            .dot = dot,
             .show_cap = true,
             .show_percent = true
         };
@@ -224,7 +221,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_BONE, PW_A_DIGIT),
             .percent = pw_alpha(AV_COL_CAUTION, PW_A_PERCENT),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL),
-            .dot = dot,
             .show_cap = true,
             .show_percent = true
         };
@@ -236,7 +232,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_BONE, PW_A_DIGIT),
             .percent = pw_alpha(AV_COL_CRITICAL, PW_A_PERCENT),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL),
-            .dot = dot,
             .show_cap = true,
             .show_percent = true
         };
@@ -248,7 +243,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_OVER, PW_A_DIGIT_OVER),
             .percent = pw_alpha(AV_COL_OVER, PW_A_PERCENT),
             .label = pw_alpha(AV_COL_ASH, PW_A_PERCENT),
-            .dot = dot,
             .full_ring = true,
             .show_cap = false,
             .show_percent = true
@@ -262,7 +256,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_DIM_BONE, PW_A_DIGIT_DIM),
             .percent = pw_alpha(AV_COL_DIM_BONE, PW_A_PERCENT_DIM),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL_DIM),
-            .dot = dot_dim,
             .dashed = true,
             .show_cap = false,
             .show_percent = true
@@ -275,7 +268,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_ASH, PW_A_DIGIT_DIM),
             .percent = pw_alpha(AV_COL_ASH, PW_A_PERCENT_DIM),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL_DIM),
-            .dot = dot_dim,
             .dashed = true,
             .show_cap = false,
             .show_percent = false
@@ -289,7 +281,6 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
             .digit = pw_alpha(AV_COL_BONE, PW_A_DIGIT),
             .percent = pw_alpha(AV_COL_SIGNAL, PW_A_PERCENT),
             .label = pw_alpha(AV_COL_ASH, PW_A_LABEL),
-            .dot = dot,
             .show_cap = true,
             .show_percent = true
         };
@@ -299,18 +290,25 @@ static pw_aod_style_t pw_aod_style_for(pw_state_t state)
 /* ------------------------------------------------------------------------- */
 /* AOD drawing                                                               */
 /* ------------------------------------------------------------------------- */
-static void pw_draw_cardinal_dots(Color color)
+static unsigned pw_aod_glow_alpha(bool reduce_motion, uint32_t tick, unsigned base)
 {
-    const float cx = (float)PW_AOD_CX;
-    const float cy = (float)PW_AOD_CY;
-    const float r = PW_AOD_CARDINAL_R;
-    av_draw_disc(cx, cy - r, PW_AOD_CARDINAL_DOT_R, color);
-    av_draw_disc(cx, cy + r, PW_AOD_CARDINAL_DOT_R, color);
-    av_draw_disc(cx - r, cy, PW_AOD_CARDINAL_DOT_R, color);
-    av_draw_disc(cx + r, cy, PW_AOD_CARDINAL_DOT_R, color);
+    if (reduce_motion) {
+        return base > 6u ? base - 6u : base;
+    }
+    float phase = (float)(tick % PW_AOD_GLOW_PERIOD) / (float)PW_AOD_GLOW_PERIOD;
+    float wave = sinf(phase * 6.28318530717958647692f);
+    int a = (int)base + (int)(wave * 5.0f);
+    if (a < 16) {
+        a = 16;
+    }
+    if (a > 48) {
+        a = 48;
+    }
+    return (unsigned)a;
 }
 
-static void pw_draw_aod(const av_game_view_t *view)
+static void pw_draw_aod(const av_ui_state_t *ui, const av_game_view_t *view,
+                        uint32_t tick)
 {
     ClearBackground(AV_COL_VOID);
 
@@ -342,13 +340,20 @@ static void pw_draw_aod(const av_game_view_t *view)
                 float angle = (PW_RING_START_DEG + sweep) * PW_DEG2RAD;
                 float ex = cx + r * (float)cosf(angle);
                 float ey = cy + r * (float)sinf(angle);
+                Color glow_base = style.cap;
+                if (state == PW_ST_WARN80 || state == PW_ST_CRIT95) {
+                    glow_base = style.arc;
+                } else if (state == PW_ST_PACE) {
+                    glow_base = AV_COL_SIGNAL;
+                }
+                Color glow = pw_alpha(glow_base,
+                                      pw_aod_glow_alpha(ui->reduce_motion, tick,
+                                                        PW_AOD_GLOW_BASE));
+                av_draw_circle_glow(ex, ey, PW_AOD_CAP_R, PW_AOD_GLOW_HALO, glow);
                 av_draw_disc(ex, ey, PW_AOD_CAP_R, style.cap);
             }
         }
     }
-
-    /* Four faint cardinal dots frame the ring without adding text. */
-    pw_draw_cardinal_dots(style.dot);
 
     /* Text: tiny "5H" label above the remaining percentage. */
     const bool has_value =
@@ -416,7 +421,7 @@ void av_power_draw(const av_ui_state_t *ui, const av_game_view_t *view,
     case AV_POWER_AOD: {
         av_game_view_t safe_view = pw_safe_view();
         const av_game_view_t *v = view ? view : &safe_view;
-        pw_draw_aod(v);
+        pw_draw_aod(ui, v, tick);
         return;
     }
     case AV_POWER_SLEEP:

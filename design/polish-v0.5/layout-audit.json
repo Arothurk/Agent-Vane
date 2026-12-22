@@ -1,0 +1,7838 @@
+{
+  "generated_by": "design/polish-v0.5/render_targets_v05.py",
+  "summary": {
+    "screens": 10,
+    "all_checks_passed": true,
+    "all_text_within_canvas": true,
+    "all_text_within_safe_area_24_20": true,
+    "no_text_ink_overlap": true,
+    "min_font_px_ge_12": true,
+    "font_sizes_baked": true,
+    "cjk_from_curated_set": true,
+    "text_contrast_ge_4_5": true,
+    "hint_ink_bottom_le_458": true,
+    "min_contrast": 5.38,
+    "min_font_px": 12,
+    "cjk_source": "firmware/token_dial/components/app_game_runtime/av_ui_cjk_strings.txt (119 lines)",
+    "cjk_weight_variation": 500,
+    "safe_area": {
+      "x_min": 24,
+      "x_max": 456,
+      "y_min": 20,
+      "y_max": 460
+    },
+    "hint_contract": {
+      "y_top": 442,
+      "en_ink": [
+        444,
+        456
+      ],
+      "zh_ink": [
+        443,
+        458
+      ]
+    },
+    "font_size_contract": {
+      "display": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        36,
+        40,
+        48,
+        64
+      ],
+      "bold": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        40,
+        48,
+        64,
+        88,
+        104,
+        112
+      ],
+      "mono": [
+        12,
+        13,
+        14,
+        16,
+        18,
+        20
+      ],
+      "cjk": [
+        12,
+        13,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36
+      ]
+    },
+    "storyboard": {
+      "file": "target_transition_storyboard.png",
+      "size": [
+        1600,
+        806
+      ],
+      "frames": 3,
+      "ticks": 6,
+      "tick_ms_at_30hz": 33.3,
+      "fade_ms": 200,
+      "curtain_alpha": [
+        150,
+        0
+      ],
+      "mid_frame_tick": 3,
+      "mid_frame_alpha": 75,
+      "reduce_motion": "skip curtain (0 ticks, instant cut)"
+    },
+    "comparison_sheet": {
+      "file": "compare_v04_vs_v05_detail_hub.png",
+      "size": [
+        1560,
+        1240
+      ]
+    }
+  },
+  "screens": {
+    "about_en": {
+      "screen": "about_en",
+      "title": "ABOUT (EN)",
+      "meta": {
+        "lang": "en",
+        "screen": "ABOUT",
+        "version": "TOKEN DIAL v0.5.0",
+        "privacy": "QUOTA HERE. CREDENTIALS STAY HOME.",
+        "content_boxes": [
+          "about_privacy",
+          "about_gestures"
+        ],
+        "inset_checks": [
+          {
+            "box": "about_privacy",
+            "prefixes": [
+              "about_privacy_text"
+            ],
+            "pads": [
+              12,
+              6,
+              12,
+              6
+            ]
+          },
+          {
+            "box": "about_gestures",
+            "prefixes": [
+              "about_key_",
+              "about_main_",
+              "about_detail_",
+              "about_hub_",
+              "about_subpage_",
+              "about_hdr_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true,
+        "about_required_texts_present": true,
+        "about_version_v050": true,
+        "about_privacy_sentence_exact": true,
+        "about_back_hint_exact": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.38,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "about_privacy": {
+          "bbox": [
+            28,
+            110,
+            452,
+            168
+          ],
+          "radius": 12
+        },
+        "about_gestures": {
+          "bbox": [
+            28,
+            178,
+            452,
+            424
+          ],
+          "radius": 12
+        }
+      },
+      "geometry": {
+        "hint_gap_min_px": 20
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "about_privacy",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            110.0,
+            452.0,
+            168.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "about_lock",
+          "kind": "icon_lock",
+          "bbox": [
+            44.0,
+            131.5,
+            60.0,
+            147.5
+          ],
+          "color": "ash"
+        },
+        {
+          "name": "about_gestures",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            178.0,
+            452.0,
+            424.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "ABOUT",
+          "face": "bold",
+          "px": 36,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 59,
+          "width": 96,
+          "ink_bbox": [
+            28,
+            70,
+            124,
+            93
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "version",
+          "kind": "text",
+          "text": "TOKEN DIAL v0.5.0",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 294,
+          "y_top": 72,
+          "width": 152,
+          "ink_bbox": [
+            294,
+            77,
+            446,
+            87
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "about_privacy_text",
+          "kind": "text",
+          "text": "QUOTA HERE. CREDENTIALS STAY HOME.",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "bone",
+          "x": 74,
+          "y_top": 128,
+          "width": 305,
+          "ink_bbox": [
+            75,
+            133,
+            377,
+            146
+          ],
+          "contrast": 15.76,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_hdr_left",
+          "kind": "text",
+          "text": "GESTURES",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 44,
+          "y_top": 190,
+          "width": 63,
+          "ink_bbox": [
+            45,
+            194,
+            107,
+            203
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_hdr_right",
+          "kind": "text",
+          "text": "TAP · SWIPE · HOLD",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 293,
+          "y_top": 190,
+          "width": 143,
+          "ink_bbox": [
+            293,
+            194,
+            436,
+            203
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_key_main",
+          "kind": "text",
+          "text": "MAIN",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 232,
+          "width": 42,
+          "ink_bbox": [
+            45,
+            238,
+            85,
+            249
+          ],
+          "contrast": 15.39,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "about_main_line1",
+          "kind": "text",
+          "text": "TAP: STATE · SWIPE: SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 226,
+          "width": 207,
+          "ink_bbox": [
+            132,
+            230,
+            339,
+            239
+          ],
+          "contrast": 5.48,
+          "bg_median_rgb": [
+            20,
+            24,
+            29
+          ]
+        },
+        {
+          "name": "about_main_line2",
+          "kind": "text",
+          "text": "UP/HOLD: DETAIL · DOWN: HUB",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 243,
+          "width": 215,
+          "ink_bbox": [
+            133,
+            245,
+            347,
+            257
+          ],
+          "contrast": 5.53,
+          "bg_median_rgb": [
+            20,
+            23,
+            28
+          ]
+        },
+        {
+          "name": "about_key_detail",
+          "kind": "text",
+          "text": "DETAIL",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 282,
+          "width": 55,
+          "ink_bbox": [
+            45,
+            288,
+            99,
+            299
+          ],
+          "contrast": 15.76,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_detail_line1",
+          "kind": "text",
+          "text": "TAP/SWIPE: TAB",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 277,
+          "width": 111,
+          "ink_bbox": [
+            132,
+            279,
+            243,
+            291
+          ],
+          "contrast": 5.62,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_detail_line2",
+          "kind": "text",
+          "text": "DOWN/HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 293,
+          "width": 119,
+          "ink_bbox": [
+            133,
+            295,
+            251,
+            307
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "about_key_hub",
+          "kind": "text",
+          "text": "HUB",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 332,
+          "width": 32,
+          "ink_bbox": [
+            45,
+            338,
+            75,
+            349
+          ],
+          "contrast": 16.11,
+          "bg_median_rgb": [
+            16,
+            18,
+            22
+          ]
+        },
+        {
+          "name": "about_hub_line1",
+          "kind": "text",
+          "text": "SWIPE: SELECT · TAP: OPEN",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 326,
+          "width": 199,
+          "ink_bbox": [
+            132,
+            330,
+            331,
+            339
+          ],
+          "contrast": 5.74,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "about_hub_line2",
+          "kind": "text",
+          "text": "UP/DOWN/HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 343,
+          "width": 143,
+          "ink_bbox": [
+            133,
+            345,
+            275,
+            357
+          ],
+          "contrast": 5.78,
+          "bg_median_rgb": [
+            15,
+            18,
+            21
+          ]
+        },
+        {
+          "name": "about_key_subpage",
+          "kind": "text",
+          "text": "SUBPAGE",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 382,
+          "width": 75,
+          "ink_bbox": [
+            45,
+            388,
+            118,
+            399
+          ],
+          "contrast": 16.43,
+          "bg_median_rgb": [
+            13,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "about_subpage_line1",
+          "kind": "text",
+          "text": "UP/DOWN: ROW · TAP/SWIPE: CHANGE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 377,
+          "width": 255,
+          "ink_bbox": [
+            133,
+            379,
+            387,
+            391
+          ],
+          "contrast": 5.86,
+          "bg_median_rgb": [
+            14,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "about_subpage_line2",
+          "kind": "text",
+          "text": "HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 392,
+          "width": 79,
+          "ink_bbox": [
+            133,
+            396,
+            211,
+            405
+          ],
+          "contrast": 5.9,
+          "bg_median_rgb": [
+            13,
+            15,
+            18
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP / SWIPE: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 172,
+          "y_top": 442,
+          "width": 135,
+          "ink_bbox": [
+            172,
+            444,
+            307,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "about_zh": {
+      "screen": "about_zh",
+      "title": "ABOUT (ZH)",
+      "meta": {
+        "lang": "zh",
+        "screen": "ABOUT",
+        "version": "TOKEN DIAL v0.5.0",
+        "privacy": "额度在这里，凭证留在主机。",
+        "content_boxes": [
+          "about_privacy",
+          "about_gestures"
+        ],
+        "inset_checks": [
+          {
+            "box": "about_privacy",
+            "prefixes": [
+              "about_privacy_text"
+            ],
+            "pads": [
+              12,
+              6,
+              12,
+              6
+            ]
+          },
+          {
+            "box": "about_gestures",
+            "prefixes": [
+              "about_key_",
+              "about_main_",
+              "about_detail_",
+              "about_hub_",
+              "about_subpage_",
+              "about_hdr_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true,
+        "about_required_texts_present": true,
+        "about_version_v050": true,
+        "about_privacy_sentence_exact": true,
+        "about_back_hint_exact": true
+      },
+      "min_font_px": 13,
+      "min_contrast": 5.38,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "about_privacy": {
+          "bbox": [
+            28,
+            110,
+            452,
+            168
+          ],
+          "radius": 12
+        },
+        "about_gestures": {
+          "bbox": [
+            28,
+            178,
+            452,
+            424
+          ],
+          "radius": 12
+        }
+      },
+      "geometry": {
+        "hint_gap_min_px": 20
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "about_privacy",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            110.0,
+            452.0,
+            168.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "about_lock",
+          "kind": "icon_lock",
+          "bbox": [
+            44.0,
+            131.5,
+            60.0,
+            147.5
+          ],
+          "color": "ash"
+        },
+        {
+          "name": "about_gestures",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            178.0,
+            452.0,
+            424.0
+          ],
+          "radius": 12,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "关于",
+          "face": "cjk",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 66,
+          "width": 56,
+          "ink_bbox": [
+            29,
+            70,
+            83,
+            97
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "version",
+          "kind": "text",
+          "text": "TOKEN DIAL v0.5.0",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 294,
+          "y_top": 74,
+          "width": 152,
+          "ink_bbox": [
+            294,
+            79,
+            446,
+            89
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "about_privacy_text",
+          "kind": "text",
+          "text": "额度在这里，凭证留在主机。",
+          "face": "cjk",
+          "px": 18,
+          "tracking": 0,
+          "color": "bone",
+          "x": 74,
+          "y_top": 128,
+          "width": 234,
+          "ink_bbox": [
+            74,
+            130,
+            297,
+            149
+          ],
+          "contrast": 15.83,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "about_hdr_left",
+          "kind": "text",
+          "text": "提示",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 44,
+          "y_top": 189,
+          "width": 28,
+          "ink_bbox": [
+            44,
+            191,
+            72,
+            205
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_hdr_right",
+          "kind": "text",
+          "text": "点击 · 滑动 · 长按",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 314,
+          "y_top": 190,
+          "width": 122,
+          "ink_bbox": [
+            314,
+            191,
+            435,
+            206
+          ],
+          "contrast": 5.38,
+          "bg_median_rgb": [
+            22,
+            26,
+            31
+          ]
+        },
+        {
+          "name": "about_key_main",
+          "kind": "text",
+          "text": "MAIN",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 232,
+          "width": 42,
+          "ink_bbox": [
+            45,
+            238,
+            85,
+            249
+          ],
+          "contrast": 15.39,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "about_main_line1",
+          "kind": "text",
+          "text": "点击状态 · 横滑来源",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 224,
+          "width": 131,
+          "ink_bbox": [
+            132,
+            225,
+            263,
+            240
+          ],
+          "contrast": 5.48,
+          "bg_median_rgb": [
+            21,
+            24,
+            29
+          ]
+        },
+        {
+          "name": "about_main_line2",
+          "kind": "text",
+          "text": "长按/上滑: 详情 · 下滑: 指令舱",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 244,
+          "width": 192,
+          "ink_bbox": [
+            133,
+            245,
+            325,
+            261
+          ],
+          "contrast": 5.53,
+          "bg_median_rgb": [
+            20,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "about_key_detail",
+          "kind": "text",
+          "text": "DETAIL",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 282,
+          "width": 55,
+          "ink_bbox": [
+            45,
+            288,
+            99,
+            299
+          ],
+          "contrast": 15.76,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "about_detail_line1",
+          "kind": "text",
+          "text": "点击/横滑: 标签",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 274,
+          "width": 96,
+          "ink_bbox": [
+            132,
+            275,
+            228,
+            291
+          ],
+          "contrast": 5.61,
+          "bg_median_rgb": [
+            18,
+            21,
+            26
+          ]
+        },
+        {
+          "name": "about_detail_line2",
+          "kind": "text",
+          "text": "下滑/长按: 返回",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 294,
+          "width": 96,
+          "ink_bbox": [
+            132,
+            295,
+            228,
+            311
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "about_key_hub",
+          "kind": "text",
+          "text": "HUB",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 332,
+          "width": 32,
+          "ink_bbox": [
+            45,
+            338,
+            75,
+            349
+          ],
+          "contrast": 16.11,
+          "bg_median_rgb": [
+            16,
+            18,
+            22
+          ]
+        },
+        {
+          "name": "about_hub_line1",
+          "kind": "text",
+          "text": "横滑选择 · 点击打开",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 324,
+          "width": 131,
+          "ink_bbox": [
+            132,
+            326,
+            263,
+            340
+          ],
+          "contrast": 5.74,
+          "bg_median_rgb": [
+            16,
+            19,
+            23
+          ]
+        },
+        {
+          "name": "about_hub_line2",
+          "kind": "text",
+          "text": "上滑/下滑/长按: 返回",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 344,
+          "width": 129,
+          "ink_bbox": [
+            132,
+            345,
+            261,
+            361
+          ],
+          "contrast": 5.79,
+          "bg_median_rgb": [
+            15,
+            18,
+            21
+          ]
+        },
+        {
+          "name": "about_key_subpage",
+          "kind": "text",
+          "text": "SUBPAGE",
+          "face": "display",
+          "px": 18,
+          "tracking": 1,
+          "color": "bone",
+          "x": 44,
+          "y_top": 382,
+          "width": 75,
+          "ink_bbox": [
+            45,
+            388,
+            118,
+            399
+          ],
+          "contrast": 16.43,
+          "bg_median_rgb": [
+            13,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "about_subpage_line1",
+          "kind": "text",
+          "text": "上下滑动选行 · 点击调整",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 374,
+          "width": 159,
+          "ink_bbox": [
+            132,
+            376,
+            291,
+            390
+          ],
+          "contrast": 5.86,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "about_subpage_line2",
+          "kind": "text",
+          "text": "长按返回",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 132,
+          "y_top": 394,
+          "width": 56,
+          "ink_bbox": [
+            133,
+            395,
+            188,
+            410
+          ],
+          "contrast": 5.9,
+          "bg_median_rgb": [
+            13,
+            15,
+            18
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "点击/滑动: 返回",
+          "face": "cjk",
+          "px": 13,
+          "tracking": 0,
+          "color": "ash",
+          "x": 196,
+          "y_top": 442,
+          "width": 89,
+          "ink_bbox": [
+            196,
+            444,
+            285,
+            457
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "detail_pulse": {
+      "screen": "detail_pulse",
+      "title": "DETAIL PULSE (EN, polished)",
+      "meta": {
+        "tab": "PULSE",
+        "lang": "en",
+        "content_boxes": [
+          "card5h",
+          "cardwk"
+        ],
+        "inset_checks": [
+          {
+            "box": "card5h",
+            "prefixes": [
+              "card5h_"
+            ],
+            "pads": [
+              10,
+              6,
+              10,
+              6
+            ]
+          },
+          {
+            "box": "cardwk",
+            "prefixes": [
+              "cardwk_"
+            ],
+            "pads": [
+              10,
+              6,
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.51,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "tabbar": {
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0
+        },
+        "card5h": {
+          "bbox": [
+            34.0,
+            240.0,
+            446.0,
+            324.0
+          ],
+          "radius": 12.0
+        },
+        "cardwk": {
+          "bbox": [
+            34.0,
+            334.0,
+            446.0,
+            418.0
+          ],
+          "radius": 12.0
+        }
+      },
+      "geometry": {
+        "hero": {
+          "x": 34,
+          "ink_top": 166.0,
+          "ink_bottom": 208.0,
+          "digit_px": 64,
+          "pct_px": 32
+        },
+        "cards": [
+          {
+            "name": "card5h",
+            "bbox": [
+              34.0,
+              240.0,
+              446.0,
+              324.0
+            ],
+            "pct": 64
+          },
+          {
+            "name": "cardwk",
+            "bbox": [
+              34.0,
+              334.0,
+              446.0,
+              418.0
+            ],
+            "pct": 41
+          }
+        ],
+        "hint_gap_min_px": 26.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "tab_active",
+          "kind": "tab_pill",
+          "bbox": [
+            37.0,
+            75.0,
+            168.33,
+            101.0
+          ],
+          "radius": 13.0,
+          "active": 0,
+          "label": "PULSE"
+        },
+        {
+          "name": "tabbar",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0,
+          "active": 0,
+          "labels": [
+            "PULSE",
+            "LEDGER",
+            "LOG"
+          ]
+        },
+        {
+          "name": "chip_box",
+          "kind": "round_rect",
+          "bbox": [
+            359.0,
+            114.0,
+            446.0,
+            144.0
+          ],
+          "radius": 15.0,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        {
+          "name": "card5h",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            240.0,
+            446.0,
+            324.0
+          ],
+          "radius": 12.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "card5h_bar",
+          "kind": "bar",
+          "bbox": [
+            52.0,
+            286.0,
+            428.0,
+            292.0
+          ],
+          "radius": 3.0,
+          "track": "bar_track",
+          "fill": "signal",
+          "frac": 0.64,
+          "fill_bbox": [
+            52.0,
+            286.0,
+            292.64,
+            292.0
+          ]
+        },
+        {
+          "name": "cardwk",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            334.0,
+            446.0,
+            418.0
+          ],
+          "radius": 12.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "cardwk_bar",
+          "kind": "bar",
+          "bbox": [
+            52.0,
+            380.0,
+            428.0,
+            386.0
+          ],
+          "radius": 3.0,
+          "track": "bar_track",
+          "fill": "signal",
+          "frac": 0.41,
+          "fill_bbox": [
+            52.0,
+            380.0,
+            206.16,
+            386.0
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tab_pulse",
+          "kind": "text",
+          "text": "PULSE",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "bone",
+          "x": 81,
+          "y_top": 78,
+          "width": 44,
+          "ink_bbox": [
+            82,
+            83,
+            125,
+            93
+          ],
+          "contrast": 13.92,
+          "bg_median_rgb": [
+            29,
+            33,
+            37
+          ]
+        },
+        {
+          "name": "tab_ledger",
+          "kind": "text",
+          "text": "LEDGER",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 214,
+          "y_top": 78,
+          "width": 53,
+          "ink_bbox": [
+            215,
+            83,
+            267,
+            93
+          ],
+          "contrast": 5.75,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "tab_log",
+          "kind": "text",
+          "text": "LOG",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 364,
+          "y_top": 78,
+          "width": 26,
+          "ink_bbox": [
+            365,
+            83,
+            390,
+            93
+          ],
+          "contrast": 5.76,
+          "bg_median_rgb": [
+            16,
+            18,
+            22
+          ]
+        },
+        {
+          "name": "provider",
+          "kind": "text",
+          "text": "CLAUDE CODE",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 118,
+          "width": 120,
+          "ink_bbox": [
+            35,
+            123,
+            153,
+            135
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "chip",
+          "kind": "text",
+          "text": "CRUISE",
+          "face": "bold",
+          "px": 18,
+          "tracking": 1,
+          "color": "signal",
+          "x": 373,
+          "y_top": 118,
+          "width": 59,
+          "ink_bbox": [
+            373,
+            124,
+            431,
+            135
+          ],
+          "contrast": 15.41,
+          "bg_median_rgb": [
+            19,
+            22,
+            26
+          ]
+        },
+        {
+          "name": "left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 34,
+          "y_top": 142,
+          "width": 35,
+          "ink_bbox": [
+            35,
+            147,
+            69,
+            157
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_digits",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 64,
+          "tracking": 0,
+          "color": "bone",
+          "x": 34,
+          "y_top": 148,
+          "width": 69,
+          "ink_bbox": [
+            37,
+            166,
+            102,
+            208
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_percent",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 32,
+          "tracking": 0,
+          "color": "signal",
+          "x": 107,
+          "y_top": 178,
+          "width": 24,
+          "ink_bbox": [
+            108,
+            188,
+            130,
+            208
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_prefix",
+          "kind": "text",
+          "text": "OUT ",
+          "face": "display",
+          "px": 28,
+          "tracking": 0,
+          "color": "ash",
+          "x": 324,
+          "y_top": 157,
+          "width": 50,
+          "ink_bbox": [
+            325,
+            166,
+            367,
+            184
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_value",
+          "kind": "text",
+          "text": "≈ 23m",
+          "face": "display",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 374,
+          "y_top": 157,
+          "width": 72,
+          "ink_bbox": [
+            375,
+            166,
+            445,
+            184
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "card5h_tag",
+          "kind": "text",
+          "text": "5H",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 52,
+          "y_top": 250,
+          "width": 23,
+          "ink_bbox": [
+            52,
+            256,
+            74,
+            269
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "card5h_label",
+          "kind": "text",
+          "text": "WINDOW",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 82,
+          "y_top": 254,
+          "width": 47,
+          "ink_bbox": [
+            82,
+            258,
+            129,
+            267
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "card5h_pct",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 32,
+          "tracking": 0,
+          "color": "bone",
+          "x": 377,
+          "y_top": 244,
+          "width": 34,
+          "ink_bbox": [
+            378,
+            254,
+            411,
+            274
+          ],
+          "contrast": 15.43,
+          "bg_median_rgb": [
+            20,
+            23,
+            28
+          ]
+        },
+        {
+          "name": "card5h_pctsign",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 20,
+          "tracking": 0,
+          "color": "signal",
+          "x": 413,
+          "y_top": 255,
+          "width": 15,
+          "ink_bbox": [
+            414,
+            261,
+            427,
+            274
+          ],
+          "contrast": 15.3,
+          "bg_median_rgb": [
+            19,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "card5h_reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 300,
+          "width": 39,
+          "ink_bbox": [
+            53,
+            304,
+            91,
+            313
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "card5h_reset_clock",
+          "kind": "text",
+          "text": "22:40",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 97,
+          "y_top": 300,
+          "width": 39,
+          "ink_bbox": [
+            97,
+            304,
+            136,
+            313
+          ],
+          "contrast": 16.36,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "cardwk_tag",
+          "kind": "text",
+          "text": "WK",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 52,
+          "y_top": 344,
+          "width": 28,
+          "ink_bbox": [
+            52,
+            350,
+            80,
+            363
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "cardwk_label",
+          "kind": "text",
+          "text": "WINDOW",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 87,
+          "y_top": 348,
+          "width": 47,
+          "ink_bbox": [
+            87,
+            352,
+            134,
+            361
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "cardwk_pct",
+          "kind": "text",
+          "text": "41",
+          "face": "bold",
+          "px": 32,
+          "tracking": 0,
+          "color": "bone",
+          "x": 383,
+          "y_top": 338,
+          "width": 28,
+          "ink_bbox": [
+            384,
+            348,
+            409,
+            368
+          ],
+          "contrast": 15.41,
+          "bg_median_rgb": [
+            20,
+            23,
+            28
+          ]
+        },
+        {
+          "name": "cardwk_pctsign",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 20,
+          "tracking": 0,
+          "color": "signal",
+          "x": 413,
+          "y_top": 349,
+          "width": 15,
+          "ink_bbox": [
+            414,
+            355,
+            427,
+            368
+          ],
+          "contrast": 15.3,
+          "bg_median_rgb": [
+            19,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "cardwk_reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 394,
+          "width": 39,
+          "ink_bbox": [
+            53,
+            398,
+            91,
+            407
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "cardwk_reset_clock",
+          "kind": "text",
+          "text": "MON 00:00",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 97,
+          "y_top": 394,
+          "width": 71,
+          "ink_bbox": [
+            97,
+            398,
+            168,
+            407
+          ],
+          "contrast": 16.34,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP/SWIPE: TAB · DOWN: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 442,
+          "width": 215,
+          "ink_bbox": [
+            132,
+            444,
+            347,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "detail_ledger": {
+      "screen": "detail_ledger",
+      "title": "DETAIL LEDGER (EN, polished)",
+      "meta": {
+        "tab": "LEDGER",
+        "lang": "en",
+        "data_kind": "demo/sample",
+        "content_boxes": [
+          "ledger_5h",
+          "ledger_wk",
+          "ledger_est"
+        ],
+        "inset_checks": [
+          {
+            "box": "ledger_5h",
+            "prefixes": [
+              "ledger_5h_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "ledger_wk",
+            "prefixes": [
+              "ledger_wk_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "ledger_est",
+            "prefixes": [
+              "est_"
+            ],
+            "pads": [
+              10,
+              6,
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.48,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "tabbar": {
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0
+        },
+        "ledger_5h": {
+          "bbox": [
+            34,
+            146.0,
+            446,
+            230.0
+          ],
+          "radius": 12.0
+        },
+        "ledger_wk": {
+          "bbox": [
+            34,
+            240.0,
+            446,
+            324.0
+          ],
+          "radius": 12.0
+        },
+        "ledger_est": {
+          "bbox": [
+            34.0,
+            334.0,
+            446.0,
+            424.0
+          ],
+          "radius": 12.0
+        }
+      },
+      "geometry": {
+        "window_cards": [
+          {
+            "name": "ledger_5h",
+            "bbox": [
+              34,
+              146.0,
+              446,
+              230.0
+            ],
+            "remaining_pct": 64,
+            "used_pct": 36
+          },
+          {
+            "name": "ledger_wk",
+            "bbox": [
+              34,
+              240.0,
+              446,
+              324.0
+            ],
+            "remaining_pct": 41,
+            "used_pct": 59
+          }
+        ],
+        "hint_gap_min_px": 20.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "tab_active",
+          "kind": "tab_pill",
+          "bbox": [
+            174.33,
+            75.0,
+            305.67,
+            101.0
+          ],
+          "radius": 13.0,
+          "active": 1,
+          "label": "LEDGER"
+        },
+        {
+          "name": "tabbar",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0,
+          "active": 1,
+          "labels": [
+            "PULSE",
+            "LEDGER",
+            "LOG"
+          ]
+        },
+        {
+          "name": "ledger_5h",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            146.0,
+            446.0,
+            230.0
+          ],
+          "radius": 12.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "ledger_5h_bar",
+          "kind": "bar",
+          "bbox": [
+            52.0,
+            192.0,
+            428.0,
+            198.0
+          ],
+          "radius": 3.0,
+          "track": "bar_track",
+          "fill": "signal",
+          "frac": 0.36,
+          "fill_bbox": [
+            52.0,
+            192.0,
+            187.35999999999999,
+            198.0
+          ]
+        },
+        {
+          "name": "ledger_wk",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            240.0,
+            446.0,
+            324.0
+          ],
+          "radius": 12.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "ledger_wk_bar",
+          "kind": "bar",
+          "bbox": [
+            52.0,
+            286.0,
+            428.0,
+            292.0
+          ],
+          "radius": 3.0,
+          "track": "bar_track",
+          "fill": "signal",
+          "frac": 0.59,
+          "fill_bbox": [
+            52.0,
+            286.0,
+            273.84,
+            292.0
+          ]
+        },
+        {
+          "name": "ledger_est",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            334.0,
+            446.0,
+            424.0
+          ],
+          "radius": 12.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "card"
+        },
+        {
+          "name": "est_source_dot",
+          "kind": "disc",
+          "bbox": [
+            296.5,
+            407.0,
+            302.5,
+            413.0
+          ],
+          "r": 3.0,
+          "color": "sync"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tab_pulse",
+          "kind": "text",
+          "text": "PULSE",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 81,
+          "y_top": 78,
+          "width": 44,
+          "ink_bbox": [
+            82,
+            83,
+            125,
+            93
+          ],
+          "contrast": 5.75,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "tab_ledger",
+          "kind": "text",
+          "text": "LEDGER",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "bone",
+          "x": 214,
+          "y_top": 78,
+          "width": 53,
+          "ink_bbox": [
+            215,
+            83,
+            267,
+            93
+          ],
+          "contrast": 13.88,
+          "bg_median_rgb": [
+            29,
+            33,
+            37
+          ]
+        },
+        {
+          "name": "tab_log",
+          "kind": "text",
+          "text": "LOG",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 364,
+          "y_top": 78,
+          "width": 26,
+          "ink_bbox": [
+            365,
+            83,
+            390,
+            93
+          ],
+          "contrast": 5.76,
+          "bg_median_rgb": [
+            16,
+            18,
+            22
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "LEDGER",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 34,
+          "y_top": 107,
+          "width": 84,
+          "ink_bbox": [
+            35,
+            116,
+            118,
+            134
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "text": "DEMO LEDGER",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 359,
+          "y_top": 116,
+          "width": 87,
+          "ink_bbox": [
+            360,
+            120,
+            446,
+            129
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "ledger_5h_tag",
+          "kind": "text",
+          "text": "5H",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 52,
+          "y_top": 156,
+          "width": 23,
+          "ink_bbox": [
+            52,
+            162,
+            74,
+            175
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_5h_label",
+          "kind": "text",
+          "text": "WINDOW",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 82,
+          "y_top": 160,
+          "width": 47,
+          "ink_bbox": [
+            82,
+            164,
+            129,
+            173
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_5h_pct",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 381,
+          "y_top": 153,
+          "width": 30,
+          "ink_bbox": [
+            382,
+            162,
+            411,
+            180
+          ],
+          "contrast": 15.45,
+          "bg_median_rgb": [
+            20,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "ledger_5h_pctsign",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 20,
+          "tracking": 0,
+          "color": "signal",
+          "x": 413,
+          "y_top": 161,
+          "width": 15,
+          "ink_bbox": [
+            414,
+            167,
+            427,
+            180
+          ],
+          "contrast": 15.3,
+          "bg_median_rgb": [
+            19,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "ledger_5h_left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 342,
+          "y_top": 160,
+          "width": 31,
+          "ink_bbox": [
+            343,
+            164,
+            373,
+            173
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_5h_reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 206,
+          "width": 39,
+          "ink_bbox": [
+            53,
+            210,
+            91,
+            219
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_5h_reset_clock",
+          "kind": "text",
+          "text": "22:40",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 97,
+          "y_top": 206,
+          "width": 39,
+          "ink_bbox": [
+            97,
+            210,
+            136,
+            219
+          ],
+          "contrast": 16.36,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_5h_used_label",
+          "kind": "text",
+          "text": "USED",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 368,
+          "y_top": 206,
+          "width": 31,
+          "ink_bbox": [
+            369,
+            210,
+            399,
+            219
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_5h_used",
+          "kind": "text",
+          "text": "36%",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 405,
+          "y_top": 206,
+          "width": 23,
+          "ink_bbox": [
+            405,
+            210,
+            429,
+            219
+          ],
+          "contrast": 16.34,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_wk_tag",
+          "kind": "text",
+          "text": "WK",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 52,
+          "y_top": 250,
+          "width": 28,
+          "ink_bbox": [
+            52,
+            256,
+            80,
+            269
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_wk_label",
+          "kind": "text",
+          "text": "WINDOW",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 87,
+          "y_top": 254,
+          "width": 47,
+          "ink_bbox": [
+            87,
+            258,
+            134,
+            267
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_wk_pct",
+          "kind": "text",
+          "text": "41",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 387,
+          "y_top": 247,
+          "width": 24,
+          "ink_bbox": [
+            387,
+            256,
+            410,
+            274
+          ],
+          "contrast": 15.45,
+          "bg_median_rgb": [
+            20,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "ledger_wk_pctsign",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 20,
+          "tracking": 0,
+          "color": "signal",
+          "x": 413,
+          "y_top": 255,
+          "width": 15,
+          "ink_bbox": [
+            414,
+            261,
+            427,
+            274
+          ],
+          "contrast": 15.3,
+          "bg_median_rgb": [
+            19,
+            23,
+            27
+          ]
+        },
+        {
+          "name": "ledger_wk_left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 348,
+          "y_top": 254,
+          "width": 31,
+          "ink_bbox": [
+            349,
+            258,
+            379,
+            267
+          ],
+          "contrast": 5.51,
+          "bg_median_rgb": [
+            20,
+            24,
+            28
+          ]
+        },
+        {
+          "name": "ledger_wk_reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 300,
+          "width": 39,
+          "ink_bbox": [
+            53,
+            304,
+            91,
+            313
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_wk_reset_clock",
+          "kind": "text",
+          "text": "MON 00:00",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 97,
+          "y_top": 300,
+          "width": 71,
+          "ink_bbox": [
+            97,
+            304,
+            168,
+            313
+          ],
+          "contrast": 16.34,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_wk_used_label",
+          "kind": "text",
+          "text": "USED",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 368,
+          "y_top": 300,
+          "width": 31,
+          "ink_bbox": [
+            369,
+            304,
+            399,
+            313
+          ],
+          "contrast": 5.85,
+          "bg_median_rgb": [
+            14,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "ledger_wk_used",
+          "kind": "text",
+          "text": "59%",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 405,
+          "y_top": 300,
+          "width": 23,
+          "ink_bbox": [
+            405,
+            304,
+            429,
+            313
+          ],
+          "contrast": 16.32,
+          "bg_median_rgb": [
+            14,
+            17,
+            20
+          ]
+        },
+        {
+          "name": "est_tokens_label",
+          "kind": "text",
+          "text": "TOKENS",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 346,
+          "width": 47,
+          "ink_bbox": [
+            52,
+            350,
+            99,
+            359
+          ],
+          "contrast": 5.48,
+          "bg_median_rgb": [
+            20,
+            24,
+            29
+          ]
+        },
+        {
+          "name": "est_tokens_value",
+          "kind": "text",
+          "text": "1.28M",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 364,
+          "y_top": 336,
+          "width": 64,
+          "ink_bbox": [
+            364,
+            345,
+            427,
+            363
+          ],
+          "contrast": 15.29,
+          "bg_median_rgb": [
+            21,
+            24,
+            29
+          ]
+        },
+        {
+          "name": "est_cost_label",
+          "kind": "text",
+          "text": "EST COST",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 372,
+          "width": 63,
+          "ink_bbox": [
+            53,
+            376,
+            115,
+            385
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "est_cost_value",
+          "kind": "text",
+          "text": "$4.20",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 363,
+          "y_top": 363,
+          "width": 65,
+          "ink_bbox": [
+            364,
+            369,
+            427,
+            393
+          ],
+          "contrast": 15.86,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "est_source_label",
+          "kind": "text",
+          "text": "SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 52,
+          "y_top": 402,
+          "width": 47,
+          "ink_bbox": [
+            52,
+            406,
+            99,
+            415
+          ],
+          "contrast": 5.87,
+          "bg_median_rgb": [
+            14,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "est_source_value",
+          "kind": "text",
+          "text": "OFFICIAL · DEMO",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "bone",
+          "x": 309,
+          "y_top": 402,
+          "width": 119,
+          "ink_bbox": [
+            310,
+            406,
+            428,
+            415
+          ],
+          "contrast": 16.39,
+          "bg_median_rgb": [
+            14,
+            16,
+            19
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP/SWIPE: TAB · DOWN: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 442,
+          "width": 215,
+          "ink_bbox": [
+            132,
+            444,
+            347,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "detail_log": {
+      "screen": "detail_log",
+      "title": "DETAIL LOG (EN, polished)",
+      "meta": {
+        "tab": "LOG",
+        "lang": "en",
+        "privacy": "daily aggregates only",
+        "content_boxes": [
+          "log_privacy"
+        ],
+        "bars": [
+          {
+            "index": 0,
+            "day": "M",
+            "value": 42,
+            "bbox": [
+              48.0,
+              249.44,
+              84.0,
+              320.0
+            ],
+            "peak": false
+          },
+          {
+            "index": 1,
+            "day": "T",
+            "value": 55,
+            "bbox": [
+              106.0,
+              227.6,
+              142.0,
+              320.0
+            ],
+            "peak": false
+          },
+          {
+            "index": 2,
+            "day": "W",
+            "value": 78,
+            "bbox": [
+              164.0,
+              188.96,
+              200.0,
+              320.0
+            ],
+            "peak": false
+          },
+          {
+            "index": 3,
+            "day": "T",
+            "value": 40,
+            "bbox": [
+              222.0,
+              252.8,
+              258.0,
+              320.0
+            ],
+            "peak": false
+          },
+          {
+            "index": 4,
+            "day": "F",
+            "value": 95,
+            "bbox": [
+              280.0,
+              160.4,
+              316.0,
+              320.0
+            ],
+            "peak": true
+          },
+          {
+            "index": 5,
+            "day": "S",
+            "value": 64,
+            "bbox": [
+              338.0,
+              212.48000000000002,
+              374.0,
+              320.0
+            ],
+            "peak": false
+          },
+          {
+            "index": 6,
+            "day": "S",
+            "value": 52,
+            "bbox": [
+              396.0,
+              232.64,
+              432.0,
+              320.0
+            ],
+            "peak": false
+          }
+        ],
+        "inset_checks": [
+          {
+            "box": "log_privacy",
+            "prefixes": [
+              "privacy_text"
+            ],
+            "pads": [
+              10,
+              6,
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true,
+        "log_value_labels_clear_bars": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.75,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "tabbar": {
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0
+        },
+        "log_privacy": {
+          "bbox": [
+            34.0,
+            378.0,
+            446.0,
+            420.0
+          ],
+          "radius": 10.0
+        }
+      },
+      "geometry": {
+        "chart": {
+          "values": [
+            42,
+            55,
+            78,
+            40,
+            95,
+            64,
+            52
+          ],
+          "days": [
+            "M",
+            "T",
+            "W",
+            "T",
+            "F",
+            "S",
+            "S"
+          ],
+          "worst": 95,
+          "resets": 4,
+          "plot": [
+            48.0,
+            152.0,
+            432.0,
+            320.0
+          ],
+          "peak_index": 4
+        },
+        "hint_gap_min_px": 24.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "tab_active",
+          "kind": "tab_pill",
+          "bbox": [
+            311.67,
+            75.0,
+            443.0,
+            101.0
+          ],
+          "radius": 13.0,
+          "active": 2,
+          "label": "LOG"
+        },
+        {
+          "name": "tabbar",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            72.0,
+            446.0,
+            104.0
+          ],
+          "radius": 16.0,
+          "active": 2,
+          "labels": [
+            "PULSE",
+            "LEDGER",
+            "LOG"
+          ]
+        },
+        {
+          "name": "plot_area",
+          "kind": "chart_plot",
+          "bbox": [
+            48.0,
+            152.0,
+            432.0,
+            320.0
+          ],
+          "y_100": 100.0,
+          "y_0": 0.0
+        },
+        {
+          "name": "bar_0",
+          "kind": "bar_chart",
+          "bbox": [
+            48.0,
+            249.44,
+            84.0,
+            320.0
+          ],
+          "value": 42,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "bar_1",
+          "kind": "bar_chart",
+          "bbox": [
+            106.0,
+            227.6,
+            142.0,
+            320.0
+          ],
+          "value": 55,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "bar_2",
+          "kind": "bar_chart",
+          "bbox": [
+            164.0,
+            188.96,
+            200.0,
+            320.0
+          ],
+          "value": 78,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "bar_3",
+          "kind": "bar_chart",
+          "bbox": [
+            222.0,
+            252.8,
+            258.0,
+            320.0
+          ],
+          "value": 40,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "bar_4",
+          "kind": "bar_chart",
+          "bbox": [
+            280.0,
+            160.4,
+            316.0,
+            320.0
+          ],
+          "value": 95,
+          "fill": "caution+hatch",
+          "peak": true
+        },
+        {
+          "name": "bar_5",
+          "kind": "bar_chart",
+          "bbox": [
+            338.0,
+            212.48,
+            374.0,
+            320.0
+          ],
+          "value": 64,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "bar_6",
+          "kind": "bar_chart",
+          "bbox": [
+            396.0,
+            232.64,
+            432.0,
+            320.0
+          ],
+          "value": 52,
+          "fill": "bone_gradient",
+          "peak": false
+        },
+        {
+          "name": "log_privacy",
+          "kind": "round_rect",
+          "bbox": [
+            34.0,
+            378.0,
+            446.0,
+            420.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "strip"
+        },
+        {
+          "name": "privacy_lock",
+          "kind": "icon_lock",
+          "bbox": [
+            74.5,
+            391.5,
+            90.5,
+            407.5
+          ],
+          "color": "ash"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tab_pulse",
+          "kind": "text",
+          "text": "PULSE",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 81,
+          "y_top": 78,
+          "width": 44,
+          "ink_bbox": [
+            82,
+            83,
+            125,
+            93
+          ],
+          "contrast": 5.75,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "tab_ledger",
+          "kind": "text",
+          "text": "LEDGER",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 214,
+          "y_top": 78,
+          "width": 53,
+          "ink_bbox": [
+            215,
+            83,
+            267,
+            93
+          ],
+          "contrast": 5.75,
+          "bg_median_rgb": [
+            16,
+            19,
+            22
+          ]
+        },
+        {
+          "name": "tab_log",
+          "kind": "text",
+          "text": "LOG",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "bone",
+          "x": 364,
+          "y_top": 78,
+          "width": 26,
+          "ink_bbox": [
+            365,
+            83,
+            390,
+            93
+          ],
+          "contrast": 13.77,
+          "bg_median_rgb": [
+            30,
+            34,
+            37
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "7-DAY PEAK USED %",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 34,
+          "y_top": 107,
+          "width": 224,
+          "ink_bbox": [
+            34,
+            116,
+            257,
+            134
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_0",
+          "kind": "text",
+          "text": "42",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 58,
+          "y_top": 229,
+          "width": 17,
+          "ink_bbox": [
+            58,
+            233,
+            74,
+            243
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_0",
+          "kind": "text",
+          "text": "M",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 62,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            62,
+            331,
+            69,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_1",
+          "kind": "text",
+          "text": "55",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 116,
+          "y_top": 208,
+          "width": 17,
+          "ink_bbox": [
+            116,
+            212,
+            132,
+            222
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_1",
+          "kind": "text",
+          "text": "T",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 120,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            120,
+            331,
+            128,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_2",
+          "kind": "text",
+          "text": "78",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 174,
+          "y_top": 169,
+          "width": 17,
+          "ink_bbox": [
+            175,
+            173,
+            190,
+            183
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_2",
+          "kind": "text",
+          "text": "W",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 178,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            178,
+            331,
+            186,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_3",
+          "kind": "text",
+          "text": "40",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 232,
+          "y_top": 233,
+          "width": 17,
+          "ink_bbox": [
+            232,
+            237,
+            248,
+            247
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_3",
+          "kind": "text",
+          "text": "T",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 236,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            236,
+            331,
+            244,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_4",
+          "kind": "text",
+          "text": "95",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "caution",
+          "x": 290,
+          "y_top": 140,
+          "width": 17,
+          "ink_bbox": [
+            290,
+            144,
+            306,
+            154
+          ],
+          "contrast": 13.15,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_4",
+          "kind": "text",
+          "text": "F",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "caution",
+          "x": 294,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            295,
+            331,
+            301,
+            341
+          ],
+          "contrast": 13.15,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_5",
+          "kind": "text",
+          "text": "64",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 348,
+          "y_top": 192,
+          "width": 17,
+          "ink_bbox": [
+            348,
+            196,
+            364,
+            206
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_5",
+          "kind": "text",
+          "text": "S",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 352,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            352,
+            331,
+            359,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_value_6",
+          "kind": "text",
+          "text": "52",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 406,
+          "y_top": 213,
+          "width": 17,
+          "ink_bbox": [
+            406,
+            217,
+            422,
+            227
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "bar_day_6",
+          "kind": "text",
+          "text": "S",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 410,
+          "y_top": 327,
+          "width": 8,
+          "ink_bbox": [
+            410,
+            331,
+            417,
+            341
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_resets",
+          "kind": "text",
+          "text": "RESETS ",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "ash",
+          "x": 101,
+          "y_top": 351,
+          "width": 73,
+          "ink_bbox": [
+            102,
+            358,
+            168,
+            372
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_resets_n",
+          "kind": "text",
+          "text": "4",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "bone",
+          "x": 174,
+          "y_top": 351,
+          "width": 12,
+          "ink_bbox": [
+            174,
+            358,
+            186,
+            372
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_dot1",
+          "kind": "text",
+          "text": " · ",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "ash",
+          "x": 186,
+          "y_top": 350,
+          "width": 15,
+          "ink_bbox": [
+            192,
+            363,
+            195,
+            366
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_worst",
+          "kind": "text",
+          "text": "WORST ",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "ash",
+          "x": 201,
+          "y_top": 351,
+          "width": 69,
+          "ink_bbox": [
+            201,
+            358,
+            265,
+            372
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_worst_val",
+          "kind": "text",
+          "text": "95%",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "caution",
+          "x": 270,
+          "y_top": 351,
+          "width": 38,
+          "ink_bbox": [
+            271,
+            358,
+            307,
+            372
+          ],
+          "contrast": 13.15,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_dot2",
+          "kind": "text",
+          "text": " · ",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "ash",
+          "x": 308,
+          "y_top": 350,
+          "width": 15,
+          "ink_bbox": [
+            314,
+            363,
+            317,
+            366
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "summary_local",
+          "kind": "text",
+          "text": "LOCAL",
+          "face": "display",
+          "px": 22,
+          "tracking": 0,
+          "color": "bone",
+          "x": 323,
+          "y_top": 351,
+          "width": 56,
+          "ink_bbox": [
+            324,
+            358,
+            379,
+            372
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "privacy_text",
+          "kind": "text",
+          "text": "DAILY AGGREGATES ONLY · NO PROMPTS",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 100,
+          "y_top": 390,
+          "width": 305,
+          "ink_bbox": [
+            101,
+            394,
+            404,
+            404
+          ],
+          "contrast": 16.19,
+          "bg_median_rgb": [
+            15,
+            18,
+            21
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP/SWIPE: TAB · DOWN: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 132,
+          "y_top": 442,
+          "width": 215,
+          "ink_bbox": [
+            132,
+            444,
+            347,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hub": {
+      "screen": "hub",
+      "title": "HUB (EN, polished)",
+      "meta": {
+        "lang": "en",
+        "hub_row": 0,
+        "content_boxes": [
+          "row1",
+          "row2",
+          "row3",
+          "row4",
+          "row5",
+          "row6"
+        ],
+        "inset_checks": [
+          {
+            "box": "row1",
+            "prefixes": [
+              "row1_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row2",
+            "prefixes": [
+              "row2_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row3",
+            "prefixes": [
+              "row3_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row4",
+            "prefixes": [
+              "row4_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row5",
+            "prefixes": [
+              "row5_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row6",
+            "prefixes": [
+              "row6_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.65,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "row1": {
+          "bbox": [
+            28.0,
+            108.0,
+            452.0,
+            156.0
+          ],
+          "radius": 10.0
+        },
+        "row2": {
+          "bbox": [
+            28.0,
+            162.0,
+            452.0,
+            210.0
+          ],
+          "radius": 10.0
+        },
+        "row3": {
+          "bbox": [
+            28.0,
+            216.0,
+            452.0,
+            264.0
+          ],
+          "radius": 10.0
+        },
+        "row4": {
+          "bbox": [
+            28.0,
+            270.0,
+            452.0,
+            318.0
+          ],
+          "radius": 10.0
+        },
+        "row5": {
+          "bbox": [
+            28.0,
+            324.0,
+            452.0,
+            372.0
+          ],
+          "radius": 10.0
+        },
+        "row6": {
+          "bbox": [
+            28.0,
+            378.0,
+            452.0,
+            426.0
+          ],
+          "radius": 10.0
+        }
+      },
+      "geometry": {
+        "rows": [
+          {
+            "i": 1,
+            "index": "01",
+            "label": "DISPLAY",
+            "summary": "BRIGHT 60%",
+            "selected": true,
+            "bbox": [
+              28.0,
+              108.0,
+              452.0,
+              156.0
+            ]
+          },
+          {
+            "i": 2,
+            "index": "02",
+            "label": "SOUND",
+            "summary": "OFF",
+            "selected": false,
+            "bbox": [
+              28.0,
+              162.0,
+              452.0,
+              210.0
+            ]
+          },
+          {
+            "i": 3,
+            "index": "03",
+            "label": "HAPTICS",
+            "summary": "STANDARD",
+            "selected": false,
+            "bbox": [
+              28.0,
+              216.0,
+              452.0,
+              264.0
+            ]
+          },
+          {
+            "i": 4,
+            "index": "04",
+            "label": "FOCUS",
+            "summary": "DND 22-08",
+            "selected": false,
+            "bbox": [
+              28.0,
+              270.0,
+              452.0,
+              318.0
+            ]
+          },
+          {
+            "i": 5,
+            "index": "05",
+            "label": "SYSTEM",
+            "summary": "EN",
+            "selected": false,
+            "bbox": [
+              28.0,
+              324.0,
+              452.0,
+              372.0
+            ]
+          },
+          {
+            "i": 6,
+            "index": "06",
+            "label": "PAIR DEVICE",
+            "summary": "WAITING",
+            "selected": false,
+            "bbox": [
+              28.0,
+              378.0,
+              452.0,
+              426.0
+            ]
+          }
+        ],
+        "row_geometry": {
+          "x": 28.0,
+          "w": 424.0,
+          "h": 48.0,
+          "gap": 6.0,
+          "first_y": 108.0,
+          "pitch": 54.0,
+          "radius": 10.0,
+          "selected": 0
+        },
+        "selection_breathing": {
+          "period_ticks": 60,
+          "period_ms": 2000,
+          "stroke_alpha": [
+            204,
+            255
+          ],
+          "bar_alpha": [
+            176,
+            255
+          ],
+          "glow_alpha": [
+            22,
+            48
+          ],
+          "reduce_motion": "static midpoint p=15 (stroke 230, bar 216, glow 35)",
+          "target_static_peak": true
+        },
+        "hint_gap_min_px": 20.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "row1",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            108.0,
+            452.0,
+            156.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "signal",
+          "selected": true,
+          "role": "row"
+        },
+        {
+          "name": "row1_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            120.0,
+            44.0,
+            144.0
+          ],
+          "radius": 2.0,
+          "color": "signal"
+        },
+        {
+          "name": "row2",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            162.0,
+            452.0,
+            210.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row2_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            176.0,
+            44.0,
+            196.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row3",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            216.0,
+            452.0,
+            264.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row3_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            230.0,
+            44.0,
+            250.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row4",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            270.0,
+            452.0,
+            318.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row4_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            284.0,
+            44.0,
+            304.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row5",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            324.0,
+            452.0,
+            372.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row5_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            338.0,
+            44.0,
+            358.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row6",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            378.0,
+            452.0,
+            426.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row6_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            392.0,
+            44.0,
+            412.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "COMMAND DECK",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 67,
+          "width": 182,
+          "ink_bbox": [
+            29,
+            76,
+            210,
+            94
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title_slash",
+          "kind": "text",
+          "text": "//",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 222,
+          "y_top": 77,
+          "width": 15,
+          "ink_bbox": [
+            222,
+            79,
+            237,
+            91
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title_sub",
+          "kind": "text",
+          "text": "SETTINGS",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 244,
+          "y_top": 76,
+          "width": 63,
+          "ink_bbox": [
+            244,
+            80,
+            307,
+            89
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "page_count",
+          "kind": "text",
+          "text": "01 / 06",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 397,
+          "y_top": 77,
+          "width": 55,
+          "ink_bbox": [
+            397,
+            79,
+            452,
+            91
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "row1_index",
+          "kind": "text",
+          "text": "01",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "signal",
+          "x": 56,
+          "y_top": 124,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            128,
+            71,
+            137
+          ],
+          "contrast": 14.97,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row1_label",
+          "kind": "text",
+          "text": "DISPLAY",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "bone",
+          "x": 84,
+          "y_top": 118,
+          "width": 81,
+          "ink_bbox": [
+            85,
+            125,
+            165,
+            139
+          ],
+          "contrast": 15.16,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row1_summary",
+          "kind": "text",
+          "text": "BRIGHT 60%",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "bone",
+          "x": 345,
+          "y_top": 123,
+          "width": 89,
+          "ink_bbox": [
+            346,
+            127,
+            434,
+            137
+          ],
+          "contrast": 15.16,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row2_index",
+          "kind": "text",
+          "text": "02",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 178,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            182,
+            71,
+            191
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row2_label",
+          "kind": "text",
+          "text": "SOUND",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 84,
+          "y_top": 172,
+          "width": 65,
+          "ink_bbox": [
+            85,
+            179,
+            148,
+            193
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row2_summary",
+          "kind": "text",
+          "text": "OFF",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 408,
+          "y_top": 177,
+          "width": 26,
+          "ink_bbox": [
+            409,
+            181,
+            433,
+            191
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row3_index",
+          "kind": "text",
+          "text": "03",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 232,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            236,
+            71,
+            245
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row3_label",
+          "kind": "text",
+          "text": "HAPTICS",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 84,
+          "y_top": 226,
+          "width": 83,
+          "ink_bbox": [
+            85,
+            233,
+            166,
+            247
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row3_summary",
+          "kind": "text",
+          "text": "STANDARD",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 363,
+          "y_top": 231,
+          "width": 71,
+          "ink_bbox": [
+            363,
+            235,
+            433,
+            245
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row4_index",
+          "kind": "text",
+          "text": "04",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 286,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            290,
+            70,
+            299
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row4_label",
+          "kind": "text",
+          "text": "FOCUS",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 84,
+          "y_top": 280,
+          "width": 62,
+          "ink_bbox": [
+            85,
+            287,
+            145,
+            301
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row4_summary",
+          "kind": "text",
+          "text": "DND 22-08",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 354,
+          "y_top": 285,
+          "width": 80,
+          "ink_bbox": [
+            355,
+            289,
+            433,
+            299
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row5_index",
+          "kind": "text",
+          "text": "05",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 340,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            344,
+            71,
+            353
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row5_label",
+          "kind": "text",
+          "text": "SYSTEM",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 84,
+          "y_top": 334,
+          "width": 77,
+          "ink_bbox": [
+            85,
+            341,
+            160,
+            355
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row5_summary",
+          "kind": "text",
+          "text": "EN",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 417,
+          "y_top": 339,
+          "width": 17,
+          "ink_bbox": [
+            418,
+            343,
+            433,
+            353
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row6_index",
+          "kind": "text",
+          "text": "06",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 394,
+          "width": 15,
+          "ink_bbox": [
+            56,
+            398,
+            71,
+            407
+          ],
+          "contrast": 5.67,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row6_label",
+          "kind": "text",
+          "text": "PAIR DEVICE",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 84,
+          "y_top": 388,
+          "width": 120,
+          "ink_bbox": [
+            85,
+            395,
+            203,
+            409
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row6_summary",
+          "kind": "text",
+          "text": "WAITING",
+          "face": "mono",
+          "px": 13,
+          "tracking": 1,
+          "color": "ash",
+          "x": 372,
+          "y_top": 393,
+          "width": 62,
+          "ink_bbox": [
+            372,
+            397,
+            433,
+            407
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "SWIPE: SELECT · TAP: OPEN · UP: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 96,
+          "y_top": 442,
+          "width": 287,
+          "ink_bbox": [
+            96,
+            446,
+            383,
+            455
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "subpage_display": {
+      "screen": "subpage_display",
+      "title": "SUBPAGE DISPLAY (EN, polished)",
+      "meta": {
+        "lang": "en",
+        "subpage": "DISPLAY",
+        "sub_row": 0,
+        "content_boxes": [
+          "row1",
+          "row2",
+          "row3",
+          "row4"
+        ],
+        "inset_checks": [
+          {
+            "box": "row1",
+            "prefixes": [
+              "row1_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row2",
+            "prefixes": [
+              "row2_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row3",
+            "prefixes": [
+              "row3_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row4",
+            "prefixes": [
+              "row4_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.65,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "row1": {
+          "bbox": [
+            28.0,
+            132.0,
+            452.0,
+            194.0
+          ],
+          "radius": 10.0
+        },
+        "row2": {
+          "bbox": [
+            28.0,
+            204.0,
+            452.0,
+            266.0
+          ],
+          "radius": 10.0
+        },
+        "row3": {
+          "bbox": [
+            28.0,
+            276.0,
+            452.0,
+            338.0
+          ],
+          "radius": 10.0
+        },
+        "row4": {
+          "bbox": [
+            28.0,
+            348.0,
+            452.0,
+            410.0
+          ],
+          "radius": 10.0
+        }
+      },
+      "geometry": {
+        "rows": [
+          {
+            "i": 1,
+            "label": "Brightness",
+            "value": "60%",
+            "selected": true,
+            "bbox": [
+              28.0,
+              132.0,
+              452.0,
+              194.0
+            ]
+          },
+          {
+            "i": 2,
+            "label": "Large type",
+            "value": "OFF",
+            "selected": false,
+            "bbox": [
+              28.0,
+              204.0,
+              452.0,
+              266.0
+            ]
+          },
+          {
+            "i": 3,
+            "label": "Reduce motion",
+            "value": "OFF",
+            "selected": false,
+            "bbox": [
+              28.0,
+              276.0,
+              452.0,
+              338.0
+            ]
+          },
+          {
+            "i": 4,
+            "label": "AOD",
+            "value": "OFF",
+            "selected": false,
+            "bbox": [
+              28.0,
+              348.0,
+              452.0,
+              410.0
+            ]
+          }
+        ],
+        "row_geometry": {
+          "x": 28.0,
+          "w": 424.0,
+          "h": 62.0,
+          "gap": 10.0,
+          "first_y": 132.0,
+          "pitch": 72.0,
+          "radius": 10.0,
+          "selected": 0,
+          "subpage": "DISPLAY"
+        },
+        "hint_gap_min_px": 34.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "row1",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            132.0,
+            452.0,
+            194.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "signal",
+          "selected": true,
+          "role": "row"
+        },
+        {
+          "name": "row1_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            150.0,
+            44.0,
+            176.0
+          ],
+          "radius": 2.0,
+          "color": "signal"
+        },
+        {
+          "name": "row2",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            204.0,
+            452.0,
+            266.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row2_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            225.0,
+            44.0,
+            245.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row3",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            276.0,
+            452.0,
+            338.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row3_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            297.0,
+            44.0,
+            317.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row4",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            348.0,
+            452.0,
+            410.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row4_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            369.0,
+            44.0,
+            389.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "DISPLAY",
+          "face": "bold",
+          "px": 28,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 67,
+          "width": 95,
+          "ink_bbox": [
+            29,
+            76,
+            124,
+            94
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "page_count",
+          "kind": "text",
+          "text": "01 / 06",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 397,
+          "y_top": 77,
+          "width": 55,
+          "ink_bbox": [
+            397,
+            79,
+            452,
+            91
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "row1_label",
+          "kind": "text",
+          "text": "Brightness",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "bone",
+          "x": 56,
+          "y_top": 148,
+          "width": 105,
+          "ink_bbox": [
+            57,
+            154,
+            160,
+            172
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row1_value",
+          "kind": "text",
+          "text": "60%",
+          "face": "mono",
+          "px": 18,
+          "tracking": 1,
+          "color": "signal",
+          "x": 399,
+          "y_top": 150,
+          "width": 35,
+          "ink_bbox": [
+            400,
+            156,
+            434,
+            169
+          ],
+          "contrast": 14.95,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row2_label",
+          "kind": "text",
+          "text": "Large type",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 220,
+          "width": 104,
+          "ink_bbox": [
+            57,
+            227,
+            159,
+            244
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row2_value",
+          "kind": "text",
+          "text": "OFF",
+          "face": "mono",
+          "px": 18,
+          "tracking": 1,
+          "color": "ash",
+          "x": 399,
+          "y_top": 222,
+          "width": 35,
+          "ink_bbox": [
+            400,
+            228,
+            433,
+            241
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row3_label",
+          "kind": "text",
+          "text": "Reduce motion",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 294,
+          "width": 145,
+          "ink_bbox": [
+            57,
+            300,
+            201,
+            315
+          ],
+          "contrast": 5.68,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row3_value",
+          "kind": "text",
+          "text": "OFF",
+          "face": "mono",
+          "px": 18,
+          "tracking": 1,
+          "color": "ash",
+          "x": 399,
+          "y_top": 294,
+          "width": 35,
+          "ink_bbox": [
+            400,
+            300,
+            433,
+            313
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row4_label",
+          "kind": "text",
+          "text": "AOD",
+          "face": "display",
+          "px": 22,
+          "tracking": 1,
+          "color": "ash",
+          "x": 56,
+          "y_top": 365,
+          "width": 38,
+          "ink_bbox": [
+            56,
+            372,
+            93,
+            386
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row4_value",
+          "kind": "text",
+          "text": "OFF",
+          "face": "mono",
+          "px": 18,
+          "tracking": 1,
+          "color": "ash",
+          "x": 399,
+          "y_top": 366,
+          "width": 35,
+          "ink_bbox": [
+            400,
+            372,
+            433,
+            385
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "UP/DOWN: ROW · TAP/SWIPE: CHANGE · HOLD: BACK",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 60,
+          "y_top": 442,
+          "width": 359,
+          "ink_bbox": [
+            61,
+            444,
+            419,
+            456
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "subpage_system_zh": {
+      "screen": "subpage_system_zh",
+      "title": "SUBPAGE SYSTEM (ZH, polished)",
+      "meta": {
+        "lang": "zh",
+        "subpage": "SYSTEM",
+        "sub_row": 0,
+        "content_boxes": [
+          "row1",
+          "row2",
+          "row3",
+          "row4"
+        ],
+        "inset_checks": [
+          {
+            "box": "row1",
+            "prefixes": [
+              "row1_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row2",
+            "prefixes": [
+              "row2_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row3",
+            "prefixes": [
+              "row3_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          },
+          {
+            "box": "row4",
+            "prefixes": [
+              "row4_"
+            ],
+            "pads": [
+              8,
+              6,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true,
+        "content_clears_hint_gap_ge_12": true,
+        "text_inside_containers": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 5.65,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {
+        "row1": {
+          "bbox": [
+            28.0,
+            132.0,
+            452.0,
+            194.0
+          ],
+          "radius": 10.0
+        },
+        "row2": {
+          "bbox": [
+            28.0,
+            204.0,
+            452.0,
+            266.0
+          ],
+          "radius": 10.0
+        },
+        "row3": {
+          "bbox": [
+            28.0,
+            276.0,
+            452.0,
+            338.0
+          ],
+          "radius": 10.0
+        },
+        "row4": {
+          "bbox": [
+            28.0,
+            348.0,
+            452.0,
+            410.0
+          ],
+          "radius": 10.0
+        }
+      },
+      "geometry": {
+        "rows": [
+          {
+            "i": 1,
+            "label": "语言",
+            "value": "中文",
+            "selected": true,
+            "bbox": [
+              28.0,
+              132.0,
+              452.0,
+              194.0
+            ]
+          },
+          {
+            "i": 2,
+            "label": "演示电量",
+            "value": "插电",
+            "selected": false,
+            "bbox": [
+              28.0,
+              204.0,
+              452.0,
+              266.0
+            ]
+          },
+          {
+            "i": 3,
+            "label": "电源模式",
+            "value": "常亮",
+            "selected": false,
+            "bbox": [
+              28.0,
+              276.0,
+              452.0,
+              338.0
+            ]
+          },
+          {
+            "i": 4,
+            "label": "关于",
+            "value": "TOKEN DIAL v0.5",
+            "selected": false,
+            "bbox": [
+              28.0,
+              348.0,
+              452.0,
+              410.0
+            ]
+          }
+        ],
+        "row_geometry": {
+          "x": 28.0,
+          "w": 424.0,
+          "h": 62.0,
+          "gap": 10.0,
+          "first_y": 132.0,
+          "pitch": 72.0,
+          "radius": 10.0,
+          "selected": 0,
+          "subpage": "SYSTEM"
+        },
+        "hint_gap_min_px": 33.0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "row1",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            132.0,
+            452.0,
+            194.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "signal",
+          "selected": true,
+          "role": "row"
+        },
+        {
+          "name": "row1_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            150.0,
+            44.0,
+            176.0
+          ],
+          "radius": 2.0,
+          "color": "signal"
+        },
+        {
+          "name": "row2",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            204.0,
+            452.0,
+            266.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row2_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            225.0,
+            44.0,
+            245.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row3",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            276.0,
+            452.0,
+            338.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row3_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            297.0,
+            44.0,
+            317.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        },
+        {
+          "name": "row4",
+          "kind": "round_rect",
+          "bbox": [
+            28.0,
+            348.0,
+            452.0,
+            410.0
+          ],
+          "radius": 10.0,
+          "fill": "gradient",
+          "stroke": "track",
+          "selected": false,
+          "role": "row"
+        },
+        {
+          "name": "row4_bar",
+          "kind": "round_rect",
+          "bbox": [
+            40.0,
+            369.0,
+            44.0,
+            389.0
+          ],
+          "radius": 2.0,
+          "color": "track"
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "text": "系统",
+          "face": "cjk",
+          "px": 32,
+          "tracking": 0,
+          "color": "bone",
+          "x": 28,
+          "y_top": 66,
+          "width": 64,
+          "ink_bbox": [
+            30,
+            70,
+            91,
+            102
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "page_count",
+          "kind": "text",
+          "text": "05 / 06",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 397,
+          "y_top": 78,
+          "width": 55,
+          "ink_bbox": [
+            397,
+            80,
+            452,
+            92
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "row1_label",
+          "kind": "text",
+          "text": "语言",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "bone",
+          "x": 56,
+          "y_top": 150,
+          "width": 40,
+          "ink_bbox": [
+            56,
+            153,
+            96,
+            173
+          ],
+          "contrast": 15.17,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row1_value",
+          "kind": "text",
+          "text": "中文",
+          "face": "cjk",
+          "px": 18,
+          "tracking": 0,
+          "color": "signal",
+          "x": 398,
+          "y_top": 152,
+          "width": 36,
+          "ink_bbox": [
+            399,
+            154,
+            434,
+            172
+          ],
+          "contrast": 14.95,
+          "bg_median_rgb": [
+            21,
+            25,
+            29
+          ]
+        },
+        {
+          "name": "row2_label",
+          "kind": "text",
+          "text": "演示电量",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "ash",
+          "x": 56,
+          "y_top": 222,
+          "width": 80,
+          "ink_bbox": [
+            56,
+            225,
+            136,
+            245
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row2_value",
+          "kind": "text",
+          "text": "插电",
+          "face": "cjk",
+          "px": 18,
+          "tracking": 0,
+          "color": "ash",
+          "x": 398,
+          "y_top": 224,
+          "width": 36,
+          "ink_bbox": [
+            398,
+            226,
+            434,
+            244
+          ],
+          "contrast": 5.66,
+          "bg_median_rgb": [
+            17,
+            20,
+            24
+          ]
+        },
+        {
+          "name": "row3_label",
+          "kind": "text",
+          "text": "电源模式",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "ash",
+          "x": 56,
+          "y_top": 294,
+          "width": 80,
+          "ink_bbox": [
+            58,
+            296,
+            136,
+            317
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row3_value",
+          "kind": "text",
+          "text": "常亮",
+          "face": "cjk",
+          "px": 18,
+          "tracking": 0,
+          "color": "ash",
+          "x": 398,
+          "y_top": 296,
+          "width": 36,
+          "ink_bbox": [
+            399,
+            298,
+            434,
+            316
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row4_label",
+          "kind": "text",
+          "text": "关于",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "ash",
+          "x": 56,
+          "y_top": 366,
+          "width": 40,
+          "ink_bbox": [
+            56,
+            369,
+            95,
+            389
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "row4_value",
+          "kind": "text",
+          "text": "TOKEN DIAL v0.5",
+          "face": "mono",
+          "px": 18,
+          "tracking": 0,
+          "color": "ash",
+          "x": 269,
+          "y_top": 366,
+          "width": 165,
+          "ink_bbox": [
+            269,
+            372,
+            433,
+            385
+          ],
+          "contrast": 5.65,
+          "bg_median_rgb": [
+            18,
+            21,
+            25
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "上下滑动选行 · 点击调整 · 长按返回",
+          "face": "cjk",
+          "px": 13,
+          "tracking": 0,
+          "color": "ash",
+          "x": 130,
+          "y_top": 442,
+          "width": 220,
+          "ink_bbox": [
+            130,
+            443,
+            350,
+            457
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "main_en": {
+      "screen": "main_en",
+      "title": "MAIN (EN, polished)",
+      "meta": {
+        "lang": "en",
+        "variant": "normal",
+        "hint_visible": true,
+        "content_boxes": [],
+        "inset_checks": []
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "text_clears_ring_band": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true
+      },
+      "min_font_px": 12,
+      "min_contrast": 6.46,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {},
+      "geometry": {
+        "ring": {
+          "cx": 240.0,
+          "cy": 212.0,
+          "r": 146.0,
+          "width": 16.0,
+          "start_deg": 120.0,
+          "sweep_deg": 300.0,
+          "active_sweep_deg": 192.0,
+          "active_end_deg": 312.0,
+          "arc_color": "bone",
+          "cap": {
+            "x": 337.69,
+            "y": 103.5,
+            "r": 9.0
+          }
+        },
+        "hero": {
+          "ink_top": 145.0,
+          "ink_bottom": 218.0,
+          "digit_px": 112,
+          "pct_px": 40
+        },
+        "chip": {
+          "x": 178,
+          "y": 273,
+          "w": 124,
+          "h": 36,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        "reset_row": {
+          "x0": 116,
+          "x1": 364,
+          "cy": 362.0
+        },
+        "week_row": {
+          "x0": 35.5,
+          "x1": 444.5,
+          "width": 409.0,
+          "cy": 404.0,
+          "bar_x": 62.5,
+          "bar_w": 216.0
+        },
+        "text_ring_overlap_px": 0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "cap_glow",
+          "kind": "glow",
+          "bbox": [
+            311.69,
+            77.5,
+            363.69,
+            129.5
+          ],
+          "halo": 26,
+          "color": "signal",
+          "alpha": 0.3
+        },
+        {
+          "name": "cap",
+          "kind": "disc",
+          "bbox": [
+            328.69,
+            94.5,
+            346.69,
+            112.5
+          ],
+          "r": 9.0,
+          "color": "signal"
+        },
+        {
+          "name": "chip_box",
+          "kind": "round_rect",
+          "bbox": [
+            178.0,
+            273.0,
+            302.0,
+            309.0
+          ],
+          "radius": 18.0,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        {
+          "name": "week_bar",
+          "kind": "segments",
+          "bbox": [
+            62.5,
+            397.0,
+            278.5,
+            411.0
+          ],
+          "segs": 10,
+          "seg_w": 18.0,
+          "seg_h": 14.0,
+          "gap": 4.0,
+          "filled_pct": 41
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "provider",
+          "kind": "text",
+          "text": "CLAUDE CODE · 5H",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 152,
+          "y_top": 106,
+          "width": 175,
+          "ink_bbox": [
+            153,
+            111,
+            326,
+            123
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_digits",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 112,
+          "tracking": 0,
+          "color": "bone",
+          "x": 161,
+          "y_top": 113,
+          "width": 120,
+          "ink_bbox": [
+            166,
+            145,
+            280,
+            218
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_percent",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 40,
+          "tracking": 0,
+          "color": "signal",
+          "x": 289,
+          "y_top": 180,
+          "width": 30,
+          "ink_bbox": [
+            291,
+            192,
+            317,
+            218
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "left_label",
+          "kind": "text",
+          "text": "LEFT",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 222,
+          "y_top": 220,
+          "width": 35,
+          "ink_bbox": [
+            223,
+            225,
+            257,
+            235
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_prefix",
+          "kind": "text",
+          "text": "OUT ",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "ash",
+          "x": 174,
+          "y_top": 238,
+          "width": 54,
+          "ink_bbox": [
+            175,
+            247,
+            221,
+            266
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_value",
+          "kind": "text",
+          "text": "≈ 23m",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "bone",
+          "x": 228,
+          "y_top": 238,
+          "width": 77,
+          "ink_bbox": [
+            230,
+            247,
+            303,
+            266
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "chip",
+          "kind": "text",
+          "text": "CRUISE",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 208,
+          "y_top": 278,
+          "width": 64,
+          "ink_bbox": [
+            209,
+            284,
+            271,
+            297
+          ],
+          "contrast": 15.35,
+          "bg_median_rgb": [
+            19,
+            22,
+            26
+          ]
+        },
+        {
+          "name": "reset_label",
+          "kind": "text",
+          "text": "RESET",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "ash",
+          "x": 116,
+          "y_top": 346,
+          "width": 60,
+          "ink_bbox": [
+            117,
+            354,
+            177,
+            369
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_clock",
+          "kind": "text",
+          "text": "02:14:08",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 184,
+          "y_top": 346,
+          "width": 82,
+          "ink_bbox": [
+            185,
+            354,
+            265,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_arrow",
+          "kind": "arrow",
+          "text": null,
+          "face": null,
+          "px": null,
+          "tracking": null,
+          "color": "#F0EEE4",
+          "x": null,
+          "y_top": null,
+          "width": null,
+          "ink_bbox": [
+            276,
+            355,
+            300,
+            369
+          ],
+          "contrast": null,
+          "bg_median_rgb": null
+        },
+        {
+          "name": "reset_target",
+          "kind": "text",
+          "text": "22:40",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 308,
+          "y_top": 346,
+          "width": 55,
+          "ink_bbox": [
+            309,
+            354,
+            362,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_label",
+          "kind": "text",
+          "text": "WK",
+          "face": "mono",
+          "px": 14,
+          "tracking": 1,
+          "color": "ash",
+          "x": 36,
+          "y_top": 394,
+          "width": 17,
+          "ink_bbox": [
+            36,
+            399,
+            53,
+            409
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_pct",
+          "kind": "text",
+          "text": "41%",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 290,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            291,
+            398,
+            322,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_dot",
+          "kind": "text",
+          "text": " · ",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 322,
+          "y_top": 392,
+          "width": 32,
+          "ink_bbox": [
+            336,
+            402,
+            340,
+            405
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_weekday",
+          "kind": "text",
+          "text": "MON",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 354,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            355,
+            398,
+            385,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_clock",
+          "kind": "text",
+          "text": "00:00",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 390,
+          "y_top": 393,
+          "width": 54,
+          "ink_bbox": [
+            391,
+            398,
+            443,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "TAP: STATE · SWIPE: SOURCE",
+          "face": "mono",
+          "px": 12,
+          "tracking": 1,
+          "color": "ash",
+          "x": 136,
+          "y_top": 442,
+          "width": 207,
+          "ink_bbox": [
+            136,
+            446,
+            343,
+            455
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "main_zh": {
+      "screen": "main_zh",
+      "title": "MAIN (ZH, polished)",
+      "meta": {
+        "lang": "zh",
+        "variant": "normal",
+        "hint_visible": true,
+        "content_boxes": [],
+        "inset_checks": []
+      },
+      "checks": {
+        "all_text_within_canvas": true,
+        "all_text_within_safe_area_24_20": true,
+        "no_text_ink_overlap": true,
+        "min_font_px_ge_12": true,
+        "font_sizes_baked": true,
+        "cjk_from_curated_set": true,
+        "text_contrast_ge_4_5": true,
+        "no_cjk_in_latin_face": true,
+        "text_clears_ring_band": true,
+        "hint_present": true,
+        "hint_ink_bottom_le_458": true,
+        "hint_ink_inside_safe_area": true
+      },
+      "min_font_px": 13,
+      "min_contrast": 6.46,
+      "text_overlaps": [],
+      "cjk_violations": [],
+      "boxes": {},
+      "geometry": {
+        "ring": {
+          "cx": 240.0,
+          "cy": 212.0,
+          "r": 146.0,
+          "width": 16.0,
+          "start_deg": 120.0,
+          "sweep_deg": 300.0,
+          "active_sweep_deg": 192.0,
+          "active_end_deg": 312.0,
+          "arc_color": "bone",
+          "cap": {
+            "x": 337.69,
+            "y": 103.5,
+            "r": 9.0
+          }
+        },
+        "hero": {
+          "ink_top": 145.0,
+          "ink_bottom": 218.0,
+          "digit_px": 112,
+          "pct_px": 40
+        },
+        "chip": {
+          "x": 178,
+          "y": 273,
+          "w": 124,
+          "h": 36,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        "reset_row": {
+          "x0": 126,
+          "x1": 354,
+          "cy": 362.0
+        },
+        "week_row": {
+          "x0": 39.0,
+          "x1": 441.0,
+          "width": 402.0,
+          "cy": 404.0,
+          "bar_x": 63.0,
+          "bar_w": 216.0
+        },
+        "text_ring_overlap_px": 0
+      },
+      "marks": [
+        {
+          "name": "topbar_dot",
+          "kind": "disc",
+          "bbox": [
+            387.0,
+            46.5,
+            396.0,
+            55.5
+          ],
+          "r": 4.5,
+          "color": "sync"
+        },
+        {
+          "name": "cap_glow",
+          "kind": "glow",
+          "bbox": [
+            311.69,
+            77.5,
+            363.69,
+            129.5
+          ],
+          "halo": 26,
+          "color": "signal",
+          "alpha": 0.3
+        },
+        {
+          "name": "cap",
+          "kind": "disc",
+          "bbox": [
+            328.69,
+            94.5,
+            346.69,
+            112.5
+          ],
+          "r": 9.0,
+          "color": "signal"
+        },
+        {
+          "name": "chip_box",
+          "kind": "round_rect",
+          "bbox": [
+            178.0,
+            273.0,
+            302.0,
+            309.0
+          ],
+          "radius": 18.0,
+          "style": "outline_signal",
+          "label": "CRUISE"
+        },
+        {
+          "name": "week_bar",
+          "kind": "segments",
+          "bbox": [
+            63.0,
+            397.0,
+            279.0,
+            411.0
+          ],
+          "segs": 10,
+          "seg_w": 18.0,
+          "seg_h": 14.0,
+          "gap": 4.0,
+          "filled_pct": 41
+        }
+      ],
+      "texts": [
+        {
+          "name": "topbar_title",
+          "kind": "text",
+          "text": "TOKEN DIAL // 01",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 34,
+          "y_top": 40,
+          "width": 175,
+          "ink_bbox": [
+            34,
+            44,
+            208,
+            59
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "topbar_demo",
+          "kind": "text",
+          "text": "DEMO",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "sync",
+          "x": 403,
+          "y_top": 40,
+          "width": 43,
+          "ink_bbox": [
+            404,
+            45,
+            445,
+            57
+          ],
+          "contrast": 14.3,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "provider",
+          "kind": "text",
+          "text": "CLAUDE CODE · 5H",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 152,
+          "y_top": 106,
+          "width": 175,
+          "ink_bbox": [
+            153,
+            111,
+            326,
+            123
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_digits",
+          "kind": "text",
+          "text": "64",
+          "face": "bold",
+          "px": 112,
+          "tracking": 0,
+          "color": "bone",
+          "x": 161,
+          "y_top": 113,
+          "width": 120,
+          "ink_bbox": [
+            166,
+            145,
+            280,
+            218
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hero_percent",
+          "kind": "text",
+          "text": "%",
+          "face": "bold",
+          "px": 40,
+          "tracking": 0,
+          "color": "signal",
+          "x": 289,
+          "y_top": 180,
+          "width": 30,
+          "ink_bbox": [
+            291,
+            192,
+            317,
+            218
+          ],
+          "contrast": 17.79,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "left_label",
+          "kind": "text",
+          "text": "剩余",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 2,
+          "color": "ash",
+          "x": 225,
+          "y_top": 222,
+          "width": 30,
+          "ink_bbox": [
+            225,
+            224,
+            255,
+            237
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_prefix",
+          "kind": "text",
+          "text": "预计",
+          "face": "cjk",
+          "px": 18,
+          "tracking": 0,
+          "color": "ash",
+          "x": 180,
+          "y_top": 245,
+          "width": 36,
+          "ink_bbox": [
+            180,
+            248,
+            216,
+            265
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_value",
+          "kind": "text",
+          "text": "≈ 23",
+          "face": "display",
+          "px": 30,
+          "tracking": 0,
+          "color": "bone",
+          "x": 224,
+          "y_top": 238,
+          "width": 53,
+          "ink_bbox": [
+            226,
+            247,
+            276,
+            266
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "eta_unit",
+          "kind": "text",
+          "text": "分",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "bone",
+          "x": 280,
+          "y_top": 244,
+          "width": 20,
+          "ink_bbox": [
+            280,
+            247,
+            300,
+            267
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "chip",
+          "kind": "text",
+          "text": "CRUISE",
+          "face": "bold",
+          "px": 20,
+          "tracking": 1,
+          "color": "signal",
+          "x": 208,
+          "y_top": 278,
+          "width": 64,
+          "ink_bbox": [
+            209,
+            284,
+            271,
+            297
+          ],
+          "contrast": 15.35,
+          "bg_median_rgb": [
+            19,
+            22,
+            26
+          ]
+        },
+        {
+          "name": "reset_label",
+          "kind": "text",
+          "text": "重置",
+          "face": "cjk",
+          "px": 20,
+          "tracking": 0,
+          "color": "ash",
+          "x": 126,
+          "y_top": 350,
+          "width": 40,
+          "ink_bbox": [
+            127,
+            353,
+            165,
+            372
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_clock",
+          "kind": "text",
+          "text": "02:14:08",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 174,
+          "y_top": 346,
+          "width": 82,
+          "ink_bbox": [
+            175,
+            354,
+            255,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "reset_arrow",
+          "kind": "arrow",
+          "text": null,
+          "face": null,
+          "px": null,
+          "tracking": null,
+          "color": "#F0EEE4",
+          "x": null,
+          "y_top": null,
+          "width": null,
+          "ink_bbox": [
+            266,
+            355,
+            290,
+            369
+          ],
+          "contrast": null,
+          "bg_median_rgb": null
+        },
+        {
+          "name": "reset_target",
+          "kind": "text",
+          "text": "22:40",
+          "face": "display",
+          "px": 24,
+          "tracking": 0,
+          "color": "bone",
+          "x": 298,
+          "y_top": 346,
+          "width": 55,
+          "ink_bbox": [
+            299,
+            354,
+            352,
+            369
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_label",
+          "kind": "text",
+          "text": "周",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "ash",
+          "x": 39,
+          "y_top": 394,
+          "width": 14,
+          "ink_bbox": [
+            38,
+            397,
+            52,
+            410
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_pct",
+          "kind": "text",
+          "text": "41%",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 291,
+          "y_top": 393,
+          "width": 32,
+          "ink_bbox": [
+            292,
+            398,
+            323,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_dot",
+          "kind": "text",
+          "text": " · ",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "ash",
+          "x": 323,
+          "y_top": 392,
+          "width": 32,
+          "ink_bbox": [
+            337,
+            402,
+            341,
+            405
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_weekday",
+          "kind": "text",
+          "text": "周一",
+          "face": "cjk",
+          "px": 14,
+          "tracking": 0,
+          "color": "bone",
+          "x": 355,
+          "y_top": 394,
+          "width": 28,
+          "ink_bbox": [
+            354,
+            397,
+            383,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "wk_clock",
+          "kind": "text",
+          "text": "00:00",
+          "face": "mono",
+          "px": 16,
+          "tracking": 1,
+          "color": "bone",
+          "x": 387,
+          "y_top": 393,
+          "width": 54,
+          "ink_bbox": [
+            388,
+            398,
+            440,
+            410
+          ],
+          "contrast": 18.06,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "hint",
+          "kind": "text",
+          "text": "点击状态 · 横滑来源",
+          "face": "cjk",
+          "px": 13,
+          "tracking": 0,
+          "color": "ash",
+          "x": 178,
+          "y_top": 442,
+          "width": 123,
+          "ink_bbox": [
+            178,
+            443,
+            301,
+            457
+          ],
+          "contrast": 6.46,
+          "bg_median_rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -13,7 +13,9 @@
     "components/app_game_runtime/av_main_screen.c",
     "components/app_game_runtime/av_detail_screen.c",
     "components/app_game_runtime/av_hub_screen.c",
+    "components/app_game_runtime/av_about_view.c",
     "components/app_game_runtime/av_power_view.c",
+    "components/app_game_runtime/av_prefs.c",
     "components/app_game_runtime/av_secondary.c",
     "components/app_game_runtime/av_ui_state.c"
   ]

@@ -1,9 +1,20 @@
-# Token Dial 固件 v0.4「完整演示界面」（Agent Vane）
+# Token Dial 固件 v0.5「打磨 + 真实功能」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.4.0`**（Vibe Mode `0.5.1`）。当前仍为演示固件（`demo=true`），非量产。
+> 设备已安装 **Token Dial `0.5.0`**（Vibe Mode `0.5.1`）。当前仍为演示固件（`demo=true`），非量产。
 
-## v0.4 能力
+## v0.5 更新（在 v0.4 基础上）
+
+- **ABOUT / 手势指南**：SYSTEM 关于行进入 ABOUT 屏（版本 `TOKEN DIAL v0.5.0`、隐私句、MAIN/DETAIL/HUB/SUBPAGE 手势速查卡、EN/ZH）；tap/长按/上下滑返回 SYSTEM row3，横滑忽略。
+- **转场淡出**：屏幕/tab/subpage/power 变化时 6 tick（约 200ms）黑色淡出（alpha 150→0）；`reduce_motion` 跳过；不改静态最终帧。
+- **NVS 偏好持久化**：`av_prefs.c` 使用 IDF NVS 命名空间 `token_dial`（key `prefs`，28B blob：magic "TDL1" + version + 13 字节偏好 + reserved + CRC32）；load 启动时合并偏好、不覆盖瞬态状态；调整设置时按字段比较变化才保存；坏 blob/缺命名空间/init 失败安全拒绝；绝不擦除 NVS。Host 模拟无 no-op。已实测语言跨重启保留。
+- **视觉精修**：DETAIL 胶囊 tab（signal 渐变+黑字）/大标题/卡片边距与 LOG 隐私锁面板；HUB 6 行 h=50 + 2px signal 选中描边+呼吸（reduce_motion 静止）；SUBPAGE 标签/值提升；MAIN 目标对齐（ETA `预计 ≈ 23分` 混排、矢量箭头、`周一 00:00`、低电 pill、信号帽柔光 halo 26、渐变章，hint y=442）；AOD 去刻度 + 极轻帽柔光；DETAIL/HUB/SUBPAGE hint 统一 y_top=442（安全区）。
+- **对比度**：`AV_COL_WEEK_DIM` 调整到 `(126,132,142)`，`verify_ui_assets.py` 0 ERROR（CJK 白名单 0 违规、3504/3504 字形、所有正文/状态对比度 ≥4.5）。
+- **性能**：`av_font.c`/`av_draw.c` 热点优化，24 帧 RGB565 与优化前逐字节一致；Host 仿真 QA `render_ms=0.5114`（最重 LEDGER 0.693ms）；`av_main_screen.c` 等亦受益。
+- **Host Bridge**：新增 `bridge/av_bridge/live.py` 真实只读采集 Claude statusline / Codex rollout JSONL / OpenCode Go usage，sample 模式明确 DEMO；`opencode stats` 仅 local estimate；bridge 测试 64 OK。
+- **验证工具**：`tools/qa_v05.py`（像素探针驱动）、`tools/verify_ui_assets.py`（CJK/字库/对比度/安全区）。注意：`qa_v05.py` 的 `about_en/about_zh` 因脚本导航误入 PAIR 子页导致这两步失败，设备最终结果 `incomplete`；ABOUT 与 NVS 跨重启已手工验证（`evidence/firmware/v0.5/device/README.md`）。
+
+## v0.4 能力（仍保留）
 
 - **480×480 / 30 Hz Raylib Lite**；默认 `CLAUDE CODE / NORMAL / 64% / CRUISE`，`TOKEN DIAL // 01` + `● DEMO`。
 - **双语与字体**：Rajdhani SemiBold/Bold + JetBrains Mono Medium + **Noto Sans SC Medium**（`AV_FACE_CJK`：292 字形 × 12 字号，含 ASCII/符号/190 个精选中文；0 缺字）。主屏、DETAIL、Hub、子页、提示均支持 EN / 中文切换（状态章/品牌标签保留英文）。

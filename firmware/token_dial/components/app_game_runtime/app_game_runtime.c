@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.4 firmware runtime: Raylib Lite Engine adapter, screen state
- * machine, touch gesture recognition and derived reset countdown.
+ * Token Dial v0.5 firmware runtime: Raylib Lite Engine adapter, screen state
+ * machine, touch gesture recognition, derived reset countdown, ABOUT routing,
+ * preference persistence hooks and short screen transition fades.
  *
  * Rendering lives in av_main_screen.c / av_detail_screen.c / av_hub_screen.c /
- * av_power_view.c (crisp vector shapes and OFL typography); this file owns ABI
- * glue, input translation, screen routing and per-instance state. The render
- * loop is allocation-free.
+ * av_about_view.c / av_power_view.c (crisp vector shapes and OFL typography);
+ * this file owns ABI glue, input translation, screen routing and per-instance
+ * state. The render loop is allocation-free.
  */
 #include <stdio.h>
 #include "include/app_game_runtime.h"
@@ -14,9 +15,11 @@
  * the model's public header so these translation units work on both targets. */
 #include "../app_game/include/app_game.h"
 #include "av_ui_state.h"
+#include "av_prefs.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
 #include "av_hub_screen.h"
+#include "av_about_view.h"
 #include "av_power_view.h"
 #include "av_theme.h"
 #include "private/game_config.h"
@@ -32,7 +35,9 @@ enum {
     TAP_SLOP_PX = 24,        /* release/movement below this is a tap */
     SWIPE_MIN_PX = 48,       /* minimum travel to count as a swipe */
     TAP_MAX_TICKS = 15,      /* ~500 ms at 30 Hz fixed tick */
-    LONG_PRESS_TICKS = 18    /* ~600 ms still hold at 30 Hz fixed tick */
+    LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
+    FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
+    FADE_ALPHA_MAX = 150     /* first-frame black overlay alpha */
 };
 
 typedef struct {
@@ -43,6 +48,14 @@ typedef struct {
 
     /* v0.4 UI state: screen/tab/hub row/subpage/power preview and settings. */
     av_ui_state_t ui;
+
+    /* Last visible identity (v0.5 transition fade); power preview changes also
+     * count as a visible transition. fade_ticks counts down per submitted frame. */
+    av_ui_screen_t last_screen;
+    av_ui_tab_t last_tab;
+    av_ui_subpage_t last_subpage;
+    av_ui_power_t last_power;
+    uint32_t fade_ticks;
 
     /* Derived countdown anchor. The model's raw reset_seconds is never mutated;
      * the view copy is decremented once per second while a live phase is shown. */
@@ -112,6 +125,49 @@ static void gesture_observe(host_state_t *state, int32_t x, int32_t y)
     }
 }
 
+static bool ui_state_equal(const av_ui_state_t *a, const av_ui_state_t *b)
+{
+    return a->screen == b->screen && a->tab == b->tab &&
+           a->hub_row == b->hub_row && a->subpage == b->subpage &&
+           a->sub_row == b->sub_row && a->lang == b->lang &&
+           a->power == b->power && a->battery_demo == b->battery_demo &&
+           a->large_type == b->large_type &&
+           a->reduce_motion == b->reduce_motion &&
+           a->aod_enabled == b->aod_enabled &&
+           a->brightness == b->brightness &&
+           a->sound_on == b->sound_on &&
+           a->sound_volume == b->sound_volume &&
+           a->sound_tone == b->sound_tone &&
+           a->adaptive_chime == b->adaptive_chime &&
+           a->haptics_on == b->haptics_on &&
+           a->haptics_strength == b->haptics_strength &&
+           a->dnd == b->dnd && a->face_dnd == b->face_dnd;
+}
+
+/* Adjust the selected setting, then persist only when the state actually
+ * changed (read-only rows and clamped limits remain no-ops). */
+static void adjust_setting(host_state_t *state, int direction)
+{
+    const av_ui_state_t before = state->ui;
+    av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row,
+                         direction);
+    if (!ui_state_equal(&before, &state->ui)) {
+        av_prefs_save(&state->ui);
+    }
+}
+
+/* Single-exit behavior shared by ABOUT tap / long press / vertical swipes. */
+static void about_handle_back(host_state_t *state)
+{
+    if (state->ui.power != AV_POWER_ACTIVE) {
+        (void)av_ui_power_wake(&state->ui);
+        return;
+    }
+    state->ui.screen = AV_UI_SUBPAGE;
+    state->ui.subpage = AV_SUB_SYSTEM;
+    state->ui.sub_row = 3;
+}
+
 static void handle_tap(host_state_t *state)
 {
     switch (state->ui.screen) {
@@ -130,7 +186,14 @@ static void handle_tap(host_state_t *state)
         break;
     }
     case AV_UI_SUBPAGE:
-        av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row, 1);
+        if (state->ui.subpage == AV_SUB_SYSTEM && state->ui.sub_row == 3) {
+            state->ui.screen = AV_UI_ABOUT;
+        } else {
+            adjust_setting(state, 1);
+        }
+        break;
+    case AV_UI_ABOUT:
+        about_handle_back(state);
         break;
     case AV_UI_MAIN:
     default:
@@ -148,6 +211,9 @@ static void handle_long_press(host_state_t *state)
         break;
     case AV_UI_SUBPAGE:
         state->ui.screen = AV_UI_HUB;
+        break;
+    case AV_UI_ABOUT:
+        about_handle_back(state);
         break;
     case AV_UI_MAIN:
     default:
@@ -181,7 +247,10 @@ static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
         break;
     }
     case AV_UI_SUBPAGE:
-        av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row, dir);
+        adjust_setting(state, dir);
+        break;
+    case AV_UI_ABOUT:
+        /* Horizontal swipes are ignored on ABOUT. */
         break;
     case AV_UI_MAIN:
     default:
@@ -222,6 +291,9 @@ static void handle_vertical_swipe(host_state_t *state, bool downward)
         }
         break;
     }
+    case AV_UI_ABOUT:
+        about_handle_back(state);
+        break;
     default:
         break;
     }
@@ -258,8 +330,7 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             int32_t adx = dx < 0 ? -dx : dx;
             int32_t ady = dy < 0 ? -dy : dy;
             if (adx >= SWIPE_MIN_PX && adx * 2 > ady * 3) {
-                av_ui_setting_adjust(&state->ui, state->ui.subpage,
-                                     state->ui.sub_row, dx > 0 ? 1 : -1);
+                adjust_setting(state, dx > 0 ? 1 : -1);
             } else {
                 (void)av_ui_power_wake(&state->ui);
             }
@@ -293,6 +364,34 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
 /* ------------------------------------------------------------------------- */
 /* Session state, countdown and rendering                                    */
 /* ------------------------------------------------------------------------- */
+/* Remember the currently visible identity so render can detect transitions. */
+static void transition_sync(host_state_t *state)
+{
+    state->last_screen = state->ui.screen;
+    state->last_tab = state->ui.tab;
+    state->last_subpage = state->ui.subpage;
+    state->last_power = state->ui.power;
+}
+
+/* Start a short fade when the visible screen/tab/subpage or power preview
+ * changes; reduce_motion turns the transition off completely. */
+static void transition_note(host_state_t *state)
+{
+    bool changed = state->ui.screen != state->last_screen ||
+                   state->ui.tab != state->last_tab ||
+                   state->ui.subpage != state->last_subpage ||
+                   state->ui.power != state->last_power;
+    if (!changed) {
+        if (state->ui.reduce_motion) {
+            state->fade_ticks = 0;
+        }
+        return;
+    }
+    transition_sync(state);
+    state->fade_ticks =
+        state->ui.reduce_motion ? 0U : (uint32_t)FADE_TICKS;
+}
+
 static void reset_session_state(host_state_t *state)
 {
     av_ui_state_init(&state->ui);
@@ -303,6 +402,9 @@ static void reset_session_state(host_state_t *state)
     state->countdown_last_phase = -1;
     gesture_clear(state);
     av_main_screen_reset();
+    /* Boot/reset always snaps without a fade. */
+    state->fade_ticks = 0;
+    transition_sync(state);
 }
 
 static bool countdown_phase_active(av_phase_t phase)
@@ -377,6 +479,9 @@ static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *v
     case AV_UI_SUBPAGE:
         av_subpage_draw_ui(&state->ui, state->clock_ticks);
         break;
+    case AV_UI_ABOUT:
+        av_about_draw(&state->ui, state->clock_ticks);
+        break;
     case AV_UI_MAIN:
     default:
         av_main_screen_draw_ui(&state->ui, view, state->clock_ticks);
@@ -396,6 +501,9 @@ static int initialize(void *value, const char *asset_root)
         return -1;
     }
     reset_session_state(state);
+    av_prefs_load(&state->ui);
+    transition_sync(state);
+    state->fade_ticks = 0;
     InitWindow(GAME_WIDTH, GAME_HEIGHT, GAME_NAME);
     SetTargetFPS(GAME_TICK_HZ);
     return 0;
@@ -446,6 +554,7 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         case RAYLIB_LITE_GAME_CONTROL_RESET:
             app_game_reset(state->game);
             reset_session_state(state);
+            av_prefs_save(&state->ui);
             break;
         default: break;
         }
@@ -453,6 +562,7 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         if (event->code == GAME_ACTION_RESET) {
             app_game_reset(state->game);
             reset_session_state(state);
+            av_prefs_save(&state->ui);
         }
         if (event->code == GAME_ACTION_PAUSE) {
             app_game_set_paused(state->game, !app_game_read(state->game).paused);
@@ -493,8 +603,16 @@ static int render(void *value)
     av_game_view_t view = av_game_view(state->game);
     normalize_view(&view);
     apply_countdown(state, &view);
+    transition_note(state);
     ClearBackground(AV_COL_VOID);
     DrawCurrentScreen(state, &view);
+    if (state->fade_ticks > 0) {
+        unsigned char alpha = (unsigned char)(
+            (FADE_ALPHA_MAX * state->fade_ticks) / (uint32_t)FADE_TICKS);
+        DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
+                      (Color){ 0, 0, 0, alpha });
+        state->fade_ticks--;
+    }
     EndDrawing();
     return 0;
 }

@@ -16,7 +16,7 @@
 #define AV_COL_OVER        ((Color){ 255, 46, 76, 255 })
 #define AV_COL_SYNC        ((Color){ 77, 232, 255, 255 })
 #define AV_COL_DIM_BONE    ((Color){ 132, 131, 125, 255 })
-#define AV_COL_WEEK_DIM    ((Color){ 95, 101, 110, 255 })
+#define AV_COL_WEEK_DIM    ((Color){ 126, 132, 142, 255 })
 #define AV_COL_TICK_MINOR  ((Color){ 69, 76, 86, 255 })
 #define AV_COL_TICK_MAJOR  ((Color){ 107, 115, 125, 255 })
 #define AV_COL_TICK_WARN   ((Color){ 122, 100, 32, 255 })

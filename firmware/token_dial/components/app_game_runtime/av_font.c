@@ -9,6 +9,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include "av_font.h"
 #include "av_font_internal.h"
 #include "av_theme.h"
@@ -90,12 +91,8 @@ static const uint8_t *next_utf8(const uint8_t *s, uint32_t *cp_out)
     return s + 1;
 }
 
-/* Returns a glyph table index, or -1 when the character is not supported. */
-static int glyph_index(uint32_t cp)
+static inline int symbol_glyph_index(uint32_t cp)
 {
-    if (cp >= 0x20u && cp <= 0x7Eu) {
-        return (int)(cp - 0x20u);
-    }
     switch (cp) {
     case 0x00B7u:
         return AV_GLYPH_MIDDLE_DOT;
@@ -120,12 +117,8 @@ static int glyph_index(uint32_t cp)
 
 /* AV_FACE_CJK: ASCII + fixed symbols as above, then the sorted non-ASCII
  * characters from av_ui_cjk_strings.txt at indices AV_FONT_GLYPH_COUNT + i. */
-static int cjk_glyph_index(uint32_t cp)
+static int cjk_search(uint32_t cp)
 {
-    int index = glyph_index(cp);
-    if (index >= 0) {
-        return index;
-    }
     if (cp <= 0x7Eu || av_font_cjk_codepoint_count == 0u) {
         return -1;
     }
@@ -146,57 +139,153 @@ static int cjk_glyph_index(uint32_t cp)
     return -1;
 }
 
-static int glyph_index_for_face(av_font_face_t face, uint32_t cp)
+static inline int glyph_index_for_face(av_font_face_t face, uint32_t cp)
 {
-    if (face == AV_FACE_CJK) {
-        return cjk_glyph_index(cp);
+    if (cp >= 0x20u && cp <= 0x7Eu) {
+        return (int)(cp - 0x20u);
     }
-    return glyph_index(cp);
+    int symbol = symbol_glyph_index(cp);
+    if (symbol >= 0) {
+        return symbol;
+    }
+    if (face == AV_FACE_CJK) {
+        return cjk_search(cp);
+    }
+    return -1;
 }
 
 /* ------------------------------------------------------------------------- */
 /* Alpha-blended glyph drawing through DrawPixel                             */
 /* ------------------------------------------------------------------------- */
 
-static inline void put_coverage(int x, int y, uint8_t coverage, Color color)
+/* Fully on-screen glyph fast path: the PackBits stream advances row-major
+ * exactly as the baseline decoder, but bounds checks are hoisted out of the
+ * per-pixel loop and the color.a==255 case (alpha == coverage) is hoisted out
+ * of the per-run loop. */
+static void draw_glyph_inside(const av_glyph_t *glyph, int origin_x, int origin_y,
+                              Color color, bool opaque)
 {
-    if ((unsigned)x >= (unsigned)AV_SCREEN_W || (unsigned)y >= (unsigned)AV_SCREEN_H) {
-        return;
-    }
-    unsigned alpha = ((unsigned)color.a * (unsigned)coverage + 127u) / 255u;
-    if (alpha == 0u) {
-        return;
-    }
-    /* DrawPixel already blends by color.a; rgb carries the requested tint. */
-    Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
-    DrawPixel(x, y, pixel);
-}
-
-static void draw_glyph(const av_glyph_t *glyph, int origin_x, int origin_y, Color color)
-{
-    if (!glyph || !glyph->bits || glyph->width == 0 || glyph->height == 0) {
-        return;
-    }
     const int width = (int)glyph->width;
     const int total = width * (int)glyph->height;
     const uint8_t *src = glyph->bits;
-
     int x = origin_x;
     int y = origin_y;
     int col = 0;
     int row = 0;
     int produced = 0;
 
-    /* Decode the PackBits stream on the fly: output order is row-major and
-     * matches the tightly cropped width*height alpha mask exactly. */
+    while (produced < total) {
+        uint8_t ctrl = *src++;
+        if (ctrl < 128u) {
+            int count = (int)ctrl + 1;
+            if (count > total - produced) {
+                count = total - produced;
+            }
+            produced += count;
+            if (opaque) {
+                for (int i = 0; i < count; ++i) {
+                    uint8_t coverage = *src++;
+                    if (coverage != 0u) {
+                        Color pixel = { color.r, color.g, color.b, coverage };
+                        DrawPixel(x, y, pixel);
+                    }
+                    if (++col == width) {
+                        col = 0;
+                        ++row;
+                        x = origin_x;
+                        y = origin_y + row;
+                    } else {
+                        ++x;
+                    }
+                }
+            } else {
+                for (int i = 0; i < count; ++i) {
+                    uint8_t coverage = *src++;
+                    if (coverage != 0u) {
+                        unsigned alpha =
+                            ((unsigned)color.a * (unsigned)coverage + 127u) / 255u;
+                        if (alpha != 0u) {
+                            Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
+                            DrawPixel(x, y, pixel);
+                        }
+                    }
+                    if (++col == width) {
+                        col = 0;
+                        ++row;
+                        x = origin_x;
+                        y = origin_y + row;
+                    } else {
+                        ++x;
+                    }
+                }
+            }
+        } else {
+            int count = 257 - (int)ctrl;
+            if (count > total - produced) {
+                count = total - produced;
+            }
+            produced += count;
+            uint8_t coverage = *src++;
+            unsigned alpha = 0u;
+            if (coverage != 0u) {
+                alpha = opaque
+                        ? (unsigned)coverage
+                        : ((unsigned)color.a * (unsigned)coverage + 127u) / 255u;
+            }
+            if (alpha != 0u) {
+                Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
+                for (int i = 0; i < count; ++i) {
+                    DrawPixel(x, y, pixel);
+                    if (++col == width) {
+                        col = 0;
+                        ++row;
+                        x = origin_x;
+                        y = origin_y + row;
+                    } else {
+                        ++x;
+                    }
+                }
+            } else {
+                /* All-zero (or rounded-to-zero) run: advance row-major position
+                 * arithmetically. */
+                int next_col = col + count;
+                row += next_col / width;
+                col = next_col % width;
+                x = origin_x + col;
+                y = origin_y + row;
+            }
+        }
+    }
+}
+
+/* Partially off-screen fallback: preserves the exact per-pixel clipping. */
+static void draw_glyph_clipped(const av_glyph_t *glyph, int origin_x, int origin_y,
+                               Color color)
+{
+    const int width = (int)glyph->width;
+    const int total = width * (int)glyph->height;
+    const uint8_t *src = glyph->bits;
+    int x = origin_x;
+    int y = origin_y;
+    int col = 0;
+    int row = 0;
+    int produced = 0;
+
     while (produced < total) {
         uint8_t ctrl = *src++;
         if (ctrl < 128u) {
             int count = (int)ctrl + 1;
             for (int i = 0; i < count && produced < total; ++i, ++produced) {
-                uint8_t alpha = *src++;
-                if (alpha != 0u) {
-                    put_coverage(x, y, alpha, color);
+                uint8_t coverage = *src++;
+                if (coverage != 0u &&
+                    (unsigned)x < (unsigned)AV_SCREEN_W &&
+                    (unsigned)y < (unsigned)AV_SCREEN_H) {
+                    unsigned alpha =
+                        ((unsigned)color.a * (unsigned)coverage + 127u) / 255u;
+                    if (alpha != 0u) {
+                        Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
+                        DrawPixel(x, y, pixel);
+                    }
                 }
                 if (++col == width) {
                     col = 0;
@@ -209,10 +298,17 @@ static void draw_glyph(const av_glyph_t *glyph, int origin_x, int origin_y, Colo
             }
         } else {
             int count = 257 - (int)ctrl;
-            uint8_t alpha = *src++;
+            uint8_t coverage = *src++;
             for (int i = 0; i < count && produced < total; ++i, ++produced) {
-                if (alpha != 0u) {
-                    put_coverage(x, y, alpha, color);
+                if (coverage != 0u &&
+                    (unsigned)x < (unsigned)AV_SCREEN_W &&
+                    (unsigned)y < (unsigned)AV_SCREEN_H) {
+                    unsigned alpha =
+                        ((unsigned)color.a * (unsigned)coverage + 127u) / 255u;
+                    if (alpha != 0u) {
+                        Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
+                        DrawPixel(x, y, pixel);
+                    }
                 }
                 if (++col == width) {
                     col = 0;
@@ -224,6 +320,25 @@ static void draw_glyph(const av_glyph_t *glyph, int origin_x, int origin_y, Colo
                 }
             }
         }
+    }
+}
+
+static void draw_glyph(const av_glyph_t *glyph, int origin_x, int origin_y, Color color)
+{
+    if (!glyph || !glyph->bits || glyph->width == 0 || glyph->height == 0) {
+        return;
+    }
+    const int width = (int)glyph->width;
+    const int height = (int)glyph->height;
+    if (origin_x >= AV_SCREEN_W || origin_y >= AV_SCREEN_H ||
+        origin_x + width <= 0 || origin_y + height <= 0) {
+        return;
+    }
+    if (origin_x >= 0 && origin_y >= 0 &&
+        origin_x + width <= AV_SCREEN_W && origin_y + height <= AV_SCREEN_H) {
+        draw_glyph_inside(glyph, origin_x, origin_y, color, color.a == 255u);
+    } else {
+        draw_glyph_clipped(glyph, origin_x, origin_y, color);
     }
 }
 
@@ -243,18 +358,19 @@ int av_font_cap_height(av_font_face_t face, int px)
     return size ? (int)size->cap_height : 0;
 }
 
-int av_text_measure(av_font_face_t face, int px, int tracking, const char *text)
+static int text_measure_internal(av_font_face_t face, const av_font_size_t *size,
+                                 int tracking, const char *text)
 {
-    const av_font_size_t *size = find_size(face, px);
-    if (!size || !text) {
-        return 0;
-    }
     int width = 0;
     int glyphs = 0;
     const uint8_t *cursor = (const uint8_t *)text;
     while (*cursor != '\0') {
         uint32_t cp;
-        cursor = next_utf8(cursor, &cp);
+        if (*cursor < 0x80u) {
+            cp = *cursor++;
+        } else {
+            cursor = next_utf8(cursor, &cp);
+        }
         int index = glyph_index_for_face(face, cp);
         if (index < 0) {
             continue;
@@ -268,19 +384,29 @@ int av_text_measure(av_font_face_t face, int px, int tracking, const char *text)
     return width;
 }
 
-void av_text_draw(av_font_face_t face, int px, int tracking,
-                  const char *text, int x, int y_top, Color color)
+int av_text_measure(av_font_face_t face, int px, int tracking, const char *text)
 {
     const av_font_size_t *size = find_size(face, px);
-    if (!size || !text || color.a == 0u) {
-        return;
+    if (!size || !text) {
+        return 0;
     }
+    return text_measure_internal(face, size, tracking, text);
+}
+
+static void text_draw_internal(av_font_face_t face, const av_font_size_t *size,
+                               int tracking, const char *text, int x, int y_top,
+                               Color color)
+{
     const int baseline_y = y_top + (int)size->ascent;
     int pen_x = x;
     const uint8_t *cursor = (const uint8_t *)text;
     while (*cursor != '\0') {
         uint32_t cp;
-        cursor = next_utf8(cursor, &cp);
+        if (*cursor < 0x80u) {
+            cp = *cursor++;
+        } else {
+            cursor = next_utf8(cursor, &cp);
+        }
         int index = glyph_index_for_face(face, cp);
         if (index < 0) {
             continue;
@@ -294,14 +420,28 @@ void av_text_draw(av_font_face_t face, int px, int tracking,
     }
 }
 
+void av_text_draw(av_font_face_t face, int px, int tracking,
+                  const char *text, int x, int y_top, Color color)
+{
+    const av_font_size_t *size = find_size(face, px);
+    if (!size || !text || color.a == 0u) {
+        return;
+    }
+    text_draw_internal(face, size, tracking, text, x, y_top, color);
+}
+
 void av_text_draw_centered(av_font_face_t face, int px, int tracking,
                            const char *text, int center_x, int y_top, Color color)
 {
     if (!text) {
         return;
     }
-    const int width = av_text_measure(face, px, tracking, text);
-    av_text_draw(face, px, tracking, text, center_x - width / 2, y_top, color);
+    const av_font_size_t *size = find_size(face, px);
+    if (!size || color.a == 0u) {
+        return;
+    }
+    const int width = text_measure_internal(face, size, tracking, text);
+    text_draw_internal(face, size, tracking, text, center_x - width / 2, y_top, color);
 }
 
 void av_text_draw_right(av_font_face_t face, int px, int tracking,
@@ -310,6 +450,10 @@ void av_text_draw_right(av_font_face_t face, int px, int tracking,
     if (!text) {
         return;
     }
-    const int width = av_text_measure(face, px, tracking, text);
-    av_text_draw(face, px, tracking, text, right_x - width, y_top, color);
+    const av_font_size_t *size = find_size(face, px);
+    if (!size || color.a == 0u) {
+        return;
+    }
+    const int width = text_measure_internal(face, size, tracking, text);
+    text_draw_internal(face, size, tracking, text, right_x - width, y_top, color);
 }

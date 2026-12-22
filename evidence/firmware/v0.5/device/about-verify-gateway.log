@@ -1,0 +1,5 @@
+[+   0.2s] gateway: project=D:\Mosaico\agent_vane_ws\projects\token_dial reusing shared Gateway at http://127.0.0.1:59396
+[+   0.2s] gateway data: D:\Mosaico\agent_vane_ws\projects\token_dial\.gateway
+Project: D:\Mosaico\agent_vane_ws\projects\token_dial
+Shared client retained; Ctrl+C releases this client only.
+Project Gateway: http://127.0.0.1:59396  session=c9818447-b9df-4b01-a5cf-2f1200c80484

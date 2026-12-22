@@ -1,0 +1,2619 @@
+{
+  "schema": "token-dial-image-analysis/v0.5",
+  "generated_at": "2026-12-22T13:32:12+08:00",
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.5\\final",
+  "reference_image": {
+    "file": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+    "width": 480,
+    "height": 480,
+    "bytes": 5150,
+    "sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689"
+  },
+  "safety_zone_box": {
+    "x": [
+      24,
+      456
+    ],
+    "y": [
+      20,
+      460
+    ],
+    "bright_threshold": 40
+  },
+  "metric_notes": {
+    "nonblack_ratio": "pixels with any channel > 8, divided by width*height",
+    "unique_colors": "distinct 24-bit RGB values",
+    "edge": "adjacent-pixel luminance differences (horizontal + vertical)",
+    "safety_zone": "bbox of pixels with any channel > 40; must lie within [24,456]x[20,460]",
+    "interpretation": "screen/language/phase/row probes derived from pixel features"
+  },
+  "safety_zone_violations": [],
+  "images": [
+    {
+      "file": "about.png",
+      "category": "device",
+      "bytes": 18881,
+      "sha256": "52e79bb0828bc4cc7e5a3a89c65cf9962af776078538856cf856df0927a5ea6e",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 134955,
+      "nonblack_ratio": 0.585742,
+      "mean_luminance": 17.876,
+      "unique_colors": 290,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 37018,
+        "mean_diff_all_pairs": 5.1833,
+        "mean_diff_edge_pairs": 64.388,
+        "smooth_1_7_pairs": 4390,
+        "smooth_ratio_le7": 0.118591,
+        "strong_ge32_pairs": 20679,
+        "strong_ratio_ge32": 0.55862,
+        "diff_histogram": {
+          "1-7": 4390,
+          "8-15": 2199,
+          "16-31": 9750,
+          "32-63": 6718,
+          "64-127": 7611,
+          "128-255": 6350
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 2,
+        "hint_kind": "text",
+        "hint_ratio": 2.254,
+        "main_label_ratio": 7.0,
+        "green_pixels": 188,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 138983,
+        "changed_pixel_ratio": 0.603225,
+        "strong_changed_pixels_gt8": 138703,
+        "strong_changed_pixel_ratio_gt8": 0.60201,
+        "changed_channel_ratio": 0.602782,
+        "strong_channel_ratio_gt8": 0.585214,
+        "mean_abs_channel_diff": 31.6044,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "after_aod_wake.png",
+      "category": "device",
+      "bytes": 14460,
+      "sha256": "81fc1baaf4e401e3ed3507e2a01dc29d1cbf03943b2013e520993f7b52d83c01",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108995,
+      "nonblack_ratio": 0.473069,
+      "mean_luminance": 16.346,
+      "unique_colors": 303,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 37738,
+        "mean_diff_all_pairs": 4.3503,
+        "mean_diff_edge_pairs": 53.009,
+        "smooth_1_7_pairs": 13301,
+        "smooth_ratio_le7": 0.352456,
+        "strong_ge32_pairs": 18436,
+        "strong_ratio_ge32": 0.488526,
+        "diff_histogram": {
+          "1-7": 13301,
+          "8-15": 1584,
+          "16-31": 4417,
+          "32-63": 7465,
+          "64-127": 4867,
+          "128-255": 6104
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 2,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 4.655,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118319,
+        "changed_pixel_ratio": 0.513537,
+        "strong_changed_pixels_gt8": 117469,
+        "strong_changed_pixel_ratio_gt8": 0.509848,
+        "changed_channel_ratio": 0.513053,
+        "strong_channel_ratio_gt8": 0.477525,
+        "mean_abs_channel_diff": 31.4146,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "after_sleep_wake.png",
+      "category": "device",
+      "bytes": 14490,
+      "sha256": "600c2d058c83fcb63878e992f17c5d9d238d885c8de139bf4045d5967c4623cd",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108995,
+      "nonblack_ratio": 0.473069,
+      "mean_luminance": 16.43,
+      "unique_colors": 307,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 37812,
+        "mean_diff_all_pairs": 4.3887,
+        "mean_diff_edge_pairs": 53.372,
+        "smooth_1_7_pairs": 13371,
+        "smooth_ratio_le7": 0.353618,
+        "strong_ge32_pairs": 18436,
+        "strong_ratio_ge32": 0.48757,
+        "diff_histogram": {
+          "1-7": 13371,
+          "8-15": 1588,
+          "16-31": 4417,
+          "32-63": 7451,
+          "64-127": 4873,
+          "128-255": 6112
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 2,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 4.655,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118319,
+        "changed_pixel_ratio": 0.513537,
+        "strong_changed_pixels_gt8": 117394,
+        "strong_changed_pixel_ratio_gt8": 0.509523,
+        "changed_channel_ratio": 0.513003,
+        "strong_channel_ratio_gt8": 0.477419,
+        "mean_abs_channel_diff": 31.4765,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "aod.png",
+      "category": "device",
+      "bytes": 4869,
+      "sha256": "31159d2b811d39e75bbd25f28087ad823cb2d672878b7a2a752a636f53f2eafe",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 4670,
+      "nonblack_ratio": 0.020269,
+      "mean_luminance": 2.119,
+      "unique_colors": 183,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 4057,
+        "mean_diff_all_pairs": 0.415,
+        "mean_diff_edge_pairs": 47.035,
+        "smooth_1_7_pairs": 750,
+        "smooth_ratio_le7": 0.184866,
+        "strong_ge32_pairs": 1955,
+        "strong_ratio_ge32": 0.481883,
+        "diff_histogram": {
+          "1-7": 750,
+          "8-15": 686,
+          "16-31": 666,
+          "32-63": 625,
+          "64-127": 1044,
+          "128-255": 286
+        }
+      },
+      "interpretation": {
+        "screen": "aod",
+        "kind": "aod",
+        "lang": "unknown",
+        "lang_method": "screen",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 1.571,
+        "green_pixels": 68,
+        "cyan_topbar": 0
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 152,
+          "x1": 300,
+          "y0": 152,
+          "y1": 316
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 30442,
+        "changed_pixel_ratio": 0.132127,
+        "strong_changed_pixels_gt8": 30238,
+        "strong_changed_pixel_ratio_gt8": 0.131241,
+        "changed_channel_ratio": 0.131649,
+        "strong_channel_ratio_gt8": 0.130878,
+        "mean_abs_channel_diff": 20.1995,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "detail_ledger.png",
+      "category": "device",
+      "bytes": 19244,
+      "sha256": "cf782504043a5850bf89343dfbd29bce6f2889a58070b8add5d12abe79d5fc21",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 125020,
+      "nonblack_ratio": 0.542622,
+      "mean_luminance": 21.428,
+      "unique_colors": 468,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 43334,
+        "mean_diff_all_pairs": 4.9361,
+        "mean_diff_edge_pairs": 52.38,
+        "smooth_1_7_pairs": 12388,
+        "smooth_ratio_le7": 0.285873,
+        "strong_ge32_pairs": 21638,
+        "strong_ratio_ge32": 0.499331,
+        "diff_histogram": {
+          "1-7": 12388,
+          "8-15": 2289,
+          "16-31": 7019,
+          "32-63": 9245,
+          "64-127": 6567,
+          "128-255": 5826
+        }
+      },
+      "interpretation": {
+        "screen": "detail",
+        "kind": "detail",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": "ledger",
+        "selected_row": 3,
+        "n_rows": 7,
+        "hint_kind": "text",
+        "hint_ratio": 2.299,
+        "main_label_ratio": 0.0,
+        "green_pixels": 5975,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 129538,
+        "changed_pixel_ratio": 0.562231,
+        "strong_changed_pixels_gt8": 128635,
+        "strong_changed_pixel_ratio_gt8": 0.558312,
+        "changed_channel_ratio": 0.560582,
+        "strong_channel_ratio_gt8": 0.517216,
+        "mean_abs_channel_diff": 33.9551,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "detail_log.png",
+      "category": "device",
+      "bytes": 19440,
+      "sha256": "a9427d0fb30dddf9712f72ccdf4ab3da4d2c09d3f67617e28befd5e83f5799dd",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 62395,
+      "nonblack_ratio": 0.270812,
+      "mean_luminance": 33.011,
+      "unique_colors": 590,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 45052,
+        "mean_diff_all_pairs": 5.8408,
+        "mean_diff_edge_pairs": 59.616,
+        "smooth_1_7_pairs": 11097,
+        "smooth_ratio_le7": 0.246315,
+        "strong_ge32_pairs": 26350,
+        "strong_ratio_ge32": 0.58488,
+        "diff_histogram": {
+          "1-7": 11097,
+          "8-15": 2103,
+          "16-31": 5502,
+          "32-63": 10238,
+          "64-127": 9590,
+          "128-255": 6522
+        }
+      },
+      "interpretation": {
+        "screen": "detail",
+        "kind": "detail",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": "log",
+        "selected_row": null,
+        "n_rows": 3,
+        "hint_kind": "text",
+        "hint_ratio": 2.299,
+        "main_label_ratio": 8.557,
+        "green_pixels": 3458,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 78489,
+        "changed_pixel_ratio": 0.340664,
+        "strong_changed_pixels_gt8": 77973,
+        "strong_changed_pixel_ratio_gt8": 0.338424,
+        "changed_channel_ratio": 0.336238,
+        "strong_channel_ratio_gt8": 0.31865,
+        "mean_abs_channel_diff": 43.7479,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "detail_pulse.png",
+      "category": "device",
+      "bytes": 16794,
+      "sha256": "deaaadeeecdbe78013bedc72dbf654687b87460be2390c01abdee18a52cb46fe",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 92472,
+      "nonblack_ratio": 0.401354,
+      "mean_luminance": 19.697,
+      "unique_colors": 528,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 35927,
+        "mean_diff_all_pairs": 4.2912,
+        "mean_diff_edge_pairs": 54.924,
+        "smooth_1_7_pairs": 10195,
+        "smooth_ratio_le7": 0.28377,
+        "strong_ge32_pairs": 18605,
+        "strong_ratio_ge32": 0.517856,
+        "diff_histogram": {
+          "1-7": 10195,
+          "8-15": 2182,
+          "16-31": 4945,
+          "32-63": 7436,
+          "64-127": 5770,
+          "128-255": 5399
+        }
+      },
+      "interpretation": {
+        "screen": "detail",
+        "kind": "detail",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": "pulse",
+        "selected_row": 5,
+        "n_rows": 7,
+        "hint_kind": "text",
+        "hint_ratio": 2.299,
+        "main_label_ratio": 0.0,
+        "green_pixels": 7219,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 102510,
+        "changed_pixel_ratio": 0.444922,
+        "strong_changed_pixels_gt8": 101412,
+        "strong_changed_pixel_ratio_gt8": 0.440156,
+        "changed_channel_ratio": 0.441845,
+        "strong_channel_ratio_gt8": 0.408861,
+        "mean_abs_channel_diff": 32.3307,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "final_main_en.png",
+      "category": "device",
+      "bytes": 19674,
+      "sha256": "57506c67b07e0f50adbb9bd927d081e82eacfc06045fb852db7016552182d712",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31934,
+      "nonblack_ratio": 0.138602,
+      "mean_luminance": 20.105,
+      "unique_colors": 496,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25593,
+        "mean_diff_all_pairs": 4.1157,
+        "mean_diff_edge_pairs": 73.949,
+        "smooth_1_7_pairs": 3610,
+        "smooth_ratio_le7": 0.141054,
+        "strong_ge32_pairs": 16205,
+        "strong_ratio_ge32": 0.633181,
+        "diff_histogram": {
+          "1-7": 3610,
+          "8-15": 2303,
+          "16-31": 3475,
+          "32-63": 4743,
+          "64-127": 5631,
+          "128-255": 5831
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1532,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 27012,
+        "changed_pixel_ratio": 0.11724,
+        "strong_changed_pixels_gt8": 24766,
+        "strong_changed_pixel_ratio_gt8": 0.107491,
+        "changed_channel_ratio": 0.112581,
+        "strong_channel_ratio_gt8": 0.103102,
+        "mean_abs_channel_diff": 14.8678,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/host_sim_frame.png",
+      "category": "host",
+      "bytes": 32626,
+      "sha256": "67a29435229be21550f37d37f3bec29434d787a73bd67497b7fff267146d457c",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31845,
+      "nonblack_ratio": 0.138216,
+      "mean_luminance": 19.991,
+      "unique_colors": 501,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25350,
+        "mean_diff_all_pairs": 4.0833,
+        "mean_diff_edge_pairs": 74.069,
+        "smooth_1_7_pairs": 3487,
+        "smooth_ratio_le7": 0.137554,
+        "strong_ge32_pairs": 16118,
+        "strong_ratio_ge32": 0.635819,
+        "diff_histogram": {
+          "1-7": 3487,
+          "8-15": 2294,
+          "16-31": 3451,
+          "32-63": 4786,
+          "64-127": 5565,
+          "128-255": 5767
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1529,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 36300,
+        "changed_pixel_ratio": 0.157552,
+        "strong_changed_pixels_gt8": 25312,
+        "strong_changed_pixel_ratio_gt8": 0.109861,
+        "changed_channel_ratio": 0.152008,
+        "strong_channel_ratio_gt8": 0.10408,
+        "mean_abs_channel_diff": 14.8642,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_long_press_frame.png",
+      "category": "host",
+      "bytes": 23182,
+      "sha256": "1e258850d094dd8a8af4ec47fb9084f4cc4cbb1ecb11e35ac87c465d44515b58",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 22898,
+      "nonblack_ratio": 0.099384,
+      "mean_luminance": 6.8,
+      "unique_colors": 180,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 29042,
+        "mean_diff_all_pairs": 1.7202,
+        "mean_diff_edge_pairs": 27.236,
+        "smooth_1_7_pairs": 6501,
+        "smooth_ratio_le7": 0.223848,
+        "strong_ge32_pairs": 9914,
+        "strong_ratio_ge32": 0.341368,
+        "diff_histogram": {
+          "1-7": 6501,
+          "8-15": 6035,
+          "16-31": 6592,
+          "32-63": 6318,
+          "64-127": 3596,
+          "128-255": 0
+        }
+      },
+      "interpretation": {
+        "screen": "dark_other",
+        "kind": "dim_guess",
+        "lang": "unknown",
+        "lang_method": "screen",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 8,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 0.0,
+        "green_pixels": 0,
+        "cyan_topbar": 0
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 31,
+          "x1": 444,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 104601,
+        "changed_pixel_ratio": 0.453997,
+        "strong_changed_pixels_gt8": 46264,
+        "strong_changed_pixel_ratio_gt8": 0.200799,
+        "changed_channel_ratio": 0.340046,
+        "strong_channel_ratio_gt8": 0.195398,
+        "mean_abs_channel_diff": 23.3379,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_swipe_down_frame.png",
+      "category": "host",
+      "bytes": 26553,
+      "sha256": "2e80c81a662b2384fd7d86aa496d4ff2a0122f26cb3735c8fd2a6043b8756243",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 23465,
+      "nonblack_ratio": 0.101845,
+      "mean_luminance": 6.65,
+      "unique_colors": 128,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 40956,
+        "mean_diff_all_pairs": 2.1811,
+        "mean_diff_edge_pairs": 24.488,
+        "smooth_1_7_pairs": 11105,
+        "smooth_ratio_le7": 0.271145,
+        "strong_ge32_pairs": 12027,
+        "strong_ratio_ge32": 0.293657,
+        "diff_histogram": {
+          "1-7": 11105,
+          "8-15": 8615,
+          "16-31": 9209,
+          "32-63": 7800,
+          "64-127": 4227,
+          "128-255": 0
+        }
+      },
+      "interpretation": {
+        "screen": "dark_other",
+        "kind": "dim_guess",
+        "lang": "unknown",
+        "lang_method": "screen",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 5.0,
+        "green_pixels": 0,
+        "cyan_topbar": 0
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 138078,
+        "changed_pixel_ratio": 0.599297,
+        "strong_changed_pixels_gt8": 45960,
+        "strong_changed_pixel_ratio_gt8": 0.199479,
+        "changed_channel_ratio": 0.428895,
+        "strong_channel_ratio_gt8": 0.190816,
+        "mean_abs_channel_diff": 23.1779,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_swipe_left_frame.png",
+      "category": "host",
+      "bytes": 33013,
+      "sha256": "1afb19f17016fd15f7708cd20e98b3a8901c12b46412b57a8d0b1460d31709f1",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31769,
+      "nonblack_ratio": 0.137886,
+      "mean_luminance": 20.309,
+      "unique_colors": 496,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25515,
+        "mean_diff_all_pairs": 4.1111,
+        "mean_diff_edge_pairs": 74.091,
+        "smooth_1_7_pairs": 3727,
+        "smooth_ratio_le7": 0.146071,
+        "strong_ge32_pairs": 16097,
+        "strong_ratio_ge32": 0.630884,
+        "diff_histogram": {
+          "1-7": 3727,
+          "8-15": 2293,
+          "16-31": 3398,
+          "32-63": 4725,
+          "64-127": 5509,
+          "128-255": 5863
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1528,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 35739,
+        "changed_pixel_ratio": 0.155117,
+        "strong_changed_pixels_gt8": 24951,
+        "strong_changed_pixel_ratio_gt8": 0.108294,
+        "changed_channel_ratio": 0.150495,
+        "strong_channel_ratio_gt8": 0.103207,
+        "mean_abs_channel_diff": 14.8702,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_swipe_right_frame.png",
+      "category": "host",
+      "bytes": 33346,
+      "sha256": "f3e0bc398ce4898ea33c1f491b73fd15f0c1cb620dc42618e349fabca6ac2bb7",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31305,
+      "nonblack_ratio": 0.135872,
+      "mean_luminance": 21.576,
+      "unique_colors": 493,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25395,
+        "mean_diff_all_pairs": 4.1968,
+        "mean_diff_edge_pairs": 75.994,
+        "smooth_1_7_pairs": 3705,
+        "smooth_ratio_le7": 0.145895,
+        "strong_ge32_pairs": 16402,
+        "strong_ratio_ge32": 0.645875,
+        "diff_histogram": {
+          "1-7": 3705,
+          "8-15": 2140,
+          "16-31": 3148,
+          "32-63": 4711,
+          "64-127": 5665,
+          "128-255": 6026
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1530,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 37841,
+        "changed_pixel_ratio": 0.16424,
+        "strong_changed_pixels_gt8": 27101,
+        "strong_changed_pixel_ratio_gt8": 0.117626,
+        "changed_channel_ratio": 0.159349,
+        "strong_channel_ratio_gt8": 0.112679,
+        "mean_abs_channel_diff": 16.9623,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_swipe_up_frame.png",
+      "category": "host",
+      "bytes": 23182,
+      "sha256": "1e258850d094dd8a8af4ec47fb9084f4cc4cbb1ecb11e35ac87c465d44515b58",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 22898,
+      "nonblack_ratio": 0.099384,
+      "mean_luminance": 6.8,
+      "unique_colors": 180,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 29042,
+        "mean_diff_all_pairs": 1.7202,
+        "mean_diff_edge_pairs": 27.236,
+        "smooth_1_7_pairs": 6501,
+        "smooth_ratio_le7": 0.223848,
+        "strong_ge32_pairs": 9914,
+        "strong_ratio_ge32": 0.341368,
+        "diff_histogram": {
+          "1-7": 6501,
+          "8-15": 6035,
+          "16-31": 6592,
+          "32-63": 6318,
+          "64-127": 3596,
+          "128-255": 0
+        }
+      },
+      "interpretation": {
+        "screen": "dark_other",
+        "kind": "dim_guess",
+        "lang": "unknown",
+        "lang_method": "screen",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 8,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 0.0,
+        "green_pixels": 0,
+        "cyan_topbar": 0
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 31,
+          "x1": 444,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 104601,
+        "changed_pixel_ratio": 0.453997,
+        "strong_changed_pixels_gt8": 46264,
+        "strong_changed_pixel_ratio_gt8": 0.200799,
+        "changed_channel_ratio": 0.340046,
+        "strong_channel_ratio_gt8": 0.195398,
+        "mean_abs_channel_diff": 23.3379,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "host/replays/replay_tap_frame.png",
+      "category": "host",
+      "bytes": 33157,
+      "sha256": "d9ce0da1c651c0e1b19a5f53d6015ad976e38ffa5371e5fcc20ed57636a0acea",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31826,
+      "nonblack_ratio": 0.138134,
+      "mean_luminance": 18.482,
+      "unique_colors": 523,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25990,
+        "mean_diff_all_pairs": 3.9442,
+        "mean_diff_edge_pairs": 69.784,
+        "smooth_1_7_pairs": 3987,
+        "smooth_ratio_le7": 0.153405,
+        "strong_ge32_pairs": 15781,
+        "strong_ratio_ge32": 0.607195,
+        "diff_histogram": {
+          "1-7": 3987,
+          "8-15": 2460,
+          "16-31": 3762,
+          "32-63": 4886,
+          "64-127": 5419,
+          "128-255": 5476
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "pace",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 266,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 35983,
+        "changed_pixel_ratio": 0.156176,
+        "strong_changed_pixels_gt8": 26755,
+        "strong_changed_pixel_ratio_gt8": 0.116124,
+        "changed_channel_ratio": 0.150177,
+        "strong_channel_ratio_gt8": 0.108481,
+        "mean_abs_channel_diff": 15.6763,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "hub.png",
+      "category": "device",
+      "bytes": 18809,
+      "sha256": "22470202dbff991c48cd19d2bd64c7e317ebbc27080e50e7fd2e02851c41d2bf",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 132459,
+      "nonblack_ratio": 0.574909,
+      "mean_luminance": 20.785,
+      "unique_colors": 340,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 49654,
+        "mean_diff_all_pairs": 5.4789,
+        "mean_diff_edge_pairs": 50.74,
+        "smooth_1_7_pairs": 17262,
+        "smooth_ratio_le7": 0.347646,
+        "strong_ge32_pairs": 24357,
+        "strong_ratio_ge32": 0.490534,
+        "diff_histogram": {
+          "1-7": 17262,
+          "8-15": 2012,
+          "16-31": 6023,
+          "32-63": 10572,
+          "64-127": 7060,
+          "128-255": 6725
+        }
+      },
+      "interpretation": {
+        "screen": "hub",
+        "kind": "hub",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 6,
+        "hint_kind": "text",
+        "hint_ratio": 1.979,
+        "main_label_ratio": 4.0,
+        "green_pixels": 2002,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 136676,
+        "changed_pixel_ratio": 0.593212,
+        "strong_changed_pixels_gt8": 134952,
+        "strong_changed_pixel_ratio_gt8": 0.585729,
+        "changed_channel_ratio": 0.589705,
+        "strong_channel_ratio_gt8": 0.543951,
+        "mean_abs_channel_diff": 33.078,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "hub_row2.png",
+      "category": "device",
+      "bytes": 18720,
+      "sha256": "36c061d40fd1bb3c9848860e389f84154984b16634c7aa3e3c46054bfc68b783",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 132464,
+      "nonblack_ratio": 0.574931,
+      "mean_luminance": 20.729,
+      "unique_colors": 346,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 49634,
+        "mean_diff_all_pairs": 5.4475,
+        "mean_diff_edge_pairs": 50.469,
+        "smooth_1_7_pairs": 17236,
+        "smooth_ratio_le7": 0.347262,
+        "strong_ge32_pairs": 24389,
+        "strong_ratio_ge32": 0.491377,
+        "diff_histogram": {
+          "1-7": 17236,
+          "8-15": 2021,
+          "16-31": 5988,
+          "32-63": 10668,
+          "64-127": 7027,
+          "128-255": 6694
+        }
+      },
+      "interpretation": {
+        "screen": "hub",
+        "kind": "hub",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 2,
+        "n_rows": 6,
+        "hint_kind": "text",
+        "hint_ratio": 1.979,
+        "main_label_ratio": 1.057,
+        "green_pixels": 2009,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 136707,
+        "changed_pixel_ratio": 0.593346,
+        "strong_changed_pixels_gt8": 135063,
+        "strong_changed_pixel_ratio_gt8": 0.586211,
+        "changed_channel_ratio": 0.589731,
+        "strong_channel_ratio_gt8": 0.544407,
+        "mean_abs_channel_diff": 33.1942,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_crit95_en.png",
+      "category": "device",
+      "bytes": 18972,
+      "sha256": "89bacea1e2e29e4ee7a03fff4ca6a9444cbfb3cb314c910c70b1ec7211fc1ef8",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 29564,
+      "nonblack_ratio": 0.128316,
+      "mean_luminance": 12.388,
+      "unique_colors": 470,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25993,
+        "mean_diff_all_pairs": 3.4084,
+        "mean_diff_edge_pairs": 60.297,
+        "smooth_1_7_pairs": 4054,
+        "smooth_ratio_le7": 0.155965,
+        "strong_ge32_pairs": 14510,
+        "strong_ratio_ge32": 0.558227,
+        "diff_histogram": {
+          "1-7": 4054,
+          "8-15": 2691,
+          "16-31": 4738,
+          "32-63": 5060,
+          "64-127": 5523,
+          "128-255": 3927
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "crit95",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 0,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 33849,
+        "changed_pixel_ratio": 0.146914,
+        "strong_changed_pixels_gt8": 32218,
+        "strong_changed_pixel_ratio_gt8": 0.139835,
+        "changed_channel_ratio": 0.141056,
+        "strong_channel_ratio_gt8": 0.132144,
+        "mean_abs_channel_diff": 21.4945,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_large.png",
+      "category": "device",
+      "bytes": 19754,
+      "sha256": "cdad87b0f3c52c6ca25fdc8c92496768fb129cc15415c15bb287898f969e6f4d",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 33238,
+      "nonblack_ratio": 0.144262,
+      "mean_luminance": 20.8,
+      "unique_colors": 506,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25389,
+        "mean_diff_all_pairs": 4.1704,
+        "mean_diff_edge_pairs": 75.533,
+        "smooth_1_7_pairs": 3538,
+        "smooth_ratio_le7": 0.139352,
+        "strong_ge32_pairs": 16451,
+        "strong_ratio_ge32": 0.647958,
+        "diff_histogram": {
+          "1-7": 3538,
+          "8-15": 2208,
+          "16-31": 3192,
+          "32-63": 4682,
+          "64-127": 5805,
+          "128-255": 5964
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "zh",
+        "lang_method": "main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 6.484,
+        "green_pixels": 1604,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 31,
+          "x1": 447,
+          "y0": 44,
+          "y1": 411
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 29111,
+        "changed_pixel_ratio": 0.12635,
+        "strong_changed_pixels_gt8": 27114,
+        "strong_changed_pixel_ratio_gt8": 0.117682,
+        "changed_channel_ratio": 0.121548,
+        "strong_channel_ratio_gt8": 0.112772,
+        "mean_abs_channel_diff": 16.0572,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_lowbattery_4.png",
+      "category": "device",
+      "bytes": 20502,
+      "sha256": "1261fa20ed2ace0f0531d1e5dbe4c76705bc2091f9f8bef429341f3b0e68ddd0",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 36904,
+      "nonblack_ratio": 0.160174,
+      "mean_luminance": 20.632,
+      "unique_colors": 588,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 28153,
+        "mean_diff_all_pairs": 4.2902,
+        "mean_diff_edge_pairs": 70.075,
+        "smooth_1_7_pairs": 4237,
+        "smooth_ratio_le7": 0.150499,
+        "strong_ge32_pairs": 17450,
+        "strong_ratio_ge32": 0.619827,
+        "diff_histogram": {
+          "1-7": 4237,
+          "8-15": 2928,
+          "16-31": 3538,
+          "32-63": 5268,
+          "64-127": 6634,
+          "128-255": 5548
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "low_power_bar",
+        "hint_ratio": 3.972,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1532,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 453
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 32407,
+        "changed_pixel_ratio": 0.140655,
+        "strong_changed_pixels_gt8": 29769,
+        "strong_changed_pixel_ratio_gt8": 0.129206,
+        "changed_channel_ratio": 0.136053,
+        "strong_channel_ratio_gt8": 0.118322,
+        "mean_abs_channel_diff": 15.5293,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_normal_en.png",
+      "category": "device",
+      "bytes": 19712,
+      "sha256": "eee0738e686a5b2233c80e013ba38e1a0083e1c671cdd7a4dcd7907c0c3a2605",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31842,
+      "nonblack_ratio": 0.138203,
+      "mean_luminance": 20.05,
+      "unique_colors": 508,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25345,
+        "mean_diff_all_pairs": 4.0915,
+        "mean_diff_edge_pairs": 74.233,
+        "smooth_1_7_pairs": 3494,
+        "smooth_ratio_le7": 0.137858,
+        "strong_ge32_pairs": 16107,
+        "strong_ratio_ge32": 0.63551,
+        "diff_histogram": {
+          "1-7": 3494,
+          "8-15": 2291,
+          "16-31": 3453,
+          "32-63": 4717,
+          "64-127": 5586,
+          "128-255": 5804
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 1532,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 26941,
+        "changed_pixel_ratio": 0.116931,
+        "strong_changed_pixels_gt8": 24692,
+        "strong_changed_pixel_ratio_gt8": 0.10717,
+        "changed_channel_ratio": 0.112267,
+        "strong_channel_ratio_gt8": 0.102833,
+        "mean_abs_channel_diff": 14.8445,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_over_en.png",
+      "category": "device",
+      "bytes": 25014,
+      "sha256": "40dea3817e9abece93e3f3ddebfaaf2a55f8b158a49382a5958a7f1307e0f3dc",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 24890,
+      "nonblack_ratio": 0.10803,
+      "mean_luminance": 9.987,
+      "unique_colors": 385,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 36234,
+        "mean_diff_all_pairs": 4.1288,
+        "mean_diff_edge_pairs": 52.398,
+        "smooth_1_7_pairs": 3944,
+        "smooth_ratio_le7": 0.108848,
+        "strong_ge32_pairs": 20883,
+        "strong_ratio_ge32": 0.576337,
+        "diff_histogram": {
+          "1-7": 3944,
+          "8-15": 4139,
+          "16-31": 7268,
+          "32-63": 9093,
+          "64-127": 9246,
+          "128-255": 2544
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "over",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 0,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 37562,
+        "changed_pixel_ratio": 0.16303,
+        "strong_changed_pixels_gt8": 36468,
+        "strong_changed_pixel_ratio_gt8": 0.158281,
+        "changed_channel_ratio": 0.159747,
+        "strong_channel_ratio_gt8": 0.148804,
+        "mean_abs_channel_diff": 21.3242,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_pace_en.png",
+      "category": "device",
+      "bytes": 19469,
+      "sha256": "f6e7f8924dd8cd12ec72fae2df9944dbe72c7633bd493c9e3920febe86974714",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31765,
+      "nonblack_ratio": 0.137869,
+      "mean_luminance": 18.525,
+      "unique_colors": 519,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25710,
+        "mean_diff_all_pairs": 3.9541,
+        "mean_diff_edge_pairs": 70.722,
+        "smooth_1_7_pairs": 3754,
+        "smooth_ratio_le7": 0.146013,
+        "strong_ge32_pairs": 15760,
+        "strong_ratio_ge32": 0.612991,
+        "diff_histogram": {
+          "1-7": 3754,
+          "8-15": 2432,
+          "16-31": 3764,
+          "32-63": 4816,
+          "64-127": 5433,
+          "128-255": 5511
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "pace",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 264,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 28301,
+        "changed_pixel_ratio": 0.122834,
+        "strong_changed_pixels_gt8": 26107,
+        "strong_changed_pixel_ratio_gt8": 0.113312,
+        "changed_channel_ratio": 0.116843,
+        "strong_channel_ratio_gt8": 0.10712,
+        "mean_abs_channel_diff": 15.6829,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_warn80_en.png",
+      "category": "device",
+      "bytes": 20938,
+      "sha256": "a0fd0630aca6f9a8cbeee350fc6006309186bfa88da548be38a038096bd19ffc",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 30969,
+      "nonblack_ratio": 0.134414,
+      "mean_luminance": 16.109,
+      "unique_colors": 520,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 28750,
+        "mean_diff_all_pairs": 4.2072,
+        "mean_diff_edge_pairs": 67.292,
+        "smooth_1_7_pairs": 4198,
+        "smooth_ratio_le7": 0.146017,
+        "strong_ge32_pairs": 17260,
+        "strong_ratio_ge32": 0.600348,
+        "diff_histogram": {
+          "1-7": 4198,
+          "8-15": 2658,
+          "16-31": 4634,
+          "32-63": 5629,
+          "64-127": 5980,
+          "128-255": 5651
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "en",
+        "lang_method": "hint+main_label",
+        "phase": "warn80",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 2.107,
+        "main_label_ratio": 3.03,
+        "green_pixels": 0,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 35193,
+        "changed_pixel_ratio": 0.152747,
+        "strong_changed_pixels_gt8": 33445,
+        "strong_changed_pixel_ratio_gt8": 0.145161,
+        "changed_channel_ratio": 0.147794,
+        "strong_channel_ratio_gt8": 0.13854,
+        "mean_abs_channel_diff": 23.08,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "main_zh.png",
+      "category": "device",
+      "bytes": 20363,
+      "sha256": "f2c0f6bd55641dd3e266b50413fb2a883804bb18e1efe9b50f492f69ec5dbb14",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 31830,
+      "nonblack_ratio": 0.138151,
+      "mean_luminance": 19.925,
+      "unique_colors": 501,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 25283,
+        "mean_diff_all_pairs": 4.1272,
+        "mean_diff_edge_pairs": 75.064,
+        "smooth_1_7_pairs": 3309,
+        "smooth_ratio_le7": 0.130878,
+        "strong_ge32_pairs": 16290,
+        "strong_ratio_ge32": 0.644306,
+        "diff_histogram": {
+          "1-7": 3309,
+          "8-15": 2250,
+          "16-31": 3434,
+          "32-63": 4646,
+          "64-127": 5922,
+          "128-255": 5722
+        }
+      },
+      "interpretation": {
+        "screen": "main",
+        "kind": "main",
+        "lang": "zh",
+        "lang_method": "hint+main_label",
+        "phase": "normal",
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 1,
+        "hint_kind": "text",
+        "hint_ratio": 4.025,
+        "main_label_ratio": 5.069,
+        "green_pixels": 1530,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 35,
+          "x1": 444,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 27087,
+        "changed_pixel_ratio": 0.117565,
+        "strong_changed_pixels_gt8": 24832,
+        "strong_changed_pixel_ratio_gt8": 0.107778,
+        "changed_channel_ratio": 0.112831,
+        "strong_channel_ratio_gt8": 0.103387,
+        "mean_abs_channel_diff": 14.9957,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "sleep.png",
+      "category": "device",
+      "bytes": 749,
+      "sha256": "5788502112a7570acc256788bee9e7c372761f0a024514ab183094adb2c0707a",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 0,
+      "nonblack_ratio": 0.0,
+      "mean_luminance": 0.0,
+      "unique_colors": 1,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 0,
+        "mean_diff_all_pairs": 0.0,
+        "mean_diff_edge_pairs": 0.0,
+        "smooth_1_7_pairs": 0,
+        "smooth_ratio_le7": 0.0,
+        "strong_ge32_pairs": 0,
+        "strong_ratio_ge32": 0.0,
+        "diff_histogram": {
+          "1-7": 0,
+          "8-15": 0,
+          "16-31": 0,
+          "32-63": 0,
+          "64-127": 0,
+          "128-255": 0
+        }
+      },
+      "interpretation": {
+        "screen": "sleep",
+        "kind": "sleep",
+        "lang": "unknown",
+        "lang_method": "screen",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": null,
+        "n_rows": 0,
+        "hint_kind": "absent",
+        "hint_ratio": 0.0,
+        "main_label_ratio": 0.0,
+        "green_pixels": 0,
+        "cyan_topbar": 0
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": null,
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 26545,
+        "changed_pixel_ratio": 0.115213,
+        "strong_changed_pixels_gt8": 26545,
+        "strong_changed_pixel_ratio_gt8": 0.115213,
+        "changed_channel_ratio": 0.115213,
+        "strong_channel_ratio_gt8": 0.115213,
+        "mean_abs_channel_diff": 18.9087,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_display_en.png",
+      "category": "device",
+      "bytes": 13396,
+      "sha256": "31d73d6355d1c15785622978b7bba3ecf7f9fe7be85a9e03aec553b39b430093",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108994,
+      "nonblack_ratio": 0.473064,
+      "mean_luminance": 15.971,
+      "unique_colors": 303,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 36000,
+        "mean_diff_all_pairs": 4.1083,
+        "mean_diff_edge_pairs": 52.476,
+        "smooth_1_7_pairs": 13167,
+        "smooth_ratio_le7": 0.36575,
+        "strong_ge32_pairs": 17205,
+        "strong_ratio_ge32": 0.477917,
+        "diff_histogram": {
+          "1-7": 13167,
+          "8-15": 1393,
+          "16-31": 4235,
+          "32-63": 6925,
+          "64-127": 4260,
+          "128-255": 6020
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2012,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118314,
+        "changed_pixel_ratio": 0.513516,
+        "strong_changed_pixels_gt8": 116609,
+        "strong_changed_pixel_ratio_gt8": 0.506115,
+        "changed_channel_ratio": 0.509996,
+        "strong_channel_ratio_gt8": 0.474375,
+        "mean_abs_channel_diff": 30.774,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_display_large.png",
+      "category": "device",
+      "bytes": 14532,
+      "sha256": "f89412087d47fe24cb440c4546552027dbdbef1bbf04e816b2bfb5f0717587a6",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108120,
+      "nonblack_ratio": 0.469271,
+      "mean_luminance": 14.796,
+      "unique_colors": 306,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 34858,
+        "mean_diff_all_pairs": 3.9803,
+        "mean_diff_edge_pairs": 52.507,
+        "smooth_1_7_pairs": 13095,
+        "smooth_ratio_le7": 0.375667,
+        "strong_ge32_pairs": 16473,
+        "strong_ratio_ge32": 0.472574,
+        "diff_histogram": {
+          "1-7": 13095,
+          "8-15": 1390,
+          "16-31": 3900,
+          "32-63": 6584,
+          "64-127": 3998,
+          "128-255": 5891
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "zh",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 1,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 3.936,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2008,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 117485,
+        "changed_pixel_ratio": 0.509918,
+        "strong_changed_pixels_gt8": 115838,
+        "strong_changed_pixel_ratio_gt8": 0.502769,
+        "changed_channel_ratio": 0.5066,
+        "strong_channel_ratio_gt8": 0.471577,
+        "mean_abs_channel_diff": 30.016,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_display_zh.png",
+      "category": "device",
+      "bytes": 14755,
+      "sha256": "ccad11443283917c369f5a4fe92c7e6500e69f6016a4b6e1e1ef6adf3ea39f2b",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108120,
+      "nonblack_ratio": 0.469271,
+      "mean_luminance": 15.058,
+      "unique_colors": 304,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 35108,
+        "mean_diff_all_pairs": 4.1187,
+        "mean_diff_edge_pairs": 53.947,
+        "smooth_1_7_pairs": 13253,
+        "smooth_ratio_le7": 0.377492,
+        "strong_ge32_pairs": 16540,
+        "strong_ratio_ge32": 0.471118,
+        "diff_histogram": {
+          "1-7": 13253,
+          "8-15": 1383,
+          "16-31": 3932,
+          "32-63": 6498,
+          "64-127": 4042,
+          "128-255": 6000
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "zh",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 3.936,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 117457,
+        "changed_pixel_ratio": 0.509796,
+        "strong_changed_pixels_gt8": 115721,
+        "strong_changed_pixel_ratio_gt8": 0.502261,
+        "changed_channel_ratio": 0.506778,
+        "strong_channel_ratio_gt8": 0.47094,
+        "mean_abs_channel_diff": 29.8207,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_focus_en.png",
+      "category": "device",
+      "bytes": 12249,
+      "sha256": "3ecc2ca23a928ee6410a0c22c83ef7a6c0a56d8369761dc8310285ed42d13d3d",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 87555,
+      "nonblack_ratio": 0.380013,
+      "mean_luminance": 14.081,
+      "unique_colors": 308,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 31134,
+        "mean_diff_all_pairs": 3.9343,
+        "mean_diff_edge_pairs": 58.108,
+        "smooth_1_7_pairs": 10349,
+        "smooth_ratio_le7": 0.332402,
+        "strong_ge32_pairs": 15773,
+        "strong_ratio_ge32": 0.506617,
+        "diff_histogram": {
+          "1-7": 10349,
+          "8-15": 1296,
+          "16-31": 3716,
+          "32-63": 5788,
+          "64-127": 4158,
+          "128-255": 5827
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 3,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 2.0,
+        "green_pixels": 2032,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 98574,
+        "changed_pixel_ratio": 0.427839,
+        "strong_changed_pixels_gt8": 97534,
+        "strong_changed_pixel_ratio_gt8": 0.423325,
+        "changed_channel_ratio": 0.426196,
+        "strong_channel_ratio_gt8": 0.398883,
+        "mean_abs_channel_diff": 29.2805,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_haptics_en.png",
+      "category": "device",
+      "bytes": 10443,
+      "sha256": "168548bb50d910f94dc699026ee132d94cb207185cd45df969e9898bf38f3d9a",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 68509,
+      "nonblack_ratio": 0.297348,
+      "mean_luminance": 11.31,
+      "unique_colors": 300,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 22892,
+        "mean_diff_all_pairs": 3.1058,
+        "mean_diff_edge_pairs": 62.387,
+        "smooth_1_7_pairs": 7339,
+        "smooth_ratio_le7": 0.320592,
+        "strong_ge32_pairs": 11965,
+        "strong_ratio_ge32": 0.522672,
+        "diff_histogram": {
+          "1-7": 7339,
+          "8-15": 976,
+          "16-31": 2612,
+          "32-63": 3724,
+          "64-127": 3393,
+          "128-255": 4848
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 2,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2072,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 85567,
+        "changed_pixel_ratio": 0.371385,
+        "strong_changed_pixels_gt8": 84343,
+        "strong_changed_pixel_ratio_gt8": 0.366072,
+        "changed_channel_ratio": 0.368993,
+        "strong_channel_ratio_gt8": 0.349834,
+        "mean_abs_channel_diff": 27.544,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_pair_en.png",
+      "category": "device",
+      "bytes": 11136,
+      "sha256": "38eef2bce40f50f02aefeee34468c6cb78f38cc611608ffea76ebc3ebea2d8d3",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 69138,
+      "nonblack_ratio": 0.300078,
+      "mean_luminance": 12.195,
+      "unique_colors": 300,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 23915,
+        "mean_diff_all_pairs": 3.3214,
+        "mean_diff_edge_pairs": 63.864,
+        "smooth_1_7_pairs": 7347,
+        "smooth_ratio_le7": 0.307213,
+        "strong_ge32_pairs": 12653,
+        "strong_ratio_ge32": 0.529082,
+        "diff_histogram": {
+          "1-7": 7347,
+          "8-15": 1055,
+          "16-31": 2860,
+          "32-63": 3796,
+          "64-127": 3546,
+          "128-255": 5311
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 2,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2068,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 85656,
+        "changed_pixel_ratio": 0.371771,
+        "strong_changed_pixels_gt8": 84420,
+        "strong_changed_pixel_ratio_gt8": 0.366406,
+        "changed_channel_ratio": 0.369323,
+        "strong_channel_ratio_gt8": 0.350188,
+        "mean_abs_channel_diff": 28.1111,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_sound_en.png",
+      "category": "device",
+      "bytes": 13058,
+      "sha256": "48ad2ef854316986bd265008c33c350007de8d55fbc3921a1bbda33dbdec5a1e",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108843,
+      "nonblack_ratio": 0.472409,
+      "mean_luminance": 15.581,
+      "unique_colors": 308,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 35321,
+        "mean_diff_all_pairs": 3.9467,
+        "mean_diff_edge_pairs": 51.382,
+        "smooth_1_7_pairs": 13295,
+        "smooth_ratio_le7": 0.376405,
+        "strong_ge32_pairs": 16508,
+        "strong_ratio_ge32": 0.467371,
+        "diff_histogram": {
+          "1-7": 13295,
+          "8-15": 1398,
+          "16-31": 4120,
+          "32-63": 6750,
+          "64-127": 4157,
+          "128-255": 5601
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118208,
+        "changed_pixel_ratio": 0.513056,
+        "strong_changed_pixels_gt8": 116528,
+        "strong_changed_pixel_ratio_gt8": 0.505764,
+        "changed_channel_ratio": 0.510174,
+        "strong_channel_ratio_gt8": 0.474554,
+        "mean_abs_channel_diff": 30.6139,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_system.png",
+      "category": "device",
+      "bytes": 14502,
+      "sha256": "fb588d52e94fbe3383135c0f2216f43ea434782428fda73cd4c3279f561cf42e",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108995,
+      "nonblack_ratio": 0.473069,
+      "mean_luminance": 16.402,
+      "unique_colors": 303,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 38412,
+        "mean_diff_all_pairs": 4.3799,
+        "mean_diff_edge_pairs": 52.433,
+        "smooth_1_7_pairs": 13405,
+        "smooth_ratio_le7": 0.348979,
+        "strong_ge32_pairs": 18848,
+        "strong_ratio_ge32": 0.49068,
+        "diff_histogram": {
+          "1-7": 13405,
+          "8-15": 1582,
+          "16-31": 4577,
+          "32-63": 7768,
+          "64-127": 5108,
+          "128-255": 5972
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 4.655,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118315,
+        "changed_pixel_ratio": 0.51352,
+        "strong_changed_pixels_gt8": 116608,
+        "strong_changed_pixel_ratio_gt8": 0.506111,
+        "changed_channel_ratio": 0.510341,
+        "strong_channel_ratio_gt8": 0.474358,
+        "mean_abs_channel_diff": 31.1539,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_system_battery4.png",
+      "category": "device",
+      "bytes": 14435,
+      "sha256": "c0ea54b7b5aa74c6d68c6ee1e6f1172bc3ed8b21cb86f42d8e927efaa688bd14",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108995,
+      "nonblack_ratio": 0.473069,
+      "mean_luminance": 16.296,
+      "unique_colors": 305,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 37791,
+        "mean_diff_all_pairs": 4.316,
+        "mean_diff_edge_pairs": 52.516,
+        "smooth_1_7_pairs": 13377,
+        "smooth_ratio_le7": 0.353973,
+        "strong_ge32_pairs": 18324,
+        "strong_ratio_ge32": 0.484877,
+        "diff_histogram": {
+          "1-7": 13377,
+          "8-15": 1551,
+          "16-31": 4539,
+          "32-63": 7467,
+          "64-127": 4854,
+          "128-255": 6003
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 1,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 4.69,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118314,
+        "changed_pixel_ratio": 0.513516,
+        "strong_changed_pixels_gt8": 116706,
+        "strong_changed_pixel_ratio_gt8": 0.506536,
+        "changed_channel_ratio": 0.510398,
+        "strong_channel_ratio_gt8": 0.475354,
+        "mean_abs_channel_diff": 31.4501,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_system_en.png",
+      "category": "device",
+      "bytes": 14508,
+      "sha256": "51e499abb09e4b8de6ca89f9cb9aa46e7f18b5f01820df045d4afc26ebf10e07",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108995,
+      "nonblack_ratio": 0.473069,
+      "mean_luminance": 16.516,
+      "unique_colors": 302,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 38480,
+        "mean_diff_all_pairs": 4.4323,
+        "mean_diff_edge_pairs": 52.966,
+        "smooth_1_7_pairs": 13473,
+        "smooth_ratio_le7": 0.35013,
+        "strong_ge32_pairs": 18848,
+        "strong_ratio_ge32": 0.489813,
+        "diff_histogram": {
+          "1-7": 13473,
+          "8-15": 1576,
+          "16-31": 4583,
+          "32-63": 7750,
+          "64-127": 5110,
+          "128-255": 5988
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "en",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 2.263,
+        "main_label_ratio": 4.655,
+        "green_pixels": 2016,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 118285,
+        "changed_pixel_ratio": 0.51339,
+        "strong_changed_pixels_gt8": 116578,
+        "strong_changed_pixel_ratio_gt8": 0.505981,
+        "changed_channel_ratio": 0.510483,
+        "strong_channel_ratio_gt8": 0.47476,
+        "mean_abs_channel_diff": 31.228,
+        "max_channel_diff": 255
+      }
+    },
+    {
+      "file": "subpage_system_zh.png",
+      "category": "device",
+      "bytes": 15062,
+      "sha256": "da460a079f0ac886653c3d121244ee6fc6db0c34742a532c6cf1d6904d36e158",
+      "width": 480,
+      "height": 480,
+      "valid_square_480": true,
+      "nonblack_pixels": 108247,
+      "nonblack_ratio": 0.469822,
+      "mean_luminance": 15.026,
+      "unique_colors": 315,
+      "edge": {
+        "adjacent_pairs": 459840,
+        "edge_pairs": 36010,
+        "mean_diff_all_pairs": 4.0998,
+        "mean_diff_edge_pairs": 52.354,
+        "smooth_1_7_pairs": 13095,
+        "smooth_ratio_le7": 0.363649,
+        "strong_ge32_pairs": 17207,
+        "strong_ratio_ge32": 0.477839,
+        "diff_histogram": {
+          "1-7": 13095,
+          "8-15": 1432,
+          "16-31": 4276,
+          "32-63": 7040,
+          "64-127": 4453,
+          "128-255": 5714
+        }
+      },
+      "interpretation": {
+        "screen": "subpage",
+        "kind": "subpage",
+        "lang": "zh",
+        "lang_method": "hint",
+        "phase": null,
+        "detail_tab": null,
+        "selected_row": 0,
+        "n_rows": 4,
+        "hint_kind": "text",
+        "hint_ratio": 3.936,
+        "main_label_ratio": 0.0,
+        "green_pixels": 2012,
+        "cyan_topbar": 211
+      },
+      "safety_zone": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "baseline_diff": {
+        "reference": "D:\\Mosaico\\token_dial\\evidence\\firmware\\device\\device-current-review.png",
+        "reference_sha256": "19f5d17ed40dd0bfa300738f93f3df1080680f8527b28f088cd553ca30214689",
+        "sha_equal": false,
+        "same_size": true,
+        "changed_pixels": 117616,
+        "changed_pixel_ratio": 0.510486,
+        "strong_changed_pixels_gt8": 115890,
+        "strong_changed_pixel_ratio_gt8": 0.502995,
+        "changed_channel_ratio": 0.50739,
+        "strong_channel_ratio_gt8": 0.471204,
+        "mean_abs_channel_diff": 29.9825,
+        "max_channel_diff": 255
+      }
+    }
+  ],
+  "warnings": []
+}

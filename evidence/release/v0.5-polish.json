@@ -1,0 +1,61 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.5 polish + real features (installed on device)",
+  "recorded_at": "2026-12-22T13:36:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.5.0",
+    "install_boot_id": "4612524627226598672",
+    "nvs_restart_boot_id": "4538751169715095099",
+    "system_update_operation_id": "3dc7c6b2-3096-4d89-baab-3d64288781aa",
+    "app_sha256": "2ad5d8bc21ac75416afabfcccbc2e3e502cf78657c91d62d30b7dc1ebd0e565c",
+    "elf_sha256": "6103a3806fef84c775ea5bb14002a7b4cd3ab1c0537123765d04b8e79335aa34",
+    "bundle_sha256": "a00af3cd64157975e3753c683bfb5403f5264b28cedf5c187cee7757d9d8b909",
+    "bundle_size_bytes": 1438334,
+    "firmware_size_bytes": 2459840,
+    "crash_count": 0
+  },
+  "changes": [
+    "ABOUT screen with version, privacy line and gesture guide (EN/ZH) reachable from SYSTEM About row; tap/long-press/swipe back returns to SYSTEM row3; horizontal swipe ignored",
+    "6-tick fade transition on screen/tab/subpage/power changes (disabled with reduce_motion); 30Hz",
+    "NVS preferences persistence (namespace token_dial, 28-byte CRC blob, 13 preference fields only, safe on corrupt/missing/init failure, never erases NVS); load on boot, save on actual change, reset saves defaults",
+    "Visual polish: DETAIL tab pill, bigger titles/cards, LOG privacy panel with lock, HUB 6 rows h=50 with 2px signal selection, SUBPAGE labels/values lifted, MAIN EN/ZH parity (ETA mix, human arrow, 周一, low battery pill, signal glow, gradient chips), AOD minimal ring with soft cap glow",
+    "Safe areas: DETAIL/HUB/SUBPAGE hints moved to y_top=442; all active screens ink inside [24,456]x[20,460]; AV_COL_WEEK_DIM raised to (126,132,142) so all text contrast errors = 0",
+    "Performance: av_font/av_draw hot path optimization with byte-identical 24-frame RGB565 proof; host frame 0.6578 -> 0.5114 ms in QA, ledger worst 0.693 ms",
+    "Host Bridge live collectors: av_bridge/live.py reads Claude statusline, Codex rollout JSONL, OpenCode Go usage; sample mode clearly demo; opencode stats stays local estimate; bridge tests 64 OK",
+    "QA v0.5 harness (pixel-probe based) + UI assets/accessibility verifier (CJK whitelist 0 violations, 3504/3504 glyphs, contrast errors 0)"
+  ],
+  "verification": {
+    "build": "mosaico.py game build --target iris PASS, 2.35 MiB, app_version=0.5.0",
+    "install": "iris system-update --bundle succeeded, healthy=true",
+    "host_sim": "PASS 120 frames, host_render_ms=0.5114 (QA) / 0.5482 (direct), 6/6 replays PASS",
+    "bridge": "64 tests OK (51 existing + 13 live)",
+    "verify_ui_assets": "0 errors; CJK whitelist 0 violations; font 3504/3504; contrast errors 0; self-test 9/9",
+    "qa_v05": "device=incomplete due to script navigating to PAIR instead of SYSTEM for about_en/about_zh; all other steps passed (NVS in-session, AOD/SLEEP, phases, subpages, safe areas); host=pass",
+    "manual_about_nvs": "ABOUT EN opened/back/swipe-left-ignored verified; ZH main verified; official restart proved language persisted in NVS; restored EN and final device status verified",
+    "final_device_state": "EN, CLAUDE CODE, NORMAL, 64%, CRUISE, MAIN; boot_id 4538751169715095099 after restart sequence; crash_count=0"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.5/build/token_dial-system-update.irisfw",
+    "qa_final_dir": "evidence/firmware/v0.5/final/",
+    "manual_device_dir": "evidence/firmware/v0.5/device/",
+    "design_targets": "design/polish-v0.5/",
+    "design_spec": "docs/polish-v0.5.md",
+    "perf_report": "evidence/polish-v0.5/perf/perf-report.md",
+    "assets_report": "evidence/polish-v0.5/assets/report.md",
+    "qa_tool": "tools/qa_v05.py",
+    "asset_tool": "tools/verify_ui_assets.py",
+    "source_snapshot": "firmware/token_dial/"
+  },
+  "notes": [
+    "Device remains demo=true; LEDGER/LOG static demo values; power previews and sound/haptics settings UI-only; no live data wired into firmware yet.",
+    "qa_v05.py ABOUT navigation bug is known; manual verification + evidence in evidence/firmware/v0.5/device/README.md.",
+    "Preflash backups remain in D:\\Mosaico\\backup\\agent-vane-preflash; Homing freeze backup untouched."
+  ]
+}

@@ -1,0 +1,1382 @@
+/* Token Dial v0.9 local console frontend — vanilla JS, offline, no external resources. */
+(() => {
+  'use strict';
+
+  const ACCENTS = {
+    0: { name: 'SIGNAL', hex: '#C7FF3A', rgb: '199, 255, 58', ink: '#0C1006' },
+    1: { name: 'CYAN', hex: '#4DE8FF', rgb: '77, 232, 255', ink: '#031216' },
+    2: { name: 'AMBER', hex: '#FFC400', rgb: '255, 196, 0', ink: '#1A1300' },
+    3: { name: 'VIOLET', hex: '#B08CFF', rgb: '176, 140, 255', ink: '#110A1E' },
+    4: { name: 'CORAL', hex: '#FF6E64', rgb: '255, 110, 100', ink: '#1C0807' },
+  };
+
+  const DEFAULT_PREFS = {
+    lang: 0,
+    large_type: false,
+    reduce_motion: false,
+    aod_enabled: false,
+    brightness: 60,
+    sound_on: false,
+    sound_volume: 35,
+    sound_tone: 0,
+    adaptive_chime: false,
+    haptics_on: true,
+    haptics_strength: 1,
+    dnd: true,
+    face_dnd: true,
+    accent_theme: 0,
+    show_30d: true,
+    default_lens: 0,
+  };
+
+  const PRESETS = {
+    focus: {
+      large_type: false,
+      reduce_motion: true,
+      aod_enabled: false,
+      brightness: 40,
+      sound_on: false,
+      sound_volume: 25,
+      sound_tone: 0,
+      adaptive_chime: false,
+      haptics_on: true,
+      haptics_strength: 0,
+      dnd: true,
+      face_dnd: true,
+      accent_theme: 0,
+      show_30d: false,
+      default_lens: 0,
+    },
+    showcase: {
+      large_type: true,
+      reduce_motion: false,
+      aod_enabled: true,
+      brightness: 90,
+      sound_on: true,
+      sound_volume: 70,
+      sound_tone: 1,
+      adaptive_chime: true,
+      haptics_on: true,
+      haptics_strength: 1,
+      dnd: false,
+      face_dnd: true,
+      accent_theme: 1,
+      show_30d: true,
+      default_lens: 1,
+    },
+    night: {
+      large_type: false,
+      reduce_motion: true,
+      aod_enabled: true,
+      brightness: 20,
+      sound_on: false,
+      sound_volume: 20,
+      sound_tone: 1,
+      adaptive_chime: false,
+      haptics_on: false,
+      haptics_strength: 0,
+      dnd: true,
+      face_dnd: true,
+      accent_theme: 3,
+      show_30d: false,
+      default_lens: 0,
+    },
+  };
+
+  const LENS_LABELS = ['5H', 'WK', '30D'];
+  const BOOL_CONTROLS = {
+    'pref-large-type': 'large_type',
+    'pref-reduce-motion': 'reduce_motion',
+    'pref-aod': 'aod_enabled',
+    'pref-sound-on': 'sound_on',
+    'pref-adaptive-chime': 'adaptive_chime',
+    'pref-haptics-on': 'haptics_on',
+    'pref-dnd': 'dnd',
+    'pref-face-dnd': 'face_dnd',
+    'pref-show-30d': 'show_30d',
+  };
+
+  const state = {
+    snapshotOk: false,
+    snapshot: null,
+    ageSeconds: null,
+    snapshotFetchedAt: 0,
+    snapshotError: null,
+    snapshotMissingLogged: false,
+    service: null,
+    serviceBusy: false,
+    device: null,
+    deviceLogged: false,
+    prefs: null,
+    prefsLoaded: false,
+    formPrefs: { ...DEFAULT_PREFS },
+    previewLens: 0,
+    show30d: true,
+    accent: 0,
+    screenshotUrl: null,
+    screenshotBusy: false,
+    applying: false,
+    pollTimer: null,
+    clockTimer: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function setText(id, text) {
+    const el = $(id);
+    if (el) el.textContent = text;
+  }
+
+  function setStatus(el, text, kind) {
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('is-ok', 'is-error', 'is-warn', 'is-busy');
+    if (kind) el.classList.add('is-' + kind);
+  }
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  // ------------------------------------------------------------------
+  // Activity log (textContent only)
+  // ------------------------------------------------------------------
+
+  function logActivity(message, kind = 'info') {
+    const list = $('activity-log');
+    if (!list) return;
+    const empty = list.querySelector('.is-empty');
+    if (empty) empty.remove();
+    const li = document.createElement('li');
+    if (kind && kind !== 'info') li.classList.add('is-' + kind);
+    const time = document.createElement('time');
+    time.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const text = document.createElement('span');
+    text.textContent = String(message).slice(0, 300);
+    li.appendChild(time);
+    li.appendChild(text);
+    list.appendChild(li);
+    while (list.children.length > 60) list.removeChild(list.firstElementChild);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // ------------------------------------------------------------------
+  // API client
+  // ------------------------------------------------------------------
+
+  function apiErrorText(data) {
+    const code = data && typeof data.error === 'string' ? data.error : 'error';
+    const message = data && typeof data.message === 'string' ? data.message : '';
+    const detail = data && typeof data.detail === 'string' ? data.detail : '';
+    let text = code;
+    if (message) text += ' — ' + message;
+    if (detail && detail !== message) text += ' (' + detail + ')';
+    return text;
+  }
+
+  async function requestJson(path, options = {}) {
+    const init = {
+      method: options.method || 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    };
+    if (options.body !== undefined) {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
+    }
+    let response;
+    try {
+      response = await fetch(path, init);
+    } catch (err) {
+      return {
+        status: 0,
+        data: { ok: false, error: 'network_error', message: 'Console server is not reachable.' },
+      };
+    }
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (err) {
+      data = null;
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      data = {
+        ok: false,
+        error: 'invalid_response',
+        message: 'Server returned an unexpected response.',
+      };
+    }
+    return { status: response.status, data };
+  }
+
+  // ------------------------------------------------------------------
+  // Theme + SVG setup
+  // ------------------------------------------------------------------
+
+  function applyAccentTheme(theme) {
+    const key = ACCENTS[theme] ? theme : 0;
+    const accent = ACCENTS[key];
+    document.documentElement.style.setProperty('--accent', accent.hex);
+    document.documentElement.style.setProperty('--accent-rgb', accent.rgb);
+    document.documentElement.style.setProperty('--accent-ink', accent.ink);
+    state.accent = key;
+  }
+
+  function setupTicks() {
+    const container = $('ticks');
+    const template = $('tick-src');
+    if (!container || !template) return;
+    for (let i = 0; i < 36; i += 1) {
+      const deg = i * 10;
+      if (deg > 120 && deg < 240) continue; // keep the bottom open for RESET / WK rows
+      const line = template.cloneNode(true);
+      line.removeAttribute('id');
+      line.setAttribute('opacity', i % 3 === 0 ? '0.8' : '0.35');
+      line.setAttribute('transform', 'rotate(' + deg + ' 240 230)');
+      container.appendChild(line);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Time + window helpers
+  // ------------------------------------------------------------------
+
+  function parseTime(iso) {
+    if (typeof iso !== 'string' || !iso) return null;
+    const value = Date.parse(iso);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function formatClock(ts) {
+    if (ts == null) return '--:--';
+    const d = new Date(ts);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function formatDateTime(ts) {
+    if (ts == null) return '';
+    const d = new Date(ts);
+    return (
+      pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes())
+    );
+  }
+
+  function formatObserved(iso) {
+    const ts = parseTime(iso);
+    if (ts == null) return typeof iso === 'string' && iso ? iso : '—';
+    const d = new Date(ts);
+    return (
+      d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds())
+    );
+  }
+
+  function formatHMS(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return pad2(hours) + ':' + pad2(minutes) + ':' + pad2(seconds);
+  }
+
+  function formatCompact(ms) {
+    if (ms <= 0) return '0m';
+    const totalMinutes = Math.floor(ms / 60000);
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+    if (days > 0) return days + 'd' + pad2(hours) + 'h';
+    if (hours > 0) return hours + 'h' + pad2(minutes) + 'm';
+    return minutes + 'm';
+  }
+
+  function normalizeWindows(snapshot) {
+    const result = [null, null, null];
+    if (!snapshot || !Array.isArray(snapshot.windows)) return result;
+    const wins = snapshot.windows.filter((item) => item && typeof item === 'object');
+    const masterId = snapshot.master_window_id;
+    result[0] =
+      (masterId && wins.find((w) => w.id === masterId)) ||
+      wins.find((w) => w.role === 'primary') ||
+      wins.find((w) => w.id === 'five_hour') ||
+      null;
+    result[1] =
+      wins.find((w) => w.role === 'weekly') ||
+      wins.find((w) => w.id === 'seven_day') ||
+      null;
+    result[2] =
+      wins.find((w) => w.role === 'extra') ||
+      wins.find((w) => w.id === 'extra_monthly') ||
+      null;
+    return result;
+  }
+
+  function windowLeft(win) {
+    if (!win) return null;
+    if (typeof win.left_pct === 'number' && Number.isFinite(win.left_pct)) {
+      return Math.max(0, Math.min(100, Math.round(win.left_pct)));
+    }
+    if (typeof win.used_pct === 'number' && Number.isFinite(win.used_pct)) {
+      return Math.max(0, Math.min(100, Math.round(100 - win.used_pct)));
+    }
+    return null;
+  }
+
+  function windowUsed(win) {
+    if (!win || typeof win.used_pct !== 'number' || !Number.isFinite(win.used_pct)) {
+      return null;
+    }
+    return Math.round(win.used_pct);
+  }
+
+  function formatPreviewReset(win, lens) {
+    if (!win) return lens === 0 ? '--:--:-- → --:--' : '--';
+    const ts = parseTime(win.resets_at);
+    if (ts == null) return '--';
+    const delta = ts - Date.now();
+    if (lens === 0) {
+      return (delta > 0 ? formatHMS(delta) : '00:00:00') + ' → ' + formatClock(ts);
+    }
+    return delta > 0 ? formatCompact(delta) : '0m';
+  }
+
+  function formatCardReset(win, lens) {
+    if (!win) return '—';
+    const ts = parseTime(win.resets_at);
+    if (ts == null) return '—';
+    const delta = ts - Date.now();
+    if (lens === 0) {
+      return (delta > 0 ? formatHMS(delta) : '00:00:00') + ' → ' + formatClock(ts);
+    }
+    return (delta > 0 ? formatCompact(delta) : '0m') + ' → ' + formatDateTime(ts);
+  }
+
+  function currentAgeSeconds() {
+    if (state.ageSeconds == null) return null;
+    const elapsed = Math.max(0, Math.floor((Date.now() - state.snapshotFetchedAt) / 1000));
+    return state.ageSeconds + elapsed;
+  }
+
+  function isSnapshotFresh() {
+    if (!state.snapshotOk || !state.snapshot) return false;
+    const snap = state.snapshot;
+    if (snap.source === 'demo' || snap.state === 'demo') return false;
+    const age = currentAgeSeconds();
+    return age != null && age <= 15;
+  }
+
+  // ------------------------------------------------------------------
+  // Status pills
+  // ------------------------------------------------------------------
+
+  function updateSnapshotPill() {
+    const container = $('pill-snapshot');
+    const text = $('pill-snapshot-text');
+    let cls = 'is-idle';
+    let label = 'NO DATA';
+    if (state.snapshotOk && state.snapshot) {
+      const snap = state.snapshot;
+      const age = currentAgeSeconds();
+      if (snap.source === 'demo' || snap.state === 'demo') {
+        cls = 'is-demo';
+        label = 'DEMO';
+      } else if (age != null && age <= 15) {
+        cls = 'is-live';
+        label = 'LIVE · ' + age + 's';
+      } else {
+        cls = 'is-warn';
+        label = age != null ? 'STALE · ' + age + 's' : 'STALE';
+      }
+    }
+    if (text) text.textContent = label;
+    if (container) {
+      container.classList.remove('is-live', 'is-demo', 'is-warn', 'is-bad', 'is-busy', 'is-ok', 'is-idle');
+      container.classList.add(cls);
+    }
+  }
+
+  function updateDevicePill() {
+    const value = $('pill-device');
+    const pill = value ? value.closest('.pill') : null;
+    let cls = 'is-idle';
+    let label = 'UNKNOWN';
+    if (state.device && state.device.ok) {
+      if (state.device.online === false) {
+        cls = 'is-bad';
+        label = 'OFFLINE';
+      } else {
+        cls = 'is-ok';
+        label = 'ONLINE';
+      }
+    } else if (state.device && state.device.ok === false) {
+      cls = 'is-bad';
+      label = 'OFFLINE';
+    }
+    if (value) value.textContent = label;
+    if (pill) {
+      pill.classList.remove('is-ok', 'is-bad', 'is-busy', 'is-idle', 'is-warn', 'is-live', 'is-demo');
+      pill.classList.add(cls);
+    }
+  }
+
+  function updateServicePill() {
+    const container = $('pill-service');
+    const text = $('pill-service-text');
+    const svc = state.service;
+    let cls = 'is-idle';
+    let label = 'UNKNOWN';
+    if (svc && svc.ok) {
+      if (svc.running && svc.managed_by_webui) {
+        cls = 'is-live';
+        label = 'RUNNING';
+      } else if (svc.running) {
+        cls = 'is-warn';
+        label = 'EXTERNAL';
+      } else {
+        cls = 'is-idle';
+        label = 'STOPPED';
+      }
+    }
+    if (text) text.textContent = label;
+    if (container) {
+      container.classList.remove('is-live', 'is-demo', 'is-warn', 'is-bad', 'is-busy', 'is-ok', 'is-idle');
+      container.classList.add(cls);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Preview rendering
+  // ------------------------------------------------------------------
+
+  function polar(cx, cy, radius, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    return [cx + radius * Math.cos(rad), cy + radius * Math.sin(rad)];
+  }
+
+  function updateDialArc(leftPct) {
+    const progress = $('dial-ring-progress');
+    const cap = $('dial-ring-cap');
+    if (!progress || !cap) return;
+    if (leftPct == null) {
+      progress.setAttribute('visibility', 'hidden');
+      cap.setAttribute('visibility', 'hidden');
+      return;
+    }
+    const clamped = Math.max(0, Math.min(100, leftPct));
+    const start = 135;
+    const sweep = (270 * clamped) / 100;
+    if (sweep < 0.5) {
+      progress.setAttribute('visibility', 'hidden');
+      cap.setAttribute('visibility', 'hidden');
+      return;
+    }
+    const end = start + sweep;
+    const [sx, sy] = polar(240, 230, 150, start);
+    const [ex, ey] = polar(240, 230, 150, end);
+    const largeArc = sweep > 180 ? 1 : 0;
+    const d =
+      'M ' + sx.toFixed(2) + ' ' + sy.toFixed(2) +
+      ' A 150 150 0 ' + largeArc + ' 1 ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
+    progress.setAttribute('visibility', 'visible');
+    progress.setAttribute('d', d);
+    cap.setAttribute('visibility', 'visible');
+    cap.setAttribute('cx', ex.toFixed(2));
+    cap.setAttribute('cy', ey.toFixed(2));
+  }
+
+  function statusCapsule(snapshot) {
+    if (!snapshot) return 'DEMO';
+    const rawState = typeof snapshot.state === 'string' ? snapshot.state : '';
+    const stateLabels = {
+      warn80: 'WARN 80',
+      crit95: 'CRIT 95',
+      over: 'OVER',
+      stale: 'STALE',
+      offline: 'OFFLINE',
+      demo: 'DEMO',
+    };
+    if (stateLabels[rawState]) return stateLabels[rawState];
+    const paceStatus =
+      snapshot.pace && typeof snapshot.pace === 'object' && typeof snapshot.pace.status === 'string'
+        ? snapshot.pace.status
+        : '';
+    if (paceStatus) {
+      const zh = {
+        cruise: '巡航',
+        pace: '节奏',
+        behind: '落后',
+        steady: '平稳',
+        over: '超支',
+      };
+      const key = paceStatus.toLowerCase();
+      const upper = paceStatus.toUpperCase();
+      return zh[key] ? upper + ' · ' + zh[key] : upper;
+    }
+    if (rawState) return rawState.toUpperCase();
+    return 'LIVE';
+  }
+
+  function renderPreview() {
+    const lens = state.previewLens;
+    const lensDisabled = lens === 2 && !state.show30d;
+    const snapshot = state.snapshotOk ? state.snapshot : null;
+    const wins = normalizeWindows(snapshot);
+    const win = lensDisabled ? null : wins[lens];
+
+    document.querySelectorAll('[data-preview-lens]').forEach((btn) => {
+      const idx = Number(btn.dataset.previewLens);
+      const disabled = idx === 2 && !state.show30d;
+      btn.disabled = disabled;
+      const active = idx === lens && !disabled;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    const fresh = isSnapshotFresh();
+    const liveGroup = $('dial-live');
+    if (liveGroup) {
+      liveGroup.classList.toggle('is-live', fresh);
+      liveGroup.classList.toggle('is-demo', !fresh);
+    }
+    setText('dial-live-text', fresh ? 'LIVE' : 'DEMO');
+
+    let provider = 'DEMO';
+    if (snapshot) {
+      if (typeof snapshot.agent_label === 'string' && snapshot.agent_label) {
+        provider = snapshot.agent_label;
+      } else if (typeof snapshot.provider === 'string' && snapshot.provider) {
+        provider = snapshot.provider.toUpperCase();
+      }
+    }
+    setText('dial-provider', provider + ' · ' + LENS_LABELS[lens]);
+
+    for (let i = 0; i < 3; i += 1) {
+      const dot = $('dial-dot-' + i);
+      if (!dot) continue;
+      const available = i !== 2 || state.show30d;
+      dot.setAttribute('visibility', available ? 'visible' : 'hidden');
+      dot.classList.toggle('is-active', available && i === lens);
+    }
+
+    const left = windowLeft(win);
+    const leftEl = $('dial-hero');
+    if (leftEl) leftEl.textContent = left == null ? '--' : String(left);
+    const unit = $('dial-hero-unit');
+    if (unit) unit.setAttribute('visibility', left == null ? 'hidden' : 'visible');
+    updateDialArc(left);
+
+    if (lensDisabled) {
+      setText('dial-state', '30D OFF');
+      setText('dial-out', 'OUT —');
+    } else {
+      setText('dial-state', statusCapsule(snapshot));
+      const eta =
+        snapshot && snapshot.pace && typeof snapshot.pace === 'object'
+          ? snapshot.pace.eta_minutes
+          : null;
+      if (typeof eta === 'number' && Number.isFinite(eta) && eta >= 0) {
+        setText('dial-out', 'OUT ≈ ' + Math.round(eta) + 'm');
+      } else {
+        setText('dial-out', 'OUT —');
+      }
+    }
+
+    const resetEl = $('dial-reset');
+    if (resetEl) {
+      resetEl.textContent = lensDisabled ? '--' : formatPreviewReset(win, lens);
+    }
+
+    const weekly = wins[1];
+    const wkLeft = windowLeft(weekly);
+    const segs = document.querySelectorAll('#dial-wk-bar .wk-seg');
+    const onCount = wkLeft == null ? 0 : Math.round((wkLeft / 100) * segs.length);
+    segs.forEach((seg, index) => {
+      seg.classList.toggle('is-on', index < onCount);
+    });
+    const weeklyTs = weekly ? parseTime(weekly.resets_at) : null;
+    const weeklyDelta = weeklyTs != null ? weeklyTs - Date.now() : null;
+    const wkCompact = weeklyDelta != null && weeklyDelta > 0 ? formatCompact(weeklyDelta) : '--';
+    setText('dial-wk-text', (wkLeft == null ? '--' : wkLeft) + '% · ' + wkCompact);
+  }
+
+  // ------------------------------------------------------------------
+  // Window cards + metadata
+  // ------------------------------------------------------------------
+
+  function renderWindows() {
+    const snapshot = state.snapshotOk ? state.snapshot : null;
+    const wins = normalizeWindows(snapshot);
+    const keys = ['5h', 'wk', '30d'];
+    const fallbackRoles = ['PRIMARY', 'WEEKLY', 'EXTRA'];
+    const fallbackIds = ['five_hour', 'seven_day', 'extra_monthly'];
+
+    keys.forEach((key, idx) => {
+      const card = $('window-' + key);
+      const win = wins[idx];
+      const left = windowLeft(win);
+      const used = windowUsed(win);
+      const disabled = idx === 2 && !state.show30d;
+      if (card) {
+        card.classList.toggle('is-disabled', disabled);
+        card.classList.toggle('is-active', idx === state.previewLens && !disabled);
+      }
+      setText('win-' + key + '-left', disabled || left == null ? '--' : String(left));
+      setText('win-' + key + '-used', disabled || used == null ? '--' : String(used));
+      const fill = $('win-' + key + '-fill');
+      if (fill) fill.style.setProperty('--fill', (disabled || left == null ? 0 : left) + '%');
+      setText(
+        'win-' + key + '-role',
+        win && typeof win.role === 'string' && win.role ? win.role.toUpperCase() : fallbackRoles[idx]
+      );
+      setText(
+        'win-' + key + '-id',
+        win && typeof win.id === 'string' && win.id ? win.id : fallbackIds[idx]
+      );
+      const resetEl = $('win-' + key + '-reset');
+      if (resetEl) {
+        if (disabled) resetEl.textContent = 'disabled';
+        else if (!win) resetEl.textContent = '—';
+        else resetEl.textContent = formatCardReset(win, idx);
+      }
+    });
+    const note = $('win-30d-note');
+    if (note) note.hidden = state.show30d;
+
+    if (snapshot) {
+      const providerBits = [snapshot.provider, snapshot.agent_label].filter(
+        (v) => typeof v === 'string' && v
+      );
+      setText('meta-provider', providerBits.length ? providerBits.join(' · ') : '—');
+      setText('meta-state', typeof snapshot.state === 'string' && snapshot.state ? snapshot.state : '—');
+      const sourceBits = [snapshot.source, snapshot.raw_source].filter(
+        (v) => typeof v === 'string' && v
+      );
+      setText('meta-source', sourceBits.length ? sourceBits.join(' · ') : '—');
+      setText('meta-observed', snapshot.observed_at ? formatObserved(snapshot.observed_at) : '—');
+      setText(
+        'meta-sequence',
+        snapshot.sequence != null ? String(snapshot.sequence) : '—'
+      );
+      const age = currentAgeSeconds();
+      setText('meta-age', age != null ? age + 's' : '—');
+    } else {
+      ['meta-provider', 'meta-state', 'meta-source', 'meta-observed', 'meta-sequence', 'meta-age'].forEach(
+        (id) => setText(id, '—')
+      );
+    }
+
+    const device = state.device;
+    if (device && device.ok) {
+      const version = device.app_version ? 'v' + device.app_version : 'v?';
+      const online = device.online === false ? 'OFFLINE' : 'ONLINE';
+      const id = typeof device.device_id === 'string' && device.device_id ? device.device_id.slice(0, 10) : '—';
+      setText('meta-device', online + ' · ' + version + ' · ' + id);
+    } else {
+      setText('meta-device', '—');
+    }
+
+    const errorEl = $('snapshot-error');
+    if (errorEl) {
+      if (state.snapshotOk) {
+        setStatus(errorEl, '', null);
+      } else {
+        const errorText = state.snapshotError
+          ? apiErrorText(state.snapshotError)
+          : 'snapshot_missing';
+
+        setStatus(
+          errorEl,
+          'Snapshot unavailable (' + errorText + '). Start the push service or run opencode_live to write bridge/out/snapshot_opencode.json.',
+          'warn'
+        );
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Refresh: health / snapshot / device / service
+  // ------------------------------------------------------------------
+
+  async function refreshHealth() {
+    const { data } = await requestJson('/api/health');
+    const meta = $('health-meta');
+    if (data.ok && meta) {
+      const deviceText = data.device_id ? 'device ' + data.device_id : 'auto device';
+      meta.textContent =
+        'v' + (data.version || '0.9') + ' · ' + deviceText + ' · ' +
+        (data.project || 'projects/token_dial') + ' · local';
+    }
+  }
+
+  async function refreshSnapshot(manual) {
+    const { data } = await requestJson('/api/snapshot');
+    if (data.ok && data.snapshot && typeof data.snapshot === 'object') {
+      state.snapshotOk = true;
+      state.snapshot = data.snapshot;
+      state.ageSeconds = typeof data.age_seconds === 'number' ? data.age_seconds : null;
+      state.snapshotFetchedAt = Date.now();
+      state.snapshotError = null;
+      state.snapshotMissingLogged = false;
+      if (manual) {
+        logActivity(
+          'Snapshot refreshed (seq ' + (data.snapshot.sequence != null ? data.snapshot.sequence : '—') +
+            ', age ' + (state.ageSeconds != null ? state.ageSeconds : '?') + 's).',
+          'ok'
+        );
+      }
+    } else {
+      const wasOk = state.snapshotOk;
+      state.snapshotOk = false;
+      state.snapshot = null;
+      state.ageSeconds = null;
+      state.snapshotError = data;
+      if (manual) {
+        logActivity('Snapshot refresh failed: ' + apiErrorText(data), 'error');
+      } else if (wasOk) {
+        logActivity('Snapshot became unavailable: ' + apiErrorText(data), 'warn');
+      } else if (!state.snapshotMissingLogged) {
+        logActivity('Snapshot unavailable — waiting for the push service.', 'warn');
+        state.snapshotMissingLogged = true;
+      }
+    }
+    updateSnapshotPill();
+    renderPreview();
+    renderWindows();
+    return data;
+  }
+
+  async function refreshDevice(manual) {
+    if (manual) logActivity('Refreshing device status…', 'busy');
+    const { data } = await requestJson('/api/device');
+    if (data.ok) {
+      state.device = data;
+      state.deviceLogged = false;
+      if (manual) {
+        const version = data.app_version ? 'v' + data.app_version : 'v?';
+        logActivity('Device status refreshed: ' + version + ' (' + (data.online === false ? 'offline' : 'online') + ').', 'ok');
+      }
+    } else {
+      state.device = { ok: false, error: data.error, message: data.message, detail: data.detail };
+      if (manual) {
+        logActivity('Device unavailable: ' + apiErrorText(data), 'error');
+      } else if (!state.deviceLogged) {
+        logActivity('Device unavailable: ' + apiErrorText(data), 'warn');
+        state.deviceLogged = true;
+      }
+    }
+    updateDevicePill();
+    renderWindows();
+    return data;
+  }
+
+  async function refreshService(manual) {
+    const { data } = await requestJson('/api/service');
+    if (data.ok) {
+      state.service = data;
+      if (manual) logActivity('Service status refreshed.', 'ok');
+    } else {
+      state.service = null;
+      if (manual) logActivity('Service status failed: ' + apiErrorText(data), 'error');
+    }
+    updateServicePill();
+    renderService();
+    return data;
+  }
+
+  // ------------------------------------------------------------------
+  // Push service controls
+  // ------------------------------------------------------------------
+
+  function renderService() {
+    const svc = state.service;
+    const statusEl = $('service-status');
+    const startBtn = $('btn-service-start');
+    const stopBtn = $('btn-service-stop');
+    const hint = $('service-hint');
+    if (!svc) {
+      if (statusEl) {
+        statusEl.textContent = 'UNKNOWN';
+        statusEl.className = 'badge is-stopped';
+      }
+      setText('service-pid', '—');
+      setText('service-interval-current', '—');
+      setText('service-source-current', '—');
+      setText('service-managed', '—');
+      if (startBtn) startBtn.disabled = state.serviceBusy;
+      if (stopBtn) stopBtn.disabled = true;
+      return;
+    }
+    const running = !!svc.running;
+    const managed = !!svc.managed_by_webui;
+    if (statusEl) {
+      statusEl.textContent = running ? (managed ? 'RUNNING' : 'EXTERNAL') : 'STOPPED';
+      statusEl.className =
+        'badge ' + (running ? (managed ? 'is-run' : 'is-external') : 'is-stopped');
+    }
+    setText('service-pid', svc.pid != null ? String(svc.pid) : '—');
+    setText(
+      'service-interval-current',
+      svc.interval != null ? String(svc.interval) + 's' : '—'
+    );
+    setText(
+      'service-source-current',
+      svc.source || (running && !managed ? 'external' : '—')
+    );
+    setText('service-managed', running ? (managed ? 'webui' : 'external') : '—');
+    if (startBtn) startBtn.disabled = running || state.serviceBusy;
+    if (stopBtn) stopBtn.disabled = !(running && managed) || state.serviceBusy;
+    if (hint) {
+      if (running && !managed) {
+        hint.textContent =
+          'An external push_service is running (not managed by this console). WebUI will not start a duplicate or stop an external process.';
+      } else if (running && managed) {
+        hint.textContent =
+          'Managed by this console. Stop service ends the child process tree; the device falls back to DEMO about 15 seconds after the last heartbeat.';
+      } else {
+        hint.textContent =
+          'WebUI manages only its own child process (pid file webui_push_service.pid). External resident services are detected and never duplicated or stopped. Stopping the service lets the device fall back to DEMO after about 15 seconds.';
+      }
+    }
+    const logEl = $('service-log');
+    if (logEl) {
+      const lines = Array.isArray(svc.log_tail) ? svc.log_tail : [];
+      const text = lines.length ? lines.join('\n') : 'No service log lines yet.';
+      if (logEl.textContent !== text) logEl.textContent = text;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
+
+  async function startService() {
+    if (state.serviceBusy) return;
+    const input = $('service-interval');
+    const interval = input ? Number(input.value) : 4;
+    if (!Number.isFinite(interval) || interval < 2 || interval > 12) {
+      setStatus($('service-message'), 'Interval must be a number between 2 and 12 seconds.', 'error');
+      logActivity('Service start blocked: interval must be 2–12 s.', 'error');
+      return;
+    }
+    const sourceSelect = $('service-source');
+    const source = sourceSelect ? sourceSelect.value : 'opencode';
+    state.serviceBusy = true;
+    renderService();
+    setStatus($('service-message'), 'Starting push service…', 'busy');
+    const { data } = await requestJson('/api/service', {
+      method: 'POST',
+      body: { action: 'start', interval, source },
+    });
+    state.serviceBusy = false;
+    if (data.ok) {
+      state.service = data;
+      setStatus(
+        $('service-message'),
+        'Push service started (pid ' + (data.pid != null ? data.pid : '?') + ').',
+        'ok'
+      );
+      logActivity(
+        'Push service started (pid ' + (data.pid != null ? data.pid : '?') +
+          ', interval ' + (data.interval != null ? data.interval : interval) + 's).',
+        'ok'
+      );
+    } else {
+      const msg = apiErrorText(data);
+      setStatus(
+        $('service-message'),
+        'Start failed: ' + msg,
+        data.error === 'external_service_running' ? 'warn' : 'error'
+      );
+      logActivity('Service start failed: ' + msg, 'error');
+      await refreshService(false);
+    }
+    updateServicePill();
+    renderService();
+  }
+
+  async function stopService() {
+    if (state.serviceBusy) return;
+    state.serviceBusy = true;
+    renderService();
+    setStatus($('service-message'), 'Stopping push service…', 'busy');
+    const { data } = await requestJson('/api/service', {
+      method: 'POST',
+      body: { action: 'stop' },
+    });
+    state.serviceBusy = false;
+    if (data.ok) {
+      state.service = data;
+      setStatus(
+        $('service-message'),
+        data.stopped
+          ? 'Push service stopped. Device falls back to DEMO after ~15 s.'
+          : 'No WebUI-managed service was running.',
+        'ok'
+      );
+      logActivity(data.stopped ? 'Push service stopped.' : 'Service stop: nothing managed was running.', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('service-message'), 'Stop failed: ' + msg, 'error');
+      logActivity('Service stop failed: ' + msg, 'error');
+      await refreshService(false);
+    }
+    updateServicePill();
+    renderService();
+  }
+
+  // ------------------------------------------------------------------
+  // Screenshot
+  // ------------------------------------------------------------------
+
+  async function captureScreenshot() {
+    if (state.screenshotBusy) return;
+    state.screenshotBusy = true;
+    const button = $('btn-screenshot');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Capturing…';
+    }
+    setStatus($('screenshot-status'), 'Capturing device screenshot via mosaico.py…', 'busy');
+    try {
+      const response = await fetch('/api/screenshot?t=' + Date.now(), {
+        cache: 'no-store',
+        headers: { Accept: 'image/png, application/json' },
+      });
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      if (response.ok && contentType.indexOf('image/png') === 0) {
+        const blob = await response.blob();
+        if (state.screenshotUrl) {
+          try {
+            URL.revokeObjectURL(state.screenshotUrl);
+          } catch (err) {
+            /* ignore */
+          }
+        }
+        state.screenshotUrl = URL.createObjectURL(blob);
+        const img = $('device-shot');
+        const empty = $('screenshot-empty');
+        if (img) {
+          img.src = state.screenshotUrl;
+          img.hidden = false;
+        }
+        if (empty) empty.hidden = true;
+        setStatus(
+          $('screenshot-status'),
+          'Captured at ' + new Date().toLocaleTimeString('en-GB', { hour12: false }) + '.',
+          'ok'
+        );
+        logActivity('Device screenshot captured.', 'ok');
+      } else {
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (err) {
+          data = null;
+        }
+        const msg = data ? apiErrorText(data) : 'HTTP ' + response.status;
+        setStatus($('screenshot-status'), 'Screenshot failed: ' + msg, 'error');
+        logActivity('Screenshot failed: ' + msg, 'error');
+      }
+    } catch (err) {
+      setStatus($('screenshot-status'), 'Screenshot failed: console server unreachable.', 'error');
+      logActivity('Screenshot request failed: network error.', 'error');
+    } finally {
+      state.screenshotBusy = false;
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Capture screenshot';
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Preferences form
+  // ------------------------------------------------------------------
+
+  function setSegmented(group, value) {
+    const target = Number(value);
+    document.querySelectorAll('.seg-btn[data-pref-group="' + group + '"]').forEach((btn) => {
+      const active = Number(btn.dataset.value) === target;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function readSegmented(group) {
+    const active = document.querySelector(
+      '.seg-btn.is-active[data-pref-group="' + group + '"]'
+    );
+    return active ? Number(active.dataset.value) : 0;
+  }
+
+  function setRangeValue(id, outId, value) {
+    const input = $(id);
+    if (input) input.value = String(value);
+    const out = $(outId);
+    if (out) out.textContent = String(value) + '%';
+  }
+
+  function readNumber(id, fallback) {
+    const el = $(id);
+    if (!el) return fallback;
+    const value = Number(el.value);
+    return Number.isFinite(value) ? value : fallback;
+  }
+
+  function prefsToForm(prefs) {
+    Object.keys(BOOL_CONTROLS).forEach((id) => {
+      const el = $(id);
+      if (el) el.checked = !!prefs[BOOL_CONTROLS[id]];
+    });
+    setRangeValue('pref-brightness', 'pref-brightness-val', prefs.brightness);
+    setRangeValue('pref-volume', 'pref-volume-val', prefs.sound_volume);
+    setSegmented('lang', prefs.lang);
+    setSegmented('sound_tone', prefs.sound_tone);
+    setSegmented('haptics_strength', prefs.haptics_strength);
+    setSegmented('accent_theme', prefs.accent_theme);
+    setSegmented('default_lens', prefs.default_lens);
+  }
+
+  function readPrefsForm() {
+    const form = {};
+    Object.keys(BOOL_CONTROLS).forEach((id) => {
+      const el = $(id);
+      form[BOOL_CONTROLS[id]] = !!(el && el.checked);
+    });
+    form.lang = readSegmented('lang');
+    form.brightness = readNumber('pref-brightness', DEFAULT_PREFS.brightness);
+    form.sound_volume = readNumber('pref-volume', DEFAULT_PREFS.sound_volume);
+    form.sound_tone = readSegmented('sound_tone');
+    form.haptics_strength = readSegmented('haptics_strength');
+    form.accent_theme = readSegmented('accent_theme');
+    form.default_lens = readSegmented('default_lens');
+    return {
+      lang: form.lang,
+      large_type: form.large_type,
+      reduce_motion: form.reduce_motion,
+      aod_enabled: form.aod_enabled,
+      brightness: form.brightness,
+      sound_on: form.sound_on,
+      sound_volume: form.sound_volume,
+      sound_tone: form.sound_tone,
+      adaptive_chime: form.adaptive_chime,
+      haptics_on: form.haptics_on,
+      haptics_strength: form.haptics_strength,
+      dnd: form.dnd,
+      face_dnd: form.face_dnd,
+      accent_theme: form.accent_theme,
+      show_30d: form.show_30d,
+      default_lens: form.default_lens,
+    };
+  }
+
+  function updatePrefsSummary(prefs) {
+    const accentName =
+      typeof prefs.accent_name === 'string' && prefs.accent_name
+        ? prefs.accent_name
+        : (ACCENTS[prefs.accent_theme] || ACCENTS[0]).name;
+    const lens = LENS_LABELS[prefs.default_lens] || '5H';
+    const summary =
+      'Device: accent ' + accentName +
+      ' · 30D ' + (prefs.show_30d ? 'ON' : 'OFF') +
+      ' · default ' + lens +
+      ' · brightness ' + prefs.brightness + '%' +
+      ' · volume ' + prefs.sound_volume + '%' +
+      ' · ' + (prefs.lang === 1 ? '中文' : 'EN');
+    setText('prefs-current', summary);
+  }
+
+  function syncFormDerived() {
+    const prefs = readPrefsForm();
+    state.formPrefs = prefs;
+    state.show30d = !!prefs.show_30d;
+    applyAccentTheme(prefs.accent_theme);
+    document.body.classList.toggle('reduce-motion', !!prefs.reduce_motion);
+    if (!state.show30d && state.previewLens === 2) state.previewLens = 0;
+    const remote30 = $('remote-lens-30d');
+    if (remote30) remote30.disabled = !state.show30d;
+    renderPreview();
+    renderWindows();
+  }
+
+  function applyPrefsToUI(prefs, options = {}) {
+    const merged = { ...DEFAULT_PREFS, ...prefs };
+    prefsToForm(merged);
+    state.formPrefs = { ...merged };
+    state.show30d = !!merged.show_30d;
+    applyAccentTheme(Number(merged.accent_theme) || 0);
+    document.body.classList.toggle('reduce-motion', !!merged.reduce_motion);
+    if (!state.show30d && state.previewLens === 2) state.previewLens = 0;
+    const remote30 = $('remote-lens-30d');
+    if (remote30) remote30.disabled = !state.show30d;
+    if (options.devicePrefs !== false) {
+      state.prefs = { ...merged };
+      state.prefsLoaded = true;
+      updatePrefsSummary(merged);
+    }
+    renderPreview();
+    renderWindows();
+  }
+
+  async function loadPrefs(manual) {
+    if (manual) setStatus($('prefs-status'), 'Reloading device preferences…', 'busy');
+    const { data } = await requestJson('/api/prefs');
+    if (data.ok && data.prefs && typeof data.prefs === 'object') {
+      applyPrefsToUI(data.prefs, { devicePrefs: true });
+      setStatus($('prefs-status'), 'Loaded device preferences (AVC1 · 0x2001/3).', 'ok');
+      if (manual) logActivity('Preferences reloaded from device.', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('prefs-status'), 'Device prefs unavailable: ' + msg, 'error');
+      if (manual) {
+        logActivity('Reload prefs failed: ' + msg, 'error');
+      } else if (!state.prefsLoaded) {
+        logActivity('Device prefs unavailable — form keeps local defaults until Apply/Reload.', 'warn');
+      }
+    }
+    return data;
+  }
+
+  async function applyPrefs() {
+    if (state.applying) return;
+    state.applying = true;
+    const button = $('btn-apply-prefs');
+    if (button) button.disabled = true;
+    const body = readPrefsForm();
+    setStatus($('prefs-status'), 'Applying preferences via RPC 0x2001/2…', 'busy');
+    const { data } = await requestJson('/api/prefs', { method: 'POST', body });
+    state.applying = false;
+    if (button) button.disabled = false;
+    if (data.ok && data.prefs && typeof data.prefs === 'object') {
+      applyPrefsToUI(data.prefs, { devicePrefs: true });
+      const accentName = data.prefs.accent_name || (ACCENTS[data.prefs.accent_theme] || ACCENTS[0]).name;
+      setStatus($('prefs-status'), 'Applied — device accepted accent ' + accentName + '.', 'ok');
+      logActivity('Preferences applied (device status 0x00).', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('prefs-status'), 'Apply failed: ' + msg, 'error');
+      logActivity('Apply prefs failed: ' + msg, 'error');
+    }
+  }
+
+  function applyPreset(name) {
+    const preset = PRESETS[name];
+    if (!preset) return;
+    const merged = { ...readPrefsForm(), ...preset };
+    applyPrefsToUI(merged, { devicePrefs: false });
+    const label = name.charAt(0).toUpperCase() + name.slice(1);
+    setStatus($('prefs-status'), 'Preset ' + label + ' loaded into the form — press Apply to send.', 'warn');
+    logActivity('Preset ' + label + ' loaded (not yet sent).', 'info');
+  }
+
+  function resetDefaults() {
+    applyPrefsToUI({ ...DEFAULT_PREFS }, { devicePrefs: false });
+    setStatus($('prefs-status'), 'Defaults loaded into the form — press Apply to send.', 'warn');
+    logActivity('Defaults loaded into form (not yet sent).', 'info');
+  }
+
+  // ------------------------------------------------------------------
+  // Remote control
+  // ------------------------------------------------------------------
+
+  async function sendRemote(body, label) {
+    setStatus($('remote-status'), 'Sending ' + label + '…', 'busy');
+    logActivity('Remote → ' + label, 'busy');
+    const { data } = await requestJson('/api/remote', { method: 'POST', body });
+    if (data.ok && data.accepted) {
+      setStatus($('remote-status'), label + ' accepted (0x00).', 'ok');
+      logActivity('Remote ' + label + ' accepted.', 'ok');
+    } else {
+      const msg = apiErrorText(data);
+      setStatus($('remote-status'), label + ' failed: ' + msg, 'error');
+      logActivity('Remote ' + label + ' failed: ' + msg, 'error');
+    }
+  }
+
+  function remoteLabel(button) {
+    const kind = button.dataset.remoteKind;
+    if (kind === 'lens') {
+      const lens = Number(button.dataset.lens);
+      return 'lens ' + (LENS_LABELS[lens] || String(lens));
+    }
+    const screen = button.dataset.screen;
+    if (screen === 'detail') {
+      const tab = Number(button.dataset.tab);
+      const tabs = ['PULSE', 'LEDGER', 'LOG'];
+      return 'detail ' + (tabs[tab] || String(tab));
+    }
+    return 'screen ' + String(screen || '?');
+  }
+
+  function remoteBody(button) {
+    const kind = button.dataset.remoteKind;
+    if (kind === 'lens') {
+      return { action: 'lens', lens: Number(button.dataset.lens) };
+    }
+    const screen = button.dataset.screen;
+    if (screen === 'detail') {
+      return { action: 'screen', screen: 'detail', tab: Number(button.dataset.tab) };
+    }
+    return { action: 'screen', screen };
+  }
+
+  // ------------------------------------------------------------------
+  // Event wiring
+  // ------------------------------------------------------------------
+
+  function bindStepper(inputId, outId, decId, incId) {
+    const input = $(inputId);
+    if (!input) return;
+    const step = Number(input.step) || 1;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const updateOutput = () => {
+      const out = $(outId);
+      if (out) out.textContent = input.value + '%';
+    };
+    const change = (direction) => {
+      const current = Number(input.value);
+      if (!Number.isFinite(current)) return;
+      const next = Math.max(min, Math.min(max, current + direction * step));
+      input.value = String(next);
+      updateOutput();
+    };
+    input.addEventListener('input', updateOutput);
+    const dec = $(decId);
+    const inc = $(incId);
+    if (dec) dec.addEventListener('click', () => change(-1));
+    if (inc) inc.addEventListener('click', () => change(1));
+  }
+
+  function setupListeners() {
+    document.querySelectorAll('[data-preview-lens]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const lens = Number(button.dataset.previewLens);
+        if (lens === 2 && !state.show30d) return;
+        state.previewLens = lens;
+        renderPreview();
+        renderWindows();
+      });
+    });
+
+    const refreshSnapshotBtn = $('btn-refresh-snapshot');
+    if (refreshSnapshotBtn) {
+      refreshSnapshotBtn.addEventListener('click', () => {
+        refreshSnapshot(true);
+      });
+    }
+    const deviceBtn = $('btn-device-refresh');
+    if (deviceBtn) {
+      deviceBtn.addEventListener('click', () => {
+        refreshDevice(true);
+      });
+    }
+    const screenshotBtn = $('btn-screenshot');
+    if (screenshotBtn) {
+      screenshotBtn.addEventListener('click', captureScreenshot);
+    }
+
+    document.querySelectorAll('[data-remote-kind]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+        sendRemote(remoteBody(button), remoteLabel(button));
+      });
+    });
+
+    const startBtn = $('btn-service-start');
+    if (startBtn) startBtn.addEventListener('click', startService);
+    const stopBtn = $('btn-service-stop');
+    if (stopBtn) stopBtn.addEventListener('click', stopService);
+
+    const form = $('prefs-form');
+    if (form) {
+      form.addEventListener('submit', (event) => event.preventDefault());
+    }
+    Object.keys(BOOL_CONTROLS).forEach((id) => {
+      const input = $(id);
+      if (input) input.addEventListener('change', syncFormDerived);
+    });
+    bindStepper('pref-brightness', 'pref-brightness-val', 'pref-brightness-dec', 'pref-brightness-inc');
+    bindStepper('pref-volume', 'pref-volume-val', 'pref-volume-dec', 'pref-volume-inc');
+
+    document.querySelectorAll('.seg-btn[data-pref-group]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const group = button.dataset.prefGroup;
+        setSegmented(group, button.dataset.value);
+        syncFormDerived();
+      });
+    });
+
+    const applyBtn = $('btn-apply-prefs');
+    if (applyBtn) applyBtn.addEventListener('click', applyPrefs);
+    const reloadBtn = $('btn-reload-prefs');
+    if (reloadBtn) reloadBtn.addEventListener('click', () => loadPrefs(true));
+    const resetBtn = $('btn-reset-defaults');
+    if (resetBtn) resetBtn.addEventListener('click', resetDefaults);
+    const presetFocus = $('btn-preset-focus');
+    if (presetFocus) presetFocus.addEventListener('click', () => applyPreset('focus'));
+    const presetShowcase = $('btn-preset-showcase');
+    if (presetShowcase) presetShowcase.addEventListener('click', () => applyPreset('showcase'));
+    const presetNight = $('btn-preset-night');
+    if (presetNight) presetNight.addEventListener('click', () => applyPreset('night'));
+  }
+
+  // ------------------------------------------------------------------
+  // Polling + boot
+  // ------------------------------------------------------------------
+
+  function schedulePoll() {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    const delay = document.hidden ? 15000 : 4000;
+    state.pollTimer = setTimeout(pollOnce, delay);
+  }
+
+  async function pollOnce() {
+    state.pollTimer = null;
+    await Promise.allSettled([refreshSnapshot(false), refreshService(false)]);
+    schedulePoll();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refreshSnapshot(false);
+      refreshService(false);
+    }
+    schedulePoll();
+  });
+
+  function boot() {
+    setupTicks();
+    setupListeners();
+    applyAccentTheme(0);
+    renderPreview();
+    renderWindows();
+    renderService();
+    updateDevicePill();
+    updateSnapshotPill();
+    updateServicePill();
+    logActivity('Console ready — loading snapshot, device and preferences.', 'info');
+
+    Promise.allSettled([
+      refreshHealth(),
+      refreshDevice(false),
+      refreshSnapshot(false),
+      refreshService(false),
+      loadPrefs(false),
+    ]).then(() => {
+      schedulePoll();
+    });
+
+    state.clockTimer = setInterval(() => {
+      updateSnapshotPill();
+      if (state.snapshotOk) {
+        renderPreview();
+        renderWindows();
+      }
+    }, 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.8 ABOUT / gesture guide screen.
+ * Token Dial v0.9 ABOUT / gesture guide screen.
  *
  * Full 480x480 frame, drawn in the shared chrome language of
  * av_hub_screen.c / av_detail_screen.c / av_main_screen.c:
@@ -10,15 +10,15 @@
  *     "TOKEN DIAL // 01" (Mono 16, tracking 1, x=56, y_top=44, BONE) and the
  *     sync dot + LIVE/DEMO right-aligned to x=440, y_top=44 (white label,
  *     5.5 px signal/sync dot with the 2 s LIVE breathing loop; frozen at full
- *     alpha when ui->reduce_motion is set).
+ *     alpha when ui->reduce_motion is set). Fixed semantic colors, not themed.
  *   - title row: "ABOUT" (DISPLAY_BOLD 32, baseline 96, x=34) or "关于"
  *     (CJK 32, line-box centred on y=85), with the version tag
- *     "TOKEN DIAL v0.8.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
+ *     "TOKEN DIAL v0.9.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
  *   - privacy card (x=28, y=108, 424x84, r=10): CARBON->CARD vertical
- *     gradient + 1 px DIVIDER stroke, a 4 px SIGNAL accent bar at x=40
- *     (h=52, r=2) with a faint halo and a restrained 2 s breathing
- *     (60 ticks @30 Hz); halo and bar alpha freeze at the midpoint when
- *     reduce_motion is set. Two text lines at x=58:
+ *     gradient + 1 px DIVIDER stroke, a 4 px accent bar at x=40 (h=52, r=2)
+ *     using av_accent_color(ui->accent_theme) with a faint halo and a
+ *     restrained 2 s breathing (60 ticks @30 Hz); halo and bar alpha freeze
+ *     at the midpoint when reduce_motion is set. Two text lines at x=58:
  *       EN  "QUOTA HERE." (DISPLAY_BOLD 26, BONE) /
  *           "CREDENTIALS STAY HOME." (DISPLAY_BOLD 26, ASH)
  *       ZH  "额度在这里，" (CJK 26, BONE) / "凭证留在主机。" (CJK 26, ASH)
@@ -33,20 +33,20 @@
  *       MAIN     TAP: DETAIL · SWIPE: WINDOW / DOWN: HUB · HOLD: DETAIL
  *       DETAIL   TAP: TAB / WINDOW · DOWN: BACK
  *       HUB      TAP: OPEN · SWIPE: SELECT · ←: BACK
- *       SUBPAGE  TAP: CHANGE · SWIPE: ROW · ←: BACK
+ *       SUBPAGE  TAP: ADJUST · SWIPE: ROW · ←: BACK
  *     EN mappings use Mono 13 (fallback 12); ZH mappings use CJK 16
  *     (fallback 14, 13, 12) and are vertically centred in the slot:
  *       MAIN     "点击: 详情 · 横滑: 窗口" / "下滑: 指令舱 · 长按: 详情"
  *       DETAIL   "点击: 标签 / 窗口 · 下滑: 返回"
  *       HUB      "点击: 打开 · 横滑: 选择 · ←: 返回"
- *       SUBPAGE  "点击: 切换 · 横滑: 行 · ←: 返回"
+ *       SUBPAGE  "点击: 调整 · 横滑: 行 · ←: 返回"
  *     Every non-ASCII character above comes from av_ui_cjk_strings.txt or
  *     one of the eight fixed symbols (· and U+2190 left arrow); the curved
  *     single-guillemet form is not in the baked face and is not used.
  *   - bottom hint (y_top=444, centred): "← / TAP: BACK" (Mono 12,
  *     tracking 1) or "← / 点击: 返回" (CJK 12), ASH.
  *
- * All ink stays inside the v0.8 safety box [24,456] x [20,460].
+ * All ink stays inside the v0.8/v0.9 safety box [24,456] x [20,460].
  * NULL ui renders the default state (EN, ACTIVE motion). Allocation-free, no
  * mutable static state; every call clears the frame to AV_COL_VOID.
  */
@@ -167,8 +167,8 @@ static const ab_row_t kRows[AB_SLOT_COUNT] = {
       { "TAP: OPEN · SWIPE: SELECT · ←: BACK", NULL },
       { "点击: 打开 · 横滑: 选择 · ←: 返回", NULL } },
     { "SUBPAGE",
-      { "TAP: CHANGE · SWIPE: ROW · ←: BACK", NULL },
-      { "点击: 切换 · 横滑: 行 · ←: 返回", NULL } }
+      { "TAP: ADJUST · SWIPE: ROW · ←: BACK", NULL },
+      { "点击: 调整 · 横滑: 行 · ←: 返回", NULL } }
 };
 
 /* ------------------------------------------------------------------------- */
@@ -315,7 +315,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v0.8.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v0.9.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -339,7 +339,7 @@ static void ab_draw_hint(av_ui_lang_t lang)
 /* ------------------------------------------------------------------------- */
 /* Restrained accent breathing: triangle 0..30..0 over 60 ticks; fixed at the
  * midpoint (15) when reduce_motion is set. Same curve as the hub selection. */
-static void ab_breath_alphas(bool reduce_motion, uint32_t tick,
+static void ab_breath_alphas(bool reduce_motion, uint32_t tick, Color accent,
                              Color *bar, Color *glow)
 {
     unsigned p = 15u;
@@ -349,12 +349,12 @@ static void ab_breath_alphas(bool reduce_motion, uint32_t tick,
                 ? (unsigned)ph
                 : (unsigned)(AB_BREATH_TICKS - ph);
     }
-    *bar = ab_alpha(AV_COL_SIGNAL, 176u + (79u * p + 15u) / 30u);
-    *glow = ab_alpha(AV_COL_SIGNAL, 22u + (26u * p + 15u) / 30u);
+    *bar = ab_alpha(accent, 176u + (79u * p + 15u) / 30u);
+    *glow = ab_alpha(accent, 22u + (26u * p + 15u) / 30u);
 }
 
 static void ab_draw_privacy_card(av_ui_lang_t lang, uint32_t tick,
-                                 bool reduce_motion)
+                                 bool reduce_motion, Color accent)
 {
     const float x = (float)AB_CARD_X;
     const float y = (float)AB_PRIV_Y;
@@ -366,10 +366,10 @@ static void ab_draw_privacy_card(av_ui_lang_t lang, uint32_t tick,
     av_draw_round_rect_stroke(x, y, w, h, (float)AB_CARD_RADIUS, 1.0f,
                               AV_COL_DIVIDER);
 
-    /* Signal accent bar + faint halo behind it. */
+    /* Theme accent bar + faint halo behind it. */
     Color bar;
     Color glow;
-    ab_breath_alphas(reduce_motion, tick, &bar, &glow);
+    ab_breath_alphas(reduce_motion, tick, accent, &bar, &glow);
     const float bar_h = (float)(AB_PRIV_H - 2 * AB_PRIV_BAR_INSET);
     const float bx = (float)AB_PRIV_BAR_X;
     const float cy = y + h * 0.5f;
@@ -525,11 +525,12 @@ void av_about_draw(const av_ui_state_t *ui, uint32_t tick)
     const av_ui_lang_t lang =
         (ui->lang == AV_LANG_ZH) ? AV_LANG_ZH : AV_LANG_EN;
     const bool reduce_motion = ui->reduce_motion;
+    const Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
     ab_draw_top_bar(ui->live, tick, reduce_motion);
     ab_draw_title(lang);
-    ab_draw_privacy_card(lang, tick, reduce_motion);
+    ab_draw_privacy_card(lang, tick, reduce_motion, accent);
     ab_draw_guide_card(lang);
     ab_draw_hint(lang);
 }

@@ -233,6 +233,32 @@ $p.Id | Set-Content "$outDir\push_service.pid"
 - 可选自启动：Windows「任务计划程序」新建“登录时”任务，程序填实际 `python.exe`，参数填 `-m av_bridge.push_service --source opencode --interval 4 --project projects/token_dial --workspace D:\Mosaico\agent_vane_ws --device-id <id>`，起始于 `D:\Mosaico\token_dial\bridge`（不强制安装）。停止后台服务后等 >15 s 设备回 `● DEMO`；`Get-Process`/`Stop-Process` 仅操作自己记录的 PID。
 - 真实 OpenCode 采集凭证仍只留 Host（默认 `~/.local/share/opencode/auth.json` 或 `OPENCODE_API_KEY`，见 §3.6）；`opencode_live` 失败（如 `missing_credentials`/`unauthorized`/`rate_limited`/`timeout`）时服务只记录固定错误码、不泄露凭证/原始响应、不推送假数据。合入真实凭证后以 `--source opencode` 常驻即可持续 `● LIVE`；无凭证时可用 `--once --allow-sample` 自测链路（日志明确 `sample=true`，不冒充真实）。
 
+### 3.8 本机 Web 控制台（`av_bridge.webui`，Token Dial v0.9）
+
+`av_bridge.webui` 是**只在本机运行**的离线 Web 控制台：查看实时快照/设备截图、远程切换设备窗口与页面、读写设备 v0.9 偏好（AVC1 24 B：accent 主题 / 30D 开关 / 默认窗口等 16 项）、启停 WebUI 自己管理的 `push_service` 子进程。完整说明、API 表、AVC1/动作协议、安全边界与故障排查见 [`../docs/local-console.md`](../docs/local-console.md)。
+
+```powershell
+cd D:\Mosaico\token_dial\bridge
+python -m av_bridge.webui --project projects/token_dial --workspace D:\Mosaico\agent_vane_ws
+# 可选：--port 8765 --host 127.0.0.1 --device-id <id> --out bridge/out --allow-remote --no-open
+```
+
+- **默认安全**：仅绑定 `127.0.0.1:8765`（非回环必须 `--allow-remote` 并打印无认证警告）；`--no-open` 不自动开浏览器；Ctrl-C 干净退出并只停止自己启动的子进程。页面资源全部离线（`bridge/webui/index.html` / `style.css` / `app.js`，无 CDN/外链/外部字体/`innerHTML`）；官方 `mosaico.py` 调用一律参数列表、无 shell；静态白名单防路径遍历；JSON body ≤16 KiB；所有响应 `Cache-Control: no-store`，不返回请求 header/CLI 原始输出/凭据，错误 `detail` 与服务日志尾经敏感环境变量值脱敏；请求日志静默。
+- **页面功能**：深色仪器风单页（黑/碳/骨白/信号色 + accent 主题变量）。顶栏状态 pills（Device / Data LIVE·fresh·stale / Service running·external·stopped）；480 比例 SVG 令牌盘实时预览（5H/WK/30D 预览切换、环帽/指示点/进度 accent、RESET/WK/OUT/状态、`show_30d` 关闭时 30D 禁用）；设备截图按钮（真实 480 PNG 或错误态）；5H/WK/30D 窗口卡 + provider/state/source/observed/sequence/age/device 元数据；远程控制（lens 5H/WK/30D、Main/Detail PULSE·LEDGER·LOG/Hub/About）；推送服务面板（状态/PID/interval/source/owner/Start/Stop/日志尾/停服 15 s 回 DEMO 说明）；16 项自定义表单（开关/滑块步进/分段/预设 Focus·Showcase·Night/Apply·Reload·Reset defaults/当前设备值/状态错误）；活动日志。每 4 s 轮询 snapshot/service（页面隐藏降频至 15 s），表单不被轮询覆盖。
+- **API 摘要**（错误统一 `{ok:false,error,message}`）：`GET /api/health`；`GET /api/snapshot`（读 `<out>/snapshot_opencode.json`，优先 out 再 `bridge/out`，裁剪字段+`age_seconds`，缺失/损坏 503 `snapshot_missing`）；`GET /api/device`（`iris device-status` 15 s 超时，裁剪 `app_version/boot_id/crash_count/firmware_mode/device_id/online`，不可用 503 `device_unavailable`）；`GET /api/prefs`（RPC `0x2001/3` 空 payload → 24 B AVC1，含 `accent_name`）；`POST /api/prefs`（全量/部分字段，当前缓存或 GET/默认合并 → 严格校验 → AVC1 → RPC `0x2001/2`；非法 400，`0x01` 拒绝 409 `rpc_rejected`）；`POST /api/remote`（`lens` 或 `screen`/`detail tab` → 4 B `[action,arg,0,0]` → RPC `0x2001/4`）；`GET /api/service` / `POST /api/service`（start interval 2–12/source opencode / stop；自己子进程 pid `webui_push_service.pid`、log `webui_push_service.log`、state `.push_sequence.json`；外部 `<out>/push_service.pid` 存活时 409 `external_service_running` 不重复启动也不停止外部进程）；`GET /api/screenshot`（`iris screenshot <out>/webui_device_screenshot.png` 30 s 超时，成功 `image/png`，失败 503 `screenshot_failed`）；未知路径/遍历 404，错误方法 405，大 body 413。
+- **与设备 RPC 协议**：service `0x2001`，method 2 `SET_PREFS`（24 B AVC1 请求 → 1 B `0x00/0x01`）、method 3 `GET_PREFS`（空请求 → 24 B AVC1）、method 4 `ACTION`（4 B `[action,arg,0,0]` → 1 B `0x00/0x01`）：action `1=set lens(arg 0..2)`、`2=main`、`3=detail(arg 0/1/2=PULSE/LEDGER/LOG)`、`4=hub`、`5=about`。AVC1 偏移：`0..3 "AVC1"`、`4 version=1`、`5 reserved=0`、`6 lang`、`7 large_type`、`8 reduce_motion`、`9 aod_enabled`、`10 brightness(20..100)`、`11 sound_on`、`12 sound_volume(20..100)`、`13 sound_tone(0/1)`、`14 adaptive_chime`、`15 haptics_on`、`16 haptics_strength(0/1)`、`17 dnd`、`18 face_dnd`、`19 accent_theme(0..4)`、`20 show_30d`、`21 default_lens(0..2)`、`22..23 reserved=0`。
+- **运行期文件**（均位于 `<out>`，不提交）：`webui_device_screenshot.png`、`webui_push_service.pid`、`webui_push_service.log`、`.push_sequence.json`、`snapshot_opencode.json`；外部常驻服务文件为 `push_service.pid` / `push_service.log`。WebUI 不读取/不保存任何凭证；真实 OpenCode 凭证仍只留 Host（见 §3.6/§3.7）。
+- **代码/文件树/测试**：后端 `av_bridge/webui.py`（可注入 `runner/rpc_sender/snapshot_loader/device_loader/popen/pid_alive/terminate_tree`，惰性导出 `ConsoleContext/create_console_server/serve_console`）；离线前端 `webui/{index.html,style.css,app.js}`；测试 `tests/test_webui.py`（72 项，临时回环端口 + 全 mock，无设备/网络/凭证）：
+
+```powershell
+cd D:\Mosaico\token_dial\bridge
+python -m unittest discover -s tests        # 220 tests（v0.8 基线 148 + webui 72）
+python -m unittest tests.test_webui -v
+python -m av_bridge.webui --help
+```
+
+---
+
 ## 4. 启动与 CLI
 
 在 `bridge/` 目录运行（Python 3.12，标准库即可）：
@@ -284,6 +310,7 @@ python -m unittest discover -s tests -v
 - `tests/test_live.py` 覆盖三源 live 文件/stdin 正常路径、坏 JSON/缺字段/缺失文件不造数、Codex JSONL 取最新有效记录、OpenCode `stats` 被拒且仅可进 `opencode_local_estimate`、预构建快照被拒、sample 输出 `demo:true` 且与 daemon `_is_fixture` 一致、CLI 输出文件/schema 校验/sequence 递增/失败不覆盖已有文件/凭据不泄露。
 - `tests/test_push_device.py` 覆盖 64 B `AVL1` 包长度/偏移/小端字段、三份 mock 快照实际字段映射、provider/phase 映射、主窗口剩余/overage/eta/时钟（UTC+8）/sequence/observed_unix、v0.8 `reserved[6]` 扩展（extra_left_pct/0x80 marker/extra_reset_hours/week_reset_hours、无 extra=0xFF、旧包解码）、缺失与非法快照报错、`--dry-run --hex` CLI 输出可解析、mock 回退 sample 标记、monkeypatch 发送 argv（`0x2001/1` + `--payload-hex`）、重复心跳递增与 Ctrl-C、发送失败/超时非零退出，以及与 `av_live.h` `_Static_assert` 的 64 B 一致性校验。
 - `tests/test_push_service.py` 覆盖跨实例/跨进程（临时假 `mosaico.py`）sequence 递增、state 原子写/损坏回落/uint32 耗尽不环绕、opencode 模块与 CLI 回退采集、`snapshot_opencode.json` 打包字段与 3 轮心跳、采集失败不推送不造数、`--allow-sample` 显式标记、claude/codex `--file`/`live` 约定输入与坏文件失败、`0x00/0x01/异常` 状态解析、失败继续/`--once`/`--max-ticks`/`--json`/`Ctrl-C`/参数校验，以及日志和 JSON 不含凭据或原始响应。
+- `tests/test_webui.py` 覆盖本机 Web 控制台（见 §3.8）：AVC1 24 B 打包/解包/偏移/非法值、remote 4 B payload、CLI argv/RPC 响应提取、静态白名单与路径遍历、413/405/400、snapshot/device/prefs/remote/service/screenshot 全 API（临时端口 + 注入 fakes）、外部服务 409 保护、日志尾脱敏、敏感环境变量不泄露、CLI `--allow-remote`/`--no-open`/Ctrl-C 清理/import 不启动。
 - 全部测试使用临时目录，不触碰设备、真实凭证、`bridge/out` 或网络；`jsonschema` 可用时执行完整 schema 校验。
 
 ## 7. 文件
@@ -300,7 +327,12 @@ bridge/
 │  ├─ live.py                 本机文件/stdin 只读 live 采集 + demo 标注 sample 模式
 │  ├─ opencode_live.py        OpenCode 官方 usage 实时采集（凭证安全读取/HTTP/错误码/CLI）
 │  ├─ push_device.py          Host→设备 64 B AVL1 打包与 mosaico.py iris rpc 0x2001/1 推送
-│  └─ push_service.py         v0.7 常驻心跳服务（采集/单调 sequence 状态/发送/日志/--json）
+│  ├─ push_service.py         v0.7 常驻心跳服务（采集/单调 sequence 状态/发送/日志/--json）
+│  └─ webui.py                v0.9 本机 Web 控制台后端（HTTP API / AVC1 / RPC / 服务管理 / CLI）
+├─ webui/                     v0.9 离线前端（无外链/无 CDN/无外部字体）
+│  ├─ index.html
+│  ├─ style.css
+│  └─ app.js
 ├─ out/                       运行期快照输出（默认；由 adapters/live/opencode_live 生成；.push_sequence.json 为服务序号状态，不提交）
 └─ tests/
    ├─ test_daemon.py          daemon 单元测试
@@ -308,5 +340,6 @@ bridge/
    ├─ test_live.py            live 采集与 CLI 单元测试
    ├─ test_opencode_live.py   opencode_live 官方采集/凭证/错误码/CLI 单元测试（本地 mock HTTP）
    ├─ test_push_device.py     push_device 打包/加载/CLI/发送单元测试
-   └─ test_push_service.py    push_service 常驻心跳/sequence/采集回退/发送与日志单元测试
+   ├─ test_push_service.py    push_service 常驻心跳/sequence/采集回退/发送与日志单元测试
+   └─ test_webui.py           v0.9 webui 后端/API/前端静态/安全/服务管理单元测试（全 mock）
 ```

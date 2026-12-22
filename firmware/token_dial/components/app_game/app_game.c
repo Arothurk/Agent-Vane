@@ -32,7 +32,8 @@
  * 82%, OpenCode 76% left) with a shared 27d reset; UNPAIRED has no extra.
  * Every paired sample shares week_reset_seconds 270000 and extra reset
  * 2332800; every sample uses 82% battery, USB powered (on_battery=false,
- * charging=false).
+ * charging=false). Demo views always report age_seconds=0 (freshness age is
+ * only populated by live host snapshots).
  */
 typedef struct {
     int hero_left_pct;
@@ -141,6 +142,7 @@ static av_game_view_t view_from_sample(av_provider_t provider, av_phase_t phase)
     view.overage_pct = sample->overage_pct;
     view.reset_seconds = sample->reset_seconds;
     view.age_minutes = sample->age_minutes;
+    view.age_seconds = 0;
     view.battery_soc = sample->battery_soc;
     view.on_battery = sample->on_battery;
     view.charging = sample->charging;

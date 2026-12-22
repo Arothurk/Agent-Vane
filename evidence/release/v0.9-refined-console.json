@@ -1,0 +1,63 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.9 Refined Display + Control Settings + Local Web Console",
+  "recorded_at": "2026-12-22T21:25:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_version": "0.9.0",
+    "boot_id_after_install": "498187941501973576",
+    "boot_id_after_webui_restart": "724652995907585398",
+    "system_update_operation_id": "9d5ee8ac-ed1f-4428-8d2b-21d067c7175d",
+    "app_sha256": "c5676ebc6c2ac77abc12df1218c30ea7de5180a16227fa04451e3d783e2e03f6",
+    "app_size_bytes": 2506560,
+    "bundle_sha256": "fd9d8da82899211e70c825146b8ebdeaf80a97b0f24fda234feb3b83c88ff121",
+    "bundle_size_bytes": 1470533,
+    "crash_count": 0
+  },
+  "changes": [
+    "Settings UI rebuilt with visible controls: toggle capsules, value + tick slider + -/+ buttons, enum pills with chevrons; dynamic SUBPAGE layout for 6 rows (DISPLAY y0=112 h=48 gap=6), 5 rows (SYSTEM y0=120 h=54 gap=8), 4/3/2 rows; av_subpage_hit_adjust returns -2 none / 0 select / +1,-1 adjust aligned with drawn controls (toggle anywhere +1; value/enum x>=300 +1, 250..299 -1, <250 0); SYSTEM row3 Default window, row4 About",
+    "New prefs fields: accent_theme 0..4 (SIGNAL/CYAN/AMBER/VIOLET/CORAL), show_30d (default true), default_lens 0..2; av_theme av_accent_color(); NVS prefs v2 32B (16B fields + 4B reserved + CRC32) while reading legacy v1 28B; no erase; default_lens applied at boot/reset; show_30d=false removes 30D lens window/points and disables 30D cards",
+    "Remote RPC service 0x2001 methods 2=SET_PREFS, 3=GET_PREFS, 4=ACTION (coexists with live method1): 24B AVC1 config block with strict validation/atomic staging/publish; 1-byte status 0x00 accepted / 0x01 rejected without state change; 4B ACTION [action,arg,0,0] lens/page navigation; persisted on change",
+    "Display polish: accent applied to MAIN ring cap glow and active lens dot, DETAIL selected tab/card outline/progress, HUB selection, ABOUT bar; LIVE/DEMO semantic dots and WARN/CRIT/OVER colors stay fixed; DETAIL PULSE freshness LIVE · Ns (age_seconds) / DEMO SAMPLE; show_30d disabled states; ABOUT v0.9.0 and updated gesture guide; CJK whitelist extended and rebuilt (0 missing)",
+    "Local Web Console bridge/av_bridge/webui.py + bridge/webui/ (offline HTML/CSS/JS): 127.0.0.1:8765 default, non-loopback requires --allow-remote, stdlib ThreadingHTTPServer, no CDN/external resources, 16KB body cap, redaction/no-store; dashboard with live SVG dial preview, real device screenshot capture, 5H/WK/30D data cards, remote lens/page controls, push service start/stop of own child with external-service 409 guard, full 16-field prefs form with Focus/Showcase/Night presets, activity log; 72 unit tests (bridge total 220)",
+    "QA: tools/qa_v09.py real-device suite (61 checks, 64 self-test) covering new settings layout/controls, AVC1 RPC round-trip + invalid rejections, remote lens/page actions, show_30d=0 lens cycling, real OpenCode LIVE continuity and stop fallback; reboot persistence check of NVS v2"
+  ],
+  "verification": {
+    "build": "mosaico.py game build --project projects/token_dial --target iris PASS (2.40 MiB, 0.9.0)",
+    "install": "mosaico.py iris system-update --bundle evidence/firmware/v0.9/build/token_dial-system-update.irisfw --json ok=true; op 9d5ee8ac-ed1f-4428-8d2b-21d067c7175d; app 2506560 B sha256 c5676ebc6c2ac77abc12df1218c30ea7de5180a16227fa04451e3d783e2e03f6",
+    "qa_v09_self_test": "64/64 passed",
+    "qa_v09_device_final": "python tools/qa_v09.py --device --tag final: status=completed ok=True checks=61/61, 30 screenshots, 20 gestures, 26 RPC calls; LIVE real=True sample=False blocked=False, first_tick=4.02s, gap=17.03s, 3 rounds ok, snapshot seq 1->3 observed 13:08:30Z->13:08:45Z, hero_left=65 week_left=33 extra_left=55; stop fallback DEMO 64%; cleanup clean=True",
+    "rpc_roundtrip": "GET prefs default AVC1 415643310100000000003c00230000010101010001000000; SET amber/no30d/default_wk accepted 0x00; invalid brightness=5/accent=9/action=9 rejected 0x01 unchanged; ACTION lens1 ring 42.7 and lens2 ring 72.7; restore defaults confirmed",
+    "host_sim": "mosaico.py game sim --headless --frames 120 PASS state_hash=069b0478 host_render_ms=0.5798 (evidence/firmware/v0.9/build/host-sim-*)",
+    "verify_firmware": "9/9 PASS",
+    "verify_ui_assets": "exit 0, 0 errors, 5 pre-existing warnings, settings_ok=True, whitelist violations=0, font missing=0, contrast errors=0",
+    "verify_v06_contracts": "--strict exit 0",
+    "bridge_tests": "220 tests OK (includes 72 test_webui.py tests)",
+    "webui_real_device": "Served on 127.0.0.1:8791 (8765 occupied by unrelated local server): real /api/health, /api/device (0.9.0 online), /api/prefs (24B AVC1), /api/snapshot, /api/screenshot (480x480 PNG); POST /api/prefs invalid accent=9 -> 400; CYAN+show_30d=false+default_lens=1 accepted and verified (device/webui_cyan_no30d.png; detail LOG device/webui_detail_log.png); push_service started via /api/service (pid 47892, interval 4) -> snapshot LIVE age<=9s; real Chrome 1440 browser opened console, clicked Capture screenshot, selected AMBER and Apply (device status 0x00), full-page screenshot design/polish-v0.9/webui_local_console.png; UI Reset Defaults+Apply restored defaults; /api/service stop stopped own child",
+    "nvs_persistence": "iris restart --device-id after WebUI SETs: boot_id 498187941501973576 -> 724652995907585398, app 0.9.0, crash_count 0; GET_PREFS after boot returned 24B default AVC1 -> v2 prefs persisted (device/prefs_after_restart.json)",
+    "resident_service": "bridge/out/start_push_service.ps1 started pid 36444; push_service.log sent=ok; device/live_now.png shows LIVE boot 724652995907585398 (OPENCODE 5H 65 / WK 32)",
+    "hardware_limits": "AI capsule visual only; haptics/IMU not physically verified; BQ27220/CO5300 brightness/ES8311 audio still Wave 0; 30D reset hour resolution; OUT — kept for WK/30D and missing ETA"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.9/build/token_dial-system-update.irisfw",
+    "qa_final_dir": "evidence/firmware/v0.9/final/",
+    "device_dir": "evidence/firmware/v0.9/device/",
+    "design_dir": "design/polish-v0.9/",
+    "docs": "docs/polish-v0.9.md",
+    "webui_docs": "docs/local-console.md",
+    "qa_tool": "tools/qa_v09.py",
+    "webui_code": "bridge/av_bridge/webui.py, bridge/webui/, bridge/tests/test_webui.py",
+    "source_snapshot": "firmware/token_dial/"
+  },
+  "notes": [
+    "Resident push_service restarted after WebUI verification; device is currently LIVE on 0.9.0 (boot 724652995907585398) with default SIGNAL accent, show_30d=true, default_lens=0.",
+    "Legacy qa_v08 remains v0.8 evidence; v0.9 device acceptance is qa_v09. WebUI default port is 8765; local test used 8791 because an unrelated local Homing page occupied 8765.",
+    "WebUI manages only its own webui_push_service.pid child; external bridge/out/push_service.pid returns 409 external_service_running.",
+    "No changes to homing/, desk_clock/, esp-mosaico-claw/ in the outer Mosaico repo."
+  ]
+}

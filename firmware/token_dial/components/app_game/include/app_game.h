@@ -52,6 +52,7 @@ typedef struct {
     int overage_pct;           /* >=0 when over (e.g. 4 for OVER +4%) */
     int reset_seconds;         /* 5H reset countdown, >=0 */
     int age_minutes;           /* stale/offline age; 0 otherwise */
+    int age_seconds;           /* live snapshot freshness age in seconds; 0 in demo */
     int battery_soc;           /* 0..100 */
     bool on_battery;           /* false; USB powered */
     bool charging;             /* false */

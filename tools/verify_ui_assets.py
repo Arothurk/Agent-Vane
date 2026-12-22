@@ -66,11 +66,11 @@ CJK_ALLOWED_SET = set(CJK_ALLOWED_SIZES)
 ASCII_CODEPOINTS = list(range(0x20, 0x7F))
 
 SUBPAGE_EXPECTED_COUNTS = {
-    "AV_SUB_DISPLAY": 4,
+    "AV_SUB_DISPLAY": 6,
     "AV_SUB_SOUND": 4,
     "AV_SUB_HAPTICS": 2,
     "AV_SUB_FOCUS": 3,
-    "AV_SUB_SYSTEM": 4,
+    "AV_SUB_SYSTEM": 5,
     "AV_SUB_PAIR": 2,
 }
 SCREEN_SAFE = {"x_min": 24, "x_max": 456, "y_min": 20, "y_max": 460}
@@ -3493,7 +3493,7 @@ const char *av_ui_subpage_title(av_ui_lang_t lang, av_ui_subpage_t page);
 """
 
 
-def _fake_state_c(display_count: int = 4) -> str:
+def _fake_state_c(display_count: int = 6) -> str:
     def row_cases(n: int) -> str:
         return " ".join(f"case {i}: break;" for i in range(n))
 
@@ -3506,7 +3506,7 @@ int av_ui_setting_count(av_ui_subpage_t page)
     case AV_SUB_SOUND: return 4;
     case AV_SUB_HAPTICS: return 2;
     case AV_SUB_FOCUS: return 3;
-    case AV_SUB_SYSTEM: return 4;
+    case AV_SUB_SYSTEM: return 5;
     case AV_SUB_PAIR: return 2;
     default: return 0;
     }}
@@ -3515,7 +3515,7 @@ void av_ui_setting_adjust(av_ui_state_t *ui, av_ui_subpage_t page, int row, int 
 {{
     switch (page) {{
     case AV_SUB_DISPLAY:
-        switch (row) {{ {row_cases(4)} default: break; }}
+        switch (row) {{ {row_cases(display_count)} default: break; }}
         break;
     case AV_SUB_SOUND:
         switch (row) {{ {row_cases(4)} default: break; }}
@@ -3527,7 +3527,7 @@ void av_ui_setting_adjust(av_ui_state_t *ui, av_ui_subpage_t page, int row, int 
         switch (row) {{ {row_cases(3)} default: break; }}
         break;
     case AV_SUB_SYSTEM:
-        switch (row) {{ {row_cases(4)} default: break; }}
+        switch (row) {{ {row_cases(5)} default: break; }}
         break;
     case AV_SUB_PAIR:
     default:
@@ -3538,11 +3538,11 @@ void av_ui_setting_text(const av_ui_state_t *ui, av_ui_subpage_t page, int row,
                         char *label, char *value)
 {{
     switch (page) {{
-    case AV_SUB_DISPLAY: switch (row) {{ {row_cases(4)} default: break; }} break;
+    case AV_SUB_DISPLAY: switch (row) {{ {row_cases(display_count)} default: break; }} break;
     case AV_SUB_SOUND: switch (row) {{ {row_cases(4)} default: break; }} break;
     case AV_SUB_HAPTICS: switch (row) {{ {row_cases(2)} default: break; }} break;
     case AV_SUB_FOCUS: switch (row) {{ {row_cases(3)} default: break; }} break;
-    case AV_SUB_SYSTEM: switch (row) {{ {row_cases(4)} default: break; }} break;
+    case AV_SUB_SYSTEM: switch (row) {{ {row_cases(5)} default: break; }} break;
     case AV_SUB_PAIR: switch (row) {{ {row_cases(2)} default: break; }} break;
     default: break;
     }}

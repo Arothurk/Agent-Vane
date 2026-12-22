@@ -1,4 +1,4 @@
-generated_at: 2026-12-22T19:34:45+08:00
+generated_at: 2026-12-22T20:56:04+08:00
 tool: verify_v06_contracts.py v0.6.0
 repo_root: D:\Mosaico\token_dial
 project: D:\Mosaico\agent_vane_ws\projects\token_dial
@@ -21,14 +21,14 @@ status: pass ok=true strict_ok=true exit_code=0 passed=23 failed=0 pending=0 tot
 [PASS] runtime_live_literal (runtime): components/app_game_runtime/app_game_runtime.c: no uppercase LIVE string literal or standalone word in code (comments and string contents excluded as appropriate)
 [PASS] runtime_demo_literal (runtime): components/app_game_runtime/app_game_runtime.c: preserves uppercase DEMO string literal (verify_firmware.py contract)
 [PASS] cmake_srcs_deps (build_manifest): components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common
-[PASS] game_sim_sources (build_manifest): game.sim.json: lists av_live.c and av_hw.c; all 19 sources exist
+[PASS] game_sim_sources (build_manifest): game.sim.json: lists av_live.c and av_hw.c; all 20 sources exist
 [PASS] screens_topbar_live (ui_topbar): all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c
 [PASS] entry_push_device (integration_entries): bridge/av_bridge/push_device.py present (37674 bytes)
 [PASS] entry_push_device_test (integration_entries): bridge/tests/test_push_device.py present (50066 bytes)
 [PASS] entry_qa_v06 (integration_entries): tools/qa_v06.py present (159086 bytes)
 [PASS] entry_docs_polish_v06 (integration_entries): docs/polish-v0.6.md present (47672 bytes)
 [PASS] entry_design_layout_audit (integration_entries): design/polish-v0.6/layout-audit.json present (141395 bytes)
-[PASS] ui_assets_audit (ui_assets): verify_ui_assets.py exit=0, errors=0, warnings=5, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only)
+[PASS] ui_assets_audit (ui_assets): verify_ui_assets.py exit=0, errors=0, warnings=11, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only)
 
 
 Note: static-only; no build/host-sim/device/flash/restart operations performed.

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TOKEN DIAL // LOCAL CONSOLE</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to console</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-copy">
+        <h1>TOKEN DIAL <span class="brand-slash">//</span> LOCAL CONSOLE</h1>
+        <p class="brand-sub" id="health-meta">v0.9 · local instrument console</p>
+      </div>
+    </div>
+    <div class="status-pills" aria-label="Console status">
+      <button type="button" class="pill pill-device" id="btn-device-refresh" title="Click to refresh device status">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span class="pill-key">DEVICE</span>
+        <span class="pill-val" id="pill-device">CHECKING</span>
+      </button>
+      <div class="pill pill-snapshot" id="pill-snapshot">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span class="pill-key">DATA</span>
+        <span class="pill-val" id="pill-snapshot-text">…</span>
+      </div>
+      <div class="pill pill-service" id="pill-service">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span class="pill-key">SERVICE</span>
+        <span class="pill-val" id="pill-service-text">…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="console-grid">
+    <div class="col-main">
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">LIVE DEVICE PREVIEW</p>
+            <h2 id="preview-title">Token dial render</h2>
+          </div>
+          <div class="seg-control" role="group" aria-label="Preview window">
+            <button type="button" class="seg-btn is-active" id="preview-lens-5h" data-preview-lens="0" aria-pressed="true">5H</button>
+            <button type="button" class="seg-btn" id="preview-lens-wk" data-preview-lens="1" aria-pressed="false">WK</button>
+            <button type="button" class="seg-btn" id="preview-lens-30d" data-preview-lens="2" aria-pressed="false">30D</button>
+          </div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="dial-column">
+            <div class="dial-stage" id="dial-preview">
+              <svg class="dial-svg" viewBox="0 0 480 480" role="img" aria-label="Token dial preview">
+                <g id="ticks" aria-hidden="true">
+                  <line id="tick-src" x1="240" y1="56" x2="240" y2="66" stroke="#454B55" stroke-width="2" stroke-linecap="round" opacity="0"/>
+                </g>
+                <path id="dial-track" d="M 133.93 336.07 A 150 150 0 1 1 346.07 336.07" fill="none" stroke="#2B3038" stroke-width="20" stroke-linecap="round"/>
+                <path id="dial-ring-progress" d="" fill="none" stroke="#F0EEE4" stroke-width="20" stroke-linecap="round"/>
+                <circle id="dial-ring-cap" cx="133.93" cy="336.07" r="10" class="dial-cap"/>
+                <text id="dial-brand" x="32" y="62" class="svg-brand">TOKEN DIAL // 01</text>
+                <g id="dial-live" class="dial-live is-demo">
+                  <circle id="dial-live-dot" cx="376" cy="56" r="5"/>
+                  <text id="dial-live-text" x="389" y="62" class="svg-live">DEMO</text>
+                </g>
+                <text id="dial-provider" x="240" y="116" text-anchor="middle" class="svg-provider">DEMO · 5H</text>
+                <circle id="dial-dot-0" cx="222" cy="134" r="2.6" class="dial-dot is-active"/>
+                <circle id="dial-dot-1" cx="240" cy="134" r="2.6" class="dial-dot"/>
+                <circle id="dial-dot-2" cx="258" cy="134" r="2.6" class="dial-dot"/>
+                <text id="dial-hero-text" x="240" y="200" text-anchor="middle" class="svg-hero"><tspan id="dial-hero" font-size="104">--</tspan><tspan id="dial-hero-unit" dx="4" font-size="36">%</tspan></text>
+                <text x="240" y="234" text-anchor="middle" class="svg-left">LEFT · 剩余</text>
+                <text id="dial-out" x="240" y="270" text-anchor="middle" class="svg-out">OUT —</text>
+                <rect x="156" y="282" width="168" height="42" rx="21" fill="none" stroke="#F0EEE4" stroke-opacity="0.5" stroke-width="1.5"/>
+                <text id="dial-state" x="240" y="309" text-anchor="middle" class="svg-state">DEMO</text>
+                <text x="240" y="384" text-anchor="middle" class="svg-reset"><tspan fill="#A9AEB6">RESET </tspan><tspan id="dial-reset" fill="#F0EEE4">--:--:-- → --:--</tspan></text>
+                <text x="42" y="423" class="svg-wk-label">WK</text>
+                <g id="dial-wk-bar" aria-hidden="true">
+                  <rect x="88" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="114" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="140" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="166" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="192" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="218" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="244" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                  <rect x="270" y="412" width="22" height="10" rx="2" class="wk-seg"/>
+                </g>
+                <text id="dial-wk-text" x="446" y="423" text-anchor="end" class="svg-wk-text">--% · --</text>
+              </svg>
+            </div>
+            <p class="hint" id="preview-hint">Preview renders the latest snapshot. Remote controls send RPC 0x2001/4; preferences use AVC1 0x2001/2–3.</p>
+          </div>
+
+          <div class="shot-column">
+            <div class="shot-head">
+              <div>
+                <p class="eyebrow">DEVICE CAPTURE</p>
+                <h3>480 × 480 screenshot</h3>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-screenshot">Capture screenshot</button>
+            </div>
+            <div class="shot-box" id="shot-box">
+              <img id="device-shot" alt="Live 480 by 480 device screenshot" hidden>
+              <div class="shot-empty" id="screenshot-empty">
+                <span class="shot-empty-mark" aria-hidden="true"></span>
+                <span>No capture yet. Press Capture screenshot to read the device display through mosaico.py.</span>
+              </div>
+            </div>
+            <p class="status-line" id="screenshot-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel windows-panel" aria-labelledby="windows-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">SNAPSHOT WINDOWS</p>
+            <h2 id="windows-title">Window data</h2>
+          </div>
+          <button type="button" class="btn" id="btn-refresh-snapshot">Refresh snapshot</button>
+        </div>
+
+        <div class="meta-grid" aria-label="Snapshot metadata">
+          <div class="meta-item"><span class="meta-key">PROVIDER</span><span class="meta-val" id="meta-provider">—</span></div>
+          <div class="meta-item"><span class="meta-key">STATE</span><span class="meta-val" id="meta-state">—</span></div>
+          <div class="meta-item"><span class="meta-key">SOURCE</span><span class="meta-val" id="meta-source">—</span></div>
+          <div class="meta-item"><span class="meta-key">OBSERVED</span><span class="meta-val" id="meta-observed">—</span></div>
+          <div class="meta-item"><span class="meta-key">SEQUENCE</span><span class="meta-val" id="meta-sequence">—</span></div>
+          <div class="meta-item"><span class="meta-key">AGE</span><span class="meta-val" id="meta-age">—</span></div>
+          <div class="meta-item"><span class="meta-key">DEVICE</span><span class="meta-val" id="meta-device">—</span></div>
+        </div>
+        <p class="status-line" id="snapshot-error" role="status" aria-live="polite"></p>
+
+        <div class="windows-grid">
+          <article class="window-card" id="window-5h">
+            <header class="window-head">
+              <div class="window-title"><span class="window-tag">5H</span><span class="window-role" id="win-5h-role">PRIMARY</span></div>
+              <span class="window-id" id="win-5h-id">five_hour</span>
+            </header>
+            <div class="window-hero"><span class="window-left" id="win-5h-left">--</span><span class="window-pct">%</span><span class="window-caption">LEFT</span></div>
+            <div class="window-used">USED <strong id="win-5h-used">--</strong>%</div>
+            <div class="progress-track" id="win-5h-bar"><span class="progress-fill" id="win-5h-fill"></span></div>
+            <div class="window-reset">RESET <span id="win-5h-reset">—</span></div>
+          </article>
+
+          <article class="window-card" id="window-wk">
+            <header class="window-head">
+              <div class="window-title"><span class="window-tag">WK</span><span class="window-role" id="win-wk-role">WEEKLY</span></div>
+              <span class="window-id" id="win-wk-id">seven_day</span>
+            </header>
+            <div class="window-hero"><span class="window-left" id="win-wk-left">--</span><span class="window-pct">%</span><span class="window-caption">LEFT</span></div>
+            <div class="window-used">USED <strong id="win-wk-used">--</strong>%</div>
+            <div class="progress-track" id="win-wk-bar"><span class="progress-fill" id="win-wk-fill"></span></div>
+            <div class="window-reset">RESET <span id="win-wk-reset">—</span></div>
+          </article>
+
+          <article class="window-card" id="window-30d">
+            <header class="window-head">
+              <div class="window-title"><span class="window-tag">30D</span><span class="window-role" id="win-30d-role">EXTRA</span></div>
+              <span class="window-id" id="win-30d-id">extra_monthly</span>
+            </header>
+            <div class="window-hero"><span class="window-left" id="win-30d-left">--</span><span class="window-pct">%</span><span class="window-caption">LEFT</span></div>
+            <div class="window-used">USED <strong id="win-30d-used">--</strong>%</div>
+            <div class="progress-track" id="win-30d-bar"><span class="progress-fill" id="win-30d-fill"></span></div>
+            <div class="window-reset">RESET <span id="win-30d-reset">—</span></div>
+            <p class="window-note" id="win-30d-note" hidden>30D window hidden by preferences</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel remote-panel" aria-labelledby="remote-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">RPC 0x2001 / 4</p>
+            <h2 id="remote-title">Remote control</h2>
+          </div>
+          <span class="badge">ACTION · 4 B</span>
+        </div>
+
+        <div class="remote-groups">
+          <div class="control-group">
+            <h3>Window lens</h3>
+            <div class="btn-row">
+              <button type="button" class="btn remote-btn" id="remote-lens-5h" data-remote-kind="lens" data-lens="0">5H</button>
+              <button type="button" class="btn remote-btn" id="remote-lens-wk" data-remote-kind="lens" data-lens="1">WK</button>
+              <button type="button" class="btn remote-btn" id="remote-lens-30d" data-remote-kind="lens" data-lens="2">30D</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <h3>Screen</h3>
+            <div class="btn-row">
+              <button type="button" class="btn remote-btn" id="remote-main" data-remote-kind="screen" data-screen="main">Main</button>
+              <button type="button" class="btn remote-btn" id="remote-hub" data-remote-kind="screen" data-screen="hub">Hub</button>
+              <button type="button" class="btn remote-btn" id="remote-about" data-remote-kind="screen" data-screen="about">About</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <h3>Detail tabs</h3>
+            <div class="btn-row">
+              <button type="button" class="btn remote-btn" id="remote-detail-pulse" data-remote-kind="screen" data-screen="detail" data-tab="0">Detail · PULSE</button>
+              <button type="button" class="btn remote-btn" id="remote-detail-ledger" data-remote-kind="screen" data-screen="detail" data-tab="1">Detail · LEDGER</button>
+              <button type="button" class="btn remote-btn" id="remote-detail-log" data-remote-kind="screen" data-screen="detail" data-tab="2">Detail · LOG</button>
+            </div>
+          </div>
+        </div>
+        <p class="status-line" id="remote-status" role="status" aria-live="polite">Waiting for an action.</p>
+      </section>
+
+      <section class="panel service-panel" aria-labelledby="service-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">RESIDENT HEARTBEAT</p>
+            <h2 id="service-title">Push service</h2>
+          </div>
+          <span class="badge" id="service-status">STOPPED</span>
+        </div>
+
+        <div class="service-metrics">
+          <div class="metric"><span class="meta-key">PID</span><span class="meta-val" id="service-pid">—</span></div>
+          <div class="metric"><span class="meta-key">INTERVAL</span><span class="meta-val" id="service-interval-current">—</span></div>
+          <div class="metric"><span class="meta-key">SOURCE</span><span class="meta-val" id="service-source-current">—</span></div>
+          <div class="metric"><span class="meta-key">OWNER</span><span class="meta-val" id="service-managed">—</span></div>
+        </div>
+
+        <div class="service-controls">
+          <label class="field-inline" for="service-interval">
+            <span>Interval (2–12 s)</span>
+            <input type="number" id="service-interval" min="2" max="12" step="1" value="4" inputmode="numeric">
+          </label>
+          <label class="field-inline" for="service-source">
+            <span>Source</span>
+            <select id="service-source">
+              <option value="opencode">opencode</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-service-start">Start service</button>
+            <button type="button" class="btn btn-danger" id="btn-service-stop" disabled>Stop service</button>
+          </div>
+        </div>
+        <p class="hint" id="service-hint">WebUI manages only its own child process (pid file webui_push_service.pid). External resident services are detected and never duplicated or stopped. Stopping the service lets the device fall back to DEMO after about 15 seconds.</p>
+        <p class="status-line" id="service-message" role="status" aria-live="polite"></p>
+        <pre class="service-log" id="service-log" aria-label="Push service log tail">No service log lines yet.</pre>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="panel prefs-panel" aria-labelledby="prefs-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">AVC1 · 24 BYTES</p>
+            <h2 id="prefs-title">Custom settings</h2>
+          </div>
+          <span class="badge">0x2001 / 2–3</span>
+        </div>
+
+        <p class="prefs-current" id="prefs-current">Device preferences not loaded yet.</p>
+        <p class="status-line" id="prefs-status" role="status" aria-live="polite">Loading preferences…</p>
+
+        <form id="prefs-form" class="prefs-form" autocomplete="off">
+          <fieldset class="prefs-group">
+            <legend>DISPLAY</legend>
+            <div class="switch-row">
+              <span class="switch-label">Language <small>EN / 中文</small></span>
+              <div class="seg-control seg-compact" role="group" aria-label="Language">
+                <button type="button" class="seg-btn is-active" id="pref-lang-en" data-pref-group="lang" data-value="0" aria-pressed="true">EN</button>
+                <button type="button" class="seg-btn" id="pref-lang-zh" data-pref-group="lang" data-value="1" aria-pressed="false">中文</button>
+              </div>
+            </div>
+            <label class="switch-row" for="pref-large-type">
+              <span class="switch-label">Large type <small>bigger hero numerals</small></span>
+              <input type="checkbox" class="switch-input" id="pref-large-type">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row" for="pref-reduce-motion">
+              <span class="switch-label">Reduce motion <small>static accents</small></span>
+              <input type="checkbox" class="switch-input" id="pref-reduce-motion">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row" for="pref-aod">
+              <span class="switch-label">AOD <small>ambient display</small></span>
+              <input type="checkbox" class="switch-input" id="pref-aod">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row" for="pref-show-30d">
+              <span class="switch-label">30D window <small>extra monthly lens</small></span>
+              <input type="checkbox" class="switch-input" id="pref-show-30d" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="pref-brightness">Brightness <small>20–100 step 10</small></label>
+                <output id="pref-brightness-val" for="pref-brightness">60%</output>
+              </div>
+              <div class="slider-controls">
+                <button type="button" class="stepper" id="pref-brightness-dec" aria-label="Decrease brightness">−</button>
+                <input type="range" id="pref-brightness" min="20" max="100" step="10" value="60">
+                <button type="button" class="stepper" id="pref-brightness-inc" aria-label="Increase brightness">+</button>
+              </div>
+            </div>
+            <div class="seg-field">
+              <span class="switch-label">Accent <small>instrument theme</small></span>
+              <div class="seg-control seg-wrap" role="group" aria-label="Accent theme">
+                <button type="button" class="seg-btn is-active" id="pref-accent-signal" data-pref-group="accent_theme" data-value="0" aria-pressed="true">SIGNAL</button>
+                <button type="button" class="seg-btn" id="pref-accent-cyan" data-pref-group="accent_theme" data-value="1" aria-pressed="false">CYAN</button>
+                <button type="button" class="seg-btn" id="pref-accent-amber" data-pref-group="accent_theme" data-value="2" aria-pressed="false">AMBER</button>
+                <button type="button" class="seg-btn" id="pref-accent-violet" data-pref-group="accent_theme" data-value="3" aria-pressed="false">VIOLET</button>
+                <button type="button" class="seg-btn" id="pref-accent-coral" data-pref-group="accent_theme" data-value="4" aria-pressed="false">CORAL</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="prefs-group">
+            <legend>SOUND &amp; HAPTICS</legend>
+            <label class="switch-row" for="pref-sound-on">
+              <span class="switch-label">Sound <small>master switch</small></span>
+              <input type="checkbox" class="switch-input" id="pref-sound-on">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="pref-volume">Volume <small>20–100 step 5</small></label>
+                <output id="pref-volume-val" for="pref-volume">35%</output>
+              </div>
+              <div class="slider-controls">
+                <button type="button" class="stepper" id="pref-volume-dec" aria-label="Decrease volume">−</button>
+                <input type="range" id="pref-volume" min="20" max="100" step="5" value="35">
+                <button type="button" class="stepper" id="pref-volume-inc" aria-label="Increase volume">+</button>
+              </div>
+            </div>
+            <div class="seg-field">
+              <span class="switch-label">Tone</span>
+              <div class="seg-control" role="group" aria-label="Sound tone">
+                <button type="button" class="seg-btn is-active" id="pref-tone-relay" data-pref-group="sound_tone" data-value="0" aria-pressed="true">RELAY</button>
+                <button type="button" class="seg-btn" id="pref-tone-soft" data-pref-group="sound_tone" data-value="1" aria-pressed="false">SOFT</button>
+              </div>
+            </div>
+            <label class="switch-row" for="pref-adaptive-chime">
+              <span class="switch-label">Adaptive chime <small>context-aware cue</small></span>
+              <input type="checkbox" class="switch-input" id="pref-adaptive-chime">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row" for="pref-haptics-on">
+              <span class="switch-label">Haptics <small>touch feedback</small></span>
+              <input type="checkbox" class="switch-input" id="pref-haptics-on" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <div class="seg-field">
+              <span class="switch-label">Haptics strength</span>
+              <div class="seg-control" role="group" aria-label="Haptics strength">
+                <button type="button" class="seg-btn" id="pref-haptics-light" data-pref-group="haptics_strength" data-value="0" aria-pressed="false">LIGHT</button>
+                <button type="button" class="seg-btn is-active" id="pref-haptics-standard" data-pref-group="haptics_strength" data-value="1" aria-pressed="true">STANDARD</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="prefs-group">
+            <legend>FOCUS &amp; SYSTEM</legend>
+            <label class="switch-row" for="pref-dnd">
+              <span class="switch-label">DND <small>quiet hours</small></span>
+              <input type="checkbox" class="switch-input" id="pref-dnd" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row" for="pref-face-dnd">
+              <span class="switch-label">Face-down DND <small>auto quiet</small></span>
+              <input type="checkbox" class="switch-input" id="pref-face-dnd" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+            <div class="seg-field">
+              <span class="switch-label">Default window <small>applied at boot / reset</small></span>
+              <div class="seg-control" role="group" aria-label="Default window">
+                <button type="button" class="seg-btn is-active" id="pref-default-5h" data-pref-group="default_lens" data-value="0" aria-pressed="true">5H</button>
+                <button type="button" class="seg-btn" id="pref-default-wk" data-pref-group="default_lens" data-value="1" aria-pressed="false">WK</button>
+                <button type="button" class="seg-btn" id="pref-default-30d" data-pref-group="default_lens" data-value="2" aria-pressed="false">30D</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="preset-row">
+            <span class="meta-key">PRESETS</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-small" id="btn-preset-focus">Focus</button>
+              <button type="button" class="btn btn-small" id="btn-preset-showcase">Showcase</button>
+              <button type="button" class="btn btn-small" id="btn-preset-night">Night</button>
+            </div>
+          </div>
+
+          <div class="prefs-actions">
+            <button type="button" class="btn btn-primary" id="btn-apply-prefs">Apply</button>
+            <button type="button" class="btn" id="btn-reload-prefs">Reload</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-defaults">Reset defaults</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">SESSION TRACE</p>
+            <h2 id="activity-title">Activity log</h2>
+          </div>
+          <span class="badge">LOCAL</span>
+        </div>
+        <ol class="activity-log" id="activity-log" aria-live="polite"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>TOKEN DIAL v0.9 · LOCAL WEB CONSOLE</span>
+    <span>127.0.0.1 only by default · offline assets · no credentials stored</span>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

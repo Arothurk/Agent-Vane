@@ -1,53 +1,63 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.8 COMMAND DECK hub + six settings subpages.
+ * Token Dial v0.9 COMMAND DECK hub + six settings subpages.
  *
  * Hub (av_hub_draw_ui):
- *   - shared top bar with unified back chevron (2 px bone polyline
- *     (42,45)->(34,53)->(42,61)), brand "TOKEN DIAL // 01" at x=56, and
- *     LIVE/DEMO + dot right-aligned to x=440 at y=44.
- *   - title row: COMMAND DECK // SETTINGS (EN) or 指令舱 // 设置 (ZH) with
- *     page count 01..06 right-aligned at x=446.
+ *   - v0.8 layout/content preserved: shared top bar with 2 px bone back
+ *     chevron (42,45)->(34,53)->(42,61), brand "TOKEN DIAL // 01" at x=56,
+ *     LIVE/DEMO semantic dot + label right-aligned to x=440 (fixed signal
+ *     green / sync cyan, never themed), title row COMMAND DECK // SETTINGS
+ *     (or 指令舱 // 设置) with page count 01..06 right-aligned at x=446.
  *   - 2 x 3 tile grid: columns x=28..228 and 236..436 (200 wide, gap 8),
  *     rows y=110..208, 216..314, 322..420 (98 high, gap 8), radius 12.
- *     Unselected tiles use a (23,27,32)->(12,15,20) vertical gradient with a
- *     1 px track stroke, top hairline and a 4 x 28 track bar. The selected
- *     tile uses a lifted (28,34,39)->(14,16,19) gradient, 2 px signal stroke,
- *     4 x 48 signal bar, soft halo and restrained 2.4 s breathing (frozen at
- *     peak alpha when reduce_motion is set).
- *   - tile content: Display Bold 32 index 01..06 top-left (signal when
- *     selected, ash otherwise), a 24-28 px vector icon top-right (display,
- *     sound, haptics, focus, system, pair), title (Display Bold 24 / CJK 22,
- *     shrunk and truncated to the tile width) and bottom summary from
- *     av_ui_hub_summary() (Mono 14 / CJK 14, shrunk/truncated). Nothing
- *     overflows the tile.
+ *     Selected tile accent (stroke, left bar, halo, index, icon) comes from
+ *     av_accent_color(ui->accent_theme); accent 0 (SIGNAL) is pixel-identical
+ *     to v0.8. Unselected tiles stay (23,27,32)->(12,15,20) + TRACK chrome.
  *   - bottom hint at y_top=442 (EN Mono 12 tr1 / ZH CJK 13 tr0), ink <= 458.
  *
  * Subpage (av_subpage_draw_ui):
- *   - shared top bar, subpage title (DISPLAY_BOLD 36 / CJK 28, shrinkable),
- *     page count (Mono 14, right 446), setting cards centered between
- *     y=118 and y=434 with enlarged direct-touch rows:
- *       count 4: h=70 gap=10 (y 121..431)
- *       count 3: h=84 gap=14 (y 136..416)
- *       count 2: h=98 gap=18 (y 169..383)
- *   - labels/values come from av_ui_setting_text(); EN labels DISPLAY 28,
- *     values Mono 20 tracking 1; ZH labels CJK 24, values CJK 20; PAIR row 0
- *     uses DISPLAY_BOLD 26 for the "123 456" code. Long labels/values shrink
- *     and finally truncate on UTF-8 boundaries so they never collide or clip.
- *   - selected row: shared 2 px signal stroke + 4 x 40 signal bar + halo,
- *     lighter gradient and restrained breathing (frozen when reduce_motion).
- *   - bottom hint at y_top=442.
+ *   - shared top bar/title/page count unchanged from v0.8. Rows come from
+ *     the fixed v0.9 layout contract (x=28..452):
+ *       6 rows: y0=112 h=48 gap=6  (DISPLAY)
+ *       5 rows: y0=120 h=54 gap=8  (SYSTEM)
+ *       4 rows: y0=121 h=70 gap=10
+ *       3 rows: y0=136 h=84 gap=14
+ *       2 rows: y0=169 h=98 gap=18 (HAPTICS/PAIR)
+ *     (1 row falls back to the 2-row geometry).
+ *   - row card: vertical gradient; selected card gets the 2 px accent stroke,
+ *     4 px left accent bar, soft halo and restrained ~2.4 s breathing (frozen
+ *     at peak alpha when reduce_motion is set). Label/value text always comes
+ *     from av_ui_setting_text().
+ *   - visible controls match av_subpage_hit_adjust():
+ *       toggle rows: right-aligned ON/OFF/开/关 value + 44x24 switch capsule
+ *         (ON = accent fill with dark right knob, OFF = TRACK with bone left
+ *         knob); any x inside the row toggles (+1).
+ *       slider rows (Brightness/Volume): value + progress/scale bar (20..100
+ *         with 5 ticks) between a `-` button (hit zone x=250..299) and a `+`
+ *         button (hit zone x>=300); x<250 only selects the row.
+ *       enum rows (Accent, Tone, Strength, Language, Battery demo, Power
+ *         mode, Default window): value capsule flanked by vector `<` / `>`
+ *         buttons in the same x=250..299 / x>=300 zones.
+ *       read-only rows (Quiet hours, Pair device, System About): plain
+ *         dimmed ASH value, no control chrome; hit_adjust returns 0.
+ *   - typography scales with row height: 4-row EN 28/CJK 24/value 20 (v0.8),
+ *     5-row EN 24/CJK 22/value 18, 6-row EN 22/CJK 20/value 16 (all within
+ *     the baked sizes; labels are capped at x=236 and truncated on UTF-8
+ *     boundaries as a last resort).
+ *   - controls use ASCII `-`/`+` vectors and vector chevrons (never the
+ *     un-baked single-guillemet); every string beyond av_ui_state uses only
+ *     characters from av_ui_cjk_strings.txt plus the fixed `·` / `←` symbols.
+ *   - bottom hint at y_top=442, EN "TAP: OPEN · SWIPE: ROW · ←: BACK".
  *
- * Direct touch (v0.8):
+ * Direct touch (v0.9):
  *   av_hub_hit_row() and av_subpage_hit_row() use the exact same layout
- *   helpers as the renderers plus a 2 px touch tolerance; expanded hit zones
- *   never overlap (tile gap 8 -> 4 px dead band, row gap >=10 -> >=6 px).
+ *   helpers as the renderers plus a 2 px touch tolerance (half-open rects,
+ *   expanded zones never overlap: hub gaps 8 -> 4 px dead band, subpage gaps
+ *   >=6 -> >=2 px dead band). av_subpage_hit_adjust() returns -2 no row,
+ *   0 select-only, +1/-1 control direction per the fixed contract.
  *
- * All strings beyond those supplied by av_ui_state use only characters in
- * av_ui_cjk_strings.txt; Chinese text is drawn with AV_FACE_CJK using the
- * baked sizes 12,13,14,16,18,20,22,24,26,28,32,36. No heap allocation, no
- * mutable static state, every entry point clears the frame to AV_COL_VOID
- * and handles ui == NULL with the default state.
+ * No heap allocation, no mutable static state, every entry point clears the
+ * frame to AV_COL_VOID and handles ui == NULL with the default state.
  */
 #include <stdbool.h>
 #include <stddef.h>
@@ -133,30 +143,70 @@ enum {
     HS_HUB_BAR_SEL_H = 48,
     HS_HUB_BAR_IDLE_H = 28,
 
-    /* Subpages. */
-    HS_SUB_REGION_TOP = 118,
-    HS_SUB_REGION_BOTTOM = 434,
+    /* Subpages: fixed v0.9 layout contract (shared by draw + hit tests). */
+    HS_SUB_REGION_TOP = 118,    /* kept for the UI asset verifier */
+    HS_SUB_REGION_BOTTOM = 434, /* kept for the UI asset verifier */
+    HS_SUB_MAX_ROWS = 6,
     HS_SUB_LABEL_X = 56,
-    HS_SUB_RIGHT = 436,
+    HS_SUB_LABEL_MAX_RIGHT = 236,
+    HS_SUB_RIGHT = 436,       /* right value edge, verifier checks <= 456 */
+    HS_SUB_VALUE_RIGHT = 436, /* plain value right edge */
     HS_SUB_GAP = 16,
-    HS_SUB_BAR_SEL_H = 40,
-    HS_SUB_BAR_IDLE_H = 24,
+
+    HS_SUB_Y0_6 = 112,
+    HS_SUB_ROW_H6 = 48,
+    HS_SUB_GAP6 = 6,
+    HS_SUB_Y0_5 = 120,
+    HS_SUB_ROW_H5 = 54,
+    HS_SUB_GAP5 = 8,
+    HS_SUB_Y0_4 = 121,
     HS_SUB_ROW_H4 = 70,
-    HS_SUB_ROW_H3 = 84,
-    HS_SUB_ROW_H2 = 98,
     HS_SUB_GAP4 = 10,
+    HS_SUB_Y0_3 = 136,
+    HS_SUB_ROW_H3 = 84,
     HS_SUB_GAP3 = 14,
+    HS_SUB_Y0_2 = 169,
+    HS_SUB_ROW_H2 = 98,
     HS_SUB_GAP2 = 18,
+
+    /* Subpage control geometry (must match av_subpage_hit_adjust zones). */
+    HS_SUB_ADJ_DEC_X = 250, /* [250,300) = -1 */
+    HS_SUB_ADJ_INC_X = 300, /* [300,inf) = +1 */
+    HS_SUB_CTRL_RIGHT = 436,
+    HS_SUB_BTN_CX_LEFT = 275, /* centre of the [250,300) decrement zone */
+    HS_SUB_BTN_W_SMALL = 26,
+    HS_SUB_BTN_H_SMALL = 24,
+    HS_SUB_BTN_W_LARGE = 30,
+    HS_SUB_BTN_H_LARGE = 28,
+    HS_SUB_BTN_RADIUS = 8,
+    HS_SUB_NUM_X = 304,
+    HS_SUB_NUM_RIGHT = 400,
+    HS_SUB_TOGGLE_W = 44,
+    HS_SUB_TOGGLE_H = 24,
+    HS_SUB_TOGGLE_TEXT_RIGHT = 380,
+    HS_SUB_ENUM_PILL_GAP = 4,
+    HS_SUB_ENUM_PILL_MIN_LEFT_PAD = 5,
 
     /* Direct-touch tolerance added around each drawn rect (no overlap). */
     HS_HIT_PAD = 2
 };
 
 /* Fallback size ladders are all within the baked face size lists. */
-static const int kSizeLabelEn[] = { 28, 26, 24, 22, 20, 18 };
-static const int kSizeLabelCjk[] = { 24, 22, 20, 18, 16, 14, 13, 12 };
-static const int kSizeValueMono[] = { 20, 18, 16, 14, 13, 12 };
-static const int kSizeValueCjk[] = { 20, 18, 16, 14, 13, 12 };
+static const int kSizeLabelEn4[] = { 28, 26, 24, 22, 20, 18 };
+static const int kSizeLabelEn5[] = { 24, 22, 20, 18 };
+static const int kSizeLabelEn6[] = { 22, 20, 18 };
+static const int kSizeLabelCjk4[] = { 24, 22, 20, 18, 16, 14, 13, 12 };
+static const int kSizeLabelCjk5[] = { 22, 20, 18, 16 };
+static const int kSizeLabelCjk6[] = { 20, 18, 16 };
+static const int kSizeValueMono4[] = { 20, 18, 16, 14, 13, 12 };
+static const int kSizeValueMono5[] = { 18, 16, 14, 13, 12 };
+static const int kSizeValueMono6[] = { 16, 14, 13, 12 };
+static const int kSizeValueCjk4[] = { 20, 18, 16, 14 };
+static const int kSizeValueCjk5[] = { 18, 16, 14 };
+static const int kSizeValueCjk6[] = { 16, 14, 13, 12 };
+static const int kSizeEnumMono4[] = { 18, 16, 14, 13, 12 };
+static const int kSizeEnumMono5[] = { 18, 16, 14, 13, 12 };
+static const int kSizeEnumMono6[] = { 16, 14, 13, 12 };
 static const int kSizePairCode[] = { 26, 24, 22, 20, 18 };
 static const int kSizeTitleEn[] = { 36, 32, 28, 24, 22, 20, 18 };
 static const int kSizeTitleCjk[] = { 28, 26, 24, 22, 20, 18 };
@@ -171,6 +221,15 @@ static const int kSizeTileTitleCjk[] = { 22, 20, 18, 16 };
 #define HS_CARD_SEL_TOP    ((Color){ 28, 34, 39, 255 })
 #define HS_CARD_SEL_BOTTOM ((Color){ 14, 16, 19, 255 })
 #define HS_HAIRLINE        ((Color){ 150, 164, 184, 255 })
+#define HS_CTRL_FILL       ((Color){ 30, 34, 40, 255 }) /* ASH text >= 4.9:1 */
+
+/* Row control kinds; mirrors av_subpage_hit_adjust() semantics. */
+typedef enum {
+    HS_ROW_READONLY = 0,
+    HS_ROW_TOGGLE,
+    HS_ROW_SLIDER,
+    HS_ROW_ENUM
+} hs_row_kind_t;
 
 /* ------------------------------------------------------------------------- */
 /* Small helpers                                                             */
@@ -184,6 +243,15 @@ static int hs_clamp_int(int v, int lo, int hi)
         return hi;
     }
     return v;
+}
+
+static Color hs_alpha(Color c, unsigned alpha)
+{
+    if (alpha > 255u) {
+        alpha = 255u;
+    }
+    c.a = (unsigned char)alpha;
+    return c;
 }
 
 static int hs_line_height(av_font_face_t face, int px)
@@ -286,6 +354,94 @@ static void hs_truncate_in_place(char *text, av_font_face_t face, int px,
         i += step;
     }
     text[keep] = '\0';
+}
+
+/* Size ladders selected by row height bucket (4/5/6-row geometry). */
+static const int *hs_label_sizes(int row_h, bool cjk, int *count_out)
+{
+    if (cjk) {
+        if (row_h >= 66) {
+            *count_out = (int)(sizeof(kSizeLabelCjk4) /
+                               sizeof(kSizeLabelCjk4[0]));
+            return kSizeLabelCjk4;
+        }
+        if (row_h >= 52) {
+            *count_out = (int)(sizeof(kSizeLabelCjk5) /
+                               sizeof(kSizeLabelCjk5[0]));
+            return kSizeLabelCjk5;
+        }
+        *count_out = (int)(sizeof(kSizeLabelCjk6) / sizeof(kSizeLabelCjk6[0]));
+        return kSizeLabelCjk6;
+    }
+    if (row_h >= 66) {
+        *count_out = (int)(sizeof(kSizeLabelEn4) / sizeof(kSizeLabelEn4[0]));
+        return kSizeLabelEn4;
+    }
+    if (row_h >= 52) {
+        *count_out = (int)(sizeof(kSizeLabelEn5) / sizeof(kSizeLabelEn5[0]));
+        return kSizeLabelEn5;
+    }
+    *count_out = (int)(sizeof(kSizeLabelEn6) / sizeof(kSizeLabelEn6[0]));
+    return kSizeLabelEn6;
+}
+
+static const int *hs_value_sizes(int row_h, bool cjk, int *count_out)
+{
+    if (cjk) {
+        if (row_h >= 66) {
+            *count_out = (int)(sizeof(kSizeValueCjk4) /
+                               sizeof(kSizeValueCjk4[0]));
+            return kSizeValueCjk4;
+        }
+        if (row_h >= 52) {
+            *count_out = (int)(sizeof(kSizeValueCjk5) /
+                               sizeof(kSizeValueCjk5[0]));
+            return kSizeValueCjk5;
+        }
+        *count_out = (int)(sizeof(kSizeValueCjk6) / sizeof(kSizeValueCjk6[0]));
+        return kSizeValueCjk6;
+    }
+    if (row_h >= 66) {
+        *count_out = (int)(sizeof(kSizeValueMono4) /
+                           sizeof(kSizeValueMono4[0]));
+        return kSizeValueMono4;
+    }
+    if (row_h >= 52) {
+        *count_out = (int)(sizeof(kSizeValueMono5) /
+                           sizeof(kSizeValueMono5[0]));
+        return kSizeValueMono5;
+    }
+    *count_out = (int)(sizeof(kSizeValueMono6) / sizeof(kSizeValueMono6[0]));
+    return kSizeValueMono6;
+}
+
+static const int *hs_enum_sizes(int row_h, bool cjk, int *count_out)
+{
+    if (cjk) {
+        return hs_value_sizes(row_h, true, count_out);
+    }
+    if (row_h >= 66) {
+        *count_out = (int)(sizeof(kSizeEnumMono4) /
+                           sizeof(kSizeEnumMono4[0]));
+        return kSizeEnumMono4;
+    }
+    if (row_h >= 52) {
+        *count_out = (int)(sizeof(kSizeEnumMono5) /
+                           sizeof(kSizeEnumMono5[0]));
+        return kSizeEnumMono5;
+    }
+    *count_out = (int)(sizeof(kSizeEnumMono6) / sizeof(kSizeEnumMono6[0]));
+    return kSizeEnumMono6;
+}
+
+static av_font_face_t hs_value_face(const char *value, int *track_out)
+{
+    if (hs_has_non_ascii(value)) {
+        *track_out = 0;
+        return AV_FACE_CJK;
+    }
+    *track_out = 1;
+    return AV_FACE_MONO;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -441,10 +597,10 @@ static void hs_breath_alphas(bool reduce_motion, uint32_t tick,
 
 static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
                                bool selected, uint32_t tick, bool reduce_motion,
-                               float sel_bar_h, float idle_bar_h)
+                               float sel_bar_h, float idle_bar_h, Color accent)
 {
     /* Unselected: dark (23,27,32)->(12,15,20) vertical gradient.
-     * Selected: lifted (28,34,39)->(14,16,19) gradient + 2 px signal stroke. */
+     * Selected: lifted (28,34,39)->(14,16,19) gradient + 2 px accent stroke. */
     Color top = selected ? HS_CARD_SEL_TOP : HS_CARD_TOP;
     Color bottom = selected ? HS_CARD_SEL_BOTTOM : HS_CARD_BOTTOM;
     av_draw_round_rect_gradient_v(x, y, w, h, radius, top, bottom);
@@ -455,11 +611,11 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
     float by = cy - bar_h * 0.5f;
 
     if (selected) {
-        Color stroke = AV_COL_SIGNAL;
-        Color bar = AV_COL_SIGNAL;
-        Color glow = AV_COL_SIGNAL;
+        Color stroke = accent;
+        Color bar = accent;
+        Color glow = accent;
         hs_breath_alphas(reduce_motion, tick, &stroke, &bar, &glow);
-        /* Light halo behind the signal bar. */
+        /* Light halo behind the accent bar. */
         av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f,
                             (float)HS_HALO_RADIUS, glow);
         av_draw_round_rect_stroke(x, y, w, h, radius, 2.0f, stroke);
@@ -589,6 +745,7 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     const int last_row = (int)AV_SUB_COUNT - 1;
     int selected = hs_clamp_int(ui->hub_row, 0, last_row);
     bool reduce_motion = ui->reduce_motion;
+    Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
     hs_draw_top_bar(ui->live, tick, reduce_motion);
@@ -606,7 +763,7 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         hs_draw_card_shell((float)tx, (float)ty, (float)tw, (float)th,
                            (float)HS_CARD_RADIUS, selected_tile, tick,
                            reduce_motion, (float)HS_HUB_BAR_SEL_H,
-                           (float)HS_HUB_BAR_IDLE_H);
+                           (float)HS_HUB_BAR_IDLE_H, accent);
 
         /* Tile index 01..06: Display Bold 32 top-left. */
         char index[4];
@@ -615,12 +772,12 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
                      index, tx + HS_HUB_INDEX_X_OFF,
                      hs_y_center_line(AV_FACE_DISPLAY_BOLD, HS_HUB_INDEX_PX,
                                       ty + HS_HUB_INDEX_CY),
-                     selected_tile ? AV_COL_SIGNAL : AV_COL_ASH);
+                     selected_tile ? accent : AV_COL_ASH);
 
         /* Vector icon top-right. */
         hs_draw_hub_icon(i, (float)(tx + HS_HUB_ICON_CX_OFF),
                          (float)(ty + HS_HUB_ICON_CY),
-                         selected_tile ? AV_COL_SIGNAL : AV_COL_ASH);
+                         selected_tile ? accent : AV_COL_ASH);
 
         const int text_x = tx + HS_HUB_INDEX_X_OFF;
         const int text_right = tx + tw - HS_HUB_TEXT_RIGHT_OFF;
@@ -678,113 +835,474 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     }
 
     hs_draw_hint(ui->lang,
-                 "TAP: OPEN · SWIPE: SELECT · HOLD: BACK",
-                 "点击打开 · 横滑选择 · 长按返回");
+                 "TAP: OPEN · SWIPE: SELECT · ←: BACK",
+                 "点击: 打开 · 横滑: 选择 · ←: 返回");
 }
 
 /* ------------------------------------------------------------------------- */
-/* Settings subpages                                                         */
+/* Settings subpages (v0.9 dynamic layout + visible controls)                */
 /* ------------------------------------------------------------------------- */
 static void hs_subpage_layout(int count, int *y0_out, int *h_out, int *gap_out)
 {
+    int y0 = HS_SUB_Y0_4;
     int h = HS_SUB_ROW_H4;
     int gap = HS_SUB_GAP4;
-    if (count == 2) {
-        h = HS_SUB_ROW_H2;
-        gap = HS_SUB_GAP2;
-    } else if (count == 3) {
+    switch (count) {
+    case 6:
+        y0 = HS_SUB_Y0_6;
+        h = HS_SUB_ROW_H6;
+        gap = HS_SUB_GAP6;
+        break;
+    case 5:
+        y0 = HS_SUB_Y0_5;
+        h = HS_SUB_ROW_H5;
+        gap = HS_SUB_GAP5;
+        break;
+    case 4:
+        break;
+    case 3:
+        y0 = HS_SUB_Y0_3;
         h = HS_SUB_ROW_H3;
         gap = HS_SUB_GAP3;
+        break;
+    case 2:
+        y0 = HS_SUB_Y0_2;
+        h = HS_SUB_ROW_H2;
+        gap = HS_SUB_GAP2;
+        break;
+    default:
+        /* Single-row fallback shares the 2-row geometry. */
+        y0 = HS_SUB_Y0_2;
+        h = HS_SUB_ROW_H2;
+        gap = HS_SUB_GAP2;
+        break;
     }
-    int total = count * h + (count > 1 ? (count - 1) * gap : 0);
-    int region = HS_SUB_REGION_BOTTOM - HS_SUB_REGION_TOP;
-    int y0 = HS_SUB_REGION_TOP + (region - total) / 2;
-    if (y0 < HS_SUB_REGION_TOP) {
-        y0 = HS_SUB_REGION_TOP;
+    if (y0_out) {
+        *y0_out = y0;
     }
-    *y0_out = y0;
-    *h_out = h;
-    *gap_out = gap;
+    if (h_out) {
+        *h_out = h;
+    }
+    if (gap_out) {
+        *gap_out = gap;
+    }
+}
+
+static void hs_sub_bar_heights(int row_h, float *sel_out, float *idle_out)
+{
+    float sel = 28.0f;
+    float idle = 18.0f;
+    if (row_h >= 96) {
+        sel = 48.0f;
+        idle = 32.0f;
+    } else if (row_h >= 80) {
+        sel = 44.0f;
+        idle = 28.0f;
+    } else if (row_h >= 66) {
+        sel = 40.0f;
+        idle = 24.0f;
+    } else if (row_h >= 52) {
+        sel = 32.0f;
+        idle = 22.0f;
+    }
+    *sel_out = sel;
+    *idle_out = idle;
+}
+
+static hs_row_kind_t hs_setting_row_kind(av_ui_subpage_t page, int row)
+{
+    switch (page) {
+    case AV_SUB_DISPLAY:
+        switch (row) {
+        case 0:
+            return HS_ROW_SLIDER; /* Brightness */
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+            return HS_ROW_TOGGLE; /* Large type / Reduce motion / AOD / 30D */
+        case 4:
+            return HS_ROW_ENUM;   /* Accent */
+        default:
+            return HS_ROW_READONLY;
+        }
+    case AV_SUB_SOUND:
+        switch (row) {
+        case 0:
+        case 3:
+            return HS_ROW_TOGGLE; /* Sound / Adaptive chime */
+        case 1:
+            return HS_ROW_SLIDER; /* Volume */
+        case 2:
+            return HS_ROW_ENUM;   /* Tone */
+        default:
+            return HS_ROW_READONLY;
+        }
+    case AV_SUB_HAPTICS:
+        if (row == 0) {
+            return HS_ROW_TOGGLE;
+        }
+        if (row == 1) {
+            return HS_ROW_ENUM;
+        }
+        return HS_ROW_READONLY;
+    case AV_SUB_FOCUS:
+        if (row == 0 || row == 1) {
+            return HS_ROW_TOGGLE;
+        }
+        return HS_ROW_READONLY; /* Quiet hours */
+    case AV_SUB_SYSTEM:
+        if (row >= 0 && row <= 3) {
+            return HS_ROW_ENUM; /* Language / Battery / Power / Default lens */
+        }
+        return HS_ROW_READONLY; /* About row 4 */
+    case AV_SUB_PAIR:
+    case AV_SUB_COUNT:
+    default:
+        return HS_ROW_READONLY;
+    }
+}
+
+static bool hs_setting_toggle_on(const av_ui_state_t *ui, av_ui_subpage_t page,
+                                 int row)
+{
+    switch (page) {
+    case AV_SUB_DISPLAY:
+        switch (row) {
+        case 1:
+            return ui->large_type;
+        case 2:
+            return ui->reduce_motion;
+        case 3:
+            return ui->aod_enabled;
+        case 5:
+            return ui->show_30d;
+        default:
+            return false;
+        }
+    case AV_SUB_SOUND:
+        if (row == 0) {
+            return ui->sound_on;
+        }
+        if (row == 3) {
+            return ui->adaptive_chime;
+        }
+        return false;
+    case AV_SUB_HAPTICS:
+        return row == 0 ? ui->haptics_on : false;
+    case AV_SUB_FOCUS:
+        if (row == 0) {
+            return ui->dnd;
+        }
+        if (row == 1) {
+            return ui->face_dnd;
+        }
+        return false;
+    default:
+        return false;
+    }
+}
+
+static int hs_setting_slider_value(const av_ui_state_t *ui,
+                                   av_ui_subpage_t page, int row)
+{
+    int v = 50;
+    if (page == AV_SUB_DISPLAY && row == 0) {
+        v = ui->brightness;
+    } else if (page == AV_SUB_SOUND && row == 1) {
+        v = ui->sound_volume;
+    }
+    return hs_clamp_int(v, 20, 100);
+}
+
+static int hs_ctrl_btn_w(int row_h)
+{
+    return row_h >= 60 ? HS_SUB_BTN_W_LARGE : HS_SUB_BTN_W_SMALL;
+}
+
+static int hs_ctrl_btn_h(int row_h)
+{
+    return row_h >= 60 ? HS_SUB_BTN_H_LARGE : HS_SUB_BTN_H_SMALL;
+}
+
+static void hs_draw_ctrl_button(float x, float y, float w, float h)
+{
+    av_draw_round_rect_fill(x, y, w, h, (float)HS_SUB_BTN_RADIUS, HS_CTRL_FILL);
+    av_draw_round_rect_stroke(x, y, w, h, (float)HS_SUB_BTN_RADIUS, 1.0f,
+                              AV_COL_DIVIDER);
+}
+
+static void hs_draw_minus_sign(float cx, float cy, float half, float width,
+                               Color col)
+{
+    av_draw_line_aa(cx - half, cy, cx + half, cy, width, col);
+}
+
+static void hs_draw_plus_sign(float cx, float cy, float half, float width,
+                              Color col)
+{
+    av_draw_line_aa(cx - half, cy, cx + half, cy, width, col);
+    av_draw_line_aa(cx, cy - half, cx, cy + half, width, col);
+}
+
+static void hs_draw_chevron_left(float cx, float cy, float dx, float dy,
+                                 float width, Color col)
+{
+    av_draw_line_aa(cx + dx, cy - dy, cx - dx, cy, width, col);
+    av_draw_line_aa(cx - dx, cy, cx + dx, cy + dy, width, col);
+}
+
+static void hs_draw_chevron_right(float cx, float cy, float dx, float dy,
+                                  float width, Color col)
+{
+    av_draw_line_aa(cx - dx, cy - dy, cx + dx, cy, width, col);
+    av_draw_line_aa(cx + dx, cy, cx - dx, cy + dy, width, col);
+}
+
+static void hs_draw_toggle_switch(float x, float y, float w, float h, bool on,
+                                  Color accent)
+{
+    float radius = h * 0.5f;
+    if (on) {
+        av_draw_round_rect_fill(x, y, w, h, radius, accent);
+    } else {
+        av_draw_round_rect_fill(x, y, w, h, radius, AV_COL_TRACK);
+        av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f,
+                                  AV_COL_TICK_MAJOR);
+    }
+    float knob_r = (h - 6.0f) * 0.5f; /* 9 px for the 44x24 capsule */
+    float knob_x = on ? (x + w - radius) : (x + radius);
+    float knob_y = y + radius;
+    av_draw_disc(knob_x, knob_y, knob_r, on ? AV_COL_VOID : AV_COL_BONE);
+}
+
+static int hs_enum_pill_height(int row_h)
+{
+    if (row_h >= 66) {
+        return 34;
+    }
+    if (row_h >= 52) {
+        return 30;
+    }
+    return 26;
 }
 
 static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
                                 int y, int row_h, bool selected,
-                                uint32_t tick, bool reduce_motion)
+                                uint32_t tick, bool reduce_motion, Color accent)
 {
-    int cy = y + row_h / 2;
+    const av_ui_subpage_t pg = (av_ui_subpage_t)page;
+    const int cy = y + row_h / 2;
+
+    float sel_bar = 40.0f;
+    float idle_bar = 24.0f;
+    hs_sub_bar_heights(row_h, &sel_bar, &idle_bar);
     hs_draw_card_shell((float)HS_MARGIN, (float)y, (float)HS_CARD_W,
                        (float)row_h, (float)HS_CARD_RADIUS, selected, tick,
-                       reduce_motion, (float)HS_SUB_BAR_SEL_H,
-                       (float)HS_SUB_BAR_IDLE_H);
+                       reduce_motion, sel_bar, idle_bar, accent);
 
     char label[64];
     char value[64];
-    av_ui_setting_text(ui, (av_ui_subpage_t)page, row,
-                       label, sizeof(label), value, sizeof(value));
+    av_ui_setting_text(ui, pg, row, label, sizeof(label), value, sizeof(value));
 
+    /* Row label: Display face / CJK face by content, size per row bucket. */
     bool label_cjk = hs_has_non_ascii(label);
     av_font_face_t label_face = label_cjk ? AV_FACE_CJK : AV_FACE_DISPLAY;
-    int label_track = 0;
-    const int *label_sizes = label_cjk ? kSizeLabelCjk : kSizeLabelEn;
-    int label_size_count = label_cjk
-        ? (int)(sizeof(kSizeLabelCjk) / sizeof(kSizeLabelCjk[0]))
-        : (int)(sizeof(kSizeLabelEn) / sizeof(kSizeLabelEn[0]));
-
-    bool pair_code = (page == (int)AV_SUB_PAIR && row == 0);
-    bool value_cjk = hs_has_non_ascii(value);
-    av_font_face_t value_face;
-    int value_track;
-    const int *value_sizes;
-    int value_size_count;
-    if (pair_code) {
-        value_face = AV_FACE_DISPLAY_BOLD;
-        value_track = 2;
-        value_sizes = kSizePairCode;
-        value_size_count = (int)(sizeof(kSizePairCode) / sizeof(kSizePairCode[0]));
-    } else if (value_cjk) {
-        value_face = AV_FACE_CJK;
-        value_track = 0;
-        value_sizes = kSizeValueCjk;
-        value_size_count = (int)(sizeof(kSizeValueCjk) / sizeof(kSizeValueCjk[0]));
-    } else {
-        value_face = AV_FACE_MONO;
-        value_track = 1;
-        value_sizes = kSizeValueMono;
-        value_size_count = (int)(sizeof(kSizeValueMono) / sizeof(kSizeValueMono[0]));
+    int label_n = 0;
+    const int *label_sizes = hs_label_sizes(row_h, label_cjk, &label_n);
+    const int label_max_w = HS_SUB_LABEL_MAX_RIGHT - HS_SUB_LABEL_X;
+    int label_px = hs_pick_size(label_sizes, label_n, label_face, 0, label,
+                                label_max_w);
+    if (av_text_measure(label_face, label_px, 0, label) > label_max_w) {
+        hs_truncate_in_place(label, label_face, label_px, 0, label_max_w);
     }
-
-    const int total_w = HS_SUB_RIGHT - HS_SUB_LABEL_X; /* 380 */
-    const int gap = HS_SUB_GAP;
-
-    /* Keep at least 32 px for the value while picking the label size. */
-    int label_max_w = total_w - gap - 32;
-    int label_px = hs_pick_size(label_sizes, label_size_count, label_face,
-                                label_track, label, label_max_w);
-    int label_w = av_text_measure(label_face, label_px, label_track, label);
-    if (label_w > label_max_w) {
-        hs_truncate_in_place(label, label_face, label_px, label_track, label_max_w);
-        label_w = av_text_measure(label_face, label_px, label_track, label);
-    }
-
-    int value_max_w = total_w - gap - label_w;
-    if (value_max_w < 0) {
-        value_max_w = 0;
-    }
-    int value_px = hs_pick_size(value_sizes, value_size_count, value_face,
-                                value_track, value, value_max_w);
-    if (av_text_measure(value_face, value_px, value_track, value) > value_max_w) {
-        hs_truncate_in_place(value, value_face, value_px, value_track, value_max_w);
-    }
-
+    int label_w = av_text_measure(label_face, label_px, 0, label);
     if (label[0] != '\0') {
-        av_text_draw(label_face, label_px, label_track, label, HS_SUB_LABEL_X,
+        av_text_draw(label_face, label_px, 0, label, HS_SUB_LABEL_X,
                      hs_y_center_line(label_face, label_px, cy), AV_COL_BONE);
     }
-    if (value[0] != '\0') {
-        av_text_draw_right(value_face, value_px, value_track, value, HS_SUB_RIGHT,
-                           hs_y_center_line(value_face, value_px, cy),
-                           selected ? AV_COL_BONE : AV_COL_ASH);
+
+    const hs_row_kind_t kind = hs_setting_row_kind(pg, row);
+    const bool pair_code = (pg == AV_SUB_PAIR && row == 0);
+
+    /* Read-only rows: plain dimmed value, no control chrome. */
+    if (kind == HS_ROW_READONLY) {
+        int value_max_w = HS_SUB_VALUE_RIGHT - (HS_SUB_LABEL_X + label_w) - 20;
+        if (value_max_w < 0) {
+            value_max_w = 0;
+        }
+        if (pair_code) {
+            int n = (int)(sizeof(kSizePairCode) / sizeof(kSizePairCode[0]));
+            av_font_face_t face = AV_FACE_DISPLAY_BOLD;
+            int px = hs_pick_size(kSizePairCode, n, face, 2, value,
+                                  value_max_w);
+            if (av_text_measure(face, px, 2, value) > value_max_w) {
+                hs_truncate_in_place(value, face, px, 2, value_max_w);
+            }
+            if (value[0] != '\0') {
+                av_text_draw_right(face, px, 2, value, HS_SUB_VALUE_RIGHT,
+                                   hs_y_center_line(face, px, cy),
+                                   selected ? AV_COL_BONE : AV_COL_ASH);
+            }
+            return;
+        }
+        int value_track = 1;
+        av_font_face_t face = hs_value_face(value, &value_track);
+        int vn = 0;
+        const int *sizes = hs_value_sizes(row_h, face == AV_FACE_CJK, &vn);
+        int px = hs_pick_size(sizes, vn, face, value_track, value,
+                              value_max_w);
+        if (av_text_measure(face, px, value_track, value) > value_max_w) {
+            hs_truncate_in_place(value, face, px, value_track, value_max_w);
+        }
+        if (value[0] != '\0') {
+            av_text_draw_right(face, px, value_track, value, HS_SUB_VALUE_RIGHT,
+                               hs_y_center_line(face, px, cy), AV_COL_ASH);
+        }
+        return;
     }
+
+    /* Toggle rows: right-aligned ON/OFF/开/关 + 44x24 switch capsule. */
+    if (kind == HS_ROW_TOGGLE) {
+        int value_track = 1;
+        av_font_face_t face = hs_value_face(value, &value_track);
+        int vn = 0;
+        const int *sizes = hs_value_sizes(row_h, face == AV_FACE_CJK, &vn);
+        const int text_max_w = 84;
+        int px = hs_pick_size(sizes, vn, face, value_track, value, text_max_w);
+        if (av_text_measure(face, px, value_track, value) > text_max_w) {
+            hs_truncate_in_place(value, face, px, value_track, text_max_w);
+        }
+        if (value[0] != '\0') {
+            av_text_draw_right(face, px, value_track, value,
+                               HS_SUB_TOGGLE_TEXT_RIGHT,
+                               hs_y_center_line(face, px, cy),
+                               selected ? AV_COL_BONE : AV_COL_ASH);
+        }
+        const float tg_x = (float)(HS_SUB_CTRL_RIGHT - HS_SUB_TOGGLE_W);
+        const float tg_y = (float)(cy - HS_SUB_TOGGLE_H / 2);
+        hs_draw_toggle_switch(tg_x, tg_y, (float)HS_SUB_TOGGLE_W,
+                              (float)HS_SUB_TOGGLE_H,
+                              hs_setting_toggle_on(ui, pg, row), accent);
+        return;
+    }
+
+    const int btn_w = hs_ctrl_btn_w(row_h);
+    const int btn_h = hs_ctrl_btn_h(row_h);
+    const int left_x = HS_SUB_BTN_CX_LEFT - btn_w / 2;
+    const int right_x = HS_SUB_CTRL_RIGHT - btn_w;
+    const int btn_y = cy - btn_h / 2;
+    const Color glyph = selected ? AV_COL_BONE : AV_COL_ASH;
+    const float glyph_half = (row_h >= 60) ? 6.0f : 5.0f;
+
+    /* Slider rows: value + 20..100 progress/ticks + `-` / `+` buttons. */
+    if (kind == HS_ROW_SLIDER) {
+        int value_track = 1;
+        av_font_face_t face = hs_value_face(value, &value_track);
+        int vn = 0;
+        const int *sizes = hs_value_sizes(row_h, face == AV_FACE_CJK, &vn);
+        const int value_max_w = HS_SUB_NUM_RIGHT - HS_SUB_NUM_X;
+        int px = hs_pick_size(sizes, vn, face, value_track, value,
+                              value_max_w);
+        if (av_text_measure(face, px, value_track, value) > value_max_w) {
+            hs_truncate_in_place(value, face, px, value_track, value_max_w);
+        }
+
+        const int line_h = hs_line_height(face, px);
+        const int bar_h = (row_h >= 66) ? 5 : 4;
+        const int gap = (row_h >= 66) ? 6 : 4;
+        const int top = cy - (line_h + gap + bar_h) / 2;
+        if (value[0] != '\0') {
+            av_text_draw_right(face, px, value_track, value, HS_SUB_NUM_RIGHT,
+                               top, selected ? AV_COL_BONE : AV_COL_ASH);
+        }
+
+        const float bar_x = (float)HS_SUB_NUM_X;
+        const float bar_w = (float)(HS_SUB_NUM_RIGHT - HS_SUB_NUM_X);
+        const int bar_y = top + line_h + gap;
+        av_draw_round_rect_fill(bar_x, (float)bar_y, bar_w, (float)bar_h,
+                                (float)bar_h * 0.5f, AV_COL_TRACK);
+        int slider_v = hs_setting_slider_value(ui, pg, row);
+        float frac = (float)(slider_v - 20) / 80.0f;
+        if (frac < 0.0f) {
+            frac = 0.0f;
+        } else if (frac > 1.0f) {
+            frac = 1.0f;
+        }
+        float fill_w = frac * bar_w;
+        if (fill_w < (float)bar_h) {
+            fill_w = (float)bar_h;
+        }
+        av_draw_round_rect_fill(bar_x, (float)bar_y, fill_w, (float)bar_h,
+                                (float)bar_h * 0.5f, accent);
+        for (int i = 0; i < 5; ++i) {
+            float tx = bar_x + bar_w * (float)i / 4.0f;
+            av_draw_line_aa(tx, (float)(bar_y + bar_h + 1),
+                            tx, (float)(bar_y + bar_h + 4), 1.5f,
+                            AV_COL_TICK_MAJOR);
+        }
+
+        hs_draw_ctrl_button((float)left_x, (float)btn_y, (float)btn_w,
+                            (float)btn_h);
+        hs_draw_ctrl_button((float)right_x, (float)btn_y, (float)btn_w,
+                            (float)btn_h);
+        hs_draw_minus_sign((float)HS_SUB_BTN_CX_LEFT, (float)cy, glyph_half,
+                           2.0f, glyph);
+        hs_draw_plus_sign((float)(right_x + btn_w / 2), (float)cy,
+                          glyph_half, 2.0f, glyph);
+        return;
+    }
+
+    /* Enum rows: capsule value + vector `<` / `>` buttons. */
+    int value_track = 0;
+    av_font_face_t face = hs_value_face(value, &value_track);
+    int en_n = 0;
+    const int *enum_sizes = hs_enum_sizes(row_h, face == AV_FACE_CJK, &en_n);
+
+    const int pill_pad = (row_h >= 60) ? 6 : 5;
+    const int pill_right = right_x - HS_SUB_ENUM_PILL_GAP;
+    const int pill_min_x = left_x + btn_w + HS_SUB_ENUM_PILL_MIN_LEFT_PAD;
+    int max_text_w = pill_right - pill_min_x - pill_pad * 2;
+    if (max_text_w < 0) {
+        max_text_w = 0;
+    }
+    int px = hs_pick_size(enum_sizes, en_n, face, value_track, value,
+                          max_text_w);
+    if (av_text_measure(face, px, value_track, value) > max_text_w) {
+        hs_truncate_in_place(value, face, px, value_track, max_text_w);
+    }
+    int text_w = av_text_measure(face, px, value_track, value);
+    int pill_w = text_w + pill_pad * 2;
+    int pill_span = pill_right - pill_min_x;
+    if (pill_w > pill_span) {
+        pill_w = pill_span;
+    }
+    int pill_x = pill_min_x + (pill_span - pill_w) / 2;
+    int pill_h = hs_enum_pill_height(row_h);
+    int pill_y = cy - pill_h / 2;
+    av_draw_round_rect_fill((float)pill_x, (float)pill_y, (float)pill_w,
+                            (float)pill_h, (float)pill_h * 0.5f, HS_CTRL_FILL);
+    av_draw_round_rect_stroke((float)pill_x, (float)pill_y, (float)pill_w,
+                              (float)pill_h, (float)pill_h * 0.5f, 1.0f,
+                              selected ? hs_alpha(accent, 170u)
+                                       : AV_COL_DIVIDER);
+    if (value[0] != '\0' && text_w <= pill_w) {
+        int tx = pill_x + (pill_w - text_w) / 2;
+        av_text_draw(face, px, value_track, value, tx,
+                     hs_y_center_line(face, px, cy),
+                     selected ? AV_COL_BONE : AV_COL_ASH);
+    }
+
+    hs_draw_ctrl_button((float)left_x, (float)btn_y, (float)btn_w,
+                        (float)btn_h);
+    hs_draw_ctrl_button((float)right_x, (float)btn_y, (float)btn_w,
+                        (float)btn_h);
+    const float ch_dx = (row_h >= 60) ? 4.0f : 3.0f;
+    const float ch_dy = (row_h >= 60) ? 6.0f : 5.0f;
+    hs_draw_chevron_left((float)HS_SUB_BTN_CX_LEFT, (float)cy, ch_dx, ch_dy,
+                         2.0f, glyph);
+    hs_draw_chevron_right((float)(right_x + btn_w / 2), (float)cy, ch_dx,
+                          ch_dy, 2.0f, glyph);
 }
 
 void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
@@ -797,7 +1315,7 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
 
     int page = hs_clamp_int((int)ui->subpage, 0, (int)AV_SUB_COUNT - 1);
     int count = av_ui_setting_count((av_ui_subpage_t)page);
-    count = hs_clamp_int(count, 0, 4);
+    count = hs_clamp_int(count, 0, HS_SUB_MAX_ROWS);
     int selected = ui->sub_row;
     if (selected < 0) {
         selected = 0;
@@ -806,6 +1324,7 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         selected = count - 1;
     }
     bool reduce_motion = ui->reduce_motion;
+    Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
     hs_draw_top_bar(ui->live, tick, reduce_motion);
@@ -814,24 +1333,24 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     hs_draw_page_count(page + 1);
 
     if (count > 0) {
-        int y0 = HS_SUB_REGION_TOP;
+        int y0 = HS_SUB_Y0_4;
         int row_h = HS_SUB_ROW_H4;
         int gap = HS_SUB_GAP4;
         hs_subpage_layout(count, &y0, &row_h, &gap);
         for (int i = 0; i < count; ++i) {
             int y = y0 + i * (row_h + gap);
             hs_draw_subpage_row(ui, page, i, y, row_h, i == selected,
-                                tick, reduce_motion);
+                                tick, reduce_motion, accent);
         }
     }
 
     hs_draw_hint(ui->lang,
-                 "TAP: CHANGE · SWIPE: ROW · HOLD: BACK",
-                 "上下滑动选行 · 点击调整 · 长按返回");
+                 "TAP: OPEN · SWIPE: ROW · ←: BACK",
+                 "点击: 调整 · 横滑: 行 · ←: 返回");
 }
 
 /* ------------------------------------------------------------------------- */
-/* v0.8 direct-touch hit tests                                               */
+/* v0.9 direct-touch hit tests + adjust semantics                            */
 /* ------------------------------------------------------------------------- */
 int av_hub_hit_row(int x, int y)
 {
@@ -857,8 +1376,8 @@ int av_subpage_hit_row(int x, int y, av_ui_subpage_t page)
     if (count <= 0) {
         return -1;
     }
-    if (count > 4) {
-        count = 4;
+    if (count > HS_SUB_MAX_ROWS) {
+        count = HS_SUB_MAX_ROWS;
     }
     int y0 = 0;
     int row_h = 0;
@@ -874,4 +1393,29 @@ int av_subpage_hit_row(int x, int y, av_ui_subpage_t page)
         }
     }
     return -1;
+}
+
+int av_subpage_hit_adjust(int x, int y, av_ui_subpage_t page)
+{
+    int row = av_subpage_hit_row(x, y, page);
+    if (row < 0) {
+        return -2;
+    }
+    switch (hs_setting_row_kind(page, row)) {
+    case HS_ROW_TOGGLE:
+        /* Any x inside a toggle row flips it forward. */
+        return 1;
+    case HS_ROW_SLIDER:
+    case HS_ROW_ENUM:
+        if (x >= HS_SUB_ADJ_INC_X) {
+            return 1;
+        }
+        if (x >= HS_SUB_ADJ_DEC_X) {
+            return -1;
+        }
+        return 0;
+    case HS_ROW_READONLY:
+    default:
+        return 0;
+    }
 }

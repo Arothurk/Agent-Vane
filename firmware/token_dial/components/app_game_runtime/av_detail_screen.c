@@ -39,6 +39,21 @@
  *   hint      : EN Mono 12 tracking 1 "TAP: TAB/WINDOW · DOWN: BACK" /
  *               ZH CJK 13, centered, y_top=442 (ink stays above y=458).
  *
+ * v0.9 display themes + 30D toggle + freshness:
+ *   - ui->accent_theme recolors the former AV_COL_SIGNAL emphasis positions
+ *     (active tab gradient, NORMAL style accent/chip, window-card selection
+ *     stroke + left bar, progress bars, card tag/% emphasis) via
+ *     av_accent_color(); WARN/CRIT/OVER status colors and the fixed
+ *     LIVE/DEMO top-bar dot keep their semantic colors. Theme 0 (SIGNAL)
+ *     matches the v0.8 colors exactly.
+ *   - ui->show_30d == false disables the PULSE/LEDGER 30D card like a
+ *     missing extra window (dimmed "—", never selected). When ui->lens == 2
+ *     but 30D is unavailable, PULSE falls back to selecting the 5H card
+ *     (lens 0, matching MAIN's fallback); hit-test rects are unchanged.
+ *   - PULSE header row shows freshness at the right of the provider row:
+ *     "LIVE · {age_seconds}s" when ui->live, else "DEMO SAMPLE" (Mono 12
+ *     tracking 1, BONE / ASH), right-aligned 12 px before the state chip.
+ *
  * All Chinese copy is composed only from characters present in
  * av_ui_cjk_strings.txt and rendered with AV_FACE_CJK at baked sizes. Layout
  * widths are measured with av_text_measure(). No heap allocation, no mutable
@@ -252,6 +267,11 @@ static Color dt_alpha(Color c, unsigned alpha)
     return c;
 }
 
+static Color dt_accent(const av_ui_state_t *ui)
+{
+    return av_accent_color(ui ? ui->accent_theme : 0);
+}
+
 static Color dt_lighten(Color c, float t)
 {
     if (t < 0.0f) {
@@ -264,6 +284,20 @@ static Color dt_lighten(Color c, float t)
         (uint8_t)((float)c.r + (255.0f - (float)c.r) * t + 0.5f),
         (uint8_t)((float)c.g + (255.0f - (float)c.g) * t + 0.5f),
         (uint8_t)((float)c.b + (255.0f - (float)c.b) * t + 0.5f),
+        c.a
+    };
+    return out;
+}
+
+static Color dt_scale(Color c, float k)
+{
+    int r = (int)((float)c.r * k + 0.5f);
+    int g = (int)((float)c.g * k + 0.5f);
+    int b = (int)((float)c.b * k + 0.5f);
+    Color out = {
+        (uint8_t)(r < 0 ? 0 : (r > 255 ? 255 : r)),
+        (uint8_t)(g < 0 ? 0 : (g > 255 ? 255 : g)),
+        (uint8_t)(b < 0 ? 0 : (b > 255 ? 255 : b)),
         c.a
     };
     return out;
@@ -359,7 +393,7 @@ static dt_state_t dt_classify_view(const av_game_view_t *view)
     }
 }
 
-static dt_style_t dt_style_for(dt_state_t state)
+static dt_style_t dt_style_for(dt_state_t state, Color accent)
 {
     switch (state) {
     case DT_PACE:
@@ -402,15 +436,15 @@ static dt_style_t dt_style_for(dt_state_t state)
     case DT_NORMAL:
     default:
         return (dt_style_t) {
-            .accent = AV_COL_SIGNAL, .digit = AV_COL_BONE, .eta = AV_COL_BONE,
-            .chip_fill = AV_COL_CARBON, .chip_stroke = AV_COL_SIGNAL,
-            .chip_text = AV_COL_SIGNAL, .chip_filled = false
+            .accent = accent, .digit = AV_COL_BONE, .eta = AV_COL_BONE,
+            .chip_fill = AV_COL_CARBON, .chip_stroke = accent,
+            .chip_text = accent, .chip_filled = false
         };
     }
 }
 
 /* Window card accent (remaining headroom thresholds). */
-static Color dt_week_accent(int left_pct, dt_state_t state)
+static Color dt_week_accent(int left_pct, dt_state_t state, Color accent)
 {
     if (state == DT_UNPAIRED || state == DT_STALE || state == DT_OFFLINE) {
         return AV_COL_ASH;
@@ -422,11 +456,11 @@ static Color dt_week_accent(int left_pct, dt_state_t state)
     if (left <= 20) {
         return AV_COL_CAUTION;
     }
-    return AV_COL_SIGNAL;
+    return accent;
 }
 
 /* LEDGER used-bar accent (remaining headroom thresholds + over state). */
-static Color dt_used_accent(int left_pct, dt_state_t state, bool is_week)
+static Color dt_used_accent(int left_pct, dt_state_t state, bool is_week, Color accent)
 {
     if (state == DT_UNPAIRED || state == DT_STALE || state == DT_OFFLINE) {
         return AV_COL_ASH;
@@ -444,7 +478,7 @@ static Color dt_used_accent(int left_pct, dt_state_t state, bool is_week)
     if (left <= 20) {
         return AV_COL_CAUTION;
     }
-    return AV_COL_SIGNAL;
+    return accent;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -653,6 +687,22 @@ static void dt_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 }
 
+static void dt_tab_sel_colors(int theme, Color *top, Color *bottom)
+{
+    if (theme < 0 || theme > 4) {
+        theme = 0;
+    }
+    if (theme == 0) {
+        /* Theme 0 (SIGNAL): exact v0.8 gradient endpoints. */
+        *top = DT_TAB_SEL_TOP;
+        *bottom = DT_TAB_SEL_BOTTOM;
+        return;
+    }
+    Color a = av_accent_color(theme);
+    *top = dt_lighten(a, 0.12f);
+    *bottom = dt_scale(a, 0.90f);
+}
+
 static void dt_draw_tabs(const av_ui_state_t *ui)
 {
     const float x = (float)DT_TAB_X;
@@ -660,6 +710,9 @@ static void dt_draw_tabs(const av_ui_state_t *ui)
     const float w = (float)DT_TAB_W;
     const float h = (float)DT_TAB_H;
     const float seg_w = w / (float)AV_TAB_COUNT;
+    Color sel_top = DT_TAB_SEL_TOP;
+    Color sel_bottom = DT_TAB_SEL_BOTTOM;
+    dt_tab_sel_colors(ui->accent_theme, &sel_top, &sel_bottom);
 
     av_draw_round_rect_gradient_v(x, y, w, h, DT_TAB_R, DT_TAB_TOP, DT_TAB_BOTTOM);
     av_draw_round_rect_stroke(x, y, w, h, DT_TAB_R, 1.0f, AV_COL_TRACK);
@@ -689,7 +742,7 @@ static void dt_draw_tabs(const av_ui_state_t *ui)
             float py = y + 3.0f;
             float ph = h - 6.0f;
             av_draw_round_rect_gradient_v(px, py, pw, ph, 14.0f,
-                                          DT_TAB_SEL_TOP, DT_TAB_SEL_BOTTOM);
+                                          sel_top, sel_bottom);
             if (pw > 44.0f) {
                 av_draw_line_aa(px + 18.0f, py + 1.5f, px + pw - 18.0f,
                                 py + 1.5f, 1.0f, (Color) { 255, 255, 255, 82 });
@@ -912,7 +965,8 @@ typedef struct {
 
 static void dt_build_window_info(int idx, const av_game_view_t *view, dt_state_t state,
                                  const dt_style_t *st, bool unpaired, bool zh,
-                                 bool ledger, dt_win_info_t *out)
+                                 bool ledger, bool show_30d, Color accent,
+                                 dt_win_info_t *out)
 {
     *out = (dt_win_info_t) { 0 };
     out->sub = zh ? DT_ZH_WINDOW : "WINDOW";
@@ -938,7 +992,7 @@ static void dt_build_window_info(int idx, const av_game_view_t *view, dt_state_t
             snprintf(out->value, sizeof(out->value), "%d", left);
             out->accent = st->accent;
             out->digit = st->digit;
-            out->used_accent = dt_used_accent(left, state, false);
+            out->used_accent = dt_used_accent(left, state, false, accent);
             dt_format_countdown(view->reset_seconds, view->reset_clock,
                                 sizeof(view->reset_clock), out->reset, sizeof(out->reset));
         }
@@ -964,15 +1018,17 @@ static void dt_build_window_info(int idx, const av_game_view_t *view, dt_state_t
             out->left_pct = left;
             out->used_pct = 100 - left;
             snprintf(out->value, sizeof(out->value), "%d", left);
-            out->accent = dt_week_accent(view->week_left_pct, state);
+            out->accent = dt_week_accent(view->week_left_pct, state, accent);
             out->digit = ledger ? AV_COL_BONE : st->digit;
-            out->used_accent = dt_used_accent(left, state, true);
+            out->used_accent = dt_used_accent(left, state, true, accent);
             dt_format_week_reset(view, out->reset, sizeof(out->reset));
         }
     } else {
         out->tag = "30D";
         int extra = view->extra_left_pct;
-        if (unpaired || extra < 0) {
+        /* v0.9: show_30d == false disables the 30D card exactly like missing
+         * extra data (dimmed "—", never selected). */
+        if (unpaired || extra < 0 || !show_30d) {
             out->disabled = true;
             out->show_pct = false;
             snprintf(out->value, sizeof(out->value), "%s", DT_EMDASH);
@@ -987,9 +1043,9 @@ static void dt_build_window_info(int idx, const av_game_view_t *view, dt_state_t
             out->left_pct = left;
             out->used_pct = 100 - left;
             snprintf(out->value, sizeof(out->value), "%d", left);
-            out->accent = dt_week_accent(left, state);
+            out->accent = dt_week_accent(left, state, accent);
             out->digit = ledger ? AV_COL_BONE : st->digit;
-            out->used_accent = dt_used_accent(left, state, true);
+            out->used_accent = dt_used_accent(left, state, true, accent);
             if (view->extra_reset_seconds > 0) {
                 dt_format_compact(view->extra_reset_seconds, out->reset, sizeof(out->reset));
             } else {
@@ -1000,7 +1056,7 @@ static void dt_build_window_info(int idx, const av_game_view_t *view, dt_state_t
 }
 
 static void dt_draw_window_card(int idx, const dt_win_info_t *info,
-                                bool selected, bool ledger, bool zh)
+                                bool selected, bool ledger, bool zh, Color accent)
 {
     const int x_i = dt_win_x(idx);
     const float x = (float)x_i;
@@ -1023,8 +1079,8 @@ static void dt_draw_window_card(int idx, const dt_win_info_t *info,
     }
     dt_draw_card_bg_r(x, y, w, h, DT_CARD_R, top, bottom);
     if (selected) {
-        av_draw_round_rect_stroke(x, y, w, h, DT_CARD_R, 2.0f, AV_COL_SIGNAL);
-        av_draw_round_rect_fill(x + 3.0f, y + 18.0f, 3.0f, 44.0f, 1.5f, AV_COL_SIGNAL);
+        av_draw_round_rect_stroke(x, y, w, h, DT_CARD_R, 2.0f, accent);
+        av_draw_round_rect_fill(x + 3.0f, y + 18.0f, 3.0f, 44.0f, 1.5f, accent);
     }
 
     Color tag_col = info->disabled ? AV_COL_ASH : info->accent;
@@ -1139,21 +1195,44 @@ static void dt_draw_pulse(const av_ui_state_t *ui, const av_game_view_t *view)
 {
     const bool zh = (ui->lang == AV_LANG_ZH);
     const dt_state_t state = dt_classify_view(view);
-    const dt_style_t st = dt_style_for(state);
+    const Color accent = dt_accent(ui);
+    const dt_style_t st = dt_style_for(state, accent);
     const bool unpaired = (state == DT_UNPAIRED);
 
-    /* --- Header row: provider (left) + state chip (right) --- */
+    /* --- Header row: provider (left) + freshness + state chip (right) --- */
     char prov[24];
     dt_provider_text(view, prov, sizeof(prov));
     char chip[32];
     dt_build_chip_text(state, view, chip, sizeof(chip));
     int chip_w = dt_chip_width(chip);
     int chip_x = DT_SAFE_X1 - chip_w;
+
+    /* v0.9 freshness indicator: right-aligned on the provider row, 12 px left
+     * of the chip. Mono 12 tracking 1; LIVE · {age}s (BONE) / DEMO SAMPLE
+     * (ASH). Negative age_seconds is clamped to 0. */
+    char fresh[24];
+    if (ui->live) {
+        int age_s = dt_clamp_int(view->age_seconds, 0, 9999);
+        snprintf(fresh, sizeof(fresh), "LIVE " DT_MIDDOT " %ds", age_s);
+    } else {
+        snprintf(fresh, sizeof(fresh), "DEMO SAMPLE");
+    }
+    const int fresh_px = 12;
+    const int fresh_tr = 1;
+    int fresh_w = av_text_measure(AV_FACE_MONO, fresh_px, fresh_tr, fresh);
+    int fresh_x = chip_x - 12 - fresh_w;
+    int prov_max_w = fresh_x - 10 - DT_SAFE_X0;
+    if (prov_max_w < 60) {
+        prov_max_w = 60;
+    }
+
     static const int prov_sizes[] = { 14, 13, 12 };
-    int prov_px = dt_fit_px(AV_FACE_MONO, prov_sizes, 3, 2, prov,
-                            chip_x - 12 - DT_SAFE_X0);
+    int prov_px = dt_fit_px(AV_FACE_MONO, prov_sizes, 3, 2, prov, prov_max_w);
     av_text_draw(AV_FACE_MONO, prov_px, 2, prov, DT_SAFE_X0,
                  dt_y_top_cap_center(AV_FACE_MONO, prov_px, 128), AV_COL_ASH);
+    av_text_draw(AV_FACE_MONO, fresh_px, fresh_tr, fresh, fresh_x,
+                 dt_y_top_cap_center(AV_FACE_MONO, fresh_px, 128),
+                 ui->live ? AV_COL_BONE : AV_COL_ASH);
     dt_draw_chip((float)chip_x, 112.0f, (float)chip_w, 32.0f, chip, &st);
 
     /* --- Hero block: generic LEFT / 剩余 label (not hard-wired to 5H) --- */
@@ -1300,14 +1379,18 @@ static void dt_draw_pulse(const av_ui_state_t *ui, const av_game_view_t *view)
     if (lens < 0 || lens > 2) {
         lens = 0;
     }
-    if (lens == 2 && (unpaired || view->extra_left_pct < 0)) {
+    /* When ui->lens == 2 but 30D is unavailable (extra missing or show_30d
+     * false), fall back to selecting the 5H card (lens 0), mirroring MAIN's
+     * ms_resolve_lens() fallback. Hit-test geometry is unchanged. */
+    if (lens == 2 && (unpaired || view->extra_left_pct < 0 || !ui->show_30d)) {
         lens = 0;
     }
     for (int i = 0; i < DT_WIN_COUNT; ++i) {
         dt_win_info_t info;
-        dt_build_window_info(i, view, state, &st, unpaired, zh, false, &info);
+        dt_build_window_info(i, view, state, &st, unpaired, zh, false,
+                             ui->show_30d, accent, &info);
         bool selected = (i == lens) && !info.disabled;
-        dt_draw_window_card(i, &info, selected, false, zh);
+        dt_draw_window_card(i, &info, selected, false, zh, accent);
     }
 }
 
@@ -1391,7 +1474,8 @@ static void dt_draw_ledger(const av_ui_state_t *ui, const av_game_view_t *view)
 {
     const bool zh = (ui->lang == AV_LANG_ZH);
     const dt_state_t state = dt_classify_view(view);
-    const dt_style_t st = dt_style_for(state);
+    const Color accent = dt_accent(ui);
+    const dt_style_t st = dt_style_for(state, accent);
     const bool unpaired = (state == DT_UNPAIRED);
 
     /* --- Title + subtitle (explicit NOT LIVE marker when ui->live) --- */
@@ -1416,8 +1500,9 @@ static void dt_draw_ledger(const av_ui_state_t *ui, const av_game_view_t *view)
     /* --- 5H / WK / 30D window cards (y=250..430) --- */
     for (int i = 0; i < DT_WIN_COUNT; ++i) {
         dt_win_info_t info;
-        dt_build_window_info(i, view, state, &st, unpaired, zh, true, &info);
-        dt_draw_window_card(i, &info, false, true, zh);
+        dt_build_window_info(i, view, state, &st, unpaired, zh, true,
+                             ui->show_30d, accent, &info);
+        dt_draw_window_card(i, &info, false, true, zh, accent);
     }
 }
 

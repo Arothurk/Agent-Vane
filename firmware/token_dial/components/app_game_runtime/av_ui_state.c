@@ -92,6 +92,20 @@ static const char *strength_text(int strength, bool zh)
     return (s == 0) ? "LIGHT" : "STANDARD";
 }
 
+static const char *accent_text(int theme)
+{
+    static const char *const names[5] = {
+        "SIGNAL", "CYAN", "AMBER", "VIOLET", "CORAL"
+    };
+    return names[norm_mod(theme, 5)];
+}
+
+static const char *lens_text(int lens)
+{
+    static const char *const names[3] = { "5H", "WK", "30D" };
+    return names[norm_mod(lens, 3)];
+}
+
 static int battery_demo_norm(av_ui_battery_demo_t demo)
 {
     int v = (int)demo;
@@ -138,6 +152,9 @@ void av_ui_state_init(av_ui_state_t *ui)
     ui->haptics_strength = 1;
     ui->dnd = true;
     ui->face_dnd = true;
+    ui->accent_theme = 0;
+    ui->show_30d = true;
+    ui->default_lens = 0;
     ui->live = false;
     ui->lens = 0;
 }
@@ -146,7 +163,7 @@ int av_ui_setting_count(av_ui_subpage_t page)
 {
     switch (page) {
     case AV_SUB_DISPLAY:
-        return 4;
+        return 6;
     case AV_SUB_SOUND:
         return 4;
     case AV_SUB_HAPTICS:
@@ -154,7 +171,7 @@ int av_ui_setting_count(av_ui_subpage_t page)
     case AV_SUB_FOCUS:
         return 3;
     case AV_SUB_SYSTEM:
-        return 4;
+        return 5;
     case AV_SUB_PAIR:
         return 2;
     case AV_SUB_COUNT:
@@ -192,6 +209,12 @@ void av_ui_setting_adjust(av_ui_state_t *ui, av_ui_subpage_t page, int row, int 
             break;
         case 3:
             ui->aod_enabled = !ui->aod_enabled;
+            break;
+        case 4:
+            ui->accent_theme = wrap_int(ui->accent_theme, delta, 5);
+            break;
+        case 5:
+            ui->show_30d = !ui->show_30d;
             break;
         default:
             break;
@@ -253,6 +276,9 @@ void av_ui_setting_adjust(av_ui_state_t *ui, av_ui_subpage_t page, int row, int 
             ui->power = (av_ui_power_t)wrap_int((int)ui->power, delta, 4);
             break;
         case 3:
+            ui->default_lens = wrap_int(ui->default_lens, delta, 3);
+            break;
+        case 4:
         default:
             /* About row is read-only. */
             break;
@@ -312,6 +338,14 @@ void av_ui_setting_text(const av_ui_state_t *ui, av_ui_subpage_t page, int row,
         case 3:
             lbl = zh ? "息屏显示" : "AOD";
             val = bool_text(ui->aod_enabled, zh);
+            break;
+        case 4:
+            lbl = zh ? "强调色" : "Accent";
+            val = accent_text(ui->accent_theme);
+            break;
+        case 5:
+            lbl = zh ? "30D 窗口" : "30D window";
+            val = bool_text(ui->show_30d, zh);
             break;
         default:
             break;
@@ -419,8 +453,12 @@ void av_ui_setting_text(const av_ui_state_t *ui, av_ui_subpage_t page, int row,
             }
             break;
         case 3:
+            lbl = zh ? "默认窗口" : "Default window";
+            val = lens_text(ui->default_lens);
+            break;
+        case 4:
             lbl = zh ? "关于" : "About";
-            val = "TOKEN DIAL v0.8";
+            val = "TOKEN DIAL v0.9";
             break;
         default:
             break;

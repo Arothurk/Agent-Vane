@@ -40,6 +40,16 @@
  * The provider suffix follows the lens and 2/3 dots between provider and
  * hero indicate the active window. All v0.7 geometry/colors are unchanged.
  *
+ * v0.9 display themes + 30D toggle:
+ *   - ui->show_30d == false disables the 30D lens (lens 2 falls back to 0)
+ *     and draws only the 2 lens dots (5H / WK); provider suffix follows the
+ *     resolved lens.
+ *   - ui->accent_theme recolors the NORMAL/PACE cap + glow (the former
+ *     AV_COL_SIGNAL positions) and the active lens dot via
+ *     av_accent_color(); WARN/CRIT/OVER status colors and the fixed
+ *     LIVE/DEMO top-bar dot colors are unchanged. Theme 0 (SIGNAL) matches
+ *     the v0.8 cap/glow colors.
+ *
  * All coordinates are static/stack only; animation state is a small static
  * struct, so the render path performs no heap allocation.
  */
@@ -162,6 +172,8 @@ typedef struct {
     bool on_battery;
     bool charging;
     bool live;
+    bool show_30d;
+    Color accent;
 } ms_ui_t;
 
 typedef struct {
@@ -319,15 +331,16 @@ static void format_compact_reset(int seconds, char *out, size_t cap)
     snprintf(out, cap, "%dm", minutes);
 }
 
-/* v0.8 MAIN window lens: 0=5H, 1=WK, 2=30D. Invalid values and 30D without
- * extra data fall back to 5H. */
+/* v0.8 MAIN window lens: 0=5H, 1=WK, 2=30D. Invalid values, 30D disabled via
+ * ui->show_30d == false, and 30D without extra data fall back to 5H. */
 static int ms_resolve_lens(const av_ui_state_t *ui, const av_game_view_t *view)
 {
     int lens = ui ? ui->lens : 0;
+    bool show_30d = ui ? ui->show_30d : true;
     if (lens != 1 && lens != 2) {
         lens = 0;
     }
-    if (lens == 2 && view->extra_left_pct < 0) {
+    if (lens == 2 && (!show_30d || view->extra_left_pct < 0)) {
         lens = 0;
     }
     return lens;
@@ -383,6 +396,8 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->on_battery = false;
     out->charging = false;
     out->live = false;
+    out->show_30d = true;
+    out->accent = av_accent_color(0);
     if (!ui) {
         return;
     }
@@ -391,6 +406,8 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->large = ui->large_type;
     out->reduce_motion = ui->reduce_motion;
     out->live = ui->live;
+    out->show_30d = ui->show_30d;
+    out->accent = av_accent_color(ui->accent_theme);
 
     int soc = 0;
     bool on_battery = false;
@@ -1353,8 +1370,6 @@ static Color cap_glow_color(ms_state_t state, const ms_style_t *style)
     Color c = style->cap;
     if (state == MS_WARN80 || state == MS_CRIT95) {
         c = style->arc;
-    } else if (state == MS_PACE) {
-        c = AV_COL_SIGNAL;
     }
     return c;
 }
@@ -1465,8 +1480,9 @@ static void draw_provider(const av_game_view_t *view, int lens)
                           AV_CX, MS_PROVIDER_Y, AV_COL_ASH);
 }
 
-/* v0.8 lens indicator: 3 dots when extra/30D is available, else 2; active is
- * bone, inactive is tick-minor. Omitted in large type to keep the ring clean. */
+/* v0.8 lens indicator: 3 dots when extra/30D is available, else 2; the active
+ * dot follows ui->accent_theme (v0.9) and inactive dots are tick-minor.
+ * Omitted in large type to keep the ring clean. */
 static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U)
 {
     if (U->large) {
@@ -1481,7 +1497,7 @@ static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U
     const float radius = (float)MS_LENS_DOT_R;
     float x0 = (float)AV_CX - pitch * (float)(count - 1) * 0.5f;
     for (int i = 0; i < count; ++i) {
-        Color color = (i == lens) ? AV_COL_BONE : AV_COL_TICK_MINOR;
+        Color color = (i == lens) ? U->accent : AV_COL_TICK_MINOR;
         av_draw_disc(x0 + pitch * (float)i, cy, radius, color);
     }
 }
@@ -2171,6 +2187,11 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
 
     ms_state_t state = classify_view(&v);
     ms_style_t style = style_for(state);
+    /* v0.9 accent theme: only the former AV_COL_SIGNAL cap/glow positions on
+     * NORMAL/PACE follow the accent; caution/critical/over/sync caps stay. */
+    if (state == MS_NORMAL || state == MS_PACE) {
+        style.cap = U.accent;
+    }
     float active_pct = anim_update(&v, state, tick, U.reduce_motion);
 
     char num_text[8];
@@ -2195,7 +2216,7 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
     draw_top_bar(&U, tick);
     draw_dial_ring(state, &style, active_pct, &U, tick);
     draw_provider(&v, lens);
-    draw_lens_indicator(lens, view->extra_left_pct >= 0, &U);
+    draw_lens_indicator(lens, U.show_30d && view->extra_left_pct >= 0, &U);
     draw_hero(state, &style, &L, num_text);
     if (L.has_left) {
         av_text_draw_centered(L.left_face, L.left_px, L.left_tracking, L.left_text,

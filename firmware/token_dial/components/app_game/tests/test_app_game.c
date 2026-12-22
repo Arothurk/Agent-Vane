@@ -25,6 +25,7 @@ static int check_view_common(const av_game_view_t *view, av_provider_t provider,
     CHECK(view->battery_soc == 82);
     CHECK(!view->on_battery);
     CHECK(!view->charging);
+    CHECK(view->age_seconds == 0);
     CHECK(view->reset_clock[0] != '\0');
     CHECK(view->week_reset_clock[0] != '\0');
     CHECK(memchr(view->reset_clock, '\0', sizeof(view->reset_clock)) != NULL);
@@ -126,6 +127,7 @@ int main(void)
     CHECK(boot.overage_pct == 0);
     CHECK(boot.reset_seconds == 8048);
     CHECK(boot.age_minutes == 0);
+    CHECK(boot.age_seconds == 0);
     CHECK(strcmp(boot.reset_clock, "22:40") == 0);
     CHECK(strcmp(boot.week_reset_clock, "3d03h") == 0);
     CHECK(boot.week_reset_seconds == 270000);
@@ -176,6 +178,7 @@ int main(void)
     CHECK(empty.overage_pct == 0);
     CHECK(empty.reset_seconds == 0);
     CHECK(empty.age_minutes == 0);
+    CHECK(empty.age_seconds == 0);
     CHECK(empty.battery_soc == 82);
     CHECK(!empty.on_battery && !empty.charging);
     CHECK(strcmp(empty.reset_clock, "--:--") == 0);

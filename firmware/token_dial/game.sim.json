@@ -19,6 +19,7 @@
     "components/app_game_runtime/av_secondary.c",
     "components/app_game_runtime/av_ui_state.c",
     "components/app_game_runtime/av_live.c",
+    "components/app_game_runtime/av_remote.c",
     "components/app_game_runtime/av_hw.c"
   ]
 }

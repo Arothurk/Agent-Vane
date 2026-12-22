@@ -1,0 +1,8149 @@
+{
+  "tool": "token_dial/tools/qa_v09.py",
+  "version": "1.0",
+  "status": "completed",
+  "started_at": "2026-12-22T21:05:54+08:00",
+  "out": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final",
+  "screenshots": [
+    {
+      "file": "main_demo_v09_initial.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "0b8c6947dc45cea265b707fc9811a33c0996bc674399ed3a98bea671b391fdcc",
+      "nonblack_ratio": 0.161233,
+      "green_pixels": 369,
+      "green_content": 369,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.3,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 352,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 352,
+      "content_accent": {
+        "signal": 364,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "hub_v09_demo.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "932f2146774e27376a739343f75156ecfc49c948d31e0761e2b924c369115137",
+      "nonblack_ratio": 0.532591,
+      "green_pixels": 1789,
+      "green_content": 1789,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 8.0,
+      "ring_gaps": 4,
+      "provider_bw": 58,
+      "provider_bh": 16,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 445,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 249,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 249,
+      "content_accent": {
+        "signal": 1721,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 226,
+            "x1": 227,
+            "cx": 226.5,
+            "peak": 247,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 22,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 261,
+            "x1": 265,
+            "cx": 263.0,
+            "peak": 156,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "settings_display_6rows.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "2a636902bac2cf8605e38fdc8379eb5dc9c396b5ce13808b4ffbb37b517dcdfd",
+      "nonblack_ratio": 0.542439,
+      "green_pixels": 2796,
+      "green_content": 2796,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 2.7,
+      "ring_gaps": 3,
+      "provider_bw": 140,
+      "provider_bh": 2,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 551,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 551,
+      "content_accent": {
+        "signal": 2772,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 262,
+            "x1": 265,
+            "cx": 263.5,
+            "peak": 49,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "row_probe": {
+        "count": 6,
+        "rows": [
+          {
+            "row": 0,
+            "y0": 112,
+            "y1": 159,
+            "center_y": 136,
+            "ink": 3686,
+            "peak": 255,
+            "ink_ok": true
+          },
+          {
+            "row": 1,
+            "y0": 166,
+            "y1": 213,
+            "center_y": 190,
+            "ink": 2993,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 2,
+            "y0": 220,
+            "y1": 267,
+            "center_y": 244,
+            "ink": 3247,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 3,
+            "y0": 274,
+            "y1": 321,
+            "center_y": 298,
+            "ink": 2659,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 4,
+            "y0": 328,
+            "y1": 375,
+            "center_y": 352,
+            "ink": 2331,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 5,
+            "y0": 382,
+            "y1": 429,
+            "center_y": 406,
+            "ink": 2898,
+            "peak": 255,
+            "ink_ok": true
+          }
+        ],
+        "rows_inked": 6,
+        "bands": [
+          [
+            112,
+            116
+          ],
+          [
+            122,
+            159
+          ],
+          [
+            166,
+            167
+          ],
+          [
+            178,
+            201
+          ],
+          [
+            213,
+            213
+          ],
+          [
+            220,
+            221
+          ],
+          [
+            232,
+            255
+          ],
+          [
+            267,
+            267
+          ],
+          [
+            274,
+            275
+          ],
+          [
+            286,
+            309
+          ],
+          [
+            321,
+            321
+          ],
+          [
+            328,
+            329
+          ],
+          [
+            339,
+            364
+          ],
+          [
+            375,
+            375
+          ],
+          [
+            382,
+            383
+          ],
+          [
+            394,
+            417
+          ],
+          [
+            429,
+            429
+          ]
+        ],
+        "band_count": 17,
+        "scan_y": [
+          112,
+          430
+        ]
+      }
+    },
+    {
+      "file": "settings_display_accent_cyan.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "63e1854da7c818f9bbd781b7aa10725b79266f27c9c7a838e73df1ad88461014",
+      "nonblack_ratio": 0.542439,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 3.0,
+      "ring_gaps": 4,
+      "provider_bw": null,
+      "provider_bh": null,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 689,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "cyan",
+      "cap_accent_dominant_px": 689,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 2720,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 262,
+            "x1": 265,
+            "cx": 263.5,
+            "peak": 49,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "hub_v09_from_display.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "aea93c25ec6878672f7fdbc04eabb14715a8156a1cea1d29ec447cf8c331a0bf",
+      "nonblack_ratio": 0.532591,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 8.0,
+      "ring_gaps": 4,
+      "provider_bw": 58,
+      "provider_bh": 16,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 445,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 249,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "cyan",
+      "cap_accent_dominant_px": 249,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 1705,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 226,
+            "x1": 227,
+            "cx": 226.5,
+            "peak": 255,
+            "accent_class": "cyan",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 22,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 261,
+            "x1": 265,
+            "cx": 263.0,
+            "peak": 156,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "cyan"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_accent_cyan.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "bd0fdc384f763193f98e69a69237c04eb051688ff8f2c6864ba77dcd8e31001f",
+      "nonblack_ratio": 0.160955,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 351,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "cyan",
+      "cap_accent_dominant_px": 351,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 363,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "cyan",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 12,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "cyan"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "hub_v09_before_system.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "2749d75dcd503b3a867b9adb72294a986025c0fe01aa0aae6583746c482cbd72",
+      "nonblack_ratio": 0.532591,
+      "green_pixels": 1789,
+      "green_content": 1789,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 8.0,
+      "ring_gaps": 4,
+      "provider_bw": 58,
+      "provider_bh": 16,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 445,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 249,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 249,
+      "content_accent": {
+        "signal": 1721,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 226,
+            "x1": 227,
+            "cx": 226.5,
+            "peak": 247,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 22,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 261,
+            "x1": 265,
+            "cx": 263.0,
+            "peak": 156,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "settings_system_5rows.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "b48ac89116c4177182a5434ed6cd548d5f54b59c09fabf627575da8735e8cc80",
+      "nonblack_ratio": 0.510794,
+      "green_pixels": 2038,
+      "green_content": 2038,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 3.3,
+      "ring_gaps": 3,
+      "provider_bw": 140,
+      "provider_bh": 2,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 495,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 495,
+      "content_accent": {
+        "signal": 1990,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 263,
+            "x1": 265,
+            "cx": 264.0,
+            "peak": 41,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "row_probe": {
+        "count": 5,
+        "rows": [
+          {
+            "row": 0,
+            "y0": 120,
+            "y1": 173,
+            "center_y": 147,
+            "ink": 3454,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 1,
+            "y0": 182,
+            "y1": 235,
+            "center_y": 209,
+            "ink": 3117,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 2,
+            "y0": 244,
+            "y1": 297,
+            "center_y": 271,
+            "ink": 2852,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 3,
+            "y0": 306,
+            "y1": 359,
+            "center_y": 333,
+            "ink": 2801,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 4,
+            "y0": 368,
+            "y1": 421,
+            "center_y": 395,
+            "ink": 2534,
+            "peak": 247,
+            "ink_ok": true
+          }
+        ],
+        "rows_inked": 5,
+        "bands": [
+          [
+            120,
+            124
+          ],
+          [
+            131,
+            162
+          ],
+          [
+            169,
+            173
+          ],
+          [
+            182,
+            183
+          ],
+          [
+            194,
+            223
+          ],
+          [
+            235,
+            235
+          ],
+          [
+            244,
+            245
+          ],
+          [
+            256,
+            285
+          ],
+          [
+            297,
+            297
+          ],
+          [
+            306,
+            307
+          ],
+          [
+            318,
+            347
+          ],
+          [
+            359,
+            359
+          ],
+          [
+            368,
+            369
+          ],
+          [
+            385,
+            401
+          ],
+          [
+            421,
+            421
+          ]
+        ],
+        "band_count": 15,
+        "scan_y": [
+          112,
+          430
+        ]
+      }
+    },
+    {
+      "file": "about_v09.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "6398c563b27d0921443100c82633451a52bbbb0d42873ba094a6054c7b3e6b26",
+      "nonblack_ratio": 0.59753,
+      "green_pixels": 204,
+      "green_content": 204,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 3.0,
+      "ring_gaps": 4,
+      "provider_bw": 24,
+      "provider_bh": 2,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": null,
+      "cap_accent_dominant_px": 0,
+      "content_accent": {
+        "signal": 204,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 0,
+        "dots": [],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "settings_system_back.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "298c74e364c5344584e0739819acd1be58ce8c8a84fff77f301386d4e51d9bf3",
+      "nonblack_ratio": 0.510794,
+      "green_pixels": 1976,
+      "green_content": 1976,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 3.3,
+      "ring_gaps": 3,
+      "provider_bw": null,
+      "provider_bh": null,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 434,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 434,
+      "content_accent": {
+        "signal": 1952,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 263,
+            "x1": 265,
+            "cx": 264.0,
+            "peak": 41,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "row_probe": {
+        "count": 5,
+        "rows": [
+          {
+            "row": 0,
+            "y0": 120,
+            "y1": 173,
+            "center_y": 147,
+            "ink": 2410,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 1,
+            "y0": 182,
+            "y1": 235,
+            "center_y": 209,
+            "ink": 3117,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 2,
+            "y0": 244,
+            "y1": 297,
+            "center_y": 271,
+            "ink": 2852,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 3,
+            "y0": 306,
+            "y1": 359,
+            "center_y": 333,
+            "ink": 2801,
+            "peak": 247,
+            "ink_ok": true
+          },
+          {
+            "row": 4,
+            "y0": 368,
+            "y1": 421,
+            "center_y": 395,
+            "ink": 3457,
+            "peak": 247,
+            "ink_ok": true
+          }
+        ],
+        "rows_inked": 5,
+        "bands": [
+          [
+            120,
+            121
+          ],
+          [
+            132,
+            161
+          ],
+          [
+            173,
+            173
+          ],
+          [
+            182,
+            183
+          ],
+          [
+            194,
+            223
+          ],
+          [
+            235,
+            235
+          ],
+          [
+            244,
+            245
+          ],
+          [
+            256,
+            285
+          ],
+          [
+            297,
+            297
+          ],
+          [
+            306,
+            307
+          ],
+          [
+            318,
+            347
+          ],
+          [
+            359,
+            359
+          ],
+          [
+            368,
+            372
+          ],
+          [
+            379,
+            410
+          ],
+          [
+            417,
+            421
+          ]
+        ],
+        "band_count": 15,
+        "scan_y": [
+          112,
+          430
+        ]
+      }
+    },
+    {
+      "file": "hub_v09_after_system_back.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "bd6a6c3e4db6a8362ac342f3cefac3ec62236c4bfbd70d89a71132023d5c5c66",
+      "nonblack_ratio": 0.532643,
+      "green_pixels": 1886,
+      "green_content": 1886,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 7.7,
+      "ring_gaps": 3,
+      "provider_bw": 24,
+      "provider_bh": 1,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 445,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 282,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 282,
+      "content_accent": {
+        "signal": 1840,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 261,
+            "x1": 265,
+            "cx": 263.0,
+            "peak": 156,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_v09_after_settings.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "223d6102b4875ce3da7c8df2ec7704974bb5f3d44e8690c774f5331e939905dc",
+      "nonblack_ratio": 0.161367,
+      "green_pixels": 371,
+      "green_content": 371,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 353,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 353,
+      "content_accent": {
+        "signal": 365,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_rpc_amber_no30d.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "852908fccb312d8a94d3132fb8b13f71255453f0a6d88f99de799c5a33468b5e",
+      "nonblack_ratio": 0.160512,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 361,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.3,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 347,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 347,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 359,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 234,
+            "x1": 237,
+            "cx": 235.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 242,
+            "x1": 245,
+            "cx": 243.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_no30d_swipe1.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "bd4a2fb96c0f2e54d87f534e14d6138d7ed0f3ea8c5ec0eb6b235eba3d040c3c",
+      "nonblack_ratio": 0.149392,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 362,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 42.7,
+      "ring_gaps": 0,
+      "provider_bw": 127,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 348,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 348,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 360,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 234,
+            "x1": 237,
+            "cx": 235.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 242,
+            "x1": 245,
+            "cx": 243.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 1,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          117,
+          225,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        117,
+        225,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_no30d_swipe2.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "429980bf53217d5dd55af7ca84dd5e10ef00ae551aedf48c816b33e8c634a38d",
+      "nonblack_ratio": 0.160812,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 362,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 349,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 349,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 361,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 234,
+            "x1": 237,
+            "cx": 235.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 242,
+            "x1": 245,
+            "cx": 243.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_no30d_swipe3.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "4445be7856932a62257d23069126f2426fc12206e7ca121e8e4c0e5130d014ad",
+      "nonblack_ratio": 0.149032,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 358,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 42.7,
+      "ring_gaps": 0,
+      "provider_bw": 127,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 343,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 343,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 355,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 234,
+            "x1": 237,
+            "cx": 235.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 242,
+            "x1": 245,
+            "cx": 243.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 1,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          113,
+          225,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        113,
+        225,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_no30d_swipe4.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "6bd8023397846ab9e120a7a8508053af89b6838668cd57f4d9d7a29ecaaece22",
+      "nonblack_ratio": 0.160868,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 362,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 349,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 349,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 361,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 2,
+        "dots": [
+          {
+            "x0": 234,
+            "x1": 237,
+            "cx": 235.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 242,
+            "x1": 245,
+            "cx": 243.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_remote_wk.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "5218cff8932537a19eaf0bb335aa616852cf4752929694ee27b5464a78b8559c",
+      "nonblack_ratio": 0.149462,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 362,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 42.7,
+      "ring_gaps": 0,
+      "provider_bw": 127,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 348,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 348,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 360,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 1,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          117,
+          225,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        117,
+        225,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_remote_30d.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "6a1fa9700bdaaa1a2d81e8b0f902233d6ce3c1696a701fb45d53a95a073e895d",
+      "nonblack_ratio": 0.147882,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 362,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 72.7,
+      "ring_gaps": 0,
+      "provider_bw": 134,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 348,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 348,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 360,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 2,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "remote_detail_ledger.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "0fdd60ad9169bdf6bdf84662517ef101c53de8aa90820cacdf80ba7b4a44723c",
+      "nonblack_ratio": 0.5673,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 4644,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 25.7,
+      "ring_gaps": 8,
+      "provider_bw": null,
+      "provider_bh": null,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 451,
+          "y0": 44,
+          "y1": 455
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 3336,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 3336,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 26,
+        "amber": 4644,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 0,
+        "dots": [],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          3230,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        3230,
+        0
+      ],
+      "selected_tab_accent": 1,
+      "selected_tab_accent_class": "amber"
+    },
+    {
+      "file": "remote_hub.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "5f29ff3b8f5df186feec04fc3048a7946309766f1267223583c4c4c5eb4cead5",
+      "nonblack_ratio": 0.532643,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 1810,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 7.7,
+      "ring_gaps": 3,
+      "provider_bw": 24,
+      "provider_bh": 1,
+      "week_segments": null,
+      "chevron_px": 30,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 28,
+          "x1": 445,
+          "y0": 44,
+          "y1": 454
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 282,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 282,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 1810,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 1,
+        "dots": [
+          {
+            "x0": 261,
+            "x1": 265,
+            "cx": 263.0,
+            "peak": 156,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": -1,
+        "active_class": null
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_remote_after_hub.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "96932702613685e89b4fb1a3f35afba0a49ae3cc64e59826d046bdaf11609c33",
+      "nonblack_ratio": 0.147791,
+      "green_pixels": 0,
+      "green_content": 0,
+      "yellow_pixels": 361,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 72.7,
+      "ring_gaps": 0,
+      "provider_bw": 134,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 347,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "amber",
+      "cap_accent_dominant_px": 347,
+      "content_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 359,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 255,
+            "accent_class": "amber",
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 12,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 2,
+        "active_class": "amber"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "main_restored_default.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "0edf489f1d14b74d1cb0ba7b81f774ffeb91aa1243dc4f2c899e0a52f1464b48",
+      "nonblack_ratio": 0.161345,
+      "green_pixels": 371,
+      "green_content": 371,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 354,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 354,
+      "content_accent": {
+        "signal": 366,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "live_main_v09.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "465bceefa325df6b05637e725abca7cfb53f6c468497d69c9f72201a9f4be098",
+      "nonblack_ratio": 0.158655,
+      "green_pixels": 468,
+      "green_content": 380,
+      "yellow_pixels": 0,
+      "topbar_mode": "live",
+      "topbar_green": 88,
+      "topbar_cyan": 0,
+      "ring_sweep_pct": 66.7,
+      "ring_gaps": 0,
+      "provider_bw": 139,
+      "provider_bh": 12,
+      "week_segments": 4,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 357,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 357,
+      "content_accent": {
+        "signal": 369,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "live_main_wk_v09.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "9f9f140183623e69229497c50d27227844f7548138f49e02cc6b6228412eccb8",
+      "nonblack_ratio": 0.153069,
+      "green_pixels": 457,
+      "green_content": 369,
+      "yellow_pixels": 0,
+      "topbar_mode": "live",
+      "topbar_green": 88,
+      "topbar_cyan": 0,
+      "ring_sweep_pct": 34.7,
+      "ring_gaps": 0,
+      "provider_bw": 140,
+      "provider_bh": 12,
+      "week_segments": 4,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 355,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 355,
+      "content_accent": {
+        "signal": 367,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 1,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "live_main_30d_v09.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "878097b8a5311dddd69b671dd5f5b0f4561241bf45fdca079554e0cedd373adc",
+      "nonblack_ratio": 0.155625,
+      "green_pixels": 461,
+      "green_content": 373,
+      "yellow_pixels": 0,
+      "topbar_mode": "live",
+      "topbar_green": 88,
+      "topbar_cyan": 0,
+      "ring_sweep_pct": 56.7,
+      "ring_gaps": 0,
+      "provider_bw": 137,
+      "provider_bh": 12,
+      "week_segments": 4,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        361,
+        0
+      ],
+      "cap_accent": {
+        "signal": 354,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 354,
+      "content_accent": {
+        "signal": 366,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 2,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          354,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        354,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "live_main_lens0_back.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "5b1f5637de8e86142012c9681162e7df2fdebdb24b948b4dcab0434ec232f22c",
+      "nonblack_ratio": 0.158464,
+      "green_pixels": 468,
+      "green_content": 380,
+      "yellow_pixels": 0,
+      "topbar_mode": "live",
+      "topbar_green": 88,
+      "topbar_cyan": 0,
+      "ring_sweep_pct": 66.7,
+      "ring_gaps": 0,
+      "provider_bw": 139,
+      "provider_bh": 12,
+      "week_segments": 4,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 357,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 357,
+      "content_accent": {
+        "signal": 369,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "live_main_t1.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "f899b742a7236406dcf4ad7c9468b1d94870d85ab8c54175c30567a50bc6a2db",
+      "nonblack_ratio": 0.158741,
+      "green_pixels": 467,
+      "green_content": 379,
+      "yellow_pixels": 0,
+      "topbar_mode": "live",
+      "topbar_green": 88,
+      "topbar_cyan": 0,
+      "ring_sweep_pct": 66.7,
+      "ring_gaps": 0,
+      "provider_bw": 139,
+      "provider_bh": 12,
+      "week_segments": 4,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 355,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 355,
+      "content_accent": {
+        "signal": 367,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "after_stop_demo.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "317bb66bb5940556e8e69c456fa672a0f8b08d821368d5a852835c94d3da9523",
+      "nonblack_ratio": 0.161359,
+      "green_pixels": 370,
+      "green_content": 370,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.3,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 352,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 352,
+      "content_accent": {
+        "signal": 364,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    },
+    {
+      "file": "final_main_demo.png",
+      "width": 480,
+      "height": 480,
+      "sha256": "2a68b96e5579d34d5128fe3b877431687708eb26d566c47182e6a50a046beff9",
+      "nonblack_ratio": 0.161506,
+      "green_pixels": 370,
+      "green_content": 370,
+      "yellow_pixels": 0,
+      "topbar_mode": "demo",
+      "topbar_green": 0,
+      "topbar_cyan": 88,
+      "ring_sweep_pct": 65.7,
+      "ring_gaps": 0,
+      "provider_bw": 126,
+      "provider_bh": 10,
+      "week_segments": 5,
+      "chevron_px": 0,
+      "safety_within": true,
+      "safety": {
+        "within": true,
+        "bbox": {
+          "x0": 34,
+          "x1": 438,
+          "y0": 44,
+          "y1": 457
+        },
+        "violations": []
+      },
+      "tab_green": [
+        0,
+        0,
+        0
+      ],
+      "cap_accent": {
+        "signal": 352,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "cap_accent_dominant": "signal",
+      "cap_accent_dominant_px": 352,
+      "content_accent": {
+        "signal": 364,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "dots": [
+          {
+            "x0": 230,
+            "x1": 233,
+            "cx": 231.5,
+            "peak": 255,
+            "accent_class": "signal",
+            "accent_counts": {
+              "signal": 12,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 238,
+            "x1": 241,
+            "cx": 239.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          },
+          {
+            "x0": 246,
+            "x1": 249,
+            "cx": 247.5,
+            "peak": 82,
+            "accent_class": null,
+            "accent_counts": {
+              "signal": 0,
+              "cyan": 0,
+              "amber": 0,
+              "violet": 0,
+              "coral": 0
+            }
+          }
+        ],
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "tab_accent": {
+        "signal": [
+          0,
+          0,
+          0
+        ],
+        "cyan": [
+          0,
+          0,
+          0
+        ],
+        "amber": [
+          0,
+          0,
+          0
+        ],
+        "violet": [
+          0,
+          0,
+          0
+        ],
+        "coral": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tab_accent_totals": [
+        0,
+        0,
+        0
+      ],
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null
+    }
+  ],
+  "gestures": [
+    {
+      "name": "swipe_down",
+      "reason": "MAIN swipe down -> HUB",
+      "operation_id": "2ded2ab9-2516-49d6-9985-0cb4e50a0fb6",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "HUB tap DISPLAY tile",
+      "operation_id": "e4fe23c1-d0a8-4a91-b77c-bc05f4fccac5",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "DISPLAY row1 tap Large type toggle ON",
+      "operation_id": "b93a0695-519f-4398-a36b-9c6a02d06242",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "DISPLAY row1 tap Large type toggle OFF",
+      "operation_id": "50c2e68a-23aa-485c-ab87-b408789855bb",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "DISPLAY row4 Accent control right (+1)",
+      "operation_id": "c16fb06d-6487-4b45-b90d-deb2bdc7475a",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "DISPLAY back chevron -> HUB",
+      "operation_id": "d3dc4d8a-1565-4885-a6be-abab25ec59f6",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "HUB back chevron -> MAIN (accent cyan)",
+      "operation_id": "2196201d-718c-4544-ac1c-6e860509471b",
+      "ok": true
+    },
+    {
+      "name": "swipe_down",
+      "reason": "MAIN swipe down -> HUB (to SYSTEM)",
+      "operation_id": "07d693a7-7945-4e3e-999c-fe5ceb3bb63d",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "HUB tap SYSTEM tile",
+      "operation_id": "e170fb37-ea2e-4885-915d-bf013edc226f",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "SYSTEM row4 tap About",
+      "operation_id": "32a74f75-a9b9-4b92-bd07-544801c14fd3",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "ABOUT back chevron -> SYSTEM",
+      "operation_id": "d8ad4a8d-1825-489b-b0c6-7384c70a2dce",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "SYSTEM back chevron -> HUB",
+      "operation_id": "1e72ea89-8d50-44dd-b5dc-1c10071356f5",
+      "ok": true
+    },
+    {
+      "name": "tap",
+      "reason": "HUB back chevron -> MAIN",
+      "operation_id": "da31429f-0450-4a30-80c7-41df878801f1",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "MAIN (show_30d=0) swipe left 1/3",
+      "operation_id": "d097888d-02c2-4fa1-bac5-fed849b131fd",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "MAIN (show_30d=0) swipe left 2/3",
+      "operation_id": "65c4c6cb-e98e-48bf-ac16-85f6be73b824",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "MAIN (show_30d=0) swipe left 3/3",
+      "operation_id": "19cb107c-292a-4049-a78e-92aa44aa6fc5",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "MAIN (show_30d=0) swipe left return to 5H 1",
+      "operation_id": "9a62eea4-78d8-4f68-a988-bcebd53ed942",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "LIVE MAIN lens 5H -> WK",
+      "operation_id": "7478db0f-98ad-42b1-a0cb-f33e11b48684",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "LIVE MAIN lens WK -> 30D",
+      "operation_id": "1f2979d2-2d92-4fe1-93d1-9dd3742c3098",
+      "ok": true
+    },
+    {
+      "name": "swipe_left",
+      "reason": "LIVE MAIN lens 30D -> 5H",
+      "operation_id": "52c8e493-1d0a-44fd-ae03-f8bfba7a85de",
+      "ok": true
+    }
+  ],
+  "checks": {
+    "version_gate_0_9": {
+      "ok": true,
+      "detail": {
+        "app_version": "0.9.0",
+        "boot_id": 498187941501973576,
+        "forced": false
+      }
+    },
+    "initial_main_demo_claude_normal": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_demo_v09_initial.png",
+          "sha256": "0b8c6947dc45cea2",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.3,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 352,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 364,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "initial_main_v09_accent_signal_lens0": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_demo_v09_initial.png",
+          "sha256": "0b8c6947dc45cea2",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.3,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 352,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 364,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "cap_signal": true,
+        "dots3_lens0_signal": true
+      }
+    },
+    "settings_prefs_baseline_get": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 1,
+          "label": "settings_prefs_baseline",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.02,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_enter_hub": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "hub_v09_demo.png",
+          "sha256": "932f2146774e2737",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 8.0,
+          "provider_bw": 58,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 249,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 2,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 1721,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "settings_display_6rows_layout": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "settings_display_6rows.png",
+          "sha256": "2a636902bac2cf86",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 2.7,
+          "provider_bw": 140,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 551,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 2772,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "row_probe": {
+          "count": 6,
+          "rows": [
+            {
+              "row": 0,
+              "y0": 112,
+              "y1": 159,
+              "center_y": 136,
+              "ink": 3686,
+              "peak": 255,
+              "ink_ok": true
+            },
+            {
+              "row": 1,
+              "y0": 166,
+              "y1": 213,
+              "center_y": 190,
+              "ink": 2993,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 2,
+              "y0": 220,
+              "y1": 267,
+              "center_y": 244,
+              "ink": 3247,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 3,
+              "y0": 274,
+              "y1": 321,
+              "center_y": 298,
+              "ink": 2659,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 4,
+              "y0": 328,
+              "y1": 375,
+              "center_y": 352,
+              "ink": 2331,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 5,
+              "y0": 382,
+              "y1": 429,
+              "center_y": 406,
+              "ink": 2898,
+              "peak": 255,
+              "ink_ok": true
+            }
+          ],
+          "rows_inked": 6,
+          "bands": [
+            [
+              112,
+              116
+            ],
+            [
+              122,
+              159
+            ],
+            [
+              166,
+              167
+            ],
+            [
+              178,
+              201
+            ],
+            [
+              213,
+              213
+            ],
+            [
+              220,
+              221
+            ],
+            [
+              232,
+              255
+            ],
+            [
+              267,
+              267
+            ],
+            [
+              274,
+              275
+            ],
+            [
+              286,
+              309
+            ],
+            [
+              321,
+              321
+            ],
+            [
+              328,
+              329
+            ],
+            [
+              339,
+              364
+            ],
+            [
+              375,
+              375
+            ],
+            [
+              382,
+              383
+            ],
+            [
+              394,
+              417
+            ],
+            [
+              429,
+              429
+            ]
+          ],
+          "band_count": 17,
+          "scan_y": [
+            112,
+            430
+          ]
+        }
+      }
+    },
+    "settings_large_type_toggle_on": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 1,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 1,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 2,
+          "label": "settings_large_type_on",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000100003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.69,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_large_type_toggle_off": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 3,
+          "label": "settings_large_type_off",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.2,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_accent_toggle_0_to_1": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 1,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 1,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 4,
+          "label": "settings_accent_cyan",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010101000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.69,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_accent_cyan_subpage": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "settings_display_accent_cyan.png",
+          "sha256": "63e1854da7c818f9",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 3.0,
+          "provider_bw": null,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 689,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 2720,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "cyan_content": 2720,
+        "signal_content": 0
+      }
+    },
+    "settings_display_back_to_hub": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "hub_v09_from_display.png",
+          "sha256": "aea93c25ec687867",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 8.0,
+          "provider_bw": 58,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 249,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 2,
+            "active_index": 0,
+            "active_class": "cyan"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 1705,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "main_accent_cyan_cap_and_dot": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_accent_cyan.png",
+          "sha256": "bd0fdc384f763193",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.7,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 351,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "cyan"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 363,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "cap_cyan": true,
+        "cap_signal": false,
+        "dots3_lens0_cyan": true
+      }
+    },
+    "settings_accent_before_restore_is_cyan": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 1,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 5,
+          "label": "settings_accent_before_restore",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010101000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.91,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_accent_restore_set_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 6,
+          "label": "settings_accent_restore_set_signal",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000003c00230000010101010001000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.2,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000003c00230000010101010001000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        },
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        }
+      }
+    },
+    "settings_accent_restore_confirmed": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 7,
+          "label": "settings_accent_restore_confirm",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.16,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "settings_hub_before_system": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "hub_v09_before_system.png",
+          "sha256": "2749d75dcd503b3a",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 8.0,
+          "provider_bw": 58,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 249,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 2,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 1721,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "settings_system_5rows_layout": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "settings_system_5rows.png",
+          "sha256": "b48ac89116c41771",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 3.3,
+          "provider_bw": 140,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 495,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 1990,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "row_probe": {
+          "count": 5,
+          "rows": [
+            {
+              "row": 0,
+              "y0": 120,
+              "y1": 173,
+              "center_y": 147,
+              "ink": 3454,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 1,
+              "y0": 182,
+              "y1": 235,
+              "center_y": 209,
+              "ink": 3117,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 2,
+              "y0": 244,
+              "y1": 297,
+              "center_y": 271,
+              "ink": 2852,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 3,
+              "y0": 306,
+              "y1": 359,
+              "center_y": 333,
+              "ink": 2801,
+              "peak": 247,
+              "ink_ok": true
+            },
+            {
+              "row": 4,
+              "y0": 368,
+              "y1": 421,
+              "center_y": 395,
+              "ink": 2534,
+              "peak": 247,
+              "ink_ok": true
+            }
+          ],
+          "rows_inked": 5,
+          "bands": [
+            [
+              120,
+              124
+            ],
+            [
+              131,
+              162
+            ],
+            [
+              169,
+              173
+            ],
+            [
+              182,
+              183
+            ],
+            [
+              194,
+              223
+            ],
+            [
+              235,
+              235
+            ],
+            [
+              244,
+              245
+            ],
+            [
+              256,
+              285
+            ],
+            [
+              297,
+              297
+            ],
+            [
+              306,
+              307
+            ],
+            [
+              318,
+              347
+            ],
+            [
+              359,
+              359
+            ],
+            [
+              368,
+              369
+            ],
+            [
+              385,
+              401
+            ],
+            [
+              421,
+              421
+            ]
+          ],
+          "band_count": 15,
+          "scan_y": [
+            112,
+            430
+          ]
+        }
+      }
+    },
+    "about_v09_opened": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "about_v09.png",
+          "sha256": "6398c563b27d0921",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 3.0,
+          "provider_bw": 24,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 0,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 204,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "about_metrics": {
+          "geometry_ok": true,
+          "nonblack_ratio": 0.59753,
+          "green_content": 204
+        }
+      }
+    },
+    "about_back_to_system": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "settings_system_back.png",
+          "sha256": "298c74e364c53445",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 3.3,
+          "provider_bw": null,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 434,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 1952,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "rows_inked": 5
+      }
+    },
+    "system_back_to_hub": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "hub_v09_after_system_back.png",
+          "sha256": "bd6a6c3e4db6a836",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 7.7,
+          "provider_bw": 24,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 282,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 1840,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "hub_back_to_main_after_settings": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_v09_after_settings.png",
+          "sha256": "223d6102b4875ce3",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.7,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 353,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 365,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "rpc_get_prefs_avc1_valid": {
+      "ok": true,
+      "detail": {
+        "rpc": {
+          "seq": 8,
+          "label": "rpc_get_prefs_initial",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.28,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "rpc_get_prefs_initial_defaults": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        }
+      }
+    },
+    "rpc_set_prefs_amber_no30d_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 9,
+          "label": "rpc_set_prefs_amber_no30d_default_wk",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000003c00230000010101010200010000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.0,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000003c00230000010101010200010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "rpc_get_prefs_after_amber_no30d": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "rpc": {
+          "seq": 10,
+          "label": "rpc_get_prefs_after_amber_no30d",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010200010000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.17,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "main_rpc_amber_no30d_two_dots": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_rpc_amber_no30d.png",
+          "sha256": "852908fccb312d8a",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.3,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 347,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 2,
+            "active_index": 0,
+            "active_class": "amber"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 359,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "ring_name": "5H",
+        "cap_amber": true,
+        "expected_dots": {
+          "count": 2,
+          "active_index": 0,
+          "class": "amber"
+        }
+      }
+    },
+    "rpc_no30d_swipe_rings_only_5h_wk": {
+      "ok": true,
+      "detail": {
+        "ring_sequence": [
+          {
+            "step": 0,
+            "ring_sweep_pct": 65.3,
+            "name": "5H",
+            "file": "main_rpc_amber_no30d.png"
+          },
+          {
+            "step": 1,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe1.png"
+          },
+          {
+            "step": 2,
+            "ring_sweep_pct": 65.7,
+            "name": "5H",
+            "file": "main_no30d_swipe2.png"
+          },
+          {
+            "step": 3,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe3.png"
+          },
+          {
+            "step": 4,
+            "ring_sweep_pct": 65.7,
+            "name": "5H",
+            "file": "main_no30d_swipe4.png"
+          }
+        ],
+        "first3": [
+          {
+            "step": 1,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe1.png"
+          },
+          {
+            "step": 2,
+            "ring_sweep_pct": 65.7,
+            "name": "5H",
+            "file": "main_no30d_swipe2.png"
+          },
+          {
+            "step": 3,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe3.png"
+          }
+        ],
+        "all_no_30d": true,
+        "swipe_frames_two_dots_amber_safe": true
+      }
+    },
+    "rpc_no30d_swipe_final_5h": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_no30d_swipe4.png",
+          "sha256": "6bd8023397846ab9",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.7,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 349,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 2,
+            "active_index": 0,
+            "active_class": "amber"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 361,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "extra_swipes": 1,
+        "ring_sequence": [
+          {
+            "step": 0,
+            "ring_sweep_pct": 65.3,
+            "name": "5H",
+            "file": "main_rpc_amber_no30d.png"
+          },
+          {
+            "step": 1,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe1.png"
+          },
+          {
+            "step": 2,
+            "ring_sweep_pct": 65.7,
+            "name": "5H",
+            "file": "main_no30d_swipe2.png"
+          },
+          {
+            "step": 3,
+            "ring_sweep_pct": 42.7,
+            "name": "WK",
+            "file": "main_no30d_swipe3.png"
+          },
+          {
+            "step": 4,
+            "ring_sweep_pct": 65.7,
+            "name": "5H",
+            "file": "main_no30d_swipe4.png"
+          }
+        ]
+      }
+    },
+    "rpc_invalid_set_brightness_rejected": {
+      "ok": true,
+      "detail": {
+        "status": 1,
+        "rpc": {
+          "seq": 11,
+          "label": "rpc_invalid_set_brightness_5",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000000500230000010101010200010000",
+          "response_hex": "01",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.06,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000000500230000010101010200010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 1,
+          "accepted": false
+        }
+      }
+    },
+    "rpc_invalid_set_brightness_no_change": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "rpc": {
+          "seq": 12,
+          "label": "rpc_get_after_invalid_brightness",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010200010000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.49,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "rpc_invalid_set_accent_rejected": {
+      "ok": true,
+      "detail": {
+        "status": 1,
+        "rpc": {
+          "seq": 13,
+          "label": "rpc_invalid_set_accent_9",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000003c00230000010101010900010000",
+          "response_hex": "01",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 3.19,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000003c00230000010101010900010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 1,
+          "accepted": false
+        }
+      }
+    },
+    "rpc_invalid_set_accent_no_change": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 0,
+          "default_lens": 1
+        },
+        "rpc": {
+          "seq": 14,
+          "label": "rpc_get_after_invalid_accent",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010200010000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.38,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "rpc_set_show30d_enabled_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 15,
+          "label": "rpc_set_show30d_on_amber",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000003c00230000010101010201010000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.34,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000003c00230000010101010201010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "rpc_get_prefs_show30d_on_matches": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 1,
+          "default_lens": 1
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 2,
+          "show_30d": 1,
+          "default_lens": 1
+        },
+        "rpc": {
+          "seq": 16,
+          "label": "rpc_get_prefs_show30d_on",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010201010000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.26,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "rpc_action_set_lens1_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 17,
+          "label": "rpc_action_set_lens_1_wk",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "01010000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.23,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "01010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "main_remote_wk_ring_42_7_amber": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_remote_wk.png",
+          "sha256": "5218cff8932537a1",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 42.7,
+          "provider_bw": 127,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 348,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 1,
+            "active_class": "amber"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 360,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "ring_ok": true,
+        "cap_ok": true,
+        "dots_ok": true
+      }
+    },
+    "rpc_action_set_lens2_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 18,
+          "label": "rpc_action_set_lens_2_30d",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "01020000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.3,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "01020000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "main_remote_30d_ring_72_7_amber": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_remote_30d.png",
+          "sha256": "6a1fa9700bdaaa1a",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 72.7,
+          "provider_bw": 134,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 348,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 2,
+            "active_class": "amber"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 360,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "ring_ok": true,
+        "cap_ok": true,
+        "dots_ok": true
+      }
+    },
+    "rpc_action_detail_ledger_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 19,
+          "label": "rpc_action_detail_ledger",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "03010000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.31,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "03010000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "remote_detail_ledger_tab1_amber": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "remote_detail_ledger.png",
+          "sha256": "0fdd60ad9169bdf6",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 25.7,
+          "provider_bw": null,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 3336,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 0,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": 1,
+          "selected_tab_accent_class": "amber",
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 26,
+            "amber": 4644,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "tab_accent_totals": [
+          0,
+          3230,
+          0
+        ],
+        "selected_tab_accent": 1,
+        "selected_tab_green_legacy": -1
+      }
+    },
+    "rpc_action_hub_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 20,
+          "label": "rpc_action_hub",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "04000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.42,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "04000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "remote_hub_screen": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "remote_hub.png",
+          "sha256": "5f29ff3b8f5df186",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 7.7,
+          "provider_bw": 24,
+          "week_segments": null,
+          "chevron_px": 30,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 282,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 1,
+            "active_index": -1,
+            "active_class": null
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 1810,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "hub_amber_content": 1810
+      }
+    },
+    "rpc_action_main_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 21,
+          "label": "rpc_action_main",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "02000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.55,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "02000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "main_remote_after_hub_keeps_30d": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_remote_after_hub.png",
+          "sha256": "96932702613685e8",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 72.7,
+          "provider_bw": 134,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 347,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 2,
+            "active_class": "amber"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 0,
+            "cyan": 0,
+            "amber": 359,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "ring_ok": true,
+        "cap_ok": true,
+        "dots_ok": true
+      }
+    },
+    "rpc_invalid_action_rejected": {
+      "ok": true,
+      "detail": {
+        "status": 1,
+        "rpc": {
+          "seq": 22,
+          "label": "rpc_invalid_action_9",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "09000000",
+          "response_hex": "01",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.3,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "09000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 1,
+          "accepted": false
+        }
+      }
+    },
+    "rpc_restore_defaults_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 23,
+          "label": "rpc_restore_defaults",
+          "service": "0x2001",
+          "method": 2,
+          "payload_hex": "415643310100000000003c00230000010101010001000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.26,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "2",
+            "--payload-hex",
+            "415643310100000000003c00230000010101010001000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "rpc_restore_defaults_confirmed": {
+      "ok": true,
+      "detail": {
+        "prefs": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "expected": {
+          "lang": 0,
+          "large_type": 0,
+          "reduce_motion": 0,
+          "aod_enabled": 0,
+          "brightness": 60,
+          "sound_on": 0,
+          "sound_volume": 35,
+          "sound_tone": 0,
+          "adaptive_chime": 0,
+          "haptics_on": 1,
+          "haptics_strength": 1,
+          "dnd": 1,
+          "face_dnd": 1,
+          "accent_theme": 0,
+          "show_30d": 1,
+          "default_lens": 0
+        },
+        "rpc": {
+          "seq": 24,
+          "label": "rpc_get_prefs_restored_defaults",
+          "service": "0x2001",
+          "method": 3,
+          "payload_hex": "",
+          "response_hex": "415643310100000000003c00230000010101010001000000",
+          "response_bytes": 24,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.27,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "3",
+            "--payload-hex",
+            "",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "avc1_valid": true
+        }
+      }
+    },
+    "rpc_restore_action_main_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 25,
+          "label": "rpc_restore_action_main",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "02000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.28,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "02000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "rpc_restore_action_lens0_accepted": {
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "rpc": {
+          "seq": 26,
+          "label": "rpc_restore_action_lens0",
+          "service": "0x2001",
+          "method": 4,
+          "payload_hex": "01000000",
+          "response_hex": "00",
+          "response_bytes": 1,
+          "transport_ok": true,
+          "ok": true,
+          "error": null,
+          "exit_code": 0,
+          "elapsed_seconds": 2.36,
+          "arguments": [
+            "iris",
+            "rpc",
+            "0x2001",
+            "4",
+            "--payload-hex",
+            "01000000",
+            "--project",
+            "projects/token_dial",
+            "--device-id",
+            "4553502d49524953010030eda0f4609e",
+            "--json"
+          ],
+          "cli_status": "succeeded",
+          "gateway_started": false,
+          "status_byte": 0,
+          "accepted": true
+        }
+      }
+    },
+    "rpc_restore_main_demo_5h_signal": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "main_restored_default.png",
+          "sha256": "0edf489f1d14b74d",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.7,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 354,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 366,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "ring_ok": true,
+        "cap_ok": true,
+        "dots_ok": true
+      }
+    },
+    "live_snapshot_provenance": {
+      "ok": true,
+      "detail": {
+        "snapshot": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\snapshots\\snapshot_opencode_t0.json",
+        "errors": []
+      }
+    },
+    "live_main_v09_open_code_5h": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "live_main_v09.png",
+          "sha256": "465bceefa325df6b",
+          "topbar_mode": "live",
+          "ring_sweep_pct": 66.7,
+          "provider_bw": 139,
+          "week_segments": 4,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 357,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 369,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "hero_left_candidates": [
+          65.0
+        ]
+      }
+    },
+    "live_lens_wk_v09_matches_weekly": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "live_main_wk_v09.png",
+          "sha256": "9f9f140183623e69",
+          "topbar_mode": "live",
+          "ring_sweep_pct": 34.7,
+          "provider_bw": 140,
+          "week_segments": 4,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 355,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 1,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 367,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "week_left_candidates": [
+          33.0
+        ]
+      }
+    },
+    "live_lens_30d_v09_matches_extra": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "live_main_30d_v09.png",
+          "sha256": "878097b8a5311ddd",
+          "topbar_mode": "live",
+          "ring_sweep_pct": 56.7,
+          "provider_bw": 137,
+          "week_segments": 4,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 354,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 2,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 366,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "extra_left_candidates": [
+          55.0
+        ]
+      }
+    },
+    "live_lens_cycle_back_5h": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "live_main_lens0_back.png",
+          "sha256": "5b1f5637de8e8614",
+          "topbar_mode": "live",
+          "ring_sweep_pct": 66.7,
+          "provider_bw": 139,
+          "week_segments": 4,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 357,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 369,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "hero_left_candidates": [
+          65.0
+        ]
+      }
+    },
+    "live_continuous_gt_16s": {
+      "ok": true,
+      "detail": {
+        "gap": 17.03,
+        "ok_events": 3,
+        "service_alive": true,
+        "t0_observed": "2026-12-22T13:08:30Z",
+        "t1_observed": "2026-12-22T13:08:45Z",
+        "t0_seq": 1,
+        "t1_seq": 3,
+        "refreshed": true
+      }
+    },
+    "live_t1_open_code_hero": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "live_main_t1.png",
+          "sha256": "f899b742a7236406",
+          "topbar_mode": "live",
+          "ring_sweep_pct": 66.7,
+          "provider_bw": 139,
+          "week_segments": 4,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 355,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 367,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        },
+        "hero_left_candidates": [
+          65.0
+        ]
+      }
+    },
+    "stop_fallback_demo": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "after_stop_demo.png",
+          "sha256": "317bb66bb5940556",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.3,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 352,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 364,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "final_main_demo_v09_claude_64": {
+      "ok": true,
+      "detail": {
+        "frame": {
+          "file": "final_main_demo.png",
+          "sha256": "2a68b96e5579d34d",
+          "topbar_mode": "demo",
+          "ring_sweep_pct": 65.7,
+          "provider_bw": 126,
+          "week_segments": 5,
+          "chevron_px": 0,
+          "safety_within": true,
+          "cap_accent": {
+            "signal": 352,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          },
+          "lens_dots": {
+            "count": 3,
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "selected_tab_accent": -1,
+          "selected_tab_accent_class": null,
+          "selected_tab_green": -1,
+          "content_accent": {
+            "signal": 364,
+            "cyan": 0,
+            "amber": 0,
+            "violet": 0,
+            "coral": 0
+          }
+        }
+      }
+    },
+    "no_reboot_and_no_crash": {
+      "ok": true,
+      "detail": {
+        "boot_before": 498187941501973576,
+        "boot_after": 498187941501973576,
+        "crash_count": null
+      }
+    },
+    "cleanup_clean_gateway_and_service": {
+      "ok": true,
+      "detail": {
+        "gateway_clean": true,
+        "runner_stop": {
+          "pid": null,
+          "killed": true,
+          "method": "no_process",
+          "exit_code": null
+        },
+        "reason": null
+      }
+    }
+  },
+  "rpc_calls": [
+    {
+      "seq": 1,
+      "label": "settings_prefs_baseline",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.02,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 2,
+      "label": "settings_large_type_on",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000100003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.69,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 3,
+      "label": "settings_large_type_off",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.2,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 4,
+      "label": "settings_accent_cyan",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010101000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.69,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 5,
+      "label": "settings_accent_before_restore",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010101000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.91,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 6,
+      "label": "settings_accent_restore_set_signal",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000003c00230000010101010001000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.2,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000003c00230000010101010001000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 7,
+      "label": "settings_accent_restore_confirm",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.16,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 8,
+      "label": "rpc_get_prefs_initial",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.28,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 9,
+      "label": "rpc_set_prefs_amber_no30d_default_wk",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000003c00230000010101010200010000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.0,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000003c00230000010101010200010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 10,
+      "label": "rpc_get_prefs_after_amber_no30d",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010200010000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.17,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 11,
+      "label": "rpc_invalid_set_brightness_5",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000000500230000010101010200010000",
+      "response_hex": "01",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.06,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000000500230000010101010200010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 1,
+      "accepted": false
+    },
+    {
+      "seq": 12,
+      "label": "rpc_get_after_invalid_brightness",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010200010000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.49,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 13,
+      "label": "rpc_invalid_set_accent_9",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000003c00230000010101010900010000",
+      "response_hex": "01",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 3.19,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000003c00230000010101010900010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 1,
+      "accepted": false
+    },
+    {
+      "seq": 14,
+      "label": "rpc_get_after_invalid_accent",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010200010000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.38,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 15,
+      "label": "rpc_set_show30d_on_amber",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000003c00230000010101010201010000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.34,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000003c00230000010101010201010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 16,
+      "label": "rpc_get_prefs_show30d_on",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010201010000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.26,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 17,
+      "label": "rpc_action_set_lens_1_wk",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "01010000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.23,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "01010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 18,
+      "label": "rpc_action_set_lens_2_30d",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "01020000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.3,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "01020000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 19,
+      "label": "rpc_action_detail_ledger",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "03010000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.31,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "03010000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 20,
+      "label": "rpc_action_hub",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "04000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.42,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "04000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 21,
+      "label": "rpc_action_main",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "02000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.55,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "02000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 22,
+      "label": "rpc_invalid_action_9",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "09000000",
+      "response_hex": "01",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.3,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "09000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 1,
+      "accepted": false
+    },
+    {
+      "seq": 23,
+      "label": "rpc_restore_defaults",
+      "service": "0x2001",
+      "method": 2,
+      "payload_hex": "415643310100000000003c00230000010101010001000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.26,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "2",
+        "--payload-hex",
+        "415643310100000000003c00230000010101010001000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 24,
+      "label": "rpc_get_prefs_restored_defaults",
+      "service": "0x2001",
+      "method": 3,
+      "payload_hex": "",
+      "response_hex": "415643310100000000003c00230000010101010001000000",
+      "response_bytes": 24,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.27,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "3",
+        "--payload-hex",
+        "",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "avc1_valid": true
+    },
+    {
+      "seq": 25,
+      "label": "rpc_restore_action_main",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "02000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.28,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "02000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    },
+    {
+      "seq": 26,
+      "label": "rpc_restore_action_lens0",
+      "service": "0x2001",
+      "method": 4,
+      "payload_hex": "01000000",
+      "response_hex": "00",
+      "response_bytes": 1,
+      "transport_ok": true,
+      "ok": true,
+      "error": null,
+      "exit_code": 0,
+      "elapsed_seconds": 2.36,
+      "arguments": [
+        "iris",
+        "rpc",
+        "0x2001",
+        "4",
+        "--payload-hex",
+        "01000000",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--json"
+      ],
+      "cli_status": "succeeded",
+      "gateway_started": false,
+      "status_byte": 0,
+      "accepted": true
+    }
+  ],
+  "live": {
+    "source": "opencode",
+    "sample": false,
+    "real": true,
+    "blocked": false,
+    "errors": [],
+    "service_start": {
+      "ok": true,
+      "error": null,
+      "command": [
+        "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.EXE",
+        "-X",
+        "utf8",
+        "-m",
+        "av_bridge.push_service",
+        "--source",
+        "opencode",
+        "--interval",
+        "4",
+        "--max-ticks",
+        "14",
+        "--json",
+        "--workspace",
+        "D:\\Mosaico\\agent_vane_ws",
+        "--project",
+        "projects/token_dial",
+        "--device-id",
+        "4553502d49524953010030eda0f4609e",
+        "--out",
+        "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\service_out",
+        "--state-file",
+        "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\service_state.json"
+      ],
+      "pid": 48912,
+      "log_path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\logs\\push_service.log"
+    },
+    "first_tick_seconds": 4.02,
+    "provenance_errors": [],
+    "snapshot_t0": {
+      "windows": {
+        "hero_left": 65.0,
+        "week_left": 33.0,
+        "extra_left": 55.0,
+        "master_id": "five_hour"
+      },
+      "state": "normal",
+      "provider": "opencode",
+      "source": "official",
+      "raw_source": "opencode_go.usage",
+      "observed_at": "2026-12-22T13:08:30Z",
+      "sequence": 1,
+      "path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\snapshots\\snapshot_opencode_t0.json"
+    },
+    "events_at_t1": [
+      {
+        "tick": 1,
+        "ts": "2026-12-22T13:08:30Z",
+        "ok": true,
+        "sent": true,
+        "source": "opencode",
+        "sequence": 1797944910,
+        "provider": "opencode",
+        "state": "normal",
+        "hero_left_pct": 65,
+        "week_left_pct": 33,
+        "sample": false,
+        "origin": "opencode_live_module",
+        "status": 0,
+        "error": null,
+        "observed_unix": 1797944910,
+        "final": false,
+        "state_saved": true
+      },
+      {
+        "tick": 2,
+        "ts": "2026-12-22T13:08:38Z",
+        "ok": true,
+        "sent": true,
+        "source": "opencode",
+        "sequence": 1797944918,
+        "provider": "opencode",
+        "state": "normal",
+        "hero_left_pct": 65,
+        "week_left_pct": 33,
+        "sample": false,
+        "origin": "opencode_live_module",
+        "status": 0,
+        "error": null,
+        "observed_unix": 1797944918,
+        "final": false,
+        "state_saved": true
+      },
+      {
+        "tick": 3,
+        "ts": "2026-12-22T13:08:45Z",
+        "ok": true,
+        "sent": true,
+        "source": "opencode",
+        "sequence": 1797944925,
+        "provider": "opencode",
+        "state": "normal",
+        "hero_left_pct": 65,
+        "week_left_pct": 33,
+        "sample": false,
+        "origin": "opencode_live_module",
+        "status": 0,
+        "error": null,
+        "observed_unix": 1797944925,
+        "final": false,
+        "state_saved": true
+      }
+    ],
+    "rounds_ok": 3,
+    "snapshot_t1": {
+      "windows": {
+        "hero_left": 65.0,
+        "week_left": 33.0,
+        "extra_left": 55.0,
+        "master_id": "five_hour"
+      },
+      "observed_at": "2026-12-22T13:08:45Z",
+      "sequence": 3,
+      "path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v0.9\\final\\snapshots\\snapshot_opencode_t1.json"
+    },
+    "gap_seconds": 17.03,
+    "service_stop": {
+      "pid": 48912,
+      "killed": true,
+      "method": "taskkill /PID <our-pid> /T /F",
+      "exit_code": 1,
+      "taskkill_exit": 0,
+      "taskkill_output": "�ɹ�: ����ֹ PID 35664 (���� PID 48912 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 48912 (���� PID 33120 �ӽ���)�Ľ��̡�"
+    },
+    "service_stop_final": {
+      "pid": null,
+      "killed": true,
+      "method": "no_process",
+      "exit_code": null
+    }
+  },
+  "failures": [],
+  "warnings": [],
+  "preflight": {
+    "ok": true,
+    "running": false,
+    "session": null,
+    "orphaned_sessions": null,
+    "raw": {
+      "running": false,
+      "session": null
+    },
+    "exit_code": 0,
+    "stderr_tail": ""
+  },
+  "gateway_url": "http://127.0.0.1:52744",
+  "gateway_session_id": null,
+  "device_id": "4553502d49524953010030eda0f4609e",
+  "device_info": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "boot_id": 498187941501973576,
+    "boot_id_text": "498187941501973576",
+    "firmware_mode": "normal",
+    "app_version": "0.9.0",
+    "project_name": "token_dial",
+    "firmware_sha256": "ddfcb525545ebaf1de6df381cd9d03458c2967bf9b106fbcd84cc2c92a9ea24b",
+    "chip_target": "esp32s31",
+    "layout_id": "mosaico-retained-test-2m-v2",
+    "stale": false,
+    "state": "idle"
+  },
+  "rpc": {
+    "prefs_initial": {
+      "lang": 0,
+      "large_type": 0,
+      "reduce_motion": 0,
+      "aod_enabled": 0,
+      "brightness": 60,
+      "sound_on": 0,
+      "sound_volume": 35,
+      "sound_tone": 0,
+      "adaptive_chime": 0,
+      "haptics_on": 1,
+      "haptics_strength": 1,
+      "dnd": 1,
+      "face_dnd": 1,
+      "accent_theme": 0,
+      "show_30d": 1,
+      "default_lens": 0
+    },
+    "prefs_amber_no30d": {
+      "lang": 0,
+      "large_type": 0,
+      "reduce_motion": 0,
+      "aod_enabled": 0,
+      "brightness": 60,
+      "sound_on": 0,
+      "sound_volume": 35,
+      "sound_tone": 0,
+      "adaptive_chime": 0,
+      "haptics_on": 1,
+      "haptics_strength": 1,
+      "dnd": 1,
+      "face_dnd": 1,
+      "accent_theme": 2,
+      "show_30d": 0,
+      "default_lens": 1
+    },
+    "no30d_ring_sequence": [
+      {
+        "step": 0,
+        "ring_sweep_pct": 65.3,
+        "name": "5H",
+        "file": "main_rpc_amber_no30d.png"
+      },
+      {
+        "step": 1,
+        "ring_sweep_pct": 42.7,
+        "name": "WK",
+        "file": "main_no30d_swipe1.png"
+      },
+      {
+        "step": 2,
+        "ring_sweep_pct": 65.7,
+        "name": "5H",
+        "file": "main_no30d_swipe2.png"
+      },
+      {
+        "step": 3,
+        "ring_sweep_pct": 42.7,
+        "name": "WK",
+        "file": "main_no30d_swipe3.png"
+      },
+      {
+        "step": 4,
+        "ring_sweep_pct": 65.7,
+        "name": "5H",
+        "file": "main_no30d_swipe4.png"
+      }
+    ],
+    "no30d_first3": [
+      {
+        "step": 1,
+        "ring_sweep_pct": 42.7,
+        "name": "WK",
+        "file": "main_no30d_swipe1.png"
+      },
+      {
+        "step": 2,
+        "ring_sweep_pct": 65.7,
+        "name": "5H",
+        "file": "main_no30d_swipe2.png"
+      },
+      {
+        "step": 3,
+        "ring_sweep_pct": 42.7,
+        "name": "WK",
+        "file": "main_no30d_swipe3.png"
+      }
+    ],
+    "no30d_extra_swipes": 1,
+    "prefs_show30d_on": {
+      "lang": 0,
+      "large_type": 0,
+      "reduce_motion": 0,
+      "aod_enabled": 0,
+      "brightness": 60,
+      "sound_on": 0,
+      "sound_volume": 35,
+      "sound_tone": 0,
+      "adaptive_chime": 0,
+      "haptics_on": 1,
+      "haptics_strength": 1,
+      "dnd": 1,
+      "face_dnd": 1,
+      "accent_theme": 2,
+      "show_30d": 1,
+      "default_lens": 1
+    },
+    "prefs_restored": {
+      "lang": 0,
+      "large_type": 0,
+      "reduce_motion": 0,
+      "aod_enabled": 0,
+      "brightness": 60,
+      "sound_on": 0,
+      "sound_volume": 35,
+      "sound_tone": 0,
+      "adaptive_chime": 0,
+      "haptics_on": 1,
+      "haptics_strength": 1,
+      "dnd": 1,
+      "face_dnd": 1,
+      "accent_theme": 0,
+      "show_30d": 1,
+      "default_lens": 0
+    }
+  },
+  "device_info_final": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "boot_id": 498187941501973576,
+    "boot_id_text": "498187941501973576",
+    "firmware_mode": "normal",
+    "app_version": "0.9.0",
+    "project_name": "token_dial",
+    "firmware_sha256": "ddfcb525545ebaf1de6df381cd9d03458c2967bf9b106fbcd84cc2c92a9ea24b",
+    "chip_target": "esp32s31",
+    "layout_id": "mosaico-retained-test-2m-v2",
+    "stale": false,
+    "state": "idle"
+  },
+  "cleanup": {
+    "started_by_us": true,
+    "pid": 52632,
+    "url": "http://127.0.0.1:52744",
+    "session_id": null,
+    "steps": [
+      {
+        "step": "release_device",
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "ok": true,
+        "exit_code": 0,
+        "elapsed_seconds": 0.61,
+        "json": {
+          "released": "device:4553502d49524953010030eda0f4609e"
+        },
+        "stderr_tail": ""
+      },
+      {
+        "step": "kill_our_client_tree",
+        "pid": 52632,
+        "killed": true,
+        "method": "taskkill /PID <our-pid> /T /F",
+        "exit_code": 1,
+        "taskkill_exit": 0,
+        "taskkill_output": "�ɹ�: ����ֹ PID 8928 (���� PID 39212 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 39212 (���� PID 44332 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 44332 (���� PID 16408 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 16408 (���� PID 52632 �ӽ���)�Ľ��̡�\n�ɹ�: ����ֹ PID 52632 (���� PID 33120 �ӽ���)�Ľ��̡�"
+      }
+    ],
+    "clean": true,
+    "idle_wait_seconds": 0.0,
+    "status_after_idle_wait": {
+      "running": false,
+      "session": null,
+      "orphaned_sessions": null
+    },
+    "final_status": {
+      "running": false,
+      "session": null,
+      "orphaned_sessions": null
+    }
+  },
+  "finished_at": "2026-12-22T21:09:17+08:00",
+  "failed_checks": [],
+  "ok": true
+}

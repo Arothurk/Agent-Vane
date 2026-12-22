@@ -1,9 +1,19 @@
-# Token Dial 固件 v0.8「Direct Touch + Full-Screen Lens」（Agent Vane）
+# Token Dial 固件 v0.9「Refined Display + Control Settings + Local Web Console」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.8.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
+> 设备已安装 **Token Dial `0.9.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 或本机 Web 控制台推送时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
 
-## v0.8 更新（在 v0.7 基础上）
+## v0.9 更新（在 v0.8 基础上）
+
+- **设置页可见控件**：toggle 胶囊（ON=accent 填充）、数值行刻度条+`−`/`+`、枚举行值胶囊+左右 chevron、只读行弱化；动态行高支持 DISPLAY 6 行（48px/行）、SYSTEM 5 行（54px/行）及 4/3/2 行；`av_subpage_hit_adjust` 与控件坐标一致（toggle 任意点切换，数值/枚举 x≥300 加、250..299 减、选中区仅选行）；SYSTEM row3 Default window、row4 About。
+- **主题与偏好**：新增 `accent_theme`（SIGNAL/CYAN/AMBER/VIOLET/CORAL）、`show_30d`、`default_lens`；`av_theme.h: av_accent_color()` 应用于 MAIN 环帽/indicators、DETAIL tab/卡片/进度、HUB 选中、ABOUT 竖条；LIVE/DEMO 顶栏点与 WARN/CRIT/OVER 状态色保持语义固定。`show_30d=false` 时主屏只 5H/WK、2 点、30D 卡 disabled；`default_lens` 开机/重置应用；NVS prefs 升 **v2（32B，16B fields + reserved + CRC32）** 并兼容旧 28B v1；不擦除 NVS。
+- **显示内容**：DETAIL PULSE provider 行新增 `LIVE · Ns`（`view->age_seconds`）/`DEMO SAMPLE` 数据新鲜度；ABOUT v0.9.0 与手势指南更新；CJK 字表新增 主题/配色/默认窗口 并重烘（0 缺字）。
+- **远程配置/控制 RPC**：service `0x2001` 新增 method 2 SET_PREFS / 3 GET_PREFS（AVC1 24B 严格校验/原子暂存/发布快照）与 method 4 ACTION（4B `[action,arg,0,0]` 切镜头/页面）；非法返回 `0x01` 且不改状态；配置变化持久化。
+- **本机 Web 控制台**：`python -m av_bridge.webui`（`bridge/av_bridge/webui.py` + 离线 `bridge/webui/`），默认 `127.0.0.1:8765`、非回环需 `--allow-remote`；实时 SVG 预览、真实 480 截图、三窗口数据、远程控制、完整 16 项偏好表单+预设、启停自己的 push_service、活动日志；无 CDN/外链、无凭证泄露；详见 `docs/local-console.md`、`bridge/README.md` §3.8。
+- **验证**：`qa_v09 --device --tag final` **61/61 checks, ok=True, real=True, sample=False**（30 截图/20 手势/26 RPC；设置控件/hit_adjust、cyan/amber accent、30D 开关、RPC 往返与拒绝、真实 OpenCode 5H 65/WK 33/30D 55、17.03s 连续 LIVE、停服回 DEMO；cleanup clean）；`qa_v09 --self-test` 64/64；bridge 220 tests OK（webui 72）；`verify_firmware` 9/9；`verify_ui_assets` 0 ERROR；`verify_v06_contracts --strict` 0；Host sim 120 帧 PASS（0.5798ms，state_hash 069b0478）。真机 WebUI 真实链路 + 浏览器截图 + 重启后 NVS v2 持久化验证通过（`evidence/firmware/v0.9/device/`）。证据 `evidence/firmware/v0.9/`，实拍 `design/polish-v0.9/`，规格 `docs/polish-v0.9.md`。
+- **限制**：30D 重置仅小时精度；WK/30D lens 始终 `OUT —`；WebUI 无认证（默认仅回环，服务只管理自己子进程）；AI 胶囊仅视觉（GPIO7 未接）；触觉/IMU 未物理验收；BQ27220/CO5300 亮度/ES8311 仍属 Wave 0。
+
+## v0.8 更新（仍保留）
 
 - **直接触控**：统一返回箭头（DETAIL/HUB/SUBPAGE/ABOUT 顶栏 chevron + 品牌 x=56；返回热区 `[24,84]×[26,68]`）；MAIN 点表盘 → DETAIL、横滑左切 `5H→WK→30D`、下滑 HUB；DETAIL 点 tab 或三窗口卡（点卡片回 MAIN 并选窗口）；HUB 点 2×3 磁贴直达子页；SUBPAGE 点任意行直接选中并调整；DEMO 顶栏左区切 phase、provider 行切 provider（隐藏 QA 手势）。
 - **真实 5H/WK/30D 上屏**：AVL1 64B/version1 不变，`reserved[6]` 扩展（`[0] extra_left_pct/0xFF, [1] 0x80, [2..3] extra_reset_hours, [4..5] week_reset_hours`，旧包兼容无 extra）；`app_game_view_t` 新增 `week_reset_seconds/extra_left_pct/extra_reset_seconds`；`av_ui_state_t.lens`（0/1/2 瞬态）。主屏按 lens 切 provider 后缀/剩余%/弧长/RESET 紧凑倒计时/`OUT —`/3 点指示器；DETAIL PULSE 改三张横排窗口卡（5H/WK/30D）填满下半屏并支持点击选窗；LEDGER/LOG 在 LIVE 下明确 `NOT LIVE`。

@@ -19,6 +19,9 @@ Public helpers:
     (``av_bridge.push_service``): collect -> pack -> send with monotonic
     sequence state. Console/JSON logs never include credentials or raw
     responses.
+  - :class:`ConsoleContext` / :func:`create_console_server` /
+    :func:`serve_console` lazily expose the v0.9 local web console
+    (``av_bridge.webui``) without preloading the module on package import.
 
 The daemon uses only the Python 3.12 standard library and never stores or
 prints Claude Code, Codex, or OpenCode credentials.
@@ -56,6 +59,13 @@ _PUSH_EXPORTS = frozenset(
     }
 )
 _SERVICE_EXPORTS = frozenset({"PushService"})
+_WEBUI_EXPORTS = frozenset(
+    {
+        "ConsoleContext",
+        "create_console_server",
+        "serve_console",
+    }
+)
 
 
 def __getattr__(name: str):
@@ -81,6 +91,10 @@ def __getattr__(name: str):
         from . import push_service
 
         return getattr(push_service, name)
+    if name in _WEBUI_EXPORTS:
+        from . import webui
+
+        return getattr(webui, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -103,5 +117,8 @@ __all__ = [
     "build_rpc_command",
     "send_rpc",
     "PushService",
+    "ConsoleContext",
+    "create_console_server",
+    "serve_console",
 ]
 __version__ = "0.2.0"

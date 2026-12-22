@@ -28,6 +28,26 @@
 #define AV_COL_DIVIDER     ((Color){ 39, 43, 50, 255 })
 #define AV_COL_CARD        ((Color){ 15, 17, 20, 255 })
 
+/* v0.9 accent themes (UI selection/emphasis only; LIVE/DEMO semantic dot and
+ * status colors stay fixed). theme: 0=SIGNAL 1=CYAN 2=AMBER 3=VIOLET
+ * 4=CORAL; any invalid value falls back to 0 (SIGNAL). */
+static inline Color av_accent_color(int theme)
+{
+    switch (theme) {
+    case 1:
+        return (Color){ 77, 232, 255, 255 };  /* CYAN */
+    case 2:
+        return (Color){ 255, 196, 0, 255 };   /* AMBER */
+    case 3:
+        return (Color){ 176, 140, 255, 255 }; /* VIOLET */
+    case 4:
+        return (Color){ 255, 110, 100, 255 }; /* CORAL */
+    case 0:
+    default:
+        return (Color){ 199, 255, 58, 255 };  /* SIGNAL */
+    }
+}
+
 /* Geometry (480x480 physical pixels). */
 enum {
     AV_SCREEN_W = 480,

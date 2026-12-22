@@ -17,6 +17,7 @@
 #include "av_ui_state.h"
 #include "av_prefs.h"
 #include "av_live.h"
+#include "av_remote.h"
 #include "av_hw.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
@@ -184,8 +185,15 @@ static bool ui_state_equal(const av_ui_state_t *a, const av_ui_state_t *b)
            a->adaptive_chime == b->adaptive_chime &&
            a->haptics_on == b->haptics_on &&
            a->haptics_strength == b->haptics_strength &&
-           a->dnd == b->dnd && a->face_dnd == b->face_dnd;
+           a->dnd == b->dnd && a->face_dnd == b->face_dnd &&
+           a->accent_theme == b->accent_theme &&
+           a->show_30d == b->show_30d &&
+           a->default_lens == b->default_lens;
 }
+
+static int current_extra_left_pct(host_state_t *state);
+static bool lens_30d_available(host_state_t *state);
+static void clamp_lens_if_unavailable(host_state_t *state);
 
 static void face_down_reset(host_state_t *state)
 {
@@ -269,6 +277,7 @@ static bool adjust_setting(host_state_t *state, int direction)
     const av_ui_state_t before = state->ui;
     av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row,
                          direction);
+    clamp_lens_if_unavailable(state);
     if (!ui_state_equal(&before, &state->ui)) {
         if (before.power != state->ui.power) {
             face_down_reset(state);
@@ -311,11 +320,46 @@ static int current_extra_left_pct(host_state_t *state)
     return av_game_view(state->game).extra_left_pct;
 }
 
+/* 30D is available only when the preference enables it and the displayed
+ * view actually carries an extra window. */
+static bool lens_30d_available(host_state_t *state)
+{
+    return state->ui.show_30d && current_extra_left_pct(state) >= 0;
+}
+
+/* Keep the transient MAIN lens coherent: invalid lens falls back to 5H, and
+ * 30D falls back to 5H when show_30d is off or the extra window is gone. */
+static void clamp_lens_if_unavailable(host_state_t *state)
+{
+    if (state->ui.lens < 0 || state->ui.lens > 2) {
+        state->ui.lens = 0;
+        return;
+    }
+    if (state->ui.lens == 2 && !lens_30d_available(state)) {
+        state->ui.lens = 0;
+    }
+}
+
+/* Apply the persisted default window with clamping at boot/reset. */
+static void apply_default_lens(host_state_t *state)
+{
+    int lens = state->ui.default_lens;
+    if (lens < 0) {
+        lens = 0;
+    } else if (lens > 2) {
+        lens = 2;
+    }
+    if (lens == 2 && !lens_30d_available(state)) {
+        lens = 0;
+    }
+    state->ui.lens = lens;
+}
+
 /* MAIN horizontal swipe: cycle the window lens 0(5H)->1(WK)->2(30D)->0;
- * without an extra window the cycle is 0<->1. */
+ * without an enabled/available extra window the cycle is 0<->1. */
 static void cycle_main_lens(host_state_t *state, int dir)
 {
-    const bool has_extra = current_extra_left_pct(state) >= 0;
+    const bool has_extra = lens_30d_available(state);
     int lens = state->ui.lens;
     if (lens < 0 || lens > 2) {
         lens = 0;
@@ -338,7 +382,7 @@ static void about_handle_back(host_state_t *state)
     }
     state->ui.screen = AV_UI_SUBPAGE;
     state->ui.subpage = AV_SUB_SYSTEM;
-    state->ui.sub_row = 3;
+    state->ui.sub_row = 4;
 }
 
 /* Returns true when the tap should produce the generic tap pulse. Setting
@@ -360,7 +404,7 @@ static bool handle_tap(host_state_t *state, int32_t x, int32_t y)
                                ? -1
                                : av_detail_hit_window((int)x, (int)y);
         if (window >= 0 && window < 3 &&
-            (window != 2 || current_extra_left_pct(state) >= 0)) {
+            (window != 2 || lens_30d_available(state))) {
             state->ui.lens = window;
             state->ui.screen = AV_UI_MAIN;
             return true;
@@ -387,19 +431,28 @@ static bool handle_tap(host_state_t *state, int32_t x, int32_t y)
             state->ui.screen = AV_UI_HUB;
             return true;
         }
-        const int row = av_subpage_hit_row((int)x, (int)y, state->ui.subpage);
-        const int count = av_ui_setting_count(state->ui.subpage);
+        const av_ui_subpage_t page = state->ui.subpage;
+        const int row = av_subpage_hit_row((int)x, (int)y, page);
+        const int count = av_ui_setting_count(page);
         if (row < 0 || row >= count) {
             return false;
         }
+        const int adjust = av_subpage_hit_adjust((int)x, (int)y, page);
+        if (adjust <= -2) {
+            return false;
+        }
         state->ui.sub_row = row;
-        if (state->ui.subpage == AV_SUB_SYSTEM && row == 3) {
+        if (page == AV_SUB_SYSTEM && row == 4) {
             state->ui.screen = AV_UI_ABOUT;
             return true;
         }
-        /* Setting changes emit their own adjust pulse; an unchanged
-         * (read-only/clamped) row may still give the generic tap pulse. */
-        return !adjust_setting(state, 1);
+        if (adjust == 0) {
+            return true;
+        }
+        /* +1/-1 control taps adjust the selected row; setting changes emit
+         * their own adjust pulse, unchanged/read-only rows keep the generic
+         * tap pulse. */
+        return !adjust_setting(state, adjust > 0 ? 1 : -1);
     }
     case AV_UI_ABOUT:
         about_handle_back(state);
@@ -640,7 +693,7 @@ static void reset_session_state(host_state_t *state)
 {
     av_ui_state_init(&state->ui);
     state->ui.screen = AV_UI_MAIN;
-    state->ui.lens = 0;
+    apply_default_lens(state);
     state->countdown_raw_reset = -1;
     state->countdown_anchor_tick = state->clock_ticks;
     state->countdown_last_provider = -1;
@@ -816,9 +869,12 @@ static int initialize(void *value, const char *asset_root)
         return -1;
     }
     av_live_init();
+    av_remote_init();
     av_hw_init();
     reset_session_state(state);
     av_prefs_load(&state->ui);
+    apply_default_lens(state);
+    av_remote_publish(&state->ui);
     transition_sync(state);
     state->fade_ticks = 0;
     InitWindow(GAME_WIDTH, GAME_HEIGHT, GAME_NAME);
@@ -832,6 +888,7 @@ static void shutdown(void *value)
     if (!state) {
         return;
     }
+    av_remote_shutdown();
     av_live_shutdown();
     av_hw_shutdown();
     app_game_destroy(&state->game);
@@ -912,6 +969,21 @@ static void update(void *value)
     state->clock_ticks++;
     app_game_update(state->game);
     av_hw_tick(state->clock_ticks);
+
+    /* Remote configuration/control (RPC staged -> main-loop apply). */
+    const uint32_t remote_bits = av_remote_tick(&state->ui);
+    if (remote_bits & AV_REMOTE_TICK_CONFIG_CHANGED) {
+        clamp_lens_if_unavailable(state);
+        av_prefs_save(&state->ui);
+    }
+    if (remote_bits & AV_REMOTE_TICK_ACTION_APPLIED) {
+        clamp_lens_if_unavailable(state);
+        state->face_sleep_latched = false;
+        face_tracking_clear(state);
+        if (state->ui.power != AV_POWER_ACTIVE) {
+            (void)av_ui_power_wake(&state->ui);
+        }
+    }
 
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */

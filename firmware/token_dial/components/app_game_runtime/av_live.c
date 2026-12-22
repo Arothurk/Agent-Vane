@@ -331,6 +331,7 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
     view.eta_minutes = (int)pkt.eta_minutes;
     view.overage_pct = (int)pkt.overage_pct;
     view.age_minutes = (int)pkt.age_minutes;
+    view.age_seconds = elapsed_s < 0 ? 0 : (int)elapsed_s;
     view.reset_seconds = (int)remaining;
     view.battery_soc = (int)pkt.battery_soc;
     view.on_battery = false;

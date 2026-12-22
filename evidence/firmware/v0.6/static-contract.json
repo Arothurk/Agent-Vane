@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/v06-static-contract/v1",
-  "generated_at": "2026-12-22T19:34:45+08:00",
+  "generated_at": "2026-12-22T20:56:04+08:00",
   "tool": "verify_v06_contracts.py",
   "tool_version": "0.6.0",
   "paths": {
@@ -235,7 +235,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 19 sources exist",
+      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 20 sources exist",
       "sources": [
         "main/game_entry.c",
         "components/app_game/app_game.c",
@@ -255,6 +255,7 @@
         "components/app_game_runtime/av_secondary.c",
         "components/app_game_runtime/av_ui_state.c",
         "components/app_game_runtime/av_live.c",
+        "components/app_game_runtime/av_remote.c",
         "components/app_game_runtime/av_hw.c"
       ],
       "missing_required": [],
@@ -353,20 +354,20 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "verify_ui_assets.py exit=0, errors=0, warnings=5, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only)",
+      "detail": "verify_ui_assets.py exit=0, errors=0, warnings=11, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only)",
       "exit_code": 0,
       "summary": {
         "status": "pass_with_warnings",
         "exit_code": 0,
         "errors": 0,
-        "warnings": 5,
+        "warnings": 11,
         "infos": 0,
         "whitelist_violations": 0,
         "font_missing": 0,
         "contrast_error_pairs": 0,
         "contrast_warn_pairs": 3,
         "cjk_size_warnings": 0,
-        "settings_consistency_ok": true
+        "settings_consistency_ok": false
       }
     }
   ],
@@ -686,14 +687,14 @@
       "status": "pass_with_warnings",
       "exit_code": 0,
       "errors": 0,
-      "warnings": 5,
+      "warnings": 11,
       "infos": 0,
       "whitelist_violations": 0,
       "font_missing": 0,
       "contrast_error_pairs": 0,
       "contrast_warn_pairs": 3,
       "cjk_size_warnings": 0,
-      "settings_consistency_ok": true
+      "settings_consistency_ok": false
     },
     "command": [
       "D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.exe",
@@ -703,10 +704,10 @@
       "--runtime-dir",
       "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime",
       "--out",
-      "C:\\Windows\\Temp\\opencode\\verify_v06_uia_2skgncae",
+      "C:\\Windows\\Temp\\opencode\\verify_v06_uia_j2gl_c8w",
       "--json"
     ],
-    "out_dir_temp": "C:\\Windows\\Temp\\opencode\\verify_v06_uia_2skgncae",
+    "out_dir_temp": "C:\\Windows\\Temp\\opencode\\verify_v06_uia_j2gl_c8w",
     "error_categories": {},
     "error_count_from_list": 0,
     "first_errors": [],

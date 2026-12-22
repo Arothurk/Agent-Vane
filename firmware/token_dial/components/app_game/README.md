@@ -48,10 +48,13 @@ calls and `update` perform no allocation.
   A NULL handle returns safe unpaired defaults: `provider = CLAUDE`,
   `phase = UNPAIRED`, `demo = true`, `hero_left_pct = -1`, `eta_minutes = -1`,
   `week_left_pct = 0`, resets `0`, clocks `"--:--"`, `week_reset_seconds = 0`,
-  `extra_left_pct = -1`, `extra_reset_seconds = 0`, battery 82% USB.
+  `extra_left_pct = -1`, `extra_reset_seconds = 0`, `age_seconds = 0`,
+  battery 82% USB.
   Paired samples carry `week_reset_seconds = 270000`, `extra_reset_seconds =
   2332800`, and per-provider `extra_left_pct` (CLAUDE 71 / CODEX 82 /
-  OPENCODE 76); UNPAIRED has no extra window.
+  OPENCODE 76); UNPAIRED has no extra window. `age_seconds` is the live
+  snapshot freshness age in seconds (filled by `av_live_get_view`); the demo
+  model always reports 0.
 - `av_source_label(provider)` returns `"CLAUDE CODE"`, `"CODEX"`, `"OPENCODE"`
   (never NULL; invalid values fall back to `"CLAUDE CODE"`).
 - `av_phase_chip(phase)` returns ASCII chip text in enum order: `CRUISE`,

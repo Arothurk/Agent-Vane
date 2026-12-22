@@ -1,6 +1,6 @@
 # Token Dial v0.6 Static Contracts Report
 
-- Generated: `2026-12-22T19:34:45+08:00`
+- Generated: `2026-12-22T20:56:04+08:00`
 - Tool: `verify_v06_contracts.py` v0.6.0 (Python stdlib only; static-only)
 - Repo root: `D:\Mosaico\token_dial`
 - Firmware project: `D:\Mosaico\agent_vane_ws\projects\token_dial`
@@ -28,14 +28,14 @@
 | `runtime_live_literal` | runtime | **PASS** | components/app_game_runtime/app_game_runtime.c: no uppercase LIVE string literal or standalone word in code (comments and string contents excluded as appropriate) |
 | `runtime_demo_literal` | runtime | **PASS** | components/app_game_runtime/app_game_runtime.c: preserves uppercase DEMO string literal (verify_firmware.py contract) |
 | `cmake_srcs_deps` | build_manifest | **PASS** | components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common |
-| `game_sim_sources` | build_manifest | **PASS** | game.sim.json: lists av_live.c and av_hw.c; all 19 sources exist |
+| `game_sim_sources` | build_manifest | **PASS** | game.sim.json: lists av_live.c and av_hw.c; all 20 sources exist |
 | `screens_topbar_live` | ui_topbar | **PASS** | all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c |
 | `entry_push_device` | integration_entries | **PASS** | bridge/av_bridge/push_device.py present (37674 bytes) |
 | `entry_push_device_test` | integration_entries | **PASS** | bridge/tests/test_push_device.py present (50066 bytes) |
 | `entry_qa_v06` | integration_entries | **PASS** | tools/qa_v06.py present (159086 bytes) |
 | `entry_docs_polish_v06` | integration_entries | **PASS** | docs/polish-v0.6.md present (47672 bytes) |
 | `entry_design_layout_audit` | integration_entries | **PASS** | design/polish-v0.6/layout-audit.json present (141395 bytes) |
-| `ui_assets_audit` | ui_assets | **PASS** | verify_ui_assets.py exit=0, errors=0, warnings=5, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only) |
+| `ui_assets_audit` | ui_assets | **PASS** | verify_ui_assets.py exit=0, errors=0, warnings=11, whitelist_violations=0, font_missing=0, contrast_error_pairs=0 (output written to temp dir only) |
 
 ## Live packet layout
 
@@ -74,7 +74,7 @@
 ## UI assets audit (verify_ui_assets.py --json)
 
 - Script present: `True`; exit_code: `0`
-- Summary: `{"status": "pass_with_warnings", "exit_code": 0, "errors": 0, "warnings": 5, "infos": 0, "whitelist_violations": 0, "font_missing": 0, "contrast_error_pairs": 0, "contrast_warn_pairs": 3, "cjk_size_warnings": 0, "settings_consistency_ok": true}`
+- Summary: `{"status": "pass_with_warnings", "exit_code": 0, "errors": 0, "warnings": 11, "infos": 0, "whitelist_violations": 0, "font_missing": 0, "contrast_error_pairs": 0, "contrast_warn_pairs": 3, "cjk_size_warnings": 0, "settings_consistency_ok": false}`
 - Invocation uses a temporary `--out` directory (does not overwrite `evidence/polish-v0.5/assets/`).
 
 ## Scope / safety

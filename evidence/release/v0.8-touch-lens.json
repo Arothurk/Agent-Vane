@@ -1,0 +1,57 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial firmware v0.8 Direct Touch + 5H/WK/30D Full-Screen Lens",
+  "recorded_at": "2026-12-22T20:10:00+08:00",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "hardware_mac": "30:ed:a0:f4:60:9e",
+    "chip_target": "esp32s31",
+    "vibe_mode": "0.5.1",
+    "app_project": "token_dial",
+    "app_version": "0.8.0",
+    "boot_id": "13934412557926924560",
+    "system_update_operation_id": "234599b0-7e95-45b1-912d-771dc989e142",
+    "app_sha256": "976fdc6067ba239d4d172eeb7c1800f818c121a979703dc47f21febf1b8bfd5d",
+    "app_size_bytes": 2480272,
+    "bundle_sha256": "faf10c3751443c2c94dd042aced8c47cd665dc84b01ef4e0b48f151943713917",
+    "bundle_size_bytes": 1451953,
+    "crash_count": 0
+  },
+  "changes": [
+    "Direct touch interaction: unified back chevron on DETAIL/HUB/SUBPAGE/ABOUT (hot zone [24,84]x[26,68]); MAIN tap dial opens DETAIL PULSE, horizontal swipe cycles lens 5H->WK->30D (left = next), swipe down opens HUB; DETAIL tap tabs/window cards (card tap returns MAIN with lens); HUB direct tap 2x3 tiles; SUBPAGE direct tap any row to select+adjust; SYSTEM About row -> ABOUT; DEMO-only topbar-left phase cycle & provider-row provider cycle debug gestures",
+    "Real 5H/WK/30D windows on device: AVL1 stays 64B version 1 using reserved[6] = extra_left_pct/0xFF, 0x80 marker, extra_reset_hours u16 LE, week_reset_hours u16 LE (legacy zero reserved treated as no extra); host push_device packs weekly/extra; firmware av_live parses/validates and fills app_game_view_t week_reset_seconds/extra_left_pct/extra_reset_seconds; av_ui_state_t.lens transient 0/1/2",
+    "MAIN lens UI: provider suffix 5H/WK/30D, hero remaining % and arc animation per lens, compact RESET countdown for WK/30D (3d03h/26d03h), OUT —, 3-dot lens indicator; DEMO samples week_reset_seconds=270000, extra_left 71/82/76, extra_reset_seconds=2332800",
+    "DETAIL PULSE redesigned into three side-by-side window cards (5H/WK/30D) with remaining %, USED, progress bars, RESET; selected lens signal outline; hit-test av_detail_hit_tab/av_detail_hit_window; LOG tab gated from window card hits; LEDGER/LOG show NOT LIVE sample labels under LIVE",
+    "HUB redesigned as 2x3 gradient tiles with 01-06 indices, 6 vector icons, titles/summaries, selected signal outline + breathing bar + glow; SUBPAGE rows enlarged (70/84/98 px by count) with shared layout for hit-test; ABOUT gesture guide updated and version v0.8.0",
+    "QA tools/qa_v08.py: 37/37 device checks + 15/15 self-test, covers DEMO lens cycle, direct taps, HUB/SUBPAGE/ABOUT/back chevrons, debug phase/provider, real OpenCode LIVE 5H/WK/30D, 16s continuity, stop fallback"
+  ],
+  "verification": {
+    "build": "mosaico.py game build --project projects/token_dial --target iris PASS (2.36 MiB, 0.8.0)",
+    "install": "mosaico.py iris system-update --bundle ... --json ok=true; op 234599b0-7e95-45b1-912d-771dc989e142",
+    "qa_v08_self_test": "15/15 passed",
+    "qa_v08_device_final": "python tools/qa_v08.py --device --tag final: status=completed ok=True checks=37/37 in ~5 min; 30 screenshots / 31 gestures; real=True sample=False blocked=False; live snapshot hero_left=72 week_left=35 extra_left=57; lens 5H ring 73.7, WK ring 36.7, 30D ring 58.3; t0->t1 gap 17.55s, 3 heartbeats, snapshot observed 11:56:57Z->11:57:12Z seq 1->3; stop fallback DEMO 64%; safety 0 violations",
+    "host_sim": "mosaico.py game sim --headless --frames 120 PASS state_hash=069b0478 host_render_ms~0.60",
+    "bridge_tests": "148 tests OK (updated reserved[6] extension expectations)",
+    "verify_firmware": "9/9 PASS",
+    "verify_ui_assets": "exit 0, 0 errors, 5 pre-existing warnings, CJK whitelist 0 violations",
+    "verify_v06_contracts": "strict exit 0 (64B packet layout unchanged)",
+    "hardware_limits": "AI capsule visual only; haptics/IMU not physically verified; BQ27220/CO5300 brightness/ES8311 audio still Wave 0; 30D reset hour-resolution only"
+  },
+  "evidence": {
+    "build_artifact": "evidence/firmware/v0.8/build/token_dial-system-update.irisfw",
+    "qa_final_dir": "evidence/firmware/v0.8/final/",
+    "device_dir": "evidence/firmware/v0.8/device/",
+    "fixtures_dir": "evidence/firmware/v0.8/fixtures/",
+    "design_dir": "design/polish-v0.8/",
+    "docs": "docs/polish-v0.8.md",
+    "qa_tool": "tools/qa_v08.py",
+    "source_snapshot": "firmware/token_dial/"
+  },
+  "notes": [
+    "Device currently (after QA) is DEMO/CLAUDE/NORMAL/MAIN lens 0; restart resident bridge/out/start_push_service.ps1 to keep ● LIVE with real OpenCode 5H/WK/30D.",
+    "OUT — for WK/30D and when official usage lacks reliable ETA; no fabricated ETA.",
+    "Legacy qa_v07 remains for v0.7 evidence; v0.8 layout/interaction verified by qa_v08."
+  ]
+}

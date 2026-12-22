@@ -115,10 +115,16 @@ estimate = collect_opencode_local_estimate(input_dir="inputs")  # 仅 LEDGER 估
 链路：`av_bridge.live` 写入 `bridge/out/snapshot_<source>.json`（或 daemon 读取同一目录）→ `av_bridge.push_device` 打包 64 字节 little-endian `AVL1` 包 → 官方 workspace CLI `python mosaico.py iris rpc 0x2001 1 --payload-hex <128 hex> --project projects/token_dial [--device-id ID] --json` → 设备 ESP-Iris service `0x2001` method `1` → `av_live` 校验/接收 → runtime 顶栏显示 `● LIVE`。超过 15 s（`AV_LIVE_STALE_TICKS=450 @30Hz`）无新包时设备自动退回内置 `● DEMO`；心跳建议每 ~2 s 一包（默认 `--interval 2`）。
 
 - **包布局**严格对应 `components/app_game_runtime/av_live.h` 的 `av_live_packet_t`（64 B，`_Static_assert`）：
-  - magic `AVL1`、version=1、provider（`claude_code→0` / `codex→1` / `opencode→2`；`local_jsonl`/未知报错）、phase（`normal→0, pace→1, warn80→2, crit95→3, over→4, stale→5, offline→6, demo→8`；`unpaired=7` 不来自 host snapshot）、flags bit0=1、reserved 清零。
+  - magic `AVL1`、version=1、provider（`claude_code→0` / `codex→1` / `opencode→2`；`local_jsonl`/未知报错）、phase（`normal→0, pace→1, warn80→2, crit95→3, over→4, stale→5, offline→6, demo→8`；`unpaired=7` 不来自 host snapshot）、flags bit0=1。
   - `hero_left_pct` = 主窗口（`master_window_id`）剩余 `round(100-used_pct)`（窗口带 `left_pct` 时优先），clamp 0..100；无窗口/无主窗口→`-1`。`week_left_pct` = `role=weekly`（或 `seven_day`）窗口剩余，缺→`0`。`eta_minutes` = `pace.eta_minutes`，缺/负→`-1`。`overage_pct` = 顶层字段 clamp 0..100。`age_minutes=0`（设备按接收 tick 自行计算 age）。
-  - `reset_seconds` = 主窗口 `resets_at - observed_at`（>=0，缺失/已过期→0）；`battery_soc` 默认 `82`（snapshot 无该字段时）；`reset_clock` = 主窗口 `resets_at` 按 `utc_offset_minutes` 格式化的本地 `HH:MM`（缺 `--:--`）；`week_reset_clock` = weekly 窗口本地 `MON 00:00`（缺 `--:--`）；两字符串 ASCII、NUL 补齐（8/16 字节）。
-  - `sequence`（uint32 小端）、`observed_unix`（uint32 小端；`pack_snapshot` 未指定时取 snapshot `observed_at` 的 Unix 秒；CLI 每包刷新为当前 Host 时间）、reserved 6 字节清零。
+  - `reset_seconds` = 主窗口 `resets_at - observed_at`（>=0，缺失/已过期→0）；`battery_soc` 默认 `82`（snapshot 无该字段时）；`reset_clock` = 主窗口 `resets_at` 按 `utc_offset_minutes` 格式化的本地 `HH:MM`（缺 `--:--`）；`week_reset_clock` = weekly 窗口紧凑倒计时 `3d03h` / `MON 00:00`（缺 `--:--`，v0.7 起紧凑格式）；两字符串 ASCII、NUL 补齐（8/16 字节）。
+  - `sequence`（uint32 小端）、`observed_unix`（uint32 小端；`pack_snapshot` 未指定时取 snapshot `observed_at` 的 Unix 秒；CLI 每包刷新为当前 Host 时间）。
+  - `reserved[6]`（偏移 58..63，**v0.8 扩展；包仍为 64 B / version=1 / 字段偏移不变**；旧 v0.6 包 reserved 全 0 按旧格式兼容）：
+    - `reserved[0]` = `extra_left_pct`：30D/extra 剩余 `round(100-used_pct)`（带 `left_pct` 时优先）clamp 0..100；`0xFF` = 无 extra。
+    - `reserved[1]` = `0x80` 扩展标记；**所有新包都写 `0x80`**（即使无 extra）。旧包为 `0x00`/其它值 → 无 extra、week_reset=0。
+    - `reserved[2..3]` = `extra_reset_hours`（uint16 小端）：extra 窗口 `resets_at - observed_at` 秒数取 floor hours（`>=0`，clamp 65535）；无 extra → `0`。
+    - `reserved[4..5]` = `week_reset_hours`（uint16 小端）：weekly 窗口 `resets_at - observed_at` 秒数取 floor hours（`>=0`，clamp 65535）；无 weekly/无 `resets_at` → `0`。
+    - extra 窗口识别：`role=="extra"` 或 `id=="extra_monthly"`（OpenCode mock 有，Claude/Codex mock 无）。`unpack_packet` 保留 `reserved_hex`，并返回 `has_extra`、`extra_left_pct`（无=-1）、`extra_reset_hours`、`week_reset_hours`；旧包解码为 `has_extra=false, extra_left_pct=-1, extra_reset_hours=0, week_reset_hours=0`。固件 `av_live.c` 对 `marker==0x80` 且 `extra_left_pct != 0xFF` 但 `>100` 的包以拒绝状态 `0x01` 拒绝且不提交。
 - **快照读取**：默认读取 `bridge/out/snapshot_<source>.json`；`--input-dir DIR` 覆盖目录；`--file PATH` 读取任意合法 v2 snapshot 且不回退。默认路径缺失时回退 `mock/snapshot_*`（claude→`snapshot_claude_normal.json`、codex→`snapshot_codex_pace.json`、opencode→`snapshot_opencode_normal.json`）并在结果标记 `sample: true` / `origin: "mock"`；`--no-sample` 禁止回退。加载时校验基本 schema v2（`schema_version=2`、`protocol_version="2.0"`、provider/state/windows/master_window_id/pace 等），缺失/非法 JSON/schema 抛 `ValueError`（CLI 非零退出）。
 - **CLI 示例**（在 `bridge/` 目录或设置 `PYTHONPATH=bridge`）：
 
@@ -276,7 +282,7 @@ python -m unittest discover -s tests -v
 - `tests/test_daemon.py` 使用 `unittest`、临时空目录 + 复制 `../mock/snapshot_{claude_normal,codex_pace,opencode_normal}.json`、临时回环端口 `0`，不调用真实 adapters、不触碰设备/凭证。
 - 覆盖：`create_server`/`serve` 导出、`/health`、`/snapshots` 摘要白名单、三源快照 Content-Type/no-store 与原文一致性、未知源 404、缺文件 503、坏 JSON 503、路径遍历拒绝、写方法 405、demo 夹具标记、缺失输出目录不伪造数据、刷新失败不覆盖已有快照、`--once`/`python -m av_bridge`/`python -m av_bridge.daemon` 入口。
 - `tests/test_live.py` 覆盖三源 live 文件/stdin 正常路径、坏 JSON/缺字段/缺失文件不造数、Codex JSONL 取最新有效记录、OpenCode `stats` 被拒且仅可进 `opencode_local_estimate`、预构建快照被拒、sample 输出 `demo:true` 且与 daemon `_is_fixture` 一致、CLI 输出文件/schema 校验/sequence 递增/失败不覆盖已有文件/凭据不泄露。
-- `tests/test_push_device.py` 覆盖 64 B `AVL1` 包长度/偏移/小端字段、三份 mock 快照实际字段映射、provider/phase 映射、主窗口剩余/overage/eta/时钟（UTC+8）/sequence/observed_unix、缺失与非法快照报错、`--dry-run --hex` CLI 输出可解析、mock 回退 sample 标记、monkeypatch 发送 argv（`0x2001/1` + `--payload-hex`）、重复心跳递增与 Ctrl-C、发送失败/超时非零退出，以及与 `av_live.h` `_Static_assert` 的 64 B 一致性校验。
+- `tests/test_push_device.py` 覆盖 64 B `AVL1` 包长度/偏移/小端字段、三份 mock 快照实际字段映射、provider/phase 映射、主窗口剩余/overage/eta/时钟（UTC+8）/sequence/observed_unix、v0.8 `reserved[6]` 扩展（extra_left_pct/0x80 marker/extra_reset_hours/week_reset_hours、无 extra=0xFF、旧包解码）、缺失与非法快照报错、`--dry-run --hex` CLI 输出可解析、mock 回退 sample 标记、monkeypatch 发送 argv（`0x2001/1` + `--payload-hex`）、重复心跳递增与 Ctrl-C、发送失败/超时非零退出，以及与 `av_live.h` `_Static_assert` 的 64 B 一致性校验。
 - `tests/test_push_service.py` 覆盖跨实例/跨进程（临时假 `mosaico.py`）sequence 递增、state 原子写/损坏回落/uint32 耗尽不环绕、opencode 模块与 CLI 回退采集、`snapshot_opencode.json` 打包字段与 3 轮心跳、采集失败不推送不造数、`--allow-sample` 显式标记、claude/codex `--file`/`live` 约定输入与坏文件失败、`0x00/0x01/异常` 状态解析、失败继续/`--once`/`--max-ticks`/`--json`/`Ctrl-C`/参数校验，以及日志和 JSON 不含凭据或原始响应。
 - 全部测试使用临时目录，不触碰设备、真实凭证、`bridge/out` 或网络；`jsonschema` 可用时执行完整 schema 校验。
 

@@ -1,6 +1,6 @@
 # Token Dial 固件里程碑 QA 验证摘要
 
-- 生成时间：2026-12-22T18:38:19+08:00
+- 生成时间：2026-12-22T20:03:40+08:00
 - 工具：`token_dial/tools/verify_firmware.py`
 - 项目：`D:\Mosaico\agent_vane_ws\projects\token_dial`
 - 输出目录：`D:\Mosaico\token_dial\evidence\firmware\qa`
@@ -18,8 +18,8 @@
 | `runtime_contract` | PASS | D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game_runtime\app_game_runtime.c: TODO=0; missing model refs=none; draw calls=['DrawCurrentScreen', 'DrawRectangle']; DEMO literal=True; LIVE literal=False; leftover template comments=none |
 | `game_sim_manifest` | PASS | D:\Mosaico\agent_vane_ws\projects\token_dial\game.sim.json: schema=raylib-lite-game-sim/v1; sources=['main/game_entry.c', 'components/app_game/app_game.c', 'components/app_game_runtime/app_game_runtime.c', 'components/app_game_runtime/av_draw.c', 'components/app_game_runtime/av_font.c', 'components/app_game_runtime/av_font_data_cjk.c', 'components/app_game_runtime/av_font_data_display.c', 'components/app_game_runtime… |
 | `model_test` | PASS | MODEL_TEST_PASS (338 checks) |
-| `host_sim` | PASS | PASS: exit 0, 480x480 frame rendered from projects/token_dial after 120 headless frames; frame copied to D:\Mosaico\token_dial\evidence\firmware\qa\host_sim_frame.png (38418 bytes); game_id=token_dial |
-| `host_sim_gestures` | PASS | 3 replay scenarios rendered distinct 480x480 frames after 8 headless frames (input adapter exercised; baseline differs): tap=2f9b831c531e; swipe_right=e586e5fba4c9; swipe_left=21ae29ace6da |
+| `host_sim` | PASS | PASS: exit 0, 480x480 frame rendered from projects/token_dial after 120 headless frames; frame copied to D:\Mosaico\token_dial\evidence\firmware\qa\host_sim_frame.png (38530 bytes); game_id=token_dial |
+| `host_sim_gestures` | PASS | 3 replay scenarios rendered distinct 480x480 frames after 8 headless frames (input adapter exercised; baseline differs): tap=fa4de66a0f7d; swipe_right=0126e2255b0c; swipe_left=780c9cfeff00 |
 | `build_artifact` | PASS | found 1 .irisfw artifact(s) (checksummed only, never sent to device): evidence/firmware/build/token_dial-system-update.irisfw size=468395 sha256=5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4 |
 
 ## 未完成 / 阻塞项
@@ -39,23 +39,23 @@
 - `host_sim_log`: `D:\Mosaico\token_dial\evidence\firmware\qa\host_sim.log`
 - `host_sim_state`: `D:\Mosaico\token_dial\evidence\firmware\qa\host_sim_state.json`
 - `host_sim_frame`: `D:\Mosaico\token_dial\evidence\firmware\qa\host_sim_frame.png`
-- `host_sim_frame_sha256`: `9849fbaef56067a9c3bc1654c9e18d1c21e4561fd0a4927b436328ca88bd8d88`
-- `host_sim_frame_size`: `38418`
+- `host_sim_frame_sha256`: `c38bef29c8ee1df2f2be7825993252bd5e4998bff5eaf7b4ba0e3456958d5d6b`
+- `host_sim_frame_size`: `38530`
 - `replay_tap_scenario`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_tap.json`
 - `replay_tap_log`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_tap.log`
 - `replay_tap_frame`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_tap_frame.png`
 - `replay_tap_state`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_tap_state.json`
-- `replay_tap_sha256`: `2f9b831c531e2f36ac2a60fe293fc8c2aa5f0a3761f91f8547a83bd794178e14`
+- `replay_tap_sha256`: `fa4de66a0f7d977afa5059f896de817814b51e964c6f98539406a07121a12969`
 - `replay_swipe_right_scenario`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_right.json`
 - `replay_swipe_right_log`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_right.log`
 - `replay_swipe_right_frame`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_right_frame.png`
 - `replay_swipe_right_state`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_right_state.json`
-- `replay_swipe_right_sha256`: `e586e5fba4c92478f040cdc17a059120362445b3afc93930a07a3069da2d1fb3`
+- `replay_swipe_right_sha256`: `0126e2255b0c066f6c8f31054ae51c97f859a3f09d9b6810f95cd9349b288605`
 - `replay_swipe_left_scenario`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_left.json`
 - `replay_swipe_left_log`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_left.log`
 - `replay_swipe_left_frame`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_left_frame.png`
 - `replay_swipe_left_state`: `D:\Mosaico\token_dial\evidence\firmware\qa\replay_swipe_left_state.json`
-- `replay_swipe_left_sha256`: `21ae29ace6da464be3ba3ae8061e653136c3ffde0ee96992449bbd86e3bf35b3`
+- `replay_swipe_left_sha256`: `780c9cfeff0013b34210b7245ee4ca078a4b6f4e13daba25c313a2619fca6800`
 - `irisfw`: `evidence/firmware/build/token_dial-system-update.irisfw`
 - `verification_json`: `D:\Mosaico\token_dial\evidence\firmware\qa\verification.json`
 - `summary_md`: `D:\Mosaico\token_dial\evidence\firmware\qa\summary.md`

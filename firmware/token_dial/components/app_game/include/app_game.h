@@ -57,6 +57,9 @@ typedef struct {
     bool charging;             /* false */
     char reset_clock[8];       /* "22:40" / "23:31" / "20:44" etc (ASCII, null-terminated) */
     char week_reset_clock[16]; /* "MON 00:00" (ASCII) */
+    int week_reset_seconds;    /* weekly (WK) reset countdown seconds, >= 0; 0 = unknown */
+    int extra_left_pct;        /* 30D/extra remaining 0..100; -1 = unavailable */
+    int extra_reset_seconds;   /* 30D/extra reset countdown seconds, >= 0; 0 = unknown */
 } av_game_view_t;
 
 /** Copy config and create a caller-owned model; arguments must be non-NULL.

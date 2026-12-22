@@ -62,6 +62,20 @@ enum {
     HAPTIC_OVER_MS = 200
 };
 
+/* v0.8 direct-touch hit zones (480x480 screen coordinates, inclusive). */
+enum {
+    BACK_HIT_X0 = 24,
+    BACK_HIT_X1 = 84,
+    BACK_HIT_Y0 = 26,
+    BACK_HIT_Y1 = 68,
+    MAIN_PHASE_X1 = 240,
+    MAIN_PHASE_Y1 = 68,
+    MAIN_PROVIDER_X0 = 100,
+    MAIN_PROVIDER_X1 = 380,
+    MAIN_PROVIDER_Y0 = 96,
+    MAIN_PROVIDER_Y1 = 138
+};
+
 typedef struct {
     app_game_handle_t game;
 
@@ -248,8 +262,9 @@ static void haptic_provider_switch(host_state_t *state)
 }
 
 /* Adjust the selected setting, then persist only when the state actually
- * changed (read-only rows and clamped limits remain no-ops). */
-static void adjust_setting(host_state_t *state, int direction)
+ * changed (read-only rows and clamped limits remain no-ops). Returns true
+ * when the setting value changed. */
+static bool adjust_setting(host_state_t *state, int direction)
 {
     const av_ui_state_t before = state->ui;
     av_ui_setting_adjust(&state->ui, state->ui.subpage, state->ui.sub_row,
@@ -260,7 +275,58 @@ static void adjust_setting(host_state_t *state, int direction)
         }
         av_prefs_save(&state->ui);
         haptic_setting_adjust(state);
+        return true;
     }
+    return false;
+}
+
+static bool point_in_rect(int32_t x, int32_t y, int x0, int y0, int x1, int y1)
+{
+    return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+}
+
+/* Shared back-chevron hot zone for DETAIL/HUB/SUBPAGE/ABOUT. */
+static bool hit_back_zone(int32_t x, int32_t y)
+{
+    return point_in_rect(x, y, BACK_HIT_X0, BACK_HIT_Y0,
+                         BACK_HIT_X1, BACK_HIT_Y1);
+}
+
+/* True when a fresh host snapshot is active. Uses the same tick domain and
+ * priority as resolve_view() without touching the render-owned ui.live flag. */
+static bool live_view_fresh(host_state_t *state)
+{
+    av_game_view_t live;
+    return av_live_get_view(&live, state->clock_ticks);
+}
+
+/* Extra/30D availability of the currently displayed view: a fresh host
+ * snapshot wins, otherwise the built-in demo model. */
+static int current_extra_left_pct(host_state_t *state)
+{
+    av_game_view_t live;
+    if (av_live_get_view(&live, state->clock_ticks)) {
+        return live.extra_left_pct;
+    }
+    return av_game_view(state->game).extra_left_pct;
+}
+
+/* MAIN horizontal swipe: cycle the window lens 0(5H)->1(WK)->2(30D)->0;
+ * without an extra window the cycle is 0<->1. */
+static void cycle_main_lens(host_state_t *state, int dir)
+{
+    const bool has_extra = current_extra_left_pct(state) >= 0;
+    int lens = state->ui.lens;
+    if (lens < 0 || lens > 2) {
+        lens = 0;
+    }
+    if (!has_extra && lens == 2) {
+        lens = 0;
+    }
+    const int count = has_extra ? 3 : 2;
+    lens = (lens + (dir > 0 ? 1 : -1) + count) % count;
+    state->ui.lens = lens;
+    haptic_provider_switch(state);
 }
 
 /* Single-exit behavior shared by ABOUT tap / long press / vertical swipes. */
@@ -277,39 +343,92 @@ static void about_handle_back(host_state_t *state)
 
 /* Returns true when the tap should produce the generic tap pulse. Setting
  * adjustments and phase transitions emit their own targeted feedback. */
-static bool handle_tap(host_state_t *state)
+static bool handle_tap(host_state_t *state, int32_t x, int32_t y)
 {
     switch (state->ui.screen) {
-    case AV_UI_DETAIL:
-        state->ui.tab =
-            (av_ui_tab_t)(((int)state->ui.tab + 1) % (int)AV_TAB_COUNT);
-        return true;
-    case AV_UI_HUB: {
-        int row = state->ui.hub_row;
-        if (row < 0 || row >= (int)AV_SUB_COUNT) {
-            row = 0;
+    case AV_UI_DETAIL: {
+        if (hit_back_zone(x, y)) {
+            state->ui.screen = AV_UI_MAIN;
+            return true;
         }
-        state->ui.subpage = (av_ui_subpage_t)row;
-        state->ui.sub_row = 0;
-        state->ui.screen = AV_UI_SUBPAGE;
-        return true;
+        const int tab = av_detail_hit_tab((int)x, (int)y);
+        if (tab >= 0 && tab < (int)AV_TAB_COUNT) {
+            state->ui.tab = (av_ui_tab_t)tab;
+            return true;
+        }
+        const int window = state->ui.tab == AV_TAB_LOG
+                               ? -1
+                               : av_detail_hit_window((int)x, (int)y);
+        if (window >= 0 && window < 3 &&
+            (window != 2 || current_extra_left_pct(state) >= 0)) {
+            state->ui.lens = window;
+            state->ui.screen = AV_UI_MAIN;
+            return true;
+        }
+        return false;
     }
-    case AV_UI_SUBPAGE:
-        if (state->ui.subpage == AV_SUB_SYSTEM && state->ui.sub_row == 3) {
+    case AV_UI_HUB: {
+        if (hit_back_zone(x, y)) {
+            state->ui.screen = AV_UI_MAIN;
+            return true;
+        }
+        const int row = av_hub_hit_row((int)x, (int)y);
+        if (row >= 0 && row < (int)AV_SUB_COUNT) {
+            state->ui.hub_row = row;
+            state->ui.subpage = (av_ui_subpage_t)row;
+            state->ui.sub_row = 0;
+            state->ui.screen = AV_UI_SUBPAGE;
+            return true;
+        }
+        return false;
+    }
+    case AV_UI_SUBPAGE: {
+        if (hit_back_zone(x, y)) {
+            state->ui.screen = AV_UI_HUB;
+            return true;
+        }
+        const int row = av_subpage_hit_row((int)x, (int)y, state->ui.subpage);
+        const int count = av_ui_setting_count(state->ui.subpage);
+        if (row < 0 || row >= count) {
+            return false;
+        }
+        state->ui.sub_row = row;
+        if (state->ui.subpage == AV_SUB_SYSTEM && row == 3) {
             state->ui.screen = AV_UI_ABOUT;
             return true;
         }
-        adjust_setting(state, 1);
-        return false;
+        /* Setting changes emit their own adjust pulse; an unchanged
+         * (read-only/clamped) row may still give the generic tap pulse. */
+        return !adjust_setting(state, 1);
+    }
     case AV_UI_ABOUT:
         about_handle_back(state);
         return true;
     case AV_UI_MAIN:
     default: {
-        av_game_next_phase(state->game);
-        const av_game_view_t next = av_game_view(state->game);
-        haptic_phase_switch(state, next.phase);
-        return false;
+        const bool in_phase_zone =
+            point_in_rect(x, y, 0, 0, MAIN_PHASE_X1, MAIN_PHASE_Y1);
+        const bool in_provider_zone =
+            point_in_rect(x, y, MAIN_PROVIDER_X0, MAIN_PROVIDER_Y0,
+                          MAIN_PROVIDER_X1, MAIN_PROVIDER_Y1);
+        if (in_phase_zone) {
+            if (!live_view_fresh(state)) {
+                av_game_next_phase(state->game);
+                const av_game_view_t next = av_game_view(state->game);
+                haptic_phase_switch(state, next.phase);
+            }
+            return false;
+        }
+        if (in_provider_zone) {
+            if (!live_view_fresh(state)) {
+                av_game_next_provider(state->game, 1);
+                haptic_provider_switch(state);
+            }
+            return false;
+        }
+        state->ui.screen = AV_UI_DETAIL;
+        state->ui.tab = AV_TAB_PULSE;
+        return true;
     }
     }
 }
@@ -359,15 +478,15 @@ static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
         break;
     }
     case AV_UI_SUBPAGE:
-        adjust_setting(state, dir);
+        (void)adjust_setting(state, dir);
         break;
     case AV_UI_ABOUT:
         /* Horizontal swipes are ignored on ABOUT. */
         break;
     case AV_UI_MAIN:
     default:
-        av_game_next_provider(state->game, dir);
-        haptic_provider_switch(state);
+        /* Page-style lens navigation: swipe left advances 5H->WK->30D. */
+        cycle_main_lens(state, -dir);
         break;
     }
 }
@@ -451,7 +570,7 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             int32_t adx = dx < 0 ? -dx : dx;
             int32_t ady = dy < 0 ? -dy : dy;
             if (adx >= SWIPE_MIN_PX && adx * 2 > ady * 3) {
-                adjust_setting(state, dx > 0 ? 1 : -1);
+                (void)adjust_setting(state, dx > 0 ? 1 : -1);
             } else {
                 (void)av_ui_power_wake(&state->ui);
                 face_down_reset(state);
@@ -478,7 +597,7 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             handle_vertical_swipe(state, dy > 0);
         } else if (!state->moved_far && held <= TAP_MAX_TICKS) {
             state->gesture_fired = true;
-            if (handle_tap(state)) {
+            if (handle_tap(state, end_x, end_y)) {
                 haptic_tap(state);
             }
         }
@@ -521,6 +640,7 @@ static void reset_session_state(host_state_t *state)
 {
     av_ui_state_init(&state->ui);
     state->ui.screen = AV_UI_MAIN;
+    state->ui.lens = 0;
     state->countdown_raw_reset = -1;
     state->countdown_anchor_tick = state->clock_ticks;
     state->countdown_last_provider = -1;

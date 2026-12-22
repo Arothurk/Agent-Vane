@@ -1,4 +1,4 @@
-generated_at: 2026-12-22T18:38:36+08:00
+generated_at: 2026-12-22T19:34:45+08:00
 tool: verify_v06_contracts.py v0.6.0
 repo_root: D:\Mosaico\token_dial
 project: D:\Mosaico\agent_vane_ws\projects\token_dial
@@ -23,8 +23,8 @@ status: pass ok=true strict_ok=true exit_code=0 passed=23 failed=0 pending=0 tot
 [PASS] cmake_srcs_deps (build_manifest): components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common
 [PASS] game_sim_sources (build_manifest): game.sim.json: lists av_live.c and av_hw.c; all 19 sources exist
 [PASS] screens_topbar_live (ui_topbar): all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c
-[PASS] entry_push_device (integration_entries): bridge/av_bridge/push_device.py present (35074 bytes)
-[PASS] entry_push_device_test (integration_entries): bridge/tests/test_push_device.py present (44579 bytes)
+[PASS] entry_push_device (integration_entries): bridge/av_bridge/push_device.py present (37674 bytes)
+[PASS] entry_push_device_test (integration_entries): bridge/tests/test_push_device.py present (50066 bytes)
 [PASS] entry_qa_v06 (integration_entries): tools/qa_v06.py present (159086 bytes)
 [PASS] entry_docs_polish_v06 (integration_entries): docs/polish-v0.6.md present (47672 bytes)
 [PASS] entry_design_layout_audit (integration_entries): design/polish-v0.6/layout-audit.json present (141395 bytes)

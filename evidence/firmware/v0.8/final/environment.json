@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-22T19:55:37+08:00",
+  "platform": "win32",
+  "python": "3.12.13",
+  "mosaico_python": "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts\\python.EXE",
+  "iris_python": "C:\\Users\\16super\\AppData\\Local\\esp-mosaico\\runtimes\\esp-iris\\cf153d9cefa30290\\py3.12\\Scripts\\python.exe",
+  "iris_script": "D:\\Mosaico\\agent_vane_ws\\submodule\\esp-mosaico-utils\\ESP-Iris\\components\\esp_iris\\tools\\esp_iris.py",
+  "workspace": "D:\\Mosaico\\agent_vane_ws",
+  "project": "projects/token_dial",
+  "env": {
+    "idf_path": "D:\\Mosaico\\esp-idf",
+    "idf_tools_path": "D:\\Mosaico\\esp-idf-tools",
+    "idf_python_scripts_present": true,
+    "cc": null,
+    "path_prefixes": [
+      "D:\\Mosaico\\esp-idf-tools\\python_env\\idf6.2_py3.12_env\\Scripts"
+    ]
+  }
+}

@@ -33,6 +33,13 @@
  * vector reset arrow, week-row alignment, low-battery pill) while keeping
  * the legacy entry av_main_screen_draw() as an equivalent default-UI wrapper.
  *
+ * v0.8 window lens: ui->lens selects the MAIN window (0=5H, 1=WK, 2=30D;
+ * 30D without extra data falls back to 5H). A local av_game_view_t override
+ * drives hero/ETA/reset from the selected window without mutating the caller
+ * view; WK/30D show OUT — and a compact RESET countdown (no arrow/clock).
+ * The provider suffix follows the lens and 2/3 dots between provider and
+ * hero indicate the active window. All v0.7 geometry/colors are unchanged.
+ *
  * All coordinates are static/stack only; animation state is a small static
  * struct, so the render path performs no heap allocation.
  */
@@ -104,7 +111,10 @@ enum {
     MS_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
     MS_LIVE_BREATH_HALF = 30,
     MS_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
-    MS_LIVE_DOT_ALPHA_MAX = 255
+    MS_LIVE_DOT_ALPHA_MAX = 255,
+    MS_LENS_DOT_CY = 133,        /* lens indicator row, between provider/hero */
+    MS_LENS_DOT_R = 2,           /* 2 px radius dots */
+    MS_LENS_DOT_PITCH = 8        /* center-to-center spacing */
 };
 
 typedef enum {
@@ -280,6 +290,65 @@ static void copy_ascii_bounded(char *dst, size_t dst_cap, const char *src, size_
         --n;
     }
     dst[n] = '\0';
+}
+
+/* v0.8 compact RESET countdown for WK/30D: XdYYh, XhYYm, Xm, or em dash
+ * when reset_seconds is 0/unknown. */
+static void format_compact_reset(int seconds, char *out, size_t cap)
+{
+    if (!out || cap == 0) {
+        return;
+    }
+    if (seconds <= 0) {
+        snprintf(out, cap, MS_UTF8_EMDASH);
+        return;
+    }
+    int days = seconds / 86400;
+    if (days >= 1) {
+        int hours = (seconds % 86400) / 3600;
+        snprintf(out, cap, "%dd%02dh", days, hours);
+        return;
+    }
+    int hours = seconds / 3600;
+    if (hours >= 1) {
+        int minutes = (seconds % 3600) / 60;
+        snprintf(out, cap, "%dh%02dm", hours, minutes);
+        return;
+    }
+    int minutes = seconds / 60;
+    snprintf(out, cap, "%dm", minutes);
+}
+
+/* v0.8 MAIN window lens: 0=5H, 1=WK, 2=30D. Invalid values and 30D without
+ * extra data fall back to 5H. */
+static int ms_resolve_lens(const av_ui_state_t *ui, const av_game_view_t *view)
+{
+    int lens = ui ? ui->lens : 0;
+    if (lens != 1 && lens != 2) {
+        lens = 0;
+    }
+    if (lens == 2 && view->extra_left_pct < 0) {
+        lens = 0;
+    }
+    return lens;
+}
+
+/* Build the local render view for the active lens without mutating view. */
+static void ms_apply_lens_view(const av_game_view_t *view, int lens,
+                               av_game_view_t *out)
+{
+    *out = *view;
+    if (lens == 1) {
+        out->hero_left_pct = view->week_left_pct;
+        out->eta_minutes = -1;
+        out->reset_seconds = view->week_reset_seconds;
+        snprintf(out->reset_clock, sizeof(out->reset_clock), "--:--");
+    } else if (lens == 2) {
+        out->hero_left_pct = view->extra_left_pct;
+        out->eta_minutes = -1;
+        out->reset_seconds = view->extra_reset_seconds;
+        snprintf(out->reset_clock, sizeof(out->reset_clock), "--:--");
+    }
 }
 
 static int face_line_height(av_font_face_t face, int px, int fb_num, int fb_den)
@@ -616,7 +685,18 @@ static int y_top_for_cap_center(av_font_face_t face, int px, int cy)
 /* ------------------------------------------------------------------------- */
 /* Strings derived from the model view                                       */
 /* ------------------------------------------------------------------------- */
-static void provider_text(const av_game_view_t *view, char *out, size_t cap)
+static const char *lens_provider_suffix(int lens)
+{
+    if (lens == 1) {
+        return "WK";
+    }
+    if (lens == 2) {
+        return "30D";
+    }
+    return "5H";
+}
+
+static void provider_text(const av_game_view_t *view, int lens, char *out, size_t cap)
 {
     const char *src = "SOURCE";
     if ((unsigned)view->provider < (unsigned)AV_PROVIDER_COUNT) {
@@ -630,10 +710,10 @@ static void provider_text(const av_game_view_t *view, char *out, size_t cap)
     if (label[0] == '\0') {
         snprintf(label, sizeof(label), "SOURCE");
     }
-    snprintf(out, cap, "%s " MS_UTF8_MIDDOT " 5H", label);
+    snprintf(out, cap, "%s " MS_UTF8_MIDDOT " %s", label, lens_provider_suffix(lens));
 }
 
-static void build_eta_text(ms_state_t state, const av_game_view_t *view, bool zh,
+static void build_eta_text(ms_state_t state, const av_game_view_t *view, int lens, bool zh,
                            char *prefix, size_t pcap, char *value, size_t vcap)
 {
     prefix[0] = '\0';
@@ -641,7 +721,8 @@ static void build_eta_text(ms_state_t state, const av_game_view_t *view, bool zh
     if (state == MS_UNPAIRED) {
         return;
     }
-    if (state == MS_OVER) {
+    if (state == MS_OVER && lens == 0) {
+        /* OVER is a 5H-window state; WK/30D keep OUT — from eta_minutes=-1. */
         int over = view->overage_pct;
         if (over < 0) {
             snprintf(value, vcap, "OVER --");
@@ -1343,10 +1424,10 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
 /* ------------------------------------------------------------------------- */
 /* Drawing: inner dial content                                               */
 /* ------------------------------------------------------------------------- */
-static void draw_provider(const av_game_view_t *view)
+static void draw_provider(const av_game_view_t *view, int lens)
 {
     char text[64];
-    provider_text(view, text, sizeof(text));
+    provider_text(view, lens, text, sizeof(text));
 
     static const struct {
         int px;
@@ -1382,6 +1463,27 @@ static void draw_provider(const av_game_view_t *view)
     }
     av_text_draw_centered(AV_FACE_MONO, chosen_px, chosen_tr, text,
                           AV_CX, MS_PROVIDER_Y, AV_COL_ASH);
+}
+
+/* v0.8 lens indicator: 3 dots when extra/30D is available, else 2; active is
+ * bone, inactive is tick-minor. Omitted in large type to keep the ring clean. */
+static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U)
+{
+    if (U->large) {
+        return;
+    }
+    int count = extra_available ? 3 : 2;
+    if (lens < 0 || lens >= count) {
+        lens = 0;
+    }
+    const float pitch = (float)MS_LENS_DOT_PITCH;
+    const float cy = (float)MS_LENS_DOT_CY;
+    const float radius = (float)MS_LENS_DOT_R;
+    float x0 = (float)AV_CX - pitch * (float)(count - 1) * 0.5f;
+    for (int i = 0; i < count; ++i) {
+        Color color = (i == lens) ? AV_COL_BONE : AV_COL_TICK_MINOR;
+        av_draw_disc(x0 + pitch * (float)i, cy, radius, color);
+    }
 }
 
 static void draw_tilde(float x, float w, int cap_top, int cap_h, Color color, int hero_px)
@@ -1594,7 +1696,8 @@ static void draw_reset_arrow(float x0, float cy, float w, Color color, float str
     av_draw_line_aa(tip, cy, head_x, cy + head_dy, stroke_w, color);
 }
 
-static void draw_reset_row(ms_state_t state, const av_game_view_t *view, const ms_ui_t *U)
+static void draw_reset_row(ms_state_t state, const av_game_view_t *view, const ms_ui_t *U,
+                           int lens)
 {
     char clock[12];
     copy_ascii_bounded(clock, sizeof(clock), view->reset_clock, sizeof(view->reset_clock));
@@ -1626,13 +1729,17 @@ static void draw_reset_row(ms_state_t state, const av_game_view_t *view, const m
         text_color = AV_COL_ASH;
         label_color = AV_COL_ASH;
     } else {
-        int total = clamp_int(view->reset_seconds, 0, 359999);
-        int hh = total / 3600;
-        int mm = (total % 3600) / 60;
-        int ss = total % 60;
-        snprintf(time_text, sizeof(time_text), "%02d:%02d:%02d", hh, mm, ss);
+        if (lens != 0) {
+            format_compact_reset(view->reset_seconds, time_text, sizeof(time_text));
+        } else {
+            int total = clamp_int(view->reset_seconds, 0, 359999);
+            int hh = total / 3600;
+            int mm = (total % 3600) / 60;
+            int ss = total % 60;
+            snprintf(time_text, sizeof(time_text), "%02d:%02d:%02d", hh, mm, ss);
+        }
         show_label = true;
-        show_target = (clock[0] != '\0');
+        show_target = (lens == 0) && (clock[0] != '\0');
         label_color = AV_COL_ASH;
         text_color = AV_COL_BONE;
     }
@@ -2058,32 +2165,37 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
     ms_ui_t U;
     ms_ui_init(ui, &U);
 
-    ms_state_t state = classify_view(view);
+    const int lens = ms_resolve_lens(ui, view);
+    av_game_view_t v;
+    ms_apply_lens_view(view, lens, &v);
+
+    ms_state_t state = classify_view(&v);
     ms_style_t style = style_for(state);
-    float active_pct = anim_update(view, state, tick, U.reduce_motion);
+    float active_pct = anim_update(&v, state, tick, U.reduce_motion);
 
     char num_text[8];
     if (state == MS_UNPAIRED) {
         snprintf(num_text, sizeof(num_text), "--");
     } else {
-        int hp = clamp_int(view->hero_left_pct, 0, 100);
+        int hp = clamp_int(v.hero_left_pct, 0, 100);
         snprintf(num_text, sizeof(num_text), "%d", hp);
     }
 
     char eta_prefix[24];
     char eta_value[24];
-    build_eta_text(state, view, U.zh, eta_prefix, sizeof(eta_prefix),
+    build_eta_text(state, &v, lens, U.zh, eta_prefix, sizeof(eta_prefix),
                    eta_value, sizeof(eta_value));
 
     char chip_text[48];
-    build_chip_text(state, view, U.zh, chip_text, sizeof(chip_text));
+    build_chip_text(state, &v, U.zh, chip_text, sizeof(chip_text));
 
     ms_layout_t L;
     compute_layout(state, &U, num_text, eta_prefix, eta_value, chip_text, &L);
 
     draw_top_bar(&U, tick);
     draw_dial_ring(state, &style, active_pct, &U, tick);
-    draw_provider(view);
+    draw_provider(&v, lens);
+    draw_lens_indicator(lens, view->extra_left_pct >= 0, &U);
     draw_hero(state, &style, &L, num_text);
     if (L.has_left) {
         av_text_draw_centered(L.left_face, L.left_px, L.left_tracking, L.left_text,
@@ -2096,8 +2208,8 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
         draw_subtext(state, &style, &L, &U);
     }
     draw_chip(&style, &L, chip_text);
-    draw_reset_row(state, view, &U);
-    draw_week_row(state, view, &style, &U);
+    draw_reset_row(state, &v, &U, lens);
+    draw_week_row(state, &v, &style, &U);
 
     if (U.on_battery && U.battery_soc <= 5) {
         draw_low_battery_bar(&U);

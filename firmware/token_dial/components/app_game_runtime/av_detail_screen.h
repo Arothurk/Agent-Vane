@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/* v0.4 DETAIL screen: PULSE / LEDGER / LOG tabs. */
+/* v0.8 DETAIL screen: PULSE / LEDGER / LOG tabs with direct-touch hit tests. */
 #pragma once
 
 #include <stdint.h>
@@ -10,9 +10,15 @@
 extern "C" {
 #endif
 
-/* Clears background, draws top bar, tab strip (PULSE / LEDGER / LOG), active
- * tab content and contextual hint. Allocation-free. */
+/* Clears background, draws top bar (back chevron + brand + LIVE/DEMO), tab
+ * strip (PULSE / LEDGER / LOG), active tab content and contextual hint.
+ * Allocation-free. */
 void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick);
+
+/* v0.8 direct-touch hit tests (480x480 integer coordinates, >=4 px tolerance
+ * around the drawn tab strip / PULSE window cards). Return -1 when outside. */
+int av_detail_hit_tab(int x, int y);     /* 0=PULSE, 1=LEDGER, 2=LOG, -1 */
+int av_detail_hit_window(int x, int y);  /* 0=5H, 1=WK, 2=30D, -1 */
 
 #ifdef __cplusplus
 }

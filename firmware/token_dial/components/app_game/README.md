@@ -47,7 +47,11 @@ calls and `update` perform no allocation.
 - `av_game_view(game)` returns a value snapshot of the current provider/phase.
   A NULL handle returns safe unpaired defaults: `provider = CLAUDE`,
   `phase = UNPAIRED`, `demo = true`, `hero_left_pct = -1`, `eta_minutes = -1`,
-  `week_left_pct = 0`, resets `0`, clocks `"--:--"`, battery 82% USB.
+  `week_left_pct = 0`, resets `0`, clocks `"--:--"`, `week_reset_seconds = 0`,
+  `extra_left_pct = -1`, `extra_reset_seconds = 0`, battery 82% USB.
+  Paired samples carry `week_reset_seconds = 270000`, `extra_reset_seconds =
+  2332800`, and per-provider `extra_left_pct` (CLAUDE 71 / CODEX 82 /
+  OPENCODE 76); UNPAIRED has no extra window.
 - `av_source_label(provider)` returns `"CLAUDE CODE"`, `"CODEX"`, `"OPENCODE"`
   (never NULL; invalid values fall back to `"CLAUDE CODE"`).
 - `av_phase_chip(phase)` returns ASCII chip text in enum order: `CRUISE`,
@@ -59,7 +63,8 @@ calls and `update` perform no allocation.
   remains a fixed tick counter; it does not mutate sample values.
 
 Demo table summary (`hero / week / eta / reset_seconds -> reset_clock`; all
-samples use 82% battery, USB powered, `week_reset_clock = "MON 00:00"`):
+samples use 82% battery, USB powered, `week_reset_clock = "3d03h"` and the new
+`week_reset_seconds` / `extra_*` values above):
 
 | Provider | NORMAL | PACE | WARN80 | CRIT95 | OVER |
 | --- | --- | --- | --- | --- | --- |

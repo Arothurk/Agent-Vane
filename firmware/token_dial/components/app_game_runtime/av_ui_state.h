@@ -76,12 +76,14 @@ typedef struct {
     bool dnd;
     bool face_dnd;
     bool live;                   /* runtime-derived: fresh host snapshot active */
+    int lens;                    /* MAIN window: 0=5H, 1=WK, 2=30D; transient, default 0 */
 } av_ui_state_t;
 
 /* Defaults: MAIN/PULSE, hub_row=0, DISPLAY row 0, EN, ACTIVE, USB demo,
  * large_type=false, reduce_motion=false, aod=false, brightness=60,
  * sound_on=false, volume=35, tone=RELAY, adaptive=false, haptics_on=true,
- * haptics_strength=STANDARD, dnd=true, face_dnd=true. */
+ * haptics_strength=STANDARD, dnd=true, face_dnd=true, live=false, lens=0.
+ * Transient fields including lens are never persisted in NVS. */
 void av_ui_state_init(av_ui_state_t *ui);
 
 int av_ui_setting_count(av_ui_subpage_t page);

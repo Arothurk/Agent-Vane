@@ -218,6 +218,7 @@ Unregister-ScheduledTask -TaskName "TokenDial-OpenCode-Live" -Confirm:$false
 | `● DEMO`（白色 `DEMO` 文字 + sync `#4DE8FF` 圆点，静止） | 无新鲜包（开机未收到 / 停止服务 / 采集持续失败未推包 / USB 断开 / Gateway 忙 / 包被拒超时） | 固件内置 DEMO 样例表，不联网、不读凭证 |
 
 补充：
+- v0.8 起主屏横滑左依次切换 5H → WK → 30D 三个真实窗口（provider 后缀/剩余%/弧长/RESET 紧凑倒计时/指示点同步变化）；DETAIL PULSE 三张窗口卡可直接点击返回主屏并选中对应窗口；LEDGER/LOG 在 LIVE 下标注 NOT LIVE 样例，不冒充实时账本。
 - 主屏 provider 行显示 `OPENCODE · 5H`；`opencode_live` 默认以 `preferred_master_window_id="five_hour"` 固定主环窗口（除非某窗口已超限/被限流会被优先抢占），hero 数字为 5H 已用百分比的补数（`100 - used_pct`），周行始终展示 weekly 窗口剩余；真实官方快照的 5H / 周 / 月三个窗口均保留在 snapshot 中。目标图 `62% / WK 70%` 是 mock 样例示意。
 - 顶栏 `● LIVE` 只代表“有新鲜包”，**不代表**一定来自真实账号：日常运行不要用 `--allow-sample`；验证真实数据请看日志 `sample=false` 且 `snapshot_opencode.json` 的 `source=official` / `raw_source=opencode_go.usage`（详见 §5 与 `docs/polish-v0.7.md` §7.9）。
 

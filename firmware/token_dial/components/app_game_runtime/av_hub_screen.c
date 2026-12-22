@@ -1,34 +1,47 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.5 COMMAND DECK hub + six settings subpages.
+ * Token Dial v0.8 COMMAND DECK hub + six settings subpages.
  *
  * Hub (av_hub_draw_ui):
- *   - shared top bar (TOKEN DIAL // 01 / dot DEMO), title
- *     COMMAND DECK // SETTINGS (EN) or 指令舱 // 设置 (ZH), page count 01..06.
- *   - six 424x50 cards at x=28 / y=108..428 (gap 4, radius 10). Unselected
- *     cards use a subtle (23,27,32)->(12,15,20) vertical gradient, 1 px track
- *     stroke, top hairline and a 4 x 20 track bar; the selected card uses a
- *     lifted (28,34,39)->(14,16,19) gradient, 2 px signal stroke, 4 x 28 signal
- *     bar, soft halo and a fixed 1.0 alpha when reduce_motion is set.
- *   - row content: Mono 14 index, DISPLAY_BOLD 24 / CJK 22 label from
- *     av_ui_subpage_title(), right-aligned Mono 14 / CJK 14 summary from
- *     av_ui_hub_summary() (shrunk/truncated if it would touch the label).
- *   - bottom hint at y_top=442 (EN Mono 12 tr1 / ZH CJK 13 tr0).
+ *   - shared top bar with unified back chevron (2 px bone polyline
+ *     (42,45)->(34,53)->(42,61)), brand "TOKEN DIAL // 01" at x=56, and
+ *     LIVE/DEMO + dot right-aligned to x=440 at y=44.
+ *   - title row: COMMAND DECK // SETTINGS (EN) or 指令舱 // 设置 (ZH) with
+ *     page count 01..06 right-aligned at x=446.
+ *   - 2 x 3 tile grid: columns x=28..228 and 236..436 (200 wide, gap 8),
+ *     rows y=110..208, 216..314, 322..420 (98 high, gap 8), radius 12.
+ *     Unselected tiles use a (23,27,32)->(12,15,20) vertical gradient with a
+ *     1 px track stroke, top hairline and a 4 x 28 track bar. The selected
+ *     tile uses a lifted (28,34,39)->(14,16,19) gradient, 2 px signal stroke,
+ *     4 x 48 signal bar, soft halo and restrained 2.4 s breathing (frozen at
+ *     peak alpha when reduce_motion is set).
+ *   - tile content: Display Bold 32 index 01..06 top-left (signal when
+ *     selected, ash otherwise), a 24-28 px vector icon top-right (display,
+ *     sound, haptics, focus, system, pair), title (Display Bold 24 / CJK 22,
+ *     shrunk and truncated to the tile width) and bottom summary from
+ *     av_ui_hub_summary() (Mono 14 / CJK 14, shrunk/truncated). Nothing
+ *     overflows the tile.
+ *   - bottom hint at y_top=442 (EN Mono 12 tr1 / ZH CJK 13 tr0), ink <= 458.
  *
  * Subpage (av_subpage_draw_ui):
  *   - shared top bar, subpage title (DISPLAY_BOLD 36 / CJK 28, shrinkable),
- *     page count (Mono 14, right 446), 2..4 setting cards centered between
- *     y=118 and y=430:
- *       count 4: h=62 gap=10 (y 135..413)
- *       count 3: h=66 gap=12 (y 163..385)
- *       count 2: h=76 gap=14 (y 191..357)
- *   - labels/values come from av_ui_setting_text(); EN labels DISPLAY 26,
- *     values Mono 18 tracking 1; ZH labels CJK 22, values CJK 18; PAIR row 0
+ *     page count (Mono 14, right 446), setting cards centered between
+ *     y=118 and y=434 with enlarged direct-touch rows:
+ *       count 4: h=70 gap=10 (y 121..431)
+ *       count 3: h=84 gap=14 (y 136..416)
+ *       count 2: h=98 gap=18 (y 169..383)
+ *   - labels/values come from av_ui_setting_text(); EN labels DISPLAY 28,
+ *     values Mono 20 tracking 1; ZH labels CJK 24, values CJK 20; PAIR row 0
  *     uses DISPLAY_BOLD 26 for the "123 456" code. Long labels/values shrink
  *     and finally truncate on UTF-8 boundaries so they never collide or clip.
- *   - selected row: shared 2 px signal stroke + 4 x 32 signal bar + halo,
+ *   - selected row: shared 2 px signal stroke + 4 x 40 signal bar + halo,
  *     lighter gradient and restrained breathing (frozen when reduce_motion).
  *   - bottom hint at y_top=442.
+ *
+ * Direct touch (v0.8):
+ *   av_hub_hit_row() and av_subpage_hit_row() use the exact same layout
+ *   helpers as the renderers plus a 2 px touch tolerance; expanded hit zones
+ *   never overlap (tile gap 8 -> 4 px dead band, row gap >=10 -> >=6 px).
  *
  * All strings beyond those supplied by av_ui_state use only characters in
  * av_ui_cjk_strings.txt; Chinese text is drawn with AV_FACE_CJK using the
@@ -52,7 +65,14 @@
 /* ------------------------------------------------------------------------- */
 enum {
     /* Shared chrome (mirrors av_main_screen.c / av_secondary.c). */
-    HS_TOPBAR_X = 40,
+    HS_BACK_X0 = 42,
+    HS_BACK_Y0 = 45,
+    HS_BACK_X1 = 34,
+    HS_BACK_Y1 = 53,
+    HS_BACK_X2 = 42,
+    HS_BACK_Y2 = 61,
+    HS_BACK_W = 2,
+    HS_TOPBAR_X = 56,
     HS_TOPBAR_RIGHT = 440,
     HS_TOPBAR_Y = 44,
     HS_TOPBAR_PX = 16,
@@ -71,7 +91,7 @@ enum {
     HS_MARGIN = 28,
     HS_CARD_W = 424,
     HS_CARD_RIGHT = 452, /* 28 + 424 */
-    HS_CARD_RADIUS = 10,
+    HS_CARD_RADIUS = 12,
     HS_TITLE_BASE = 94,
     HS_TITLE_CAP_CY = 85, /* baseline 94 - 18px cap / 2 (EN title) */
     HS_TITLE_PX = 36,
@@ -85,60 +105,65 @@ enum {
     HS_PAGE_RESERVE = 80, /* page count width + gap on the title row */
 
     /* Shared selection bar + restrained ~2.4 s breathing (72 ticks @30 Hz). */
-    HS_BAR_X = 40, /* margin + 12 */
+    HS_BAR_INSET = 12, /* card x + 12 */
     HS_BAR_W = 4,
     HS_BAR_RADIUS = 2,
+    HS_HALO_RADIUS = 17,
     HS_BREATH_TICKS = 72,
     HS_BREATH_HALF = 36,
 
-    /* Hub. */
-    HS_HUB_ROW_Y0 = 108,
-    HS_HUB_ROW_H = 50,
-    HS_HUB_ROW_GAP = 4,
-    HS_HUB_INDEX_X = 56,        /* margin + 28 */
-    HS_HUB_LABEL_X = 84,        /* margin + 56 */
-    HS_HUB_SUMMARY_RIGHT = 436, /* margin + 424 - 16 */
-    HS_HUB_INDEX_PX = 14,
+    /* Hub 2 x 3 tile grid. */
+    HS_HUB_X0 = 28,
+    HS_HUB_Y0 = 110,
+    HS_HUB_COL_W = 200,
+    HS_HUB_COL_GAP = 8,
+    HS_HUB_COLS = 2,
+    HS_HUB_ROW_H = 98,
+    HS_HUB_ROW_GAP = 8,
+    HS_HUB_INDEX_X_OFF = 24, /* tile x + 24 (bar ends at +16) */
+    HS_HUB_INDEX_PX = 32,    /* Display Bold baked size */
     HS_HUB_INDEX_TRACK = 1,
-    HS_HUB_LABEL_PX = 24,
-    HS_HUB_LABEL_TRACK = 1,
-    HS_HUB_LABEL_CJK_PX = 22,
-    HS_HUB_SUMMARY_PX = 14,
-    HS_HUB_SUMMARY_CJK_PX = 14,
+    HS_HUB_INDEX_CY = 28,
+    HS_HUB_ICON_CX_OFF = 170, /* 200 - 30: icon centre, 16 px right pad */
+    HS_HUB_ICON_CY = 28,
+    HS_HUB_TITLE_CY = 60,
+    HS_HUB_SUMMARY_CY = 82,
+    HS_HUB_TEXT_RIGHT_OFF = 12,
     HS_HUB_SUMMARY_TRACK = 1,
-    HS_HUB_BAR_SEL_H = 28,
-    HS_HUB_BAR_IDLE_H = 20,
+    HS_HUB_BAR_SEL_H = 48,
+    HS_HUB_BAR_IDLE_H = 28,
 
     /* Subpages. */
     HS_SUB_REGION_TOP = 118,
-    HS_SUB_REGION_BOTTOM = 430,
+    HS_SUB_REGION_BOTTOM = 434,
     HS_SUB_LABEL_X = 56,
     HS_SUB_RIGHT = 436,
     HS_SUB_GAP = 16,
-    HS_SUB_LABEL_PX = 26,
-    HS_SUB_LABEL_CJK_PX = 22,
-    HS_SUB_VALUE_PX = 18,
-    HS_SUB_PAIR_PX = 26,
-    HS_SUB_BAR_SEL_H = 32,
-    HS_SUB_BAR_IDLE_H = 20,
-    HS_SUB_ROW_H4 = 62,
-    HS_SUB_ROW_H3 = 66,
-    HS_SUB_ROW_H2 = 76,
+    HS_SUB_BAR_SEL_H = 40,
+    HS_SUB_BAR_IDLE_H = 24,
+    HS_SUB_ROW_H4 = 70,
+    HS_SUB_ROW_H3 = 84,
+    HS_SUB_ROW_H2 = 98,
     HS_SUB_GAP4 = 10,
-    HS_SUB_GAP3 = 12,
-    HS_SUB_GAP2 = 14
+    HS_SUB_GAP3 = 14,
+    HS_SUB_GAP2 = 18,
+
+    /* Direct-touch tolerance added around each drawn rect (no overlap). */
+    HS_HIT_PAD = 2
 };
 
 /* Fallback size ladders are all within the baked face size lists. */
-static const int kSizeLabelEn[] = { 26, 24, 22, 20, 18 };
-static const int kSizeLabelCjk[] = { 22, 20, 18, 16, 14, 13, 12 };
-static const int kSizeValueMono[] = { 18, 16, 14, 13, 12 };
-static const int kSizeValueCjk[] = { 18, 16, 14, 13, 12 };
+static const int kSizeLabelEn[] = { 28, 26, 24, 22, 20, 18 };
+static const int kSizeLabelCjk[] = { 24, 22, 20, 18, 16, 14, 13, 12 };
+static const int kSizeValueMono[] = { 20, 18, 16, 14, 13, 12 };
+static const int kSizeValueCjk[] = { 20, 18, 16, 14, 13, 12 };
 static const int kSizePairCode[] = { 26, 24, 22, 20, 18 };
 static const int kSizeTitleEn[] = { 36, 32, 28, 24, 22, 20, 18 };
 static const int kSizeTitleCjk[] = { 28, 26, 24, 22, 20, 18 };
 static const int kSizeSummaryEn[] = { 14, 13, 12 };
 static const int kSizeSummaryCjk[] = { 14, 13, 12 };
+static const int kSizeTileTitleEn[] = { 24, 22, 20, 18 };
+static const int kSizeTileTitleCjk[] = { 22, 20, 18, 16 };
 
 /* Restrained material endpoints for hub/subpage cards. */
 #define HS_CARD_TOP        ((Color){ 23, 27, 32, 255 })
@@ -290,6 +315,14 @@ static void hs_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     const char *right = live ? "LIVE" : "DEMO";
     const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
 
+    /* v0.8 unified back affordance: 2 px bone chevron at the far left. */
+    av_draw_line_aa((float)HS_BACK_X0, (float)HS_BACK_Y0,
+                    (float)HS_BACK_X1, (float)HS_BACK_Y1,
+                    (float)HS_BACK_W, AV_COL_BONE);
+    av_draw_line_aa((float)HS_BACK_X1, (float)HS_BACK_Y1,
+                    (float)HS_BACK_X2, (float)HS_BACK_Y2,
+                    (float)HS_BACK_W, AV_COL_BONE);
+
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  HS_TOPBAR_X, HS_TOPBAR_Y, AV_COL_BONE);
 
@@ -417,7 +450,7 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
     av_draw_round_rect_gradient_v(x, y, w, h, radius, top, bottom);
 
     float cy = y + h * 0.5f;
-    float bx = (float)HS_BAR_X;
+    float bx = x + (float)HS_BAR_INSET;
     float bar_h = selected ? sel_bar_h : idle_bar_h;
     float by = cy - bar_h * 0.5f;
 
@@ -426,9 +459,9 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
         Color bar = AV_COL_SIGNAL;
         Color glow = AV_COL_SIGNAL;
         hs_breath_alphas(reduce_motion, tick, &stroke, &bar, &glow);
-        /* Light halo behind the signal bar (radius 17 keeps the falloff inside
-         * the card except for ~3 px of nearly invisible edge spill). */
-        av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f, 17.0f, glow);
+        /* Light halo behind the signal bar. */
+        av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f,
+                            (float)HS_HALO_RADIUS, glow);
         av_draw_round_rect_stroke(x, y, w, h, radius, 2.0f, stroke);
         av_draw_round_rect_fill(bx, by, (float)HS_BAR_W, bar_h,
                                 (float)HS_BAR_RADIUS, bar);
@@ -450,7 +483,100 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
 }
 
 /* ------------------------------------------------------------------------- */
-/* COMMAND DECK hub                                                          */
+/* Hub geometry + vector tile icons                                          */
+/* ------------------------------------------------------------------------- */
+static bool hs_hub_tile_rect(int row, int *x_out, int *y_out,
+                             int *w_out, int *h_out)
+{
+    if (row < 0 || row >= (int)AV_SUB_COUNT) {
+        return false;
+    }
+    int col = row % HS_HUB_COLS;
+    int grid_row = row / HS_HUB_COLS;
+    int x = HS_HUB_X0 + col * (HS_HUB_COL_W + HS_HUB_COL_GAP);
+    int y = HS_HUB_Y0 + grid_row * (HS_HUB_ROW_H + HS_HUB_ROW_GAP);
+    if (x_out) {
+        *x_out = x;
+    }
+    if (y_out) {
+        *y_out = y;
+    }
+    if (w_out) {
+        *w_out = HS_HUB_COL_W;
+    }
+    if (h_out) {
+        *h_out = HS_HUB_ROW_H;
+    }
+    return true;
+}
+
+/* Simple 24-28 px vector icons: display, sound, haptics, focus, system, pair. */
+static void hs_draw_hub_icon(int row, float cx, float cy, Color col)
+{
+    switch (row) {
+    case AV_SUB_DISPLAY:
+        /* Monitor screen + neck + base. */
+        av_draw_round_rect_stroke(cx - 13.0f, cy - 12.0f, 26.0f, 18.0f,
+                                  3.0f, 2.0f, col);
+        av_draw_line_aa(cx, cy + 6.0f, cx, cy + 10.0f, 2.0f, col);
+        av_draw_line_aa(cx - 6.0f, cy + 10.0f, cx + 6.0f, cy + 10.0f,
+                        2.0f, col);
+        break;
+    case AV_SUB_SOUND:
+        /* Speaker body/cone + two sound-wave arcs. */
+        av_draw_round_rect_fill(cx - 13.0f, cy - 4.0f, 6.0f, 8.0f,
+                                1.5f, col);
+        av_draw_line_aa(cx - 7.0f, cy - 4.0f, cx - 1.0f, cy - 10.0f,
+                        2.0f, col);
+        av_draw_line_aa(cx - 7.0f, cy + 4.0f, cx - 1.0f, cy + 10.0f,
+                        2.0f, col);
+        av_draw_line_aa(cx - 1.0f, cy - 10.0f, cx - 1.0f, cy + 10.0f,
+                        2.0f, col);
+        av_draw_ring_arc(cx - 1.0f, cy, 7.0f, 2.0f, -42.0f, 84.0f, col);
+        av_draw_ring_arc(cx - 1.0f, cy, 12.0f, 2.0f, -42.0f, 84.0f, col);
+        break;
+    case AV_SUB_HAPTICS:
+        /* Device outline with symmetric vibration lines. */
+        av_draw_round_rect_stroke(cx - 5.0f, cy - 11.0f, 10.0f, 22.0f,
+                                  2.5f, 2.0f, col);
+        av_draw_line_aa(cx - 9.5f, cy - 5.0f, cx - 9.5f, cy + 5.0f,
+                        2.0f, col);
+        av_draw_line_aa(cx + 9.5f, cy - 5.0f, cx + 9.5f, cy + 5.0f,
+                        2.0f, col);
+        av_draw_line_aa(cx - 13.0f, cy - 2.5f, cx - 13.0f, cy + 2.5f,
+                        2.0f, col);
+        av_draw_line_aa(cx + 13.0f, cy - 2.5f, cx + 13.0f, cy + 2.5f,
+                        2.0f, col);
+        break;
+    case AV_SUB_FOCUS:
+        /* Crescent moon + small star dot. */
+        av_draw_ring_arc(cx, cy, 9.0f, 6.5f, 25.0f, 240.0f, col);
+        av_draw_disc(cx + 7.5f, cy - 7.5f, 1.5f, col);
+        break;
+    case AV_SUB_SYSTEM: {
+        /* Three sliders with knobs. */
+        float ys[3] = { cy - 8.0f, cy, cy + 8.0f };
+        float ks[3] = { cx - 4.0f, cx + 5.0f, cx - 1.0f };
+        for (int i = 0; i < 3; ++i) {
+            av_draw_line_aa(cx - 12.0f, ys[i], cx + 12.0f, ys[i], 1.6f, col);
+            av_draw_disc(ks[i], ys[i], 3.2f, col);
+        }
+        break;
+    }
+    case AV_SUB_PAIR:
+        /* Two interlocking chain links. */
+        av_draw_round_rect_stroke(cx - 13.0f, cy - 6.0f, 15.0f, 12.0f,
+                                  6.0f, 2.0f, col);
+        av_draw_round_rect_stroke(cx - 2.0f, cy - 6.0f, 15.0f, 12.0f,
+                                  6.0f, 2.0f, col);
+        break;
+    default:
+        break;
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/* COMMAND DECK hub (2 x 3 tile grid)                                        */
 /* ------------------------------------------------------------------------- */
 void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
 {
@@ -470,38 +596,62 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     hs_draw_page_count(selected + 1);
 
     for (int i = 0; i < (int)AV_SUB_COUNT; ++i) {
-        int y = HS_HUB_ROW_Y0 + i * (HS_HUB_ROW_H + HS_HUB_ROW_GAP);
-        int cy = y + HS_HUB_ROW_H / 2;
-        bool selected_row = (i == selected);
+        int tx = 0;
+        int ty = 0;
+        int tw = 0;
+        int th = 0;
+        hs_hub_tile_rect(i, &tx, &ty, &tw, &th);
+        bool selected_tile = (i == selected);
 
-        hs_draw_card_shell((float)HS_MARGIN, (float)y, (float)HS_CARD_W,
-                           (float)HS_HUB_ROW_H, (float)HS_CARD_RADIUS,
-                           selected_row, tick, reduce_motion,
-                           (float)HS_HUB_BAR_SEL_H, (float)HS_HUB_BAR_IDLE_H);
+        hs_draw_card_shell((float)tx, (float)ty, (float)tw, (float)th,
+                           (float)HS_CARD_RADIUS, selected_tile, tick,
+                           reduce_motion, (float)HS_HUB_BAR_SEL_H,
+                           (float)HS_HUB_BAR_IDLE_H);
 
-        /* Row index 01..06. */
+        /* Tile index 01..06: Display Bold 32 top-left. */
         char index[4];
         snprintf(index, sizeof(index), "%02d", i + 1);
-        av_text_draw(AV_FACE_MONO, HS_HUB_INDEX_PX, HS_HUB_INDEX_TRACK, index,
-                     HS_HUB_INDEX_X,
-                     hs_y_center_line(AV_FACE_MONO, HS_HUB_INDEX_PX, cy),
-                     selected_row ? AV_COL_SIGNAL : AV_COL_ASH);
+        av_text_draw(AV_FACE_DISPLAY_BOLD, HS_HUB_INDEX_PX, HS_HUB_INDEX_TRACK,
+                     index, tx + HS_HUB_INDEX_X_OFF,
+                     hs_y_center_line(AV_FACE_DISPLAY_BOLD, HS_HUB_INDEX_PX,
+                                      ty + HS_HUB_INDEX_CY),
+                     selected_tile ? AV_COL_SIGNAL : AV_COL_ASH);
 
-        /* Row label: DISPLAY_BOLD 24 or CJK 22. */
-        const char *label = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)i);
-        if (!label) {
-            label = "";
+        /* Vector icon top-right. */
+        hs_draw_hub_icon(i, (float)(tx + HS_HUB_ICON_CX_OFF),
+                         (float)(ty + HS_HUB_ICON_CY),
+                         selected_tile ? AV_COL_SIGNAL : AV_COL_ASH);
+
+        const int text_x = tx + HS_HUB_INDEX_X_OFF;
+        const int text_right = tx + tw - HS_HUB_TEXT_RIGHT_OFF;
+        int max_w = text_right - text_x;
+        if (max_w < 0) {
+            max_w = 0;
         }
+
+        /* Tile title: Display Bold 24 / CJK 22, shrunk and truncated. */
+        char label[32];
+        const char *title = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)i);
+        snprintf(label, sizeof(label), "%s", title ? title : "");
         bool label_cjk = hs_has_non_ascii(label);
         av_font_face_t label_face = label_cjk ? AV_FACE_CJK : AV_FACE_DISPLAY_BOLD;
-        int label_px = label_cjk ? HS_HUB_LABEL_CJK_PX : HS_HUB_LABEL_PX;
-        int label_track = label_cjk ? 0 : HS_HUB_LABEL_TRACK;
-        int label_w = av_text_measure(label_face, label_px, label_track, label);
-        av_text_draw(label_face, label_px, label_track, label, HS_HUB_LABEL_X,
-                     hs_y_center_line(label_face, label_px, cy), AV_COL_BONE);
+        const int *label_ladder = label_cjk ? kSizeTileTitleCjk : kSizeTileTitleEn;
+        int label_n = label_cjk
+            ? (int)(sizeof(kSizeTileTitleCjk) / sizeof(kSizeTileTitleCjk[0]))
+            : (int)(sizeof(kSizeTileTitleEn) / sizeof(kSizeTileTitleEn[0]));
+        int label_px = hs_pick_size(label_ladder, label_n, label_face, 0,
+                                    label, max_w);
+        if (av_text_measure(label_face, label_px, 0, label) > max_w) {
+            hs_truncate_in_place(label, label_face, label_px, 0, max_w);
+        }
+        if (label[0] != '\0') {
+            av_text_draw(label_face, label_px, 0, label, text_x,
+                         hs_y_center_line(label_face, label_px,
+                                          ty + HS_HUB_TITLE_CY),
+                         AV_COL_BONE);
+        }
 
-        /* Right-aligned summary: Mono 14 / CJK 14, shrunk to 13/12 and finally
-         * truncated so it never reaches the label. */
+        /* Bottom summary: Mono 14 / CJK 14, shrunk and truncated. */
         char summary[48];
         av_ui_hub_summary(ui, i, summary, sizeof(summary));
         if (summary[0] != '\0') {
@@ -509,26 +659,27 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
             av_font_face_t sum_face = sum_cjk ? AV_FACE_CJK : AV_FACE_MONO;
             int sum_track = sum_cjk ? 0 : HS_HUB_SUMMARY_TRACK;
             const int *sum_ladder = sum_cjk ? kSizeSummaryCjk : kSizeSummaryEn;
-            int sum_n = (int)(sizeof(kSizeSummaryEn) / sizeof(kSizeSummaryEn[0]));
-            int avail = HS_HUB_SUMMARY_RIGHT - (HS_HUB_LABEL_X + label_w + 12);
-            if (avail < 0) {
-                avail = 0;
-            }
+            int sum_n = sum_cjk
+                ? (int)(sizeof(kSizeSummaryCjk) / sizeof(kSizeSummaryCjk[0]))
+                : (int)(sizeof(kSizeSummaryEn) / sizeof(kSizeSummaryEn[0]));
             int sum_px = hs_pick_size(sum_ladder, sum_n, sum_face, sum_track,
-                                      summary, avail);
-            hs_truncate_in_place(summary, sum_face, sum_px, sum_track, avail);
+                                      summary, max_w);
+            if (av_text_measure(sum_face, sum_px, sum_track, summary) > max_w) {
+                hs_truncate_in_place(summary, sum_face, sum_px, sum_track,
+                                     max_w);
+            }
             if (summary[0] != '\0') {
-                av_text_draw_right(sum_face, sum_px, sum_track, summary,
-                                   HS_HUB_SUMMARY_RIGHT,
-                                   hs_y_center_line(sum_face, sum_px, cy),
-                                   selected_row ? AV_COL_BONE : AV_COL_ASH);
+                av_text_draw(sum_face, sum_px, sum_track, summary, text_x,
+                             hs_y_center_line(sum_face, sum_px,
+                                              ty + HS_HUB_SUMMARY_CY),
+                             selected_tile ? AV_COL_BONE : AV_COL_ASH);
             }
         }
     }
 
     hs_draw_hint(ui->lang,
-                 "SWIPE: SELECT · TAP: OPEN · UP: BACK",
-                 "横滑选择 · 点击打开 · 上滑返回");
+                 "TAP: OPEN · SWIPE: SELECT · HOLD: BACK",
+                 "点击打开 · 横滑选择 · 长按返回");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -602,7 +753,7 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
         value_size_count = (int)(sizeof(kSizeValueMono) / sizeof(kSizeValueMono[0]));
     }
 
-    const int total_w = HS_SUB_RIGHT - HS_SUB_LABEL_X; /* 378 */
+    const int total_w = HS_SUB_RIGHT - HS_SUB_LABEL_X; /* 380 */
     const int gap = HS_SUB_GAP;
 
     /* Keep at least 32 px for the value while picking the label size. */
@@ -675,6 +826,52 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     }
 
     hs_draw_hint(ui->lang,
-                 "UP/DOWN: ROW · TAP/SWIPE: CHANGE · HOLD: BACK",
+                 "TAP: CHANGE · SWIPE: ROW · HOLD: BACK",
                  "上下滑动选行 · 点击调整 · 长按返回");
+}
+
+/* ------------------------------------------------------------------------- */
+/* v0.8 direct-touch hit tests                                               */
+/* ------------------------------------------------------------------------- */
+int av_hub_hit_row(int x, int y)
+{
+    for (int i = 0; i < (int)AV_SUB_COUNT; ++i) {
+        int tx = 0;
+        int ty = 0;
+        int tw = 0;
+        int th = 0;
+        if (!hs_hub_tile_rect(i, &tx, &ty, &tw, &th)) {
+            continue;
+        }
+        if (x >= tx - HS_HIT_PAD && x < tx + tw + HS_HIT_PAD &&
+            y >= ty - HS_HIT_PAD && y < ty + th + HS_HIT_PAD) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int av_subpage_hit_row(int x, int y, av_ui_subpage_t page)
+{
+    int count = av_ui_setting_count(page);
+    if (count <= 0) {
+        return -1;
+    }
+    if (count > 4) {
+        count = 4;
+    }
+    int y0 = 0;
+    int row_h = 0;
+    int gap = 0;
+    hs_subpage_layout(count, &y0, &row_h, &gap);
+    if (x < HS_MARGIN - HS_HIT_PAD || x >= HS_CARD_RIGHT + HS_HIT_PAD) {
+        return -1;
+    }
+    for (int i = 0; i < count; ++i) {
+        int ry = y0 + i * (row_h + gap);
+        if (y >= ry - HS_HIT_PAD && y < ry + row_h + HS_HIT_PAD) {
+            return i;
+        }
+    }
+    return -1;
 }

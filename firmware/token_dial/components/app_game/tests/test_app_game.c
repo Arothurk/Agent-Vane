@@ -83,7 +83,10 @@ static int check_phase_cycle(app_game_handle_t game, av_provider_t provider)
         CHECK(view.reset_seconds == reset_s[p][i]);
         CHECK(view.age_minutes == age[p][i]);
         CHECK(strcmp(view.reset_clock, clock[p][i]) == 0);
-        CHECK(strcmp(view.week_reset_clock, "MON 00:00") == 0);
+        CHECK(strcmp(view.week_reset_clock, "3d03h") == 0);
+        CHECK(view.week_reset_seconds == 270000);
+        CHECK(view.extra_left_pct == (p == 0 ? 71 : (p == 1 ? 82 : 76)));
+        CHECK(view.extra_reset_seconds == 2332800);
         CHECK(strcmp(av_source_label(provider), av_source_label(view.provider)) == 0);
         CHECK(strcmp(av_phase_chip(phases[i]), av_phase_chip(view.phase)) == 0);
         av_game_next_phase(game);
@@ -124,7 +127,10 @@ int main(void)
     CHECK(boot.reset_seconds == 8048);
     CHECK(boot.age_minutes == 0);
     CHECK(strcmp(boot.reset_clock, "22:40") == 0);
-    CHECK(strcmp(boot.week_reset_clock, "MON 00:00") == 0);
+    CHECK(strcmp(boot.week_reset_clock, "3d03h") == 0);
+    CHECK(boot.week_reset_seconds == 270000);
+    CHECK(boot.extra_left_pct == 71);
+    CHECK(boot.extra_reset_seconds == 2332800);
 
     for (int i = 0; i < AV_PROVIDER_COUNT; ++i) {
         CHECK(strcmp(av_source_label((av_provider_t)i), names[i]) == 0);
@@ -174,6 +180,9 @@ int main(void)
     CHECK(!empty.on_battery && !empty.charging);
     CHECK(strcmp(empty.reset_clock, "--:--") == 0);
     CHECK(strcmp(empty.week_reset_clock, "--:--") == 0);
+    CHECK(empty.week_reset_seconds == 0);
+    CHECK(empty.extra_left_pct == -1);
+    CHECK(empty.extra_reset_seconds == 0);
 
     app_game_set_pointer(game, 999, -5, true);
     app_game_update(game);

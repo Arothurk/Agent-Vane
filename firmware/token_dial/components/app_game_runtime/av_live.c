@@ -55,6 +55,10 @@ enum {
     LIVE_BATTERY_MIN = 0,
     LIVE_BATTERY_MAX = 100,
     LIVE_TICKS_PER_SECOND = 30,
+    LIVE_EXT_MARKER = 0x80,
+    LIVE_EXTRA_NONE = 0xFF,
+    LIVE_EXTRA_MAX = 100,
+    LIVE_SECONDS_PER_HOUR = 3600,
     AV_LIVE_RPC_STATUS_OK = 0x00,
     AV_LIVE_RPC_STATUS_REJECTED = 0x01
 };
@@ -66,6 +70,10 @@ _Static_assert(LIVE_PROVIDER_MAX == (int)AV_PROVIDER_COUNT - 1,
                "provider range must match av_provider_t");
 _Static_assert(LIVE_PHASE_MAX == (int)AV_PHASE_COUNT - 1,
                "phase range must match av_phase_t");
+_Static_assert((int)AV_LIVE_EXT_MARKER == LIVE_EXT_MARKER,
+               "extension marker must match header");
+_Static_assert((int)AV_LIVE_EXTRA_NONE == LIVE_EXTRA_NONE,
+               "no-extra marker must match header");
 
 /* ------------------------------------------------------------------------- */
 /* RPC request descriptor                                                    */
@@ -145,7 +153,10 @@ static void live_sanitize_clock(char *dst, size_t dst_cap, const char *src,
  * Rejects non-printable/missing clocks? No: clocks are sanitized to printable
  * ASCII 32..126, stopped at the first NUL or field end, always NUL-terminated,
  * and fall back to "--:--" when nothing printable remains.
- * Reserved bytes and flags above bit 0 are accepted/ignored.
+ * reserved[6]: v0.8 extension when reserved[1] == 0x80 (extra_left_pct 0..100
+ * or 0xFF = none; >100 rejected; reset hours are free u16 LE values). Legacy
+ * packets (marker != 0x80) and flags above bit 0 are accepted; extended fields
+ * decode as no extra / zero week reset.
  */
 static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
 {
@@ -195,6 +206,13 @@ static bool live_validate(const void *data, size_t len, av_live_packet_t *out)
     }
     /* battery_soc is uint8_t, so the lower bound 0 is guaranteed. */
     if (raw.battery_soc > (uint8_t)LIVE_BATTERY_MAX) {
+        return false;
+    }
+    /* v0.8 extended reserved bytes: an explicit extra percentage must be
+     * 0..100; 0xFF means "no extra". Other marker values are legacy packets. */
+    if (raw.reserved[1] == (uint8_t)LIVE_EXT_MARKER &&
+        raw.reserved[0] != (uint8_t)LIVE_EXTRA_NONE &&
+        raw.reserved[0] > (uint8_t)LIVE_EXTRA_MAX) {
         return false;
     }
 
@@ -281,6 +299,28 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
         remaining = 0;
     }
 
+    /* Decode the v0.8 reserved extension from the local packet copy (copied
+     * under the lock above). Legacy packets leave extra unavailable and the
+     * weekly reset at zero. */
+    int extra_left_pct = -1;
+    int extra_reset_seconds = 0;
+    int week_reset_seconds = 0;
+    if (pkt.reserved[1] == (uint8_t)LIVE_EXT_MARKER) {
+        uint16_t week_hours = (uint16_t)pkt.reserved[4] |
+                              (uint16_t)((uint16_t)pkt.reserved[5] << 8);
+        week_reset_seconds = (int)week_hours * LIVE_SECONDS_PER_HOUR;
+        if (pkt.reserved[0] != (uint8_t)LIVE_EXTRA_NONE) {
+            uint8_t pct = pkt.reserved[0];
+            if (pct > (uint8_t)LIVE_EXTRA_MAX) {
+                pct = (uint8_t)LIVE_EXTRA_MAX;
+            }
+            uint16_t extra_hours = (uint16_t)pkt.reserved[2] |
+                                   (uint16_t)((uint16_t)pkt.reserved[3] << 8);
+            extra_left_pct = (int)pct;
+            extra_reset_seconds = (int)extra_hours * LIVE_SECONDS_PER_HOUR;
+        }
+    }
+
     av_game_view_t view;
     memset(&view, 0, sizeof(view));
     view.provider = (av_provider_t)pkt.provider;
@@ -300,6 +340,9 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
            sizeof(view.week_reset_clock));
     view.reset_clock[sizeof(view.reset_clock) - 1u] = '\0';
     view.week_reset_clock[sizeof(view.week_reset_clock) - 1u] = '\0';
+    view.week_reset_seconds = week_reset_seconds;
+    view.extra_left_pct = extra_left_pct;
+    view.extra_reset_seconds = extra_reset_seconds;
 
     *out = view;
     return true;

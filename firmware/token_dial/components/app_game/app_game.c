@@ -28,7 +28,11 @@
  *   STALE   L62 eta41 age32 r11108 -> 23:31
  *   OFFLINE L62 eta41 age 5 r11108 -> 23:31
  * UNPAIRED has hero/eta -1 and "--:--" clocks; DEMO reuses NORMAL.
- * Every sample uses 82% battery, USB powered (on_battery=false, charging=false).
+ * 30D/extra is available for the three paired providers (Claude 71%, Codex
+ * 82%, OpenCode 76% left) with a shared 27d reset; UNPAIRED has no extra.
+ * Every paired sample shares week_reset_seconds 270000 and extra reset
+ * 2332800; every sample uses 82% battery, USB powered (on_battery=false,
+ * charging=false).
  */
 typedef struct {
     int hero_left_pct;
@@ -42,46 +46,50 @@ typedef struct {
     bool charging;
     char reset_clock[8];
     char week_reset_clock[16];
+    int week_reset_seconds;
+    int extra_left_pct;
+    int extra_reset_seconds;
 } av_sample_t;
 
-#define AV_SAMPLE(hero, wk, eta, over, reset_s, age, clock) \
-    { hero, wk, eta, over, reset_s, age, 82, false, false, clock, "3d03h" }
+#define AV_SAMPLE(hero, wk, eta, over, reset_s, age, clock, extra) \
+    { hero, wk, eta, over, reset_s, age, 82, false, false, clock, "3d03h", \
+      270000, extra, 2332800 }
 #define AV_SAMPLE_UNPAIRED \
-    { -1, 0, -1, 0, 0, 0, 82, false, false, "--:--", "--:--" }
+    { -1, 0, -1, 0, 0, 0, 82, false, false, "--:--", "--:--", 0, -1, 0 }
 
 static const av_sample_t s_samples[AV_PROVIDER_COUNT][AV_PHASE_COUNT] = {
     [AV_PROVIDER_CLAUDE] = {
-        [AV_PHASE_NORMAL] = AV_SAMPLE(64, 41, 23, 0, 8048, 0, "22:40"),
-        [AV_PHASE_PACE] = AV_SAMPLE(52, 41, 40, 0, 11408, 0, "23:36"),
-        [AV_PHASE_WARN80] = AV_SAMPLE(20, 41, 28, 0, 8048, 0, "22:40"),
-        [AV_PHASE_CRIT95] = AV_SAMPLE(5, 41, 7, 0, 1088, 0, "20:44"),
-        [AV_PHASE_OVER] = AV_SAMPLE(0, 41, -1, 4, 8048, 0, "22:40"),
-        [AV_PHASE_STALE] = AV_SAMPLE(64, 41, 23, 0, 8048, 32, "22:40"),
-        [AV_PHASE_OFFLINE] = AV_SAMPLE(64, 41, 23, 0, 8048, 5, "22:40"),
+        [AV_PHASE_NORMAL] = AV_SAMPLE(64, 41, 23, 0, 8048, 0, "22:40", 71),
+        [AV_PHASE_PACE] = AV_SAMPLE(52, 41, 40, 0, 11408, 0, "23:36", 71),
+        [AV_PHASE_WARN80] = AV_SAMPLE(20, 41, 28, 0, 8048, 0, "22:40", 71),
+        [AV_PHASE_CRIT95] = AV_SAMPLE(5, 41, 7, 0, 1088, 0, "20:44", 71),
+        [AV_PHASE_OVER] = AV_SAMPLE(0, 41, -1, 4, 8048, 0, "22:40", 71),
+        [AV_PHASE_STALE] = AV_SAMPLE(64, 41, 23, 0, 8048, 32, "22:40", 71),
+        [AV_PHASE_OFFLINE] = AV_SAMPLE(64, 41, 23, 0, 8048, 5, "22:40", 71),
         [AV_PHASE_UNPAIRED] = AV_SAMPLE_UNPAIRED,
-        [AV_PHASE_DEMO] = AV_SAMPLE(64, 41, 23, 0, 8048, 0, "22:40"),
+        [AV_PHASE_DEMO] = AV_SAMPLE(64, 41, 23, 0, 8048, 0, "22:40", 71),
     },
     [AV_PROVIDER_CODEX] = {
-        [AV_PHASE_NORMAL] = AV_SAMPLE(78, 67, 35, 0, 11528, 0, "23:38"),
-        [AV_PHASE_PACE] = AV_SAMPLE(59, 67, 45, 0, 13208, 0, "00:06"),
-        [AV_PHASE_WARN80] = AV_SAMPLE(18, 67, 30, 0, 7508, 0, "22:31"),
-        [AV_PHASE_CRIT95] = AV_SAMPLE(4, 67, 10, 0, 1328, 0, "20:48"),
-        [AV_PHASE_OVER] = AV_SAMPLE(0, 67, -1, 1, 908, 0, "20:41"),
-        [AV_PHASE_STALE] = AV_SAMPLE(78, 67, 35, 0, 11528, 32, "23:38"),
-        [AV_PHASE_OFFLINE] = AV_SAMPLE(78, 67, 35, 0, 11528, 5, "23:38"),
+        [AV_PHASE_NORMAL] = AV_SAMPLE(78, 67, 35, 0, 11528, 0, "23:38", 82),
+        [AV_PHASE_PACE] = AV_SAMPLE(59, 67, 45, 0, 13208, 0, "00:06", 82),
+        [AV_PHASE_WARN80] = AV_SAMPLE(18, 67, 30, 0, 7508, 0, "22:31", 82),
+        [AV_PHASE_CRIT95] = AV_SAMPLE(4, 67, 10, 0, 1328, 0, "20:48", 82),
+        [AV_PHASE_OVER] = AV_SAMPLE(0, 67, -1, 1, 908, 0, "20:41", 82),
+        [AV_PHASE_STALE] = AV_SAMPLE(78, 67, 35, 0, 11528, 32, "23:38", 82),
+        [AV_PHASE_OFFLINE] = AV_SAMPLE(78, 67, 35, 0, 11528, 5, "23:38", 82),
         [AV_PHASE_UNPAIRED] = AV_SAMPLE_UNPAIRED,
-        [AV_PHASE_DEMO] = AV_SAMPLE(78, 67, 35, 0, 11528, 0, "23:38"),
+        [AV_PHASE_DEMO] = AV_SAMPLE(78, 67, 35, 0, 11528, 0, "23:38", 82),
     },
     [AV_PROVIDER_OPENCODE] = {
-        [AV_PHASE_NORMAL] = AV_SAMPLE(62, 70, 41, 0, 11108, 0, "23:31"),
-        [AV_PHASE_PACE] = AV_SAMPLE(45, 70, 33, 0, 9608, 0, "23:06"),
-        [AV_PHASE_WARN80] = AV_SAMPLE(16, 70, 22, 0, 11108, 0, "23:31"),
-        [AV_PHASE_CRIT95] = AV_SAMPLE(4, 70, 6, 0, 848, 0, "20:40"),
-        [AV_PHASE_OVER] = AV_SAMPLE(0, 70, -1, 2, 11108, 0, "23:31"),
-        [AV_PHASE_STALE] = AV_SAMPLE(62, 70, 41, 0, 11108, 32, "23:31"),
-        [AV_PHASE_OFFLINE] = AV_SAMPLE(62, 70, 41, 0, 11108, 5, "23:31"),
+        [AV_PHASE_NORMAL] = AV_SAMPLE(62, 70, 41, 0, 11108, 0, "23:31", 76),
+        [AV_PHASE_PACE] = AV_SAMPLE(45, 70, 33, 0, 9608, 0, "23:06", 76),
+        [AV_PHASE_WARN80] = AV_SAMPLE(16, 70, 22, 0, 11108, 0, "23:31", 76),
+        [AV_PHASE_CRIT95] = AV_SAMPLE(4, 70, 6, 0, 848, 0, "20:40", 76),
+        [AV_PHASE_OVER] = AV_SAMPLE(0, 70, -1, 2, 11108, 0, "23:31", 76),
+        [AV_PHASE_STALE] = AV_SAMPLE(62, 70, 41, 0, 11108, 32, "23:31", 76),
+        [AV_PHASE_OFFLINE] = AV_SAMPLE(62, 70, 41, 0, 11108, 5, "23:31", 76),
         [AV_PHASE_UNPAIRED] = AV_SAMPLE_UNPAIRED,
-        [AV_PHASE_DEMO] = AV_SAMPLE(62, 70, 41, 0, 11108, 0, "23:31"),
+        [AV_PHASE_DEMO] = AV_SAMPLE(62, 70, 41, 0, 11108, 0, "23:31", 76),
     },
 };
 
@@ -138,6 +146,9 @@ static av_game_view_t view_from_sample(av_provider_t provider, av_phase_t phase)
     view.charging = sample->charging;
     memcpy(view.reset_clock, sample->reset_clock, sizeof(view.reset_clock));
     memcpy(view.week_reset_clock, sample->week_reset_clock, sizeof(view.week_reset_clock));
+    view.week_reset_seconds = sample->week_reset_seconds;
+    view.extra_left_pct = sample->extra_left_pct;
+    view.extra_reset_seconds = sample->extra_reset_seconds;
     return view;
 }
 

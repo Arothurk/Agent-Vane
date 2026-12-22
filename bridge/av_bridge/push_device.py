@@ -30,7 +30,11 @@ Packet layout (little-endian, 64 bytes; offsets match ``av_live.h``):
     34  char week_reset_clock[16] weekly countdown "3d03h" (or "--:--"), NUL padded
     50  uint32 sequence
     54  uint32 observed_unix
-    58  uint8 reserved[6]   zero
+    58  uint8 reserved[6]   v0.8 extension (legacy v0.6 packets = all zero):
+        58  extra_left_pct   0..100 or 0xFF = no 30D/extra window
+        59  ext marker       0x80 = new layout (old packets 0x00 / other)
+        60  extra_reset_hours u16 little-endian (floor hours, 0 when no extra)
+        62  week_reset_hours  u16 little-endian (floor hours, 0 when unknown)
 """
 
 from __future__ import annotations
@@ -62,6 +66,9 @@ PACKET_VERSION = 1
 FLAG_SNAPSHOT_LIVE = 0x0001
 DEFAULT_BATTERY_SOC = 82
 DEFAULT_UTC_OFFSET_MINUTES = 480
+RESERVED_EXT_MARKER = 0x80
+RESERVED_EXTRA_NONE = 0xFF
+MAX_RESET_HOURS = 0xFFFF
 DEFAULT_PROJECT = "projects/token_dial"
 DEFAULT_INTERVAL_S = 2.0
 DEFAULT_RPC_TIMEOUT_S = 20.0
@@ -271,6 +278,31 @@ def _find_weekly_window(snapshot: Mapping[str, Any]) -> Mapping[str, Any] | None
     return None
 
 
+def _find_extra_window(snapshot: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    windows = _windows(snapshot)
+    for window in windows:
+        if window.get("role") == "extra":
+            return window
+    for window in windows:
+        if window.get("id") == "extra_monthly":
+            return window
+    return None
+
+
+def _reset_hours(resets_at: Any, observed_at: Any) -> int:
+    """Whole hours until reset (floor, >=0, clamp 65535); 0 when unknown."""
+    if resets_at is None or observed_at is None:
+        return 0
+    try:
+        reset_dt = snapshot_mod.parse_datetime(resets_at)
+        delta = (reset_dt - observed_at).total_seconds()
+    except (ValueError, TypeError, OverflowError):
+        return 0
+    if delta <= 0:
+        return 0
+    return min(MAX_RESET_HOURS, int(delta // 3600))
+
+
 def _remaining_pct(window: Mapping[str, Any] | None) -> int | None:
     if window is None:
         return None
@@ -333,6 +365,7 @@ def pack_snapshot(
 
     master = _find_master_window(snapshot)
     weekly = _find_weekly_window(snapshot)
+    extra = _find_extra_window(snapshot)
 
     hero_left = _remaining_pct(master)
     if hero_left is None:
@@ -379,6 +412,27 @@ def pack_snapshot(
     reset_clock = _format_clock(master_resets, offset)
     week_reset_clock = _format_week_countdown(weekly_resets, observed_at)
 
+    # v0.8 reserved[6] extension: extra/30D remaining + floor-hour resets.
+    week_reset_hours = _reset_hours(weekly_resets, observed_at)
+    extra_left = _remaining_pct(extra)
+    if extra_left is None:
+        extra_left_byte = RESERVED_EXTRA_NONE
+        extra_reset_hours = 0
+    else:
+        extra_left_byte = extra_left
+        extra_resets = extra.get("resets_at") if extra is not None else None
+        extra_reset_hours = _reset_hours(extra_resets, observed_at)
+    reserved = bytes(
+        (
+            extra_left_byte,
+            RESERVED_EXT_MARKER,
+            extra_reset_hours & 0xFF,
+            (extra_reset_hours >> 8) & 0xFF,
+            week_reset_hours & 0xFF,
+            (week_reset_hours >> 8) & 0xFF,
+        )
+    )
+
     packet = _PACKET_STRUCT.pack(
         MAGIC,
         PACKET_VERSION,
@@ -397,7 +451,7 @@ def pack_snapshot(
         _ascii_field(week_reset_clock, 16),
         sequence,
         observed_value,
-        b"\x00" * 6,
+        reserved,
     )
     if len(packet) != PACKET_SIZE:  # pragma: no cover - defensive
         raise AssertionError("packed packet must be 64 bytes")
@@ -431,6 +485,17 @@ def unpack_packet(packet: bytes) -> dict[str, Any]:
         observed_unix,
         reserved,
     ) = _PACKET_STRUCT.unpack(raw)
+    reserved_hex = reserved.hex()
+    has_extra = False
+    extra_left_pct = -1
+    extra_reset_hours = 0
+    week_reset_hours = 0
+    if reserved[1] == RESERVED_EXT_MARKER:
+        week_reset_hours = reserved[4] | (reserved[5] << 8)
+        if reserved[0] != RESERVED_EXTRA_NONE:
+            has_extra = True
+            extra_left_pct = reserved[0]
+            extra_reset_hours = reserved[2] | (reserved[3] << 8)
     return {
         "magic": magic.decode("ascii", "replace"),
         "version": version,
@@ -451,7 +516,11 @@ def unpack_packet(packet: bytes) -> dict[str, Any]:
         ),
         "sequence": sequence,
         "observed_unix": observed_unix,
-        "reserved_hex": reserved.hex(),
+        "reserved_hex": reserved_hex,
+        "has_extra": has_extra,
+        "extra_left_pct": extra_left_pct,
+        "extra_reset_hours": extra_reset_hours,
+        "week_reset_hours": week_reset_hours,
     }
 
 

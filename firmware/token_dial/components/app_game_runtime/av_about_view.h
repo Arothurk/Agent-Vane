@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/* v0.5 ABOUT / gesture guide screen. */
+/* v0.8 ABOUT / gesture guide screen. */
 #pragma once
 
 #include <stdint.h>

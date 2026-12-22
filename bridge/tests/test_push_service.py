@@ -339,6 +339,7 @@ class OpencodeCollectTests(ServiceTestBase):
         self.assertEqual(struct.unpack_from("<h", packet, 10)[0], 70)
         self.assertEqual(struct.unpack_from("<I", packet, 50)[0], 1_700_000_050)
         self.assertEqual(struct.unpack_from("<I", packet, 54)[0], 1_700_000_000)
+        self.assertEqual(packet[58:64], b"\x4c\x80\xd3\x02\x4b\x00")
         self.assertEqual(read_sequence_state(self.state), 1_700_000_050)
 
         log = push_service.format_log_line(record)

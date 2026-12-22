@@ -1,9 +1,17 @@
-# Token Dial 固件 v0.7「真实 OpenCode 额度 + 样图对齐」（Agent Vane）
+# Token Dial 固件 v0.8「Direct Touch + Full-Screen Lens」（Agent Vane）
 
 > 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `0.7.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
+> 设备已安装 **Token Dial `0.8.0`**（Vibe Mode `0.5.1`）。主机常驻 `push_service` 时显示真实 OpenCode `● LIVE`；无常驻心跳 15s 后回退 `● DEMO`（安全默认，非量产）。
 
-## v0.7 更新（在 v0.6 基础上）
+## v0.8 更新（在 v0.7 基础上）
+
+- **直接触控**：统一返回箭头（DETAIL/HUB/SUBPAGE/ABOUT 顶栏 chevron + 品牌 x=56；返回热区 `[24,84]×[26,68]`）；MAIN 点表盘 → DETAIL、横滑左切 `5H→WK→30D`、下滑 HUB；DETAIL 点 tab 或三窗口卡（点卡片回 MAIN 并选窗口）；HUB 点 2×3 磁贴直达子页；SUBPAGE 点任意行直接选中并调整；DEMO 顶栏左区切 phase、provider 行切 provider（隐藏 QA 手势）。
+- **真实 5H/WK/30D 上屏**：AVL1 64B/version1 不变，`reserved[6]` 扩展（`[0] extra_left_pct/0xFF, [1] 0x80, [2..3] extra_reset_hours, [4..5] week_reset_hours`，旧包兼容无 extra）；`app_game_view_t` 新增 `week_reset_seconds/extra_left_pct/extra_reset_seconds`；`av_ui_state_t.lens`（0/1/2 瞬态）。主屏按 lens 切 provider 后缀/剩余%/弧长/RESET 紧凑倒计时/`OUT —`/3 点指示器；DETAIL PULSE 改三张横排窗口卡（5H/WK/30D）填满下半屏并支持点击选窗；LEDGER/LOG 在 LIVE 下明确 `NOT LIVE`。
+- **美学/屏幕利用**：HUB 改 2×3 磁贴（序号 01–06、6 个矢量图标、标题/摘要、选中描边+呼吸竖条+柔光）；SUBPAGE 4 行页行高 70、3 行 84、2 行 98，hit-test 与绘制同一布局；ABOUT 指南更新并升版 `v0.8.0`；保留 v0.7 样图对齐主屏。
+- **验证**：`qa_v08 --device --tag final` **37/37 checks, ok=True, real=True, sample=False**（30 截图/31 手势；真实 OpenCode 三窗口 5H/WK/30D 实拍匹配；17.55s 连续 LIVE；停服回退 DEMO；安全区 0 违规）；`qa_v08 --self-test` 15/15；bridge 148 tests OK；verify_firmware 9/9；verify_ui_assets 0 ERROR；Host 仿真约 0.60ms。证据 `evidence/firmware/v0.8/`，实拍 `design/polish-v0.8/`，规格 `docs/polish-v0.8.md`。
+- **限制**：30D 重置仅小时精度；WK/30D lens 始终 `OUT —`；DEMO WARN/CRIT/OVER phase 在 WK/30D lens 仍沿用 phase 状态色；AI 胶囊仅视觉（GPIO7 未接）；触觉/IMU 未物理验收；BQ27220/CO5300 亮度/ES8311 仍属 Wave 0。
+
+## v0.7 更新（仍保留）
 
 - **真实 OpenCode LIVE**：新增 Host `bridge/av_bridge/opencode_live.py`（读取本机 `opencode-go` 凭证 → 官方 `https://opencode.ai/inference/go/v1/usage`，rolling/weekly/monthly → 5H/WK/30D，凭证/原始响应不落盘）与 `bridge/av_bridge/push_service.py`（每 4s 采集→64B AVL1→官方 `mosaico.py iris rpc 0x2001 1 --payload-hex`；跨进程单调 sequence；修复 `response.payload_base64` 状态字节解析）。主环固定 5H primary（`preferred_master_window_id="five_hour"`），周行显示 weekly 剩余与 `3d03h` 倒计时；无可靠 ETA 显示 `OUT —`。实机常驻心跳跨 18.093s 保持 `● LIVE`（85% / 40% / `5d13h`），停服回退 `● DEMO`；`qa_v07 --device --tag final` **ok=true / real=True / sample=False**；bridge 测试 147 OK。
 - **样图对齐主屏**：顶栏 `TOKEN DIAL // 01` + 白字 `● LIVE`（signal 绿呼吸点）/`● DEMO`（sync 青点）；环 `(240,230)` `R=150` `W=20`，外刻度加长、绿色帽点 `r=10.5`；`%` 改米白；EN 显示 `LEFT · 剩余`、`CRUISE · 巡航`（新增 `巡航` CJK 字形并重烘字库）；`OUT ≈ 23m` 混排（MONO 前缀 + DISPLAY Bold 数值）；白描边胶囊；`RESET` 26px；周行 `41% · 3d03h`；左下 `AI` 胶囊；**删除底部 `TAP: STATE · SWIPE: SOURCE` 提示行**；DETAIL/HUB/ABOUT 顶栏同步白字+彩点；ABOUT 版本 `TOKEN DIAL v0.7.0`。

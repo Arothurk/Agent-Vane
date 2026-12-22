@@ -1,46 +1,52 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v0.5 ABOUT / gesture guide screen.
+ * Token Dial v0.8 ABOUT / gesture guide screen.
  *
  * Full 480x480 frame, drawn in the shared chrome language of
- * av_hub_screen.c / av_main_screen.c:
+ * av_hub_screen.c / av_detail_screen.c / av_main_screen.c:
  *
- *   - top bar: "TOKEN DIAL // 01" (Mono 16, tracking 1, x=34, y_top=40, BONE)
- *     and the sync dot + "DEMO" right-aligned to x=446.
- *   - title row: "ABOUT" (DISPLAY_BOLD 28, baseline 94, x=34) or "关于"
- *     (CJK 32, line-box centred on the 28 px cap centre y=85), with the
- *     version tag "TOKEN DIAL v0.5.0" (Mono 12, tracking 1, right 452,
- *     baseline 94, ASH).
- *   - privacy card (x=28, y=110, 424x80, r=10): CARBON->CARD vertical gradient
- *     + 1 px DIVIDER stroke, a 4 px SIGNAL accent bar at x=40 (h=48, r=2)
- *     with a faint halo and a restrained 2 s breathing (60 ticks @30 Hz);
- *     the halo and bar alpha freeze at the midpoint when
- *     ui->reduce_motion is set. Two text lines at x=58:
- *       EN  "QUOTA HERE." (DISPLAY_BOLD 24, BONE) /
- *           "CREDENTIALS STAY HOME." (ASH)
- *       ZH  "额度在这里，" (CJK 26, BONE) / "凭证留在主机。" (ASH)
+ *   - top bar: 2 px vector back chevron (42,45)->(34,53)->(42,61) in BONE
+ *     (inside the CORE back hit zone [24,84] x [26,68]), brand
+ *     "TOKEN DIAL // 01" (Mono 16, tracking 1, x=56, y_top=44, BONE) and the
+ *     sync dot + LIVE/DEMO right-aligned to x=440, y_top=44 (white label,
+ *     5.5 px signal/sync dot with the 2 s LIVE breathing loop; frozen at full
+ *     alpha when ui->reduce_motion is set).
+ *   - title row: "ABOUT" (DISPLAY_BOLD 32, baseline 96, x=34) or "关于"
+ *     (CJK 32, line-box centred on y=85), with the version tag
+ *     "TOKEN DIAL v0.8.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
+ *   - privacy card (x=28, y=108, 424x84, r=10): CARBON->CARD vertical
+ *     gradient + 1 px DIVIDER stroke, a 4 px SIGNAL accent bar at x=40
+ *     (h=52, r=2) with a faint halo and a restrained 2 s breathing
+ *     (60 ticks @30 Hz); halo and bar alpha freeze at the midpoint when
+ *     reduce_motion is set. Two text lines at x=58:
+ *       EN  "QUOTA HERE." (DISPLAY_BOLD 26, BONE) /
+ *           "CREDENTIALS STAY HOME." (DISPLAY_BOLD 26, ASH)
+ *       ZH  "额度在这里，" (CJK 26, BONE) / "凭证留在主机。" (CJK 26, ASH)
  *     Sizes step down the baked ladder if a line would exceed 376 px.
- *   - gesture guide card (x=28, y=200, 424x232, r=10): same gradient/stroke.
- *     Header "GESTURE GUIDE" (DISPLAY_BOLD 20, tracking 1) or
- *     "点击 · 滑动 · 长按" (CJK 18), line-centred on y=226, followed by a
- *     1 px divider at y=247. Four 43 px slots (y=252..424) separated by
- *     1 px dividers hold a 70x22 r=6 outlined context pill at x=58
+ *   - gesture guide card (x=28, y=202, 424x234, r=10): same gradient/stroke.
+ *     Header "GESTURE GUIDE" (DISPLAY_BOLD 22, tracking 1) or
+ *     "点击 · 滑动 · 长按" (CJK 20), centred on y=228, followed by a
+ *     1 px divider at y=249. Four 44 px slots (y=254..430) separated by
+ *     1 px dividers hold a 72x24 r=8 outlined context pill at x=58
  *     (MAIN / DETAIL / HUB / SUBPAGE, Mono 12 tracking 1, ASH) and the
  *     gesture mappings at x=140 (max width 294 px):
- *       MAIN     TAP: STATE · SWIPE: SOURCE / HOLD / SWIPE UP: DETAIL
- *       DETAIL   TAP / SWIPE: TAB · DOWN: BACK
- *       HUB      SWIPE: SELECT · TAP: OPEN · UP: BACK
- *       SUBPAGE  UP/DOWN: ROW · TAP: CHANGE / HOLD: BACK
- *     EN mappings use Mono 13 (fallback 12) and ZH mappings CJK 16
- *     (fallback 14, 13, 12); one or two lines are vertically centred in
- *     the slot. ZH rows reuse only phrases from av_ui_cjk_strings.txt joined
- *     by " · " / "/" / ": " (点击状态, 横滑来源, 长按, 上滑, 详情,
- *     点击/横滑: 标签, 下滑: 返回, 横滑选择, 点击打开, 上滑返回,
- *     上下滑动选行, 点击调整, 长按返回).
- *   - bottom hint (y_top=444, centred): "TAP / SWIPE: BACK" (Mono 12,
- *     tracking 1) or "点击/滑动: 返回" (CJK 12).
+ *       MAIN     TAP: DETAIL · SWIPE: WINDOW / DOWN: HUB · HOLD: DETAIL
+ *       DETAIL   TAP: TAB / WINDOW · DOWN: BACK
+ *       HUB      TAP: OPEN · SWIPE: SELECT · ←: BACK
+ *       SUBPAGE  TAP: CHANGE · SWIPE: ROW · ←: BACK
+ *     EN mappings use Mono 13 (fallback 12); ZH mappings use CJK 16
+ *     (fallback 14, 13, 12) and are vertically centred in the slot:
+ *       MAIN     "点击: 详情 · 横滑: 窗口" / "下滑: 指令舱 · 长按: 详情"
+ *       DETAIL   "点击: 标签 / 窗口 · 下滑: 返回"
+ *       HUB      "点击: 打开 · 横滑: 选择 · ←: 返回"
+ *       SUBPAGE  "点击: 切换 · 横滑: 行 · ←: 返回"
+ *     Every non-ASCII character above comes from av_ui_cjk_strings.txt or
+ *     one of the eight fixed symbols (· and U+2190 left arrow); the curved
+ *     single-guillemet form is not in the baked face and is not used.
+ *   - bottom hint (y_top=444, centred): "← / TAP: BACK" (Mono 12,
+ *     tracking 1) or "← / 点击: 返回" (CJK 12), ASH.
  *
- * All ink stays inside the v0.5 safety box [24,456] x [20,460].
+ * All ink stays inside the v0.8 safety box [24,456] x [20,460].
  * NULL ui renders the default state (EN, ACTIVE motion). Allocation-free, no
  * mutable static state; every call clears the frame to AV_COL_VOID.
  */
@@ -58,14 +64,21 @@
 /* Geometry and typography tokens                                            */
 /* ------------------------------------------------------------------------- */
 enum {
-    /* Shared chrome (mirrors av_hub_screen.c / av_main_screen.c). */
-    AB_TOPBAR_X = 40,
+    /* Shared chrome (mirrors av_hub_screen.c / av_detail_screen.c). */
+    AB_BACK_X0 = 42,
+    AB_BACK_JOIN_X = 34,
+    AB_BACK_Y0 = 45,
+    AB_BACK_CY = 53,
+    AB_BACK_Y1 = 61,
+    AB_BACK_W = 2,
+    AB_TOPBAR_X = 56,      /* brand clears the back chevron */
     AB_TOPBAR_RIGHT = 440,
     AB_TOPBAR_Y = 44,
     AB_TOPBAR_PX = 16,
     AB_TOPBAR_TRACK = 1,
 
-    AB_CARD_X = 28,
+    AB_MARGIN = 28,
+    AB_CARD_X = AB_MARGIN,
     AB_CARD_W = 424,
     AB_CARD_RIGHT = 452,
     AB_CARD_RADIUS = 10,
@@ -75,35 +88,35 @@ enum {
     AB_DIVIDER_RIGHT = 434,
 
     AB_TITLE_X = 34,
-    AB_TITLE_BASELINE = 94,
-    AB_TITLE_PX = 28,
+    AB_TITLE_BASELINE = 96,
+    AB_TITLE_PX = 32,
     AB_TITLE_CJK_PX = 32,
-    AB_TITLE_CY = 85,      /* cap centre of the 28 px EN title on baseline 94 */
+    AB_TITLE_CY = 85,      /* centres CJK 32 ink on the 32 px EN cap centre */
     AB_VERSION_PX = 12,
     AB_VERSION_TRACK = 1,
 
     /* Privacy card. */
-    AB_PRIV_Y = 110,
-    AB_PRIV_H = 80,
+    AB_PRIV_Y = 108,
+    AB_PRIV_H = 84,
     AB_PRIV_BAR_X = 40,
     AB_PRIV_BAR_W = 4,
-    AB_PRIV_BAR_INSET = 16, /* bar height = 80 - 2 * 16 = 48 */
+    AB_PRIV_BAR_INSET = 16, /* bar height = 84 - 2 * 16 = 52 */
     AB_PRIV_BAR_RADIUS = 2,
 
     /* Gesture guide card. */
-    AB_GUIDE_Y = 200,
-    AB_GUIDE_H = 232,
-    AB_GUIDE_HEADER_CY = 226,
-    AB_GUIDE_DIVIDER_Y = 247,
-    AB_SLOTS_Y0 = 252,
-    AB_SLOT_H = 43,
-    AB_SLOT_COUNT = 4,     /* 252 + 4 * 43 = 424, card bottom 432 */
+    AB_GUIDE_Y = 202,
+    AB_GUIDE_H = 234,
+    AB_GUIDE_HEADER_CY = 228,
+    AB_GUIDE_DIVIDER_Y = 249,
+    AB_SLOTS_Y0 = 254,
+    AB_SLOT_H = 44,
+    AB_SLOT_COUNT = 4,     /* 254 + 4 * 44 = 430, card bottom 436 */
     AB_PILL_X = 58,
-    AB_PILL_W = 70,
-    AB_PILL_H = 22,
-    AB_PILL_RADIUS = 6,
-    AB_PILL_TEXT_CX = 93,  /* AB_PILL_X + AB_PILL_W / 2 */
-    AB_MAP_X = 140,        /* pill right (128) + 12 */
+    AB_PILL_W = 72,
+    AB_PILL_H = 24,
+    AB_PILL_RADIUS = 8,
+    AB_PILL_TEXT_CX = 94,  /* AB_PILL_X + AB_PILL_W / 2 */
+    AB_MAP_X = 140,        /* pill right (130) + 10 */
     AB_MAP_MAX_W = 294,    /* AB_TEXT_RIGHT - AB_MAP_X */
     AB_TAG_PX = 12,
     AB_TAG_TRACK = 1,
@@ -127,10 +140,10 @@ enum {
 #define AB_PRIV_GLOW_HALO 16.0f
 
 /* Fallback ladders: every size is baked for its face (see av_font_data_*.c). */
-static const int kPrivEnSizes[] = { 24, 22, 20 };
+static const int kPrivEnSizes[] = { 26, 24, 22, 20 };
 static const int kPrivZhSizes[] = { 26, 24, 22, 20 };
-static const int kHeaderEnSizes[] = { 20, 18 };
-static const int kHeaderZhSizes[] = { 18, 16, 14 };
+static const int kHeaderEnSizes[] = { 22, 20, 18 };
+static const int kHeaderZhSizes[] = { 20, 18, 16, 14 };
 static const int kRowEnSizes[] = { 13, 12 };
 static const int kRowZhSizes[] = { 16, 14, 13, 12 };
 
@@ -140,21 +153,22 @@ typedef struct {
     const char *zh[2];
 } ab_row_t;
 
-/* EN lines are ASCII + U+00B7; ZH lines are exact av_ui_cjk_strings.txt
- * phrases joined by " · " or the existing "/" and ": " separators. */
+/* EN lines are ASCII plus the fixed "·" and "←" symbols; ZH lines use only
+ * characters from av_ui_cjk_strings.txt joined by the existing ASCII
+ * separators and fixed symbols. */
 static const ab_row_t kRows[AB_SLOT_COUNT] = {
     { "MAIN",
-      { "TAP: STATE · SWIPE: SOURCE", "HOLD / SWIPE UP: DETAIL" },
-      { "点击状态 · 横滑来源", "长按/上滑: 详情" } },
+      { "TAP: DETAIL · SWIPE: WINDOW", "DOWN: HUB · HOLD: DETAIL" },
+      { "点击: 详情 · 横滑: 窗口", "下滑: 指令舱 · 长按: 详情" } },
     { "DETAIL",
-      { "TAP / SWIPE: TAB · DOWN: BACK", NULL },
-      { "点击/横滑: 标签 · 下滑: 返回", NULL } },
+      { "TAP: TAB / WINDOW · DOWN: BACK", NULL },
+      { "点击: 标签 / 窗口 · 下滑: 返回", NULL } },
     { "HUB",
-      { "SWIPE: SELECT · TAP: OPEN · UP: BACK", NULL },
-      { "横滑选择 · 点击打开 · 上滑返回", NULL } },
+      { "TAP: OPEN · SWIPE: SELECT · ←: BACK", NULL },
+      { "点击: 打开 · 横滑: 选择 · ←: 返回", NULL } },
     { "SUBPAGE",
-      { "UP/DOWN: ROW · TAP: CHANGE", "HOLD: BACK" },
-      { "上下滑动选行 · 点击调整 · 长按返回", NULL } }
+      { "TAP: CHANGE · SWIPE: ROW · ←: BACK", NULL },
+      { "点击: 切换 · 横滑: 行 · ←: 返回", NULL } }
 };
 
 /* ------------------------------------------------------------------------- */
@@ -245,14 +259,27 @@ static int ab_pick_pair_size(const int *sizes, int count, av_font_face_t face,
 }
 
 /* ------------------------------------------------------------------------- */
-/* Shared chrome: top bar, title row, bottom hint                            */
+/* Shared chrome: back chevron, top bar, title row, bottom hint              */
 /* ------------------------------------------------------------------------- */
+static void ab_draw_back_chevron(void)
+{
+    /* Two 2 px round-capped segments share the join at (34,53). */
+    av_draw_line_aa((float)AB_BACK_X0, (float)AB_BACK_Y0,
+                    (float)AB_BACK_JOIN_X, (float)AB_BACK_CY,
+                    (float)AB_BACK_W, AV_COL_BONE);
+    av_draw_line_aa((float)AB_BACK_JOIN_X, (float)AB_BACK_CY,
+                    (float)AB_BACK_X0, (float)AB_BACK_Y1,
+                    (float)AB_BACK_W, AV_COL_BONE);
+}
+
 static void ab_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
 {
     const int px = AB_TOPBAR_PX;
     const int tracking = AB_TOPBAR_TRACK;
     const char *right = live ? "LIVE" : "DEMO";
     const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+
+    ab_draw_back_chevron();
 
     av_text_draw(AV_FACE_MONO, px, tracking, "TOKEN DIAL // 01",
                  AB_TOPBAR_X, AB_TOPBAR_Y, AV_COL_BONE);
@@ -288,7 +315,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v0.7.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v0.8.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -298,11 +325,11 @@ static void ab_draw_hint(av_ui_lang_t lang)
 {
     if (lang == AV_LANG_ZH) {
         av_text_draw_centered(AV_FACE_CJK, AB_HINT_PX, 0,
-                              "点击/滑动: 返回", AV_CX, AB_HINT_Y,
+                              "← / 点击: 返回", AV_CX, AB_HINT_Y,
                               AV_COL_ASH);
     } else {
         av_text_draw_centered(AV_FACE_MONO, AB_HINT_PX, AB_HINT_TRACK,
-                              "TAP / SWIPE: BACK", AV_CX, AB_HINT_Y,
+                              "← / TAP: BACK", AV_CX, AB_HINT_Y,
                               AV_COL_ASH);
     }
 }

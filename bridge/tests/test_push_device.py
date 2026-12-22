@@ -238,7 +238,8 @@ class PackSnapshotTests(unittest.TestCase):
             _epoch("2026-12-24T12:25:52Z"),
         )
         self.assertEqual(packet[54:58], struct.pack("<I", 1798115152))
-        self.assertEqual(packet[58:64], b"\x00" * 6)
+        # v0.8 reserved[6]: no extra (0xFF) + marker 0x80 + hours LE.
+        self.assertEqual(packet[58:64], b"\xff\x80\x00\x00\x4b\x00")
         # Clocks are ASCII and NUL padded.
         self.assertTrue(all(b < 128 for b in packet[26:50]))
 
@@ -258,7 +259,11 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(fields["week_reset_clock"], "3d03h")
         self.assertEqual(fields["sequence"], 101)
         self.assertEqual(fields["observed_unix"], 1798115152)
-        self.assertEqual(fields["reserved_hex"], "000000000000")
+        self.assertEqual(fields["reserved_hex"], "ff8000004b00")
+        self.assertFalse(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], -1)
+        self.assertEqual(fields["extra_reset_hours"], 0)
+        self.assertEqual(fields["week_reset_hours"], 75)
 
     def test_codex_and_opencode_mocks_actual_fields(self):
         cases = (
@@ -329,6 +334,20 @@ class PackSnapshotTests(unittest.TestCase):
                     _u32(packet, OFFSETS["observed_unix"]),
                     _epoch("2026-12-24T12:25:52Z"),
                 )
+                if name == OPENCODE_MOCK:
+                    self.assertEqual(packet[58:64], b"\x4c\x80\xd3\x02\x4b\x00")
+                    fields = unpack_packet(packet)
+                    self.assertTrue(fields["has_extra"])
+                    self.assertEqual(fields["extra_left_pct"], 76)
+                    self.assertEqual(fields["extra_reset_hours"], 723)
+                    self.assertEqual(fields["week_reset_hours"], 75)
+                else:
+                    self.assertEqual(packet[58:64], b"\xff\x80\x00\x00\x4b\x00")
+                    fields = unpack_packet(packet)
+                    self.assertFalse(fields["has_extra"])
+                    self.assertEqual(fields["extra_left_pct"], -1)
+                    self.assertEqual(fields["extra_reset_hours"], 0)
+                    self.assertEqual(fields["week_reset_hours"], 75)
 
     def test_provider_mapping_and_rejections(self):
         base = _mock(CLAUDE_MOCK)
@@ -425,6 +444,91 @@ class PackSnapshotTests(unittest.TestCase):
         self.assertEqual(_i16(packet, OFFSETS["hero_left_pct"]), -1)
         self.assertEqual(_i16(packet, OFFSETS["week_left_pct"]), 0)
         self.assertEqual(unpack_packet(packet)["week_reset_clock"], "--:--")
+
+    def test_reserved_extension_extra_week_hours_and_legacy_decode(self):
+        base = _mock(OPENCODE_MOCK)
+        packet = self._pack(base, sequence=1)
+        self.assertEqual(packet[58:64], b"\x4c\x80\xd3\x02\x4b\x00")
+        fields = unpack_packet(packet)
+        self.assertEqual(fields["reserved_hex"], "4c80d3024b00")
+        self.assertTrue(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], 76)
+        self.assertEqual(fields["extra_reset_hours"], 723)
+        self.assertEqual(fields["week_reset_hours"], 75)
+
+        # Extra window matched by id=extra_monthly even when role is not extra.
+        snap = json.loads(json.dumps(base))
+        snap["windows"][2]["id"] = "extra_monthly"
+        snap["windows"][2]["role"] = "monthly"
+        snap["windows"][2]["used_pct"] = 29.4  # round(70.6) -> 71
+        packet = self._pack(snap, sequence=1)
+        fields = unpack_packet(packet)
+        self.assertEqual(fields["extra_left_pct"], 71)
+        self.assertTrue(fields["has_extra"])
+        self.assertEqual(packet[58], 71)
+
+        # Extra remaining clamps 0..100; extra/week reset hours clamp 0xFFFF.
+        snap = json.loads(json.dumps(base))
+        snap["windows"][2]["used_pct"] = 150
+        snap["windows"][2]["resets_at"] = "2040-01-01T00:00:00Z"
+        snap["windows"][1]["resets_at"] = "2040-01-01T00:00:00Z"
+        packet = self._pack(snap, sequence=1)
+        self.assertEqual(packet[58], 0)
+        self.assertEqual(packet[59], 0x80)
+        self.assertEqual(packet[60:62], b"\xff\xff")
+        self.assertEqual(packet[62:64], b"\xff\xff")
+        fields = unpack_packet(packet)
+        self.assertTrue(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], 0)
+        self.assertEqual(fields["extra_reset_hours"], 0xFFFF)
+        self.assertEqual(fields["week_reset_hours"], 0xFFFF)
+
+        snap = json.loads(json.dumps(base))
+        snap["windows"][2]["used_pct"] = -40
+        packet = self._pack(snap, sequence=1)
+        self.assertEqual(packet[58], 100)
+        self.assertEqual(unpack_packet(packet)["extra_left_pct"], 100)
+
+        # Missing extra/weekly resets: marker stays 0x80, hours are zero.
+        snap = json.loads(json.dumps(base))
+        snap["windows"][1].pop("resets_at", None)
+        snap["windows"][2].pop("resets_at", None)
+        packet = self._pack(snap, sequence=1)
+        self.assertEqual(packet[58:64], b"\x4c\x80\x00\x00\x00\x00")
+        fields = unpack_packet(packet)
+        self.assertTrue(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], 76)
+        self.assertEqual(fields["extra_reset_hours"], 0)
+        self.assertEqual(fields["week_reset_hours"], 0)
+
+        # Marker 0x80 with 0xFF extra left: no extra, hours ignored, week kept.
+        no_extra = bytearray(packet)
+        no_extra[58:64] = b"\xff\x80\x12\x34\x4b\x00"
+        fields = unpack_packet(bytes(no_extra))
+        self.assertFalse(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], -1)
+        self.assertEqual(fields["extra_reset_hours"], 0)
+        self.assertEqual(fields["week_reset_hours"], 75)
+        self.assertEqual(fields["reserved_hex"], "ff8012344b00")
+
+        # Legacy v0.6 packet (reserved all zero): no extra and week reset 0.
+        legacy = bytearray(packet)
+        legacy[58:64] = b"\x00" * 6
+        fields = unpack_packet(bytes(legacy))
+        self.assertFalse(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], -1)
+        self.assertEqual(fields["extra_reset_hours"], 0)
+        self.assertEqual(fields["week_reset_hours"], 0)
+        self.assertEqual(fields["reserved_hex"], "000000000000")
+
+        # Non-0x80 marker is treated as legacy even with nonzero bytes.
+        legacy[58:64] = b"\x4c\x81\xd3\x02\x4b\x00"
+        fields = unpack_packet(bytes(legacy))
+        self.assertFalse(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], -1)
+        self.assertEqual(fields["extra_reset_hours"], 0)
+        self.assertEqual(fields["week_reset_hours"], 0)
+        self.assertEqual(fields["reserved_hex"], "4c81d3024b00")
 
     def test_clocks_utc8_and_other_offsets(self):
         base = _mock(CLAUDE_MOCK)
@@ -754,6 +858,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(fields["hero_left_pct"], 62)
         self.assertEqual(fields["reset_clock"], "23:31")
         self.assertEqual(fields["sequence"], 103)
+        self.assertTrue(fields["has_extra"])
+        self.assertEqual(fields["extra_left_pct"], 76)
+        self.assertEqual(fields["extra_reset_hours"], 723)
+        self.assertEqual(fields["week_reset_hours"], 75)
         self.assertEqual(len(record["hex"]), 128)
         self.assertEqual(bytes.fromhex(record["hex"]), bytes.fromhex(record["hex"]))
 

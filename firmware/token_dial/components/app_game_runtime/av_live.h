@@ -15,6 +15,8 @@ extern "C" {
 #define AV_LIVE_METHOD_ID 1U
 #define AV_LIVE_PACKET_SIZE 64U
 #define AV_LIVE_STALE_TICKS 450U /* 15 s at 30 Hz (3 x 5 s heartbeat budget) */
+#define AV_LIVE_EXT_MARKER 0x80U   /* reserved[1]: v0.8 extended reserved layout */
+#define AV_LIVE_EXTRA_NONE 0xFFU   /* reserved[0]: no 30D/extra window */
 
 #pragma pack(push, 1)
 typedef struct {
@@ -35,7 +37,9 @@ typedef struct {
     char week_reset_clock[16]; /* "MON 00:00" */
     uint32_t sequence;         /* monotonically increasing */
     uint32_t observed_unix;    /* host observation time, Unix seconds */
-    uint8_t reserved[6];       /* zero */
+    uint8_t reserved[6];       /* v0.8 ext: [0] extra_left_pct/0xFF, [1] 0x80,
+                                * [2..3] extra_reset_hours LE, [4..5] week_reset_hours LE;
+                                * legacy v0.6 packets carry zeros (no extra/week reset) */
 } av_live_packet_t;
 #pragma pack(pop)
 

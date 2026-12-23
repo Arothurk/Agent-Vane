@@ -2001,6 +2001,39 @@ class AgentWorkerTests(unittest.TestCase):
         self.assertIsNone(status["error"])
         self.assertEqual(sessions.interrupts, [])
 
+    def test_startup_processes_pending_voice_clip_but_not_retained_interrupt(self):
+        pcm = b"\x11\x00" * 400
+        worker, rpc, status_payloads, prompt_calls, _ = self._voice_worker(
+            pcm,
+            {
+                "count": 1,
+                "selected_index": 0,
+                "last_sync_seq": 7,
+                "action_seq": 4,
+                "action_code": 1,
+                "action_index": 0,
+                "voice_seq": 9,
+                "voice_len": len(pcm),
+                "voice_flags": 0x02,
+            },
+            transcriber=lambda wav: "恢复的语音",
+            sessions=_FakeSessions([_session("s0", status="running")]),
+        )
+        worker._suppress_first_poll_events = True
+        status = worker.tick_once()
+        self.assertEqual(status["last_event"], "voice_sent")
+        self.assertEqual(prompt_calls, [("s0", "恢复的语音")])
+        self.assertEqual([p[5] for p in status_payloads], [1, 2, 3])
+        self.assertEqual(status["sync_seq"], 8)  # adopted device 7, then pushed 8
+        self.assertEqual(status["selected"], 0)
+        self.assertEqual(worker.status_snapshot()["last_action_seq"], 4)
+
+        # A second poll with no new voice_seq must not replay the clip.
+        status2 = worker.tick_once()
+        self.assertEqual(prompt_calls, [("s0", "恢复的语音")])
+        self.assertEqual([p[5] for p in status_payloads], [1, 2, 3])
+        self.assertEqual(status2["last_event"], "voice_sent")
+
     def test_gateway_unavailable_loop_thread_and_clean_stop(self):
         def fail_rpc(service_id, method_id, payload, deadline_ms):
             raise RawRpcError("network_error")

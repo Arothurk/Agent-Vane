@@ -16,6 +16,11 @@ extern "C" {
  * Allocation-free. */
 void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick);
 
+/* v2.0 drag-preview layer: same as av_detail_draw without clearing the
+ * framebuffer. */
+void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view,
+                          uint32_t tick);
+
 /* v0.8 direct-touch hit tests (480x480 integer coordinates, >=4 px tolerance
  * around the drawn tab strip / PULSE window cards). Return -1 when outside. */
 int av_detail_hit_tab(int x, int y);     /* 0=PULSE, 1=LEDGER, 2=LOG, -1 */

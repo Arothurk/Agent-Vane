@@ -1,0 +1,662 @@
+{
+  "schema": "token-dial/v06-static-contract/v1",
+  "generated_at": "2026-12-23T13:14:38+08:00",
+  "tool": "verify_v06_contracts.py",
+  "tool_version": "0.6.0",
+  "paths": {
+    "repo_root": "D:\\Mosaico\\token_dial",
+    "project": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial",
+    "runtime_dir": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime",
+    "out_dir": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.0\\build\\contracts"
+  },
+  "mode": {
+    "strict": true,
+    "self_test": false,
+    "ui_assets_ran": false
+  },
+  "summary": {
+    "status": "pass",
+    "ok": true,
+    "strict_ok": true,
+    "exit_code": 0,
+    "passed": 22,
+    "failed": 0,
+    "pending": 0,
+    "total": 22,
+    "by_category": {
+      "live_contract": {
+        "PASS": 11,
+        "FAIL": 0,
+        "PENDING": 0,
+        "total": 11
+      },
+      "runtime": {
+        "PASS": 3,
+        "FAIL": 0,
+        "PENDING": 0,
+        "total": 3
+      },
+      "build_manifest": {
+        "PASS": 2,
+        "FAIL": 0,
+        "PENDING": 0,
+        "total": 2
+      },
+      "ui_topbar": {
+        "PASS": 1,
+        "FAIL": 0,
+        "PENDING": 0,
+        "total": 1
+      },
+      "integration_entries": {
+        "PASS": 5,
+        "FAIL": 0,
+        "PENDING": 0,
+        "total": 5
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "av_live_h_file",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.h present"
+    },
+    {
+      "id": "av_live_h_constants",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.h: AV_LIVE_PACKET_SIZE=64, AV_LIVE_SERVICE_ID=0x2001, AV_LIVE_METHOD_ID=1, AV_LIVE_STALE_TICKS=450",
+      "constants": {
+        "AV_LIVE_PACKET_SIZE": {
+          "expected": 64,
+          "raw": "64U",
+          "value": 64,
+          "ok": true
+        },
+        "AV_LIVE_SERVICE_ID": {
+          "expected": 8193,
+          "raw": "0x2001U",
+          "value": 8193,
+          "ok": true
+        },
+        "AV_LIVE_METHOD_ID": {
+          "expected": 1,
+          "raw": "1U",
+          "value": 1,
+          "ok": true
+        },
+        "AV_LIVE_STALE_TICKS": {
+          "expected": 450,
+          "raw": "450U",
+          "value": 450,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "av_live_h_packet_layout",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.h: packed av_live_packet_t=64 bytes, 18 fields/offsets match Python <4sHBBhhhhhHiBB8s16sII6s (64 bytes), _Static_assert sizeof==64 present",
+      "total_size": 64
+    },
+    {
+      "id": "av_live_c_file",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.c present"
+    },
+    {
+      "id": "av_live_c_functions",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.c: defines av_live_init, av_live_shutdown, av_live_set_packet, av_live_get_view, av_live_age_ticks, av_live_rpc_handler"
+    },
+    {
+      "id": "av_live_c_device_host_split",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_live.c: ESP_PLATFORM device branch registers esp_iris_rpc_register; host-visible branch has no esp_iris include/reference"
+    },
+    {
+      "id": "av_hw_c_file",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_hw.c present"
+    },
+    {
+      "id": "av_hw_c_functions",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_hw.c: defines av_hw_init, av_hw_shutdown, av_hw_tick, av_hw_haptic_pulse, av_hw_haptic_stop, av_hw_haptic_available"
+    },
+    {
+      "id": "av_hw_c_host_isolation",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_hw.c: host-visible code has no raylib_lite_example_board symbols; device branch uses raylib_lite_example_board_haptic_init/set"
+    },
+    {
+      "id": "av_ui_state_live_field",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_ui_state.h: av_ui_state_t contains `bool live;`"
+    },
+    {
+      "id": "av_ui_state_live_init",
+      "category": "live_contract",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/av_ui_state.c: av_ui_state_init sets ui->live = false"
+    },
+    {
+      "id": "runtime_symbols",
+      "category": "runtime",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/app_game_runtime.c: contains av_live_init, av_live_get_view, av_hw_init, av_hw_tick, av_hw_haptic_pulse, IMU",
+      "symbols": {
+        "av_live_init": true,
+        "av_live_get_view": true,
+        "av_hw_init": true,
+        "av_hw_tick": true,
+        "av_hw_haptic_pulse": true,
+        "IMU": true
+      }
+    },
+    {
+      "id": "runtime_live_literal",
+      "category": "runtime",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/app_game_runtime.c: no uppercase LIVE string literal or standalone word in code (comments and string contents excluded as appropriate)"
+    },
+    {
+      "id": "runtime_demo_literal",
+      "category": "runtime",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/app_game_runtime.c: preserves uppercase DEMO string literal (verify_firmware.py contract)"
+    },
+    {
+      "id": "cmake_srcs_deps",
+      "category": "build_manifest",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common",
+      "srcs_present": [
+        "av_live.c",
+        "av_hw.c"
+      ],
+      "deps_present": [
+        "esp_iris",
+        "nvs_flash",
+        "examples_common"
+      ],
+      "missing_srcs": [],
+      "missing_deps": []
+    },
+    {
+      "id": "game_sim_sources",
+      "category": "build_manifest",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 23 sources exist",
+      "sources": [
+        "main/game_entry.c",
+        "components/app_game/app_game.c",
+        "components/app_game_runtime/app_game_runtime.c",
+        "components/app_game_runtime/av_draw.c",
+        "components/app_game_runtime/av_font.c",
+        "components/app_game_runtime/av_font_data_cjk.c",
+        "components/app_game_runtime/av_font_data_display.c",
+        "components/app_game_runtime/av_font_data_display_bold.c",
+        "components/app_game_runtime/av_font_data_mono.c",
+        "components/app_game_runtime/av_main_screen.c",
+        "components/app_game_runtime/av_detail_screen.c",
+        "components/app_game_runtime/av_hub_screen.c",
+        "components/app_game_runtime/av_about_view.c",
+        "components/app_game_runtime/av_power_view.c",
+        "components/app_game_runtime/av_prefs.c",
+        "components/app_game_runtime/av_secondary.c",
+        "components/app_game_runtime/av_ui_state.c",
+        "components/app_game_runtime/av_live.c",
+        "components/app_game_runtime/av_remote.c",
+        "components/app_game_runtime/av_hw.c",
+        "components/app_game_runtime/av_agent.c",
+        "components/app_game_runtime/av_agent_screen.c",
+        "components/app_game_runtime/av_voice.c"
+      ],
+      "missing_required": [],
+      "missing_source_files": []
+    },
+    {
+      "id": "screens_topbar_live",
+      "category": "ui_topbar",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c",
+      "screens": {
+        "av_main_screen.c": {
+          "file": true,
+          "has_live_literal": true,
+          "has_live_logic": true,
+          "has_live_field_access": true,
+          "has_demo_literal": true,
+          "state": "complete"
+        },
+        "av_detail_screen.c": {
+          "file": true,
+          "has_live_literal": true,
+          "has_live_logic": true,
+          "has_live_field_access": true,
+          "has_demo_literal": true,
+          "state": "complete"
+        },
+        "av_hub_screen.c": {
+          "file": true,
+          "has_live_literal": true,
+          "has_live_logic": true,
+          "has_live_field_access": true,
+          "has_demo_literal": true,
+          "state": "complete"
+        },
+        "av_about_view.c": {
+          "file": true,
+          "has_live_literal": true,
+          "has_live_logic": true,
+          "has_live_field_access": true,
+          "has_demo_literal": true,
+          "state": "complete"
+        }
+      }
+    },
+    {
+      "id": "entry_push_device",
+      "category": "integration_entries",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "bridge/av_bridge/push_device.py present (41910 bytes)",
+      "path": "bridge/av_bridge/push_device.py"
+    },
+    {
+      "id": "entry_push_device_test",
+      "category": "integration_entries",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "bridge/tests/test_push_device.py present (53942 bytes)",
+      "path": "bridge/tests/test_push_device.py"
+    },
+    {
+      "id": "entry_qa_v06",
+      "category": "integration_entries",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "tools/qa_v06.py present (159086 bytes)",
+      "path": "tools/qa_v06.py"
+    },
+    {
+      "id": "entry_docs_polish_v06",
+      "category": "integration_entries",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "docs/polish-v0.6.md present (47672 bytes)",
+      "path": "docs/polish-v0.6.md"
+    },
+    {
+      "id": "entry_design_layout_audit",
+      "category": "integration_entries",
+      "status": "PASS",
+      "ok": true,
+      "missing": false,
+      "detail": "design/polish-v0.6/layout-audit.json present (141395 bytes)",
+      "path": "design/polish-v0.6/layout-audit.json"
+    }
+  ],
+  "pending": [],
+  "failures": [],
+  "live_packet": {
+    "python_format": "<4sHBBhhhhhHiBB8s16sII6s",
+    "python_size": 64,
+    "expected_total_size": 64,
+    "total_size": 64,
+    "fields_match": true,
+    "pack_ok": true,
+    "static_assert_ok": true,
+    "parsed_fields": [
+      {
+        "name": "magic",
+        "type": "char",
+        "raw_type": "char",
+        "count": 4,
+        "size": 4,
+        "offset": 0
+      },
+      {
+        "name": "version",
+        "type": "uint16_t",
+        "raw_type": "uint16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 4
+      },
+      {
+        "name": "provider",
+        "type": "uint8_t",
+        "raw_type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 6
+      },
+      {
+        "name": "phase",
+        "type": "uint8_t",
+        "raw_type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 7
+      },
+      {
+        "name": "hero_left_pct",
+        "type": "int16_t",
+        "raw_type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 8
+      },
+      {
+        "name": "week_left_pct",
+        "type": "int16_t",
+        "raw_type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 10
+      },
+      {
+        "name": "eta_minutes",
+        "type": "int16_t",
+        "raw_type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 12
+      },
+      {
+        "name": "overage_pct",
+        "type": "int16_t",
+        "raw_type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 14
+      },
+      {
+        "name": "age_minutes",
+        "type": "int16_t",
+        "raw_type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 16
+      },
+      {
+        "name": "flags",
+        "type": "uint16_t",
+        "raw_type": "uint16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 18
+      },
+      {
+        "name": "reset_seconds",
+        "type": "int32_t",
+        "raw_type": "int32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 20
+      },
+      {
+        "name": "battery_soc",
+        "type": "uint8_t",
+        "raw_type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 24
+      },
+      {
+        "name": "reserved0",
+        "type": "uint8_t",
+        "raw_type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 25
+      },
+      {
+        "name": "reset_clock",
+        "type": "char",
+        "raw_type": "char",
+        "count": 8,
+        "size": 8,
+        "offset": 26
+      },
+      {
+        "name": "week_reset_clock",
+        "type": "char",
+        "raw_type": "char",
+        "count": 16,
+        "size": 16,
+        "offset": 34
+      },
+      {
+        "name": "sequence",
+        "type": "uint32_t",
+        "raw_type": "uint32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 50
+      },
+      {
+        "name": "observed_unix",
+        "type": "uint32_t",
+        "raw_type": "uint32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 54
+      },
+      {
+        "name": "reserved",
+        "type": "uint8_t",
+        "raw_type": "uint8_t",
+        "count": 6,
+        "size": 6,
+        "offset": 58
+      }
+    ],
+    "expected_fields": [
+      {
+        "name": "magic",
+        "type": "char",
+        "count": 4,
+        "size": 4,
+        "offset": 0,
+        "format_code": "4s"
+      },
+      {
+        "name": "version",
+        "type": "uint16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 4,
+        "format_code": "H"
+      },
+      {
+        "name": "provider",
+        "type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 6,
+        "format_code": "B"
+      },
+      {
+        "name": "phase",
+        "type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 7,
+        "format_code": "B"
+      },
+      {
+        "name": "hero_left_pct",
+        "type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 8,
+        "format_code": "h"
+      },
+      {
+        "name": "week_left_pct",
+        "type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 10,
+        "format_code": "h"
+      },
+      {
+        "name": "eta_minutes",
+        "type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 12,
+        "format_code": "h"
+      },
+      {
+        "name": "overage_pct",
+        "type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 14,
+        "format_code": "h"
+      },
+      {
+        "name": "age_minutes",
+        "type": "int16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 16,
+        "format_code": "h"
+      },
+      {
+        "name": "flags",
+        "type": "uint16_t",
+        "count": 1,
+        "size": 2,
+        "offset": 18,
+        "format_code": "H"
+      },
+      {
+        "name": "reset_seconds",
+        "type": "int32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 20,
+        "format_code": "i"
+      },
+      {
+        "name": "battery_soc",
+        "type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 24,
+        "format_code": "B"
+      },
+      {
+        "name": "reserved0",
+        "type": "uint8_t",
+        "count": 1,
+        "size": 1,
+        "offset": 25,
+        "format_code": "B"
+      },
+      {
+        "name": "reset_clock",
+        "type": "char",
+        "count": 8,
+        "size": 8,
+        "offset": 26,
+        "format_code": "8s"
+      },
+      {
+        "name": "week_reset_clock",
+        "type": "char",
+        "count": 16,
+        "size": 16,
+        "offset": 34,
+        "format_code": "16s"
+      },
+      {
+        "name": "sequence",
+        "type": "uint32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 50,
+        "format_code": "I"
+      },
+      {
+        "name": "observed_unix",
+        "type": "uint32_t",
+        "count": 1,
+        "size": 4,
+        "offset": 54,
+        "format_code": "I"
+      },
+      {
+        "name": "reserved",
+        "type": "uint8_t",
+        "count": 6,
+        "size": 6,
+        "offset": 58,
+        "format_code": "6s"
+      }
+    ],
+    "errors": [],
+    "static_assert_rhs": [
+      "AV_LIVE_PACKET_SIZE"
+    ]
+  },
+  "ui_assets": {},
+  "artifacts": {
+    "json": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.0\\build\\contracts\\static-contract.json",
+    "md": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.0\\build\\contracts\\static-contract.md",
+    "log": "D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.0\\build\\contracts\\static-contract.log"
+  }
+}

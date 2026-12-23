@@ -45,6 +45,9 @@
 enum {
     TAP_SLOP_PX = 24,        /* release/movement below this is a tap */
     SWIPE_MIN_PX = 48,       /* minimum travel to count as a swipe */
+    DRAG_PREVIEW_MIN_PX = 10,/* start finger-following preview above this travel */
+    DRAG_OFFSET_LIMIT_PX = 480,
+    IDLE_RENDER_DIV = 3,     /* idle screens redraw at 10 Hz (30 Hz while interacting) */
     TAP_MAX_TICKS = 15,      /* ~500 ms at 30 Hz fixed tick */
     LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
     FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
@@ -79,7 +82,7 @@ enum {
     MAIN_PROVIDER_Y0 = 96,
     MAIN_PROVIDER_Y1 = 138,
     MAIN_AI_X0 = 26,
-    MAIN_AI_X1 = 76,
+    MAIN_AI_X1 = 92,
     MAIN_AI_Y0 = 430,
     MAIN_AI_Y1 = 468, /* exclusive upper bound: y in [430,468) */
     AGENT_CARD_MAX = 4
@@ -128,6 +131,9 @@ typedef struct {
 
     /* v1.0 last voice event observed on the main loop (overlay owns visuals). */
     av_voice_event_t last_voice_event;
+    /* v2.0 dirty flag: input/events request an immediate redraw; idle frames
+     * render at 10 Hz while interaction/animation runs at the full 30 Hz. */
+    bool render_dirty;
 } host_state_t;
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
@@ -332,6 +338,22 @@ static void sync_agent_selected(host_state_t *state)
         selected = AGENT_CARD_MAX - 1;
     }
     state->ui.agent_selected = selected;
+    const av_agent_snapshot_t *snap = av_agent_snapshot();
+    uint8_t count = 0;
+    uint8_t running = 0;
+    if (snap != NULL) {
+        count = snap->count;
+        if (count > (uint8_t)AGENT_CARD_MAX) {
+            count = (uint8_t)AGENT_CARD_MAX;
+        }
+        for (uint8_t i = 0; i < count; ++i) {
+            if (snap->entries[i].status == (uint8_t)AV_AGENT_STATUS_RUNNING) {
+                running++;
+            }
+        }
+    }
+    state->ui.agent_count = count;
+    state->ui.agent_running = running;
 }
 
 static void enter_agents(host_state_t *state)
@@ -340,20 +362,21 @@ static void enter_agents(host_state_t *state)
     sync_agent_selected(state);
 }
 
-/* True when a fresh host snapshot is active. Uses the same tick domain and
- * priority as resolve_view() without touching the render-owned ui.live flag. */
+/* True once the host has supplied live data in this boot (fresh or retained
+ * stale). While stale, demo-only phase/provider taps must stay inert so the
+ * last real reading cannot be replaced by demo values by accident. */
 static bool live_view_fresh(host_state_t *state)
 {
     av_game_view_t live;
-    return av_live_get_view(&live, state->clock_ticks);
+    return av_live_get_last_view(&live, state->clock_ticks);
 }
 
-/* Extra/30D availability of the currently displayed view: a fresh host
+/* Extra/30D availability of the currently displayed view: live/stale host
  * snapshot wins, otherwise the built-in demo model. */
 static int current_extra_left_pct(host_state_t *state)
 {
     av_game_view_t live;
-    if (av_live_get_view(&live, state->clock_ticks)) {
+    if (av_live_get_last_view(&live, state->clock_ticks)) {
         return live.extra_left_pct;
     }
     return av_game_view(state->game).extra_left_pct;
@@ -576,10 +599,15 @@ static void handle_long_press(host_state_t *state)
 
 static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
 {
+    /* v2.0 direct manipulation: content follows the finger. Swiping left
+     * moves to the next item (5H -> WK -> 30D, PULSE -> LEDGER -> LOG);
+     * swiping right moves to the previous item. Settings rows keep their
+     * right=increase / left=decrease slider convention. */
     int dir = dx > 0 ? 1 : -1;
+    int natural_dir = dx < 0 ? 1 : -1;
     switch (state->ui.screen) {
     case AV_UI_DETAIL: {
-        int tab = (int)state->ui.tab + dir;
+        int tab = (int)state->ui.tab + natural_dir;
         if (tab < 0) {
             tab += (int)AV_TAB_COUNT;
         } else if (tab >= (int)AV_TAB_COUNT) {
@@ -606,9 +634,7 @@ static void handle_horizontal_swipe(host_state_t *state, int32_t dx)
         break;
     case AV_UI_MAIN:
     default:
-        /* v1.0: dx > 0 (finger right) advances 5H->WK->30D, matching the
-         * DETAIL tab direction and other screens. */
-        cycle_main_lens(state, dir);
+        cycle_main_lens(state, natural_dir);
         break;
     }
 }
@@ -693,7 +719,7 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
         if (!state->gesture_fired) {
             int32_t adx = dx < 0 ? -dx : dx;
             int32_t ady = dy < 0 ? -dy : dy;
-            if (adx >= SWIPE_MIN_PX && adx * 2 > ady * 3) {
+            if (adx >= SWIPE_MIN_PX && adx * 5 > ady * 6) {
                 (void)adjust_setting(state, dx > 0 ? 1 : -1);
             } else {
                 (void)av_ui_power_wake(&state->ui);
@@ -710,8 +736,8 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
         int32_t adx = dx < 0 ? -dx : dx;
         int32_t ady = dy < 0 ? -dy : dy;
         uint32_t held = state->clock_ticks - state->press_tick;
-        bool horizontal_swipe = adx >= SWIPE_MIN_PX && adx * 2 > ady * 3;
-        bool vertical_swipe = ady >= SWIPE_MIN_PX && ady * 2 > adx * 3;
+        bool horizontal_swipe = adx >= SWIPE_MIN_PX && adx * 5 > ady * 6;
+        bool vertical_swipe = ady >= SWIPE_MIN_PX && ady * 5 > adx * 6;
 
         if (horizontal_swipe) {
             state->gesture_fired = true;
@@ -776,6 +802,7 @@ static void reset_session_state(host_state_t *state)
     av_main_screen_reset();
     /* Boot/reset always snaps without a fade. */
     state->fade_ticks = 0;
+    state->render_dirty = true;
     transition_sync(state);
 }
 
@@ -835,6 +862,111 @@ static void normalize_view(av_game_view_t *view)
     }
 }
 
+static bool horizontal_drag_preview(const host_state_t *state, int32_t *dx_out)
+{
+    if (!state->pointer_down || state->gesture_fired ||
+        state->ui.power != AV_POWER_ACTIVE) {
+        return false;
+    }
+    if (state->ui.screen != AV_UI_MAIN && state->ui.screen != AV_UI_DETAIL) {
+        return false;
+    }
+    int32_t dx = state->last_x - state->press_x;
+    int32_t dy = state->last_y - state->press_y;
+    int32_t adx = dx < 0 ? -dx : dx;
+    int32_t ady = dy < 0 ? -dy : dy;
+    if (adx < DRAG_PREVIEW_MIN_PX || adx * 5 <= ady * 6) {
+        return false;
+    }
+    if (adx > DRAG_OFFSET_LIMIT_PX) {
+        dx = dx < 0 ? -DRAG_OFFSET_LIMIT_PX : DRAG_OFFSET_LIMIT_PX;
+    }
+    *dx_out = dx;
+    return true;
+}
+
+static void draw_layer_translated(void (*draw_fn)(const host_state_t *,
+                                                  const av_ui_state_t *,
+                                                  const av_game_view_t *,
+                                                  uint32_t, bool),
+                                  const host_state_t *state,
+                                  const av_ui_state_t *ui,
+                                  const av_game_view_t *view,
+                                  uint32_t tick, int32_t offset_x, bool animate)
+{
+    Camera2D camera = (Camera2D){ 0 };
+    camera.offset.x = (float)offset_x;
+    camera.zoom = 1.0f;
+    BeginMode2D(camera);
+    draw_fn(state, ui, view, tick, animate);
+    EndMode2D();
+}
+
+static void draw_main_layer_cb(const host_state_t *state,
+                               const av_ui_state_t *ui,
+                               const av_game_view_t *view,
+                               uint32_t tick, bool animate)
+{
+    (void)state;
+    av_main_screen_draw_ui_layer(ui, view, tick, animate);
+}
+
+static void draw_detail_layer_cb(const host_state_t *state,
+                                 const av_ui_state_t *ui,
+                                 const av_game_view_t *view,
+                                 uint32_t tick, bool animate)
+{
+    (void)state;
+    (void)animate;
+    av_detail_draw_layer(ui, view, tick);
+}
+
+/* v2.0 direct-manipulation carousel preview. The current page follows the
+ * finger; the adjacent page slides in from the natural side. The caller
+ * clears the background once; layer entry points do not clear it. */
+static void draw_drag_preview(host_state_t *state, const av_game_view_t *view,
+                              int32_t dx)
+{
+    const int32_t width = (int32_t)GAME_WIDTH;
+    if (state->ui.screen == AV_UI_MAIN) {
+        const bool has_extra = lens_30d_available(state);
+        const int count = has_extra ? 3 : 2;
+        int cur = state->ui.lens;
+        if (cur < 0 || cur >= count) {
+            cur = 0;
+        }
+        int dir = dx < 0 ? 1 : -1;
+        int neighbor = (cur + dir + count) % count;
+        av_ui_state_t ui_cur = state->ui;
+        av_ui_state_t ui_next = state->ui;
+        ui_cur.lens = cur;
+        ui_next.lens = neighbor;
+        int32_t next_x = dx + (dx < 0 ? width : -width);
+        draw_layer_translated(draw_main_layer_cb, state, &ui_cur, view,
+                              state->clock_ticks, dx, true);
+        draw_layer_translated(draw_main_layer_cb, state, &ui_next, view,
+                              state->clock_ticks, next_x, false);
+        return;
+    }
+    if (state->ui.screen == AV_UI_DETAIL) {
+        int cur = (int)state->ui.tab;
+        if (cur < 0 || cur >= (int)AV_TAB_COUNT) {
+            cur = 0;
+        }
+        int dir = dx < 0 ? 1 : -1;
+        int neighbor = (cur + dir + (int)AV_TAB_COUNT) % (int)AV_TAB_COUNT;
+        av_ui_state_t ui_cur = state->ui;
+        av_ui_state_t ui_next = state->ui;
+        ui_cur.tab = (av_ui_tab_t)cur;
+        ui_next.tab = (av_ui_tab_t)neighbor;
+        int32_t next_x = dx + (dx < 0 ? width : -width);
+        draw_layer_translated(draw_detail_layer_cb, state, &ui_cur, view,
+                              state->clock_ticks, dx, true);
+        draw_layer_translated(draw_detail_layer_cb, state, &ui_next, view,
+                              state->clock_ticks, next_x, false);
+    }
+}
+
 static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *view)
 {
     if (state->ui.power != AV_POWER_ACTIVE) {
@@ -864,9 +996,9 @@ static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *v
     }
 }
 
-/* Resolve one frame's view. A fresh host snapshot takes priority and already
- * carries its own countdown from av_live_get_view(), so the demo countdown is
- * only applied to the fallback model view. */
+/* Resolve one frame's view. Fresh host data wins; after the freshness
+ * timeout the last real packet is retained with phase STALE (never replaced
+ * by demo numbers); demo data is used only before any live packet exists. */
 static void resolve_view(host_state_t *state, av_game_view_t *view)
 {
     *view = av_game_view(state->game);
@@ -878,8 +1010,15 @@ static void resolve_view(host_state_t *state, av_game_view_t *view)
         normalize_view(&live_view);
         *view = live_view;
         state->ui.live = true;
+        state->ui.stale = false;
+    } else if (av_live_get_last_view(&live_view, state->clock_ticks)) {
+        normalize_view(&live_view);
+        *view = live_view;
+        state->ui.live = false;
+        state->ui.stale = true;
     } else {
         state->ui.live = false;
+        state->ui.stale = false;
     }
 }
 
@@ -980,6 +1119,7 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
     if (!event || !state) {
         return;
     }
+    state->render_dirty = true;
     if (event->type == RAYLIB_LITE_GAME_INPUT_POINTER && event->track_id == 0) {
         int32_t x = clamp_coord(event->x, GAME_WIDTH);
         int32_t y = clamp_coord(event->y, GAME_HEIGHT);
@@ -1052,6 +1192,9 @@ static void update(void *value)
 
     /* Remote configuration/control (RPC staged -> main-loop apply). */
     const uint32_t remote_bits = av_remote_tick(&state->ui);
+    if (remote_bits != 0u) {
+        state->render_dirty = true;
+    }
     if (remote_bits & AV_REMOTE_TICK_CONFIG_CHANGED) {
         clamp_lens_if_unavailable(state);
         av_prefs_save(&state->ui);
@@ -1069,6 +1212,9 @@ static void update(void *value)
      * there; record events are owned by av_voice's overlay. */
     av_voice_event_t voice_event = av_voice_tick();
     state->last_voice_event = voice_event;
+    if (voice_event != AV_VOICE_EVT_NONE) {
+        state->render_dirty = true;
+    }
     switch (voice_event) {
     case AV_VOICE_EVT_TAP:
         if (state->ui.screen == AV_UI_AGENTS) {
@@ -1087,7 +1233,15 @@ static void update(void *value)
     default:
         break;
     }
+    const int prev_sel = state->ui.agent_selected;
+    const uint8_t prev_count = state->ui.agent_count;
+    const uint8_t prev_running = state->ui.agent_running;
     sync_agent_selected(state);
+    if (prev_sel != state->ui.agent_selected ||
+        prev_count != state->ui.agent_count ||
+        prev_running != state->ui.agent_running) {
+        state->render_dirty = true;
+    }
 
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
@@ -1095,6 +1249,7 @@ static void update(void *value)
         state->ui.power == AV_POWER_ACTIVE &&
         state->clock_ticks - state->press_tick >= LONG_PRESS_TICKS) {
         state->gesture_fired = true;
+        state->render_dirty = true;
         handle_long_press(state);
         haptic_tap(state);
     }
@@ -1106,6 +1261,17 @@ static int render(void *value)
     if (!state || !state->game) {
         return -1;
     }
+    /* v2.0 frame budget: full 30 Hz redraws while touching/dragging, fading,
+     * animating the arc, or recording/uploading voice. Idle screens (clock dot
+     * and subtle glow only) redraw at 10 Hz; events mark render_dirty. */
+    const bool full_rate = state->render_dirty || state->pointer_down ||
+                           state->fade_ticks > 0u ||
+                           av_main_screen_animating() ||
+                           av_voice_recording() || av_voice_clip_ready();
+    if (!full_rate &&
+        (state->clock_ticks % (uint32_t)IDLE_RENDER_DIV) != 0u) {
+        return 0;
+    }
     BeginDrawing();
     if (!raylib_lite_raylib_frame_available()) {
         EndDrawing();
@@ -1115,7 +1281,14 @@ static int render(void *value)
     resolve_view(state, &view);
     transition_note(state);
     ClearBackground(AV_COL_VOID);
-    DrawCurrentScreen(state, &view);
+    int32_t drag_dx = 0;
+    if (horizontal_drag_preview(state, &drag_dx)) {
+        BeginScissorMode(0, 0, GAME_WIDTH, GAME_HEIGHT);
+        draw_drag_preview(state, &view, drag_dx);
+        EndScissorMode();
+    } else {
+        DrawCurrentScreen(state, &view);
+    }
     av_voice_draw_ui(&state->ui, state->clock_ticks);
     if (state->fade_ticks > 0) {
         unsigned char alpha = (unsigned char)(
@@ -1125,6 +1298,7 @@ static int render(void *value)
         state->fade_ticks--;
     }
     EndDrawing();
+    state->render_dirty = false;
     return 0;
 }
 

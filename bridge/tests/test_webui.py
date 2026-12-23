@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "1.0")
+        self.assertEqual(data["version"], "2.0")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))

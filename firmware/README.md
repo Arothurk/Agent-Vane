@@ -1,9 +1,22 @@
-# Token Dial 固件 v1.0「Prototype Parity + Agent Deck + Local Voice Link」（Agent Vane）
+# Token Dial 固件 v2.0「Live Console」（Agent Vane）
 
-> 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区）。
-> 设备已安装 **Token Dial `1.0.0`**（Vibe Mode `0.5.1`，boot `15957335065013823957`）。PULSE 详情页对齐 `prototype/index.html`；MAIN 横滑方向统一；真实 OpenCode Agent Deck（4 真实会话/标题/行选中/STOP interrupt）；AI 键 + 麦克风 + 本机 Hex Qwen3-ASR 0.6B 语音→OpenCode prompt；本机 Web 控制台 `:8791`（Agents 面板）；无心跳 15 s 回退 DEMO。
+> 本目录是 `D:\Mosaico\agent_vane_ws\projects\token_dial` 的源码快照（独立官方 Vibe 工作区，含 `version.txt` = `2.0.0`）。
+> 设备已安装 **Token Dial `2.0.0`**（Vibe Mode `0.5.1`，boot `17919241495653182688`，crash 0）。断联保留最后真实读数并显示 **STALE**（不再回退 DEMO）；跟手滑动预览（左滑下一档/右滑上一档）；`TOKEN DIAL // OPENCODE` 顶栏 + `USED n%` + AI 胶囊真实计数；ES8311 麦克风 +30 dB 增益 + 录音时长 + SENT/ERROR 自动隐藏；主机重启可接续待上传 clip；空闲 10 Hz / 交互 30 Hz 帧预算；登录自启 supervisor + 网关控制台窗口自动隐藏。
 
-## v1.0 更新（2026-12-23，实机 1.0.0）
+## v2.0 更新（2026-12-23，实机 2.0.0）
+
+- **真实断联状态**：`av_live_get_last_view()` 保留最后一份有效 AVL1 数据；超过 15s 后 phase 置 `AV_PHASE_STALE`，主屏显示 `TOKEN DIAL // OPENCODE` + `STALE` 警示点 + 虚线环 + `STALE · Ns` + 原真实百分比（不再用 DEMO 64% 覆盖）。只有从未收到过 LIVE 包时才显示 DEMO。
+- **跟手滑动**：MAIN lens / DETAIL tabs 拖动时当前页跟手平移、相邻页从自然方向滑入（`BeginMode2D` + layer draw），松手按 44/48 px 阈值切换；**左滑=下一档、右滑=上一档**；触控目标按下立即 30 Hz 重绘；斜向滑动判定收紧为 `5:6` 主方向比。
+- **内容可读性**：MAIN 顶栏 `TOKEN DIAL // {provider}`；无 ETA 时显示真实 `USED {100-left}%`（中文 `已用`）；AI 胶囊显示真实会话数与运行点（`AI 4` + accent）；DETAIL source pill 支持 `STALE · 数据过期 · Ns`；HUB/ABOUT/AGENTS 顶栏支持 STALE。
+- **语音可靠性**：ES8311 `set_in_gain(+30 dB)`（之前 0 dB → 真机 peak 48 / -56.7 dBFS；现在真机采集 **peak 8316 / -11.9 dBFS、rms 507.79、非零 90.13%**）；叠加层显示 `LISTENING x.xs` / `CLIP READY x.xs`，`SENT` 8s、`ERROR` 5s 后自动隐藏；`AgentWorker` 启动先读设备 seq（首包同步不再被旧 seq 拒绝），并对设备保留的 pending clip 在同一次 poll 内处理（仅跳过旧 interrupt）。
+- **性能**：`render()` 帧预算：触摸/拖动、转场淡入、环形动画、录音/上传时 30 Hz；空闲只每 3 tick（10 Hz）重绘（输入/状态机仍 30 Hz）；voice 叠加层指示器改进。
+- **主机运行**：新增 `bridge/av_bridge/host_supervisor.py` + `bridge/scripts/register_startup.ps1`（当前用户 Startup 隐藏启动，自动重启 WebUI/push_service，`supervisor.hold` 暂停 push_service，自动隐藏 ESP-Iris Gateway 控制台窗口，解决桌面反复弹终端问题）。WebUI 版本 2.0。
+- **验证**：`qa_v20.py` 真机 **19/19 PASS**（LIVE/滑动/PULSE/AGENTS/STALE/恢复/语音增益/overlay 自动隐藏）；`verify_firmware` 7 host checks + 2 static = 9/9 PASS；`live-stale-host-test` 29/29；bridge 全量 **294 tests OK**；`verify_ui_assets` exit 0（0 errors）；`verify_v06_contracts --strict --skip-ui-assets` exit 0。证据 `evidence/firmware/v2.0/`、`evidence/release/v2.0-live-console.json`、`design/polish-v2.0/`、`docs/polish-v2.0.md`。
+- **边界**：物理 AI 键 GPIO7 仍不能自动按压；本机仍无声学回放路径（设备麦克风采集与 Hex ASR→OpenCode 注入链路分开验证）；BURN/ETA 仍是连续 LIVE 推导估算值。
+
+---
+
+## v1.0 更新（2026-12-23，实机 1.0.0，历史）
 
 - **PULSE 原型恢复**：DETAIL PULSE 回归 `prototype/index.html` 布局（PULSE // provider、5H/WK 大卡、BURN/ETA + 火花线、source/OBS、30D 芯片、左下返回胶囊）；`av_detail_hit_back_pill` 热区 `x∈[24,116), y∈[430,460)`；5H/WK 卡点击返回 MAIN lens 0/1。
 - **MAIN 横滑方向修复**：`cycle_main_lens(state, dir)`（原 `-dir`）；右滑 5H→WK→30D→5H，左滑反向；与 DETAIL/HUB/SUBPAGE 一致。

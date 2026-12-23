@@ -35,6 +35,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "av_draw.h"
@@ -70,7 +71,9 @@ enum {
     VOICE_LONG_PRESS_TICKS = 11,  /* >= 350 ms at 30 Hz */
     VOICE_EVT_QUEUE_CAP = 8,
     VOICE_HOST_STATE_MAX = 4,
-    VOICE_STRIP_BYTES = (int)AV_VOICE_STRIP_MAX_BYTES
+    VOICE_STRIP_BYTES = (int)AV_VOICE_STRIP_MAX_BYTES,
+    VOICE_SENT_OVERLAY_TICKS = 240,  /* 8 s at 30 Hz */
+    VOICE_ERROR_OVERLAY_TICKS = 150 /* 5 s at 30 Hz */
 };
 
 #if defined(ESP_PLATFORM)
@@ -83,6 +86,7 @@ enum {
 #define VOICE_I2S_WS GPIO_NUM_49
 #define VOICE_I2S_DOUT GPIO_NUM_52
 #define VOICE_I2S_DIN GPIO_NUM_40
+#define VOICE_IN_GAIN_DB 30.0f
 #endif
 
 /* ------------------------------------------------------------------------- */
@@ -115,6 +119,7 @@ static uint16_t s_rec_ticks;
 static uint8_t s_level; /* 0..100 smoothed input amplitude */
 
 static uint8_t s_host_state; /* 0 idle, 1 transcribing, 2 sending, 3 sent, 4 error */
+static uint16_t s_host_state_ticks; /* auto-dismiss timer for SENT/ERROR overlays */
 static bool s_has_strip;
 static uint16_t s_strip_w;
 static uint16_t s_strip_h;
@@ -202,6 +207,7 @@ static av_voice_event_t voice_pop_event_locked(void)
 static void voice_clear_host_overlay_locked(void)
 {
     s_host_state = 0u;
+    s_host_state_ticks = 0u;
     s_has_strip = false;
     s_strip_w = 0u;
     s_strip_h = 0u;
@@ -552,6 +558,14 @@ static bool voice_device_stream_open(void)
         }
         return false;
     }
+    /* v2.0: the ES8311 driver defaults to 0 dB mic gain, which left real
+     * speech near -57 dBFS. +30 dB brings normal speech into a usable range;
+     * a codec that rejects the setting still records at its default gain. */
+    int gain_ret = esp_codec_dev_set_in_gain(s_codec_dev, VOICE_IN_GAIN_DB);
+    if (gain_ret != ESP_CODEC_DEV_OK && !s_audio_fail_logged) {
+        ESP_LOGW(VOICE_TAG, "ES8311 input gain not applied: 0x%x",
+                 (unsigned)gain_ret);
+    }
     s_stream_open = true;
     return true;
 }
@@ -779,6 +793,19 @@ av_voice_event_t av_voice_tick(void)
     if (s_recording && s_level > 0u) {
         s_level = (uint8_t)(s_level > 2u ? s_level - 2u : 0u);
     }
+    if (s_host_state == 3u || s_host_state == 4u) {
+        uint16_t limit = (s_host_state == 3u)
+                             ? (uint16_t)VOICE_SENT_OVERLAY_TICKS
+                             : (uint16_t)VOICE_ERROR_OVERLAY_TICKS;
+        if (s_host_state_ticks < 0xFFFFu) {
+            s_host_state_ticks++;
+        }
+        if (s_host_state_ticks >= limit) {
+            voice_clear_host_overlay_locked();
+        }
+    } else {
+        s_host_state_ticks = 0u;
+    }
     av_voice_event_t evt = voice_pop_event_locked();
     VOICE_UNLOCK();
     return evt;
@@ -924,6 +951,7 @@ int av_voice_rpc_status_handler(const void *request, uint8_t *response,
                 if (len == (size_t)AV_VOICE_AVS1_HEADER_SIZE + bytes) {
                     VOICE_LOCK();
                     s_host_state = state;
+                    s_host_state_ticks = 0u;
                     s_has_strip = true;
                     s_strip_w = w;
                     s_strip_h = h;
@@ -947,6 +975,7 @@ int av_voice_rpc_status_handler(const void *request, uint8_t *response,
                    len == (size_t)AV_VOICE_AVS1_HEADER_SIZE) {
             VOICE_LOCK();
             s_host_state = state;
+            s_host_state_ticks = 0u;
             s_has_strip = false;
             s_strip_w = 0u;
             s_strip_h = 0u;
@@ -1101,12 +1130,15 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
 {
     bool recording, clip_ready, has_strip;
     uint8_t host_state, level;
-    uint16_t sw, sh;
+    uint16_t sw, sh, rec_ticks;
+    uint32_t clip_len;
     VOICE_LOCK();
     recording = s_recording;
     clip_ready = s_clip_ready;
     host_state = s_host_state;
     level = s_level;
+    rec_ticks = s_rec_ticks;
+    clip_len = s_clip_len;
     has_strip = s_has_strip;
     sw = s_strip_w;
     sh = s_strip_h;
@@ -1123,7 +1155,9 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         return;
     }
 
+    char label_buf[40];
     const char *label = NULL;
+    char clip_buf[40];
     Color fg = AV_COL_BONE;
     Color dot = av_accent_color(ui ? ui->accent_theme : 0);
     bool reduce_motion = ui ? ui->reduce_motion : false;
@@ -1136,7 +1170,12 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
                               (float)VOICE_UI_R, 1.0f, AV_COL_DIVIDER);
 
     if (recording) {
-        label = "LISTENING...";
+        unsigned deci = (unsigned)rec_ticks / 3u;
+        if (deci > 50u) {
+            deci = 50u;
+        }
+        snprintf(label_buf, sizeof(label_buf), "LISTENING %u.%us", deci / 10u, deci % 10u);
+        label = label_buf;
     } else if (host_state == 1u) {
         label = "TRANSCRIBING...";
     } else if (host_state == 2u) {
@@ -1152,7 +1191,12 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         fg = AV_COL_OVER;
         dot = AV_COL_OVER;
     } else if (clip_ready) {
-        label = "CLIP READY";
+        unsigned deci = (unsigned)((clip_len * 10u + 16000u) / 32000u);
+        if (deci > 50u) {
+            deci = 50u;
+        }
+        snprintf(clip_buf, sizeof(clip_buf), "CLIP READY %u.%us", deci / 10u, deci % 10u);
+        label = clip_buf;
     }
     if (label == NULL) {
         return;
@@ -1184,6 +1228,7 @@ static void voice_reset_software(void)
     s_rec_started_pending = false;
     s_level = 0u;
     s_host_state = 0u;
+    s_host_state_ticks = 0u;
     s_has_strip = false;
     s_strip_w = 0u;
     s_strip_h = 0u;

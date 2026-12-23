@@ -301,6 +301,42 @@ class AgentWorker:
 
     # -- synchronous tick --------------------------------------------------
 
+    def _prime_from_device(self, now: float) -> bool:
+        """Read the device's retained seq numbers before the first sync.
+
+        The device rejects any sync_seq that is not strictly greater than the
+        one it already holds, and the host must not start its own sequence at
+        1 after a restart. This passive poll adopts sync/action/voice baselines
+        before ``_attempt_push`` runs. A pending voice clip keeps its sequence
+        one below the reported value so the normal poll pass handles it after
+        the session snapshot is available. Returns False on any poll error so
+        the regular tick can retry later.
+        """
+        try:
+            response = self._rpc(
+                SERVICE_ID, proto.AGENT_METHOD_POLL, b"", POLL_DEADLINE_MS
+            )
+        except Exception as exc:
+            code = _error_code(exc, "gateway_error")
+            self._set_error(code, "poll")
+            self._log(f"event=poll_error error={code}")
+            return False
+        try:
+            poll = proto.parse_poll(bytes(response))
+        except Exception:
+            return False
+        self._suppress_first_poll_events = False
+        device_sync_seq = int(poll["last_sync_seq"])
+        if device_sync_seq > self._last_sync_sent_seq:
+            self._last_sync_sent_seq = device_sync_seq
+        self._last_action_seq = int(poll["action_seq"])
+        voice_seq = int(poll["voice_seq"])
+        has_pending_clip = bool(poll.get("clip_ready")) and int(poll["voice_len"]) > 0
+        self._last_voice_seq = voice_seq - 1 if has_pending_clip else voice_seq
+        self._last_poll = poll
+        self._voice_flags = poll["voice_flags"]
+        return True
+
     def tick_once(self) -> dict[str, Any]:
         """Run one refresh/push + poll/action/voice iteration synchronously."""
         with self._lock:
@@ -314,6 +350,8 @@ class AgentWorker:
                     now = time.time()
                 else:
                     now = float(raw_now)
+                if self._suppress_first_poll_events:
+                    self._prime_from_device(now)
                 self._tick_sync(now)
                 self._tick_poll(now)
             except Exception as exc:
@@ -486,9 +524,15 @@ class AgentWorker:
             self._last_sync_sent_seq = device_sync_seq
         if self._suppress_first_poll_events:
             self._suppress_first_poll_events = False
+            # Never replay a retained interrupt action from before this
+            # process started. A retained voice clip, however, is an
+            # unprocessed user request (the device keeps it visible as
+            # CLIP READY); keep its sequence one below the reported value so
+            # the normal voice path below handles it on this same poll.
             self._last_action_seq = int(poll["action_seq"])
-            self._last_voice_seq = int(poll["voice_seq"])
-            return
+            voice_seq = int(poll["voice_seq"])
+            has_pending_clip = bool(poll.get("clip_ready")) and int(poll["voice_len"]) > 0
+            self._last_voice_seq = voice_seq - 1 if has_pending_clip else voice_seq
         count = poll["count"]
         raw_selected = poll["selected_index"]
         pushed_count = len(self._pushed_sessions)

@@ -464,12 +464,12 @@ static unsigned hs_live_dot_alpha(uint32_t tick, bool reduce_motion)
            (span * p + half / 2u) / half;
 }
 
-static void hs_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
+static void hs_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_motion)
 {
     const int px = HS_TOPBAR_PX;
     const int tracking = HS_TOPBAR_TRACK;
-    const char *right = live ? "LIVE" : "DEMO";
-    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
+    const Color dot_base = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
 
     /* v0.8 unified back affordance: 2 px bone chevron at the far left. */
     av_draw_line_aa((float)HS_BACK_X0, (float)HS_BACK_Y0,
@@ -489,7 +489,7 @@ static void hs_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     float dot_x = (float)rx - 12.0f;
     float dot_y = (float)HS_TOPBAR_Y + (float)hs_line_height(AV_FACE_MONO, px) * 0.5f;
     Color dot_col = dot_base;
-    if (live) {
+    if (live && !stale) {
         dot_col.a = (unsigned char)hs_live_dot_alpha(tick, reduce_motion);
     }
     av_draw_disc(dot_x, dot_y, 5.5f, dot_col);
@@ -748,7 +748,7 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar(ui->live, tick, reduce_motion);
+    hs_draw_top_bar(ui->live, ui->stale, tick, reduce_motion);
     hs_draw_hub_title(ui->lang);
     hs_draw_page_count(selected + 1);
 
@@ -1327,7 +1327,7 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
-    hs_draw_top_bar(ui->live, tick, reduce_motion);
+    hs_draw_top_bar(ui->live, ui->stale, tick, reduce_motion);
     const char *title = av_ui_subpage_title(ui->lang, (av_ui_subpage_t)page);
     hs_draw_subpage_title(ui->lang, title);
     hs_draw_page_count(page + 1);

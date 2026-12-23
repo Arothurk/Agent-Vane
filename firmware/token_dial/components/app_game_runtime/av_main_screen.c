@@ -86,6 +86,7 @@
 #define MS_ZH_HINT "\xE7\x82\xB9\xE5\x87\xBB\xE7\x8A\xB6\xE6\x80\x81 \xC2\xB7 \xE6\xA8\xAA\xE6\xBB\x91\xE6\x9D\xA5\xE6\xBA\x90" /* 点击状态 · 横滑来源 */
 #define MS_ZH_LOW_POWER "\xE4\xBD\x8E\xE7\x94\xB5\xE9\x87\x8F"        /* 低电量 */
 #define MS_ZH_PLUG_IN "\xE8\xAF\xB7\xE6\x8F\x92\xE7\x94\xB5"          /* 请插电 */
+#define MS_ZH_USED "\xE5\xB7\xB2\xE7\x94\xA8"                        /* 已用 */
 
 #define MS_DEG2RAD (3.14159265358979323846f / 180.0f)
 #define MS_TWO_PI 6.28318530717958647692f
@@ -172,8 +173,12 @@ typedef struct {
     bool on_battery;
     bool charging;
     bool live;
+    bool stale;
     bool show_30d;
     Color accent;
+    const char *provider;
+    uint8_t agent_count;
+    uint8_t agent_running;
 } ms_ui_t;
 
 typedef struct {
@@ -396,8 +401,12 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->on_battery = false;
     out->charging = false;
     out->live = false;
+    out->stale = false;
     out->show_30d = true;
     out->accent = av_accent_color(0);
+    out->provider = "DEMO";
+    out->agent_count = 0;
+    out->agent_running = 0;
     if (!ui) {
         return;
     }
@@ -406,8 +415,11 @@ static void ms_ui_init(const av_ui_state_t *ui, ms_ui_t *out)
     out->large = ui->large_type;
     out->reduce_motion = ui->reduce_motion;
     out->live = ui->live;
+    out->stale = ui->stale;
     out->show_30d = ui->show_30d;
     out->accent = av_accent_color(ui->accent_theme);
+    out->agent_count = ui->agent_count;
+    out->agent_running = ui->agent_running;
 
     int soc = 0;
     bool on_battery = false;
@@ -576,14 +588,32 @@ static float anim_value(const ms_anim_t *a, uint32_t tick)
     return a->from_pct + (a->to_pct - a->from_pct) * ease_out_cubic(t);
 }
 
-/* Returns the arc fill percentage (0..100) to draw this frame. */
-static float anim_update(const av_game_view_t *view, ms_state_t state, uint32_t tick,
-                         bool reduce_motion)
+/* Returns the arc fill percentage (0..100) to draw this frame. When commit is
+ * false (neighbor carousel layer), the animation state is read-only: matching
+ * views report the current animated value and any other view reports its
+ * target directly. */
+static float anim_update_ex(const av_game_view_t *view, ms_state_t state, uint32_t tick,
+                            bool reduce_motion, bool commit)
 {
     bool arc = state_has_arc(state);
     float target = 0.0f;
     if (arc) {
         target = (state == MS_OVER) ? 100.0f : (float)clamp_int(view->hero_left_pct, 0, 100);
+    }
+
+    if (!commit) {
+        if (!s_anim.initialized) {
+            return target;
+        }
+        if ((int)view->provider != s_anim.last_provider ||
+            (int)view->phase != s_anim.last_phase ||
+            view->hero_left_pct != s_anim.last_hero_pct) {
+            return target;
+        }
+        if (!arc || reduce_motion) {
+            return target;
+        }
+        return clamp_float(anim_value(&s_anim, tick), 0.0f, 100.0f);
     }
 
     if (!s_anim.initialized) {
@@ -636,6 +666,11 @@ static float anim_update(const av_game_view_t *view, ms_state_t state, uint32_t 
         s_anim.from_pct = s_anim.to_pct;
     }
     return clamp_float(shown, 0.0f, 100.0f);
+}
+
+bool av_main_screen_animating(void)
+{
+    return s_anim.animating;
 }
 
 void av_main_screen_reset(void)
@@ -762,12 +797,16 @@ static void build_eta_text(ms_state_t state, const av_game_view_t *view, int len
     }
     int eta = view->eta_minutes;
     if (eta < 0) {
+        /* No reliable ETA yet: show the real used percentage instead of an
+         * uninformative "OUT —". */
+        int left = clamp_int(view->hero_left_pct, 0, 100);
+        int used = 100 - left;
         if (zh) {
-            snprintf(prefix, pcap, MS_ZH_OUT " ");
+            snprintf(prefix, pcap, MS_ZH_USED " ");
         } else {
-            snprintf(prefix, pcap, "OUT ");
+            snprintf(prefix, pcap, "USED ");
         }
-        snprintf(value, vcap, MS_UTF8_EMDASH);
+        snprintf(value, vcap, "%d%%", used);
     } else {
         if (zh) {
             snprintf(prefix, pcap, MS_ZH_OUT " " MS_UTF8_APPROX " ");
@@ -810,10 +849,16 @@ static void build_chip_text(ms_state_t state, const av_game_view_t *view, bool z
     case MS_OFFLINE: {
         const char *base = (state == MS_STALE) ? "STALE" : "OFFLINE";
         int age = view->age_minutes;
-        if (age > 999) {
-            age = 999;
-        }
-        if (age > 0) {
+        if (state == MS_STALE && age <= 0 && view->age_seconds > 0) {
+            int sec = view->age_seconds;
+            if (sec > 999) {
+                sec = 999;
+            }
+            snprintf(buf, cap, "%s " MS_UTF8_MIDDOT " %ds", base, sec);
+        } else if (age > 0) {
+            if (age > 999) {
+                age = 999;
+            }
             snprintf(buf, cap, "%s " MS_UTF8_MIDDOT " %dm", base, age);
         } else {
             snprintf(buf, cap, "%s", base);
@@ -1273,9 +1318,13 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 40;
     const int right_x = 440;
-    const char *left = "TOKEN DIAL // 01";
-    const char *right = U->live ? "LIVE" : "DEMO";
-    const Color dot_base = U->live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    char left_buf[48];
+    const char *provider = (U->provider && U->provider[0] != '\0') ? U->provider : "DEMO";
+    snprintf(left_buf, sizeof(left_buf), "TOKEN DIAL // %s", provider);
+    const char *left = left_buf;
+    const char *right = U->stale ? "STALE" : (U->live ? "LIVE" : "DEMO");
+    const Color dot_base = U->stale ? AV_COL_CAUTION
+                                    : (U->live ? AV_COL_SIGNAL : AV_COL_SYNC);
     const int right_gap = 18; /* gap between left text and right group */
     const int dot_gap = 12;   /* dot center to right text */
     const float dot_r = 5.5f;
@@ -1317,7 +1366,7 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
     av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
     Color dot_col = dot_base;
-    if (U->live) {
+    if (U->live && !U->stale) {
         dot_col.a = (uint8_t)live_dot_alpha(tick, U->reduce_motion);
     }
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
@@ -1600,7 +1649,10 @@ static void draw_eta_row(const ms_style_t *style, const ms_layout_t *L,
         int pre_px = L->eta_prefix_px;
         int val_px = L->eta_value_px;
         int unit_px = L->eta_unit_px;
-        int w_pre = av_text_measure(AV_FACE_CJK, pre_px, 0, MS_ZH_OUT);
+        const char *pre_text = (prefix && strncmp(prefix, MS_ZH_USED, strlen(MS_ZH_USED)) == 0)
+                                   ? MS_ZH_USED
+                                   : MS_ZH_OUT;
+        int w_pre = av_text_measure(AV_FACE_CJK, pre_px, 0, pre_text);
         int w_val = av_text_measure(AV_FACE_DISPLAY, val_px, 0, val);
         int w_unit = has_unit ? av_text_measure(AV_FACE_CJK, unit_px, 0, MS_ZH_MIN) : 0;
         int total = w_pre + MS_ETA_GAP_PREFIX + w_val +
@@ -1610,7 +1662,7 @@ static void draw_eta_row(const ms_style_t *style, const ms_layout_t *L,
         int y_val = y_top_for_line_center(AV_FACE_DISPLAY, val_px, L->eta_center_y);
         int y_unit = y_top_for_line_center(AV_FACE_CJK, unit_px, L->eta_center_y);
         Color pre_col = has_approx ? eta_prefix_color_for(prefix) : AV_COL_ASH;
-        av_text_draw(AV_FACE_CJK, pre_px, 0, MS_ZH_OUT, x, y_pre, pre_col);
+        av_text_draw(AV_FACE_CJK, pre_px, 0, pre_text, x, y_pre, pre_col);
         x += w_pre + MS_ETA_GAP_PREFIX;
         av_text_draw(AV_FACE_DISPLAY, val_px, 0, val, x, y_val, style->eta_value);
         if (has_unit) {
@@ -2153,27 +2205,55 @@ static void draw_low_battery_bar(const ms_ui_t *U)
     av_text_draw_centered(AV_FACE_MONO, px, tracking, text, AV_CX, ty, AV_COL_OVER);
 }
 
-static void draw_ai_pill(void)
+static void draw_ai_pill(const ms_ui_t *U)
 {
+    char label[16];
+    uint8_t count = U->agent_count;
+    if (count > 4) {
+        count = 4;
+    }
+    if (count > 0) {
+        snprintf(label, sizeof(label), "AI %u", (unsigned)count);
+    } else {
+        snprintf(label, sizeof(label), "AI");
+    }
+    const bool running = U->agent_running > 0;
+    const int px = 12;
+    const int tr = 1;
+    const int lh = av_font_line_height(AV_FACE_MONO, px);
+    const int tw = av_text_measure(AV_FACE_MONO, px, tr, label);
+    const int dot_space = running ? 9 : 0;
+    int w = tw + dot_space + 18;
+    if (w < MS_AI_PILL_W) {
+        w = MS_AI_PILL_W;
+    }
+    if (w > 58) {
+        w = 58;
+    }
     int x = MS_AI_PILL_X;
     int y = MS_AI_PILL_Y;
-    int w = MS_AI_PILL_W;
     int h = MS_AI_PILL_H;
     av_draw_round_rect_fill((float)x, (float)y, (float)w, (float)h, 6.0f, AV_COL_VOID);
     av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, 6.0f, 1.2f,
-                              AV_COL_TICK_MAJOR);
-    int lh = av_font_line_height(AV_FACE_MONO, 12);
+                              running ? U->accent : AV_COL_TICK_MAJOR);
     int ty = y + (h - lh) / 2;
-    av_text_draw_centered(AV_FACE_MONO, 12, 1, "AI", x + w / 2, ty, AV_COL_BONE);
+    int content_w = tw + dot_space;
+    int tx = x + (w - content_w) / 2;
+    if (running) {
+        float cx = (float)tx + 2.0f;
+        float cy = (float)y + (float)h * 0.5f;
+        av_draw_disc(cx, cy, 2.5f, U->accent);
+        tx += dot_space;
+    }
+    av_text_draw(AV_FACE_MONO, px, tr, label, tx, ty, AV_COL_BONE);
 }
 
 /* ------------------------------------------------------------------------- */
 /* Public draw                                                               */
 /* ------------------------------------------------------------------------- */
-void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
-                            uint32_t tick)
+void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t *view,
+                                  uint32_t tick, bool animate)
 {
-    ClearBackground(AV_COL_VOID);
     if (!view) {
         return;
     }
@@ -2184,6 +2264,12 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
     const int lens = ms_resolve_lens(ui, view);
     av_game_view_t v;
     ms_apply_lens_view(view, lens, &v);
+    {
+        const char *label = av_source_label(v.provider);
+        if (label && label[0] != '\0') {
+            U.provider = label;
+        }
+    }
 
     ms_state_t state = classify_view(&v);
     ms_style_t style = style_for(state);
@@ -2192,7 +2278,7 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
     if (state == MS_NORMAL || state == MS_PACE) {
         style.cap = U.accent;
     }
-    float active_pct = anim_update(&v, state, tick, U.reduce_motion);
+    float active_pct = anim_update_ex(&v, state, tick, U.reduce_motion, animate);
 
     char num_text[8];
     if (state == MS_UNPAIRED) {
@@ -2236,8 +2322,15 @@ void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
         draw_low_battery_bar(&U);
     }
     if (!U.large) {
-        draw_ai_pill();
+        draw_ai_pill(&U);
     }
+}
+
+void av_main_screen_draw_ui(const av_ui_state_t *ui, const av_game_view_t *view,
+                            uint32_t tick)
+{
+    ClearBackground(AV_COL_VOID);
+    av_main_screen_draw_ui_layer(ui, view, tick, true);
 }
 
 void av_main_screen_draw(const av_game_view_t *view, uint32_t tick)

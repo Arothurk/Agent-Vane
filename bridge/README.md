@@ -1,6 +1,8 @@
 # Token Dial · Host Bridge（本地只读 daemon）
 
 > 范围：本地 Host Bridge daemon（`av_bridge`）与归一化快照读取/服务；协议字段与算法见 `../docs/bridge-protocol-v2.md`，冲突裁定见 `../docs/DECISIONS.md`（D10/D11/D12）。
+>
+> **v2.0 Live Console（2026-12-23）**：新增 `av_bridge.host_supervisor` 常驻管理 WebUI（默认 8791）与 `push_service`（子进程退出指数退避重启；`bridge/out/supervisor.hold` 可暂停 push_service）；`scripts/register_startup.ps1` 在当前用户 Startup 目录生成隐藏 `TokenDialHost.vbs` 实现登录自启。Supervisor 强制子进程用隐藏控制台 `python.exe` + `CREATE_NO_WINDOW` 并自动隐藏 ESP-Iris Gateway 的 `esp-mosaico\runtimes\esp-iris` 控制台窗口，避免桌面反复弹终端。`AgentWorker` 启动先读取设备 `last_sync_seq` 再做 AGS1 同步（不再 seq=1 撞设备旧 seq），首轮 poll 对设备保留的 pending clip 立即处理（旧 interrupt 仍基线跳过）。WebUI `/api/health` 版本 `2.0`；`CONSOLE_VERSION` 同步。测试 `tests/test_host_supervisor.py` + `tests/test_opencode_agents.py`（pending clip 启动）。
 
 ## 1. 架构
 

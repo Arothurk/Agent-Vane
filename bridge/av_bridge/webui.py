@@ -1,4 +1,4 @@
-"""Token Dial v1.0 local web console backend.
+"""Token Dial v2.0 local web console backend.
 
 A localhost-only operator console for the Token Dial device:
 
@@ -89,7 +89,7 @@ except Exception:  # pragma: no cover - fallback when run as a script
         OpenCodeSessions = None  # type: ignore[assignment]
         OpenCodeAgentsError = None  # type: ignore[assignment]
 
-CONSOLE_VERSION = "1.0"
+CONSOLE_VERSION = "2.0"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -2211,7 +2211,7 @@ def api_health(ctx: ConsoleContext) -> dict[str, Any]:
 class ConsoleRequestHandler(BaseHTTPRequestHandler):
     """HTTP/1.1 handler for the local console (no request logging)."""
 
-    server_version = "TokenDialConsole/1.0"
+    server_version = "TokenDialConsole/2.0"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 

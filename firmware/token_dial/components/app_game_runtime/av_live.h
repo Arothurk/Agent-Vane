@@ -65,6 +65,13 @@ bool av_live_set_packet(const void *data, size_t len, uint32_t tick);
  * packets of the same provider with increasing observed_unix. */
 bool av_live_get_view(av_game_view_t *out, uint32_t tick);
 
+/* v2.0 truthful stale retention: if a live packet has ever been accepted,
+ * always fill *out from the newest packet. When the packet is older than
+ * AV_LIVE_STALE_TICKS the view carries AV_PHASE_STALE, updated age_minutes /
+ * age_seconds (time since the last accepted packet), no ETA and demo=false.
+ * Returns false only when no packet has ever been accepted. */
+bool av_live_get_last_view(av_game_view_t *out, uint32_t tick);
+
 /* 0xFFFFFFFF when no packet has ever been accepted. */
 uint32_t av_live_age_ticks(uint32_t tick);
 

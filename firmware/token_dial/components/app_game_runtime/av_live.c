@@ -416,7 +416,7 @@ bool av_live_set_packet(const void *data, size_t len, uint32_t tick)
     return live_commit(&pkt, tick, false);
 }
 
-bool av_live_get_view(av_game_view_t *out, uint32_t tick)
+static bool live_get_view_impl(av_game_view_t *out, uint32_t tick, bool allow_stale)
 {
     if (out == NULL) {
         return false;
@@ -440,10 +440,11 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
     } else {
         age_ticks = tick - s_rx_tick; /* unsigned wrap-around safe */
     }
-    if (age_ticks > (uint32_t)AV_LIVE_STALE_TICKS) {
+    if (age_ticks > (uint32_t)AV_LIVE_STALE_TICKS && !allow_stale) {
         LIVE_UNLOCK();
         return false;
     }
+    bool stale = age_ticks > (uint32_t)AV_LIVE_STALE_TICKS;
     memcpy(&pkt, &s_packet, sizeof(pkt));
     burn_x10 = s_burn_mean_x10;
     burn_reliable = s_burn_reliable;
@@ -541,8 +542,28 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick)
     }
     view.eta_estimate_minutes = eta_estimate;
 
+    if (stale) {
+        view.phase = AV_PHASE_STALE;
+        view.demo = false;
+        view.eta_minutes = -1;
+        view.eta_estimate_minutes = -1;
+        view.burn_reliable = false;
+        view.age_minutes = elapsed_s / 60;
+        view.age_seconds = elapsed_s < 0 ? 0 : (int)elapsed_s;
+    }
+
     *out = view;
     return true;
+}
+
+bool av_live_get_view(av_game_view_t *out, uint32_t tick)
+{
+    return live_get_view_impl(out, tick, false);
+}
+
+bool av_live_get_last_view(av_game_view_t *out, uint32_t tick)
+{
+    return live_get_view_impl(out, tick, true);
 }
 
 uint32_t av_live_age_ticks(uint32_t tick)

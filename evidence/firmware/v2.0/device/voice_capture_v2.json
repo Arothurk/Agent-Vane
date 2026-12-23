@@ -1,0 +1,13 @@
+{
+  "bytes": 42112,
+  "chunks": 21,
+  "nonzero_bytes": 37957,
+  "nonzero_ratio": 0.9013,
+  "peak": 8316,
+  "peak_dbfs": -11.9,
+  "rms": 507.79,
+  "reported_len": 42112,
+  "voice_seq": 3,
+  "gain_db": 30,
+  "cleared": true
+}

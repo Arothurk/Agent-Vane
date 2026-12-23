@@ -1,7 +1,14 @@
 # Token Dial · 本机 Web 控制台（Local Console）
 
-> 版本：v1.0 · 模块：`bridge/av_bridge/webui.py` + `bridge/webui/`（离线 `index.html` / `style.css` / `app.js`）
+> 版本：v2.0 · 模块：`bridge/av_bridge/webui.py` + `bridge/webui/`（离线 `index.html` / `style.css` / `app.js`）
 > 定位：**只在本机运行**的 Token Dial 操作台，用于查看实时快照/设备截图、远程切换设备窗口与页面、读写设备偏好（accent 主题 / 30D 开关 / 默认窗口等 16 项）、管理 WebUI 自己启动的常驻推送服务，以及查看/打断/向本机 OpenCode 会话发送 Prompt（Agents 面板）。不是云端服务，不需要外网，页面不加载任何 CDN、外部字体、外部脚本或外部请求。
+
+## 0. v2.0 常驻运行（推荐）
+
+- `python -m av_bridge.host_supervisor`（在 `bridge` 目录）同时管理 Web 控制台 `127.0.0.1:8791` 与常驻 `push_service`，子进程退出后自动重启；状态写入 `bridge/out/host_supervisor_state.json`、`host_supervisor.pid`、`host_supervisor.log`。
+- 登录自启：`powershell -ExecutionPolicy Bypass -File bridge\scripts\register_startup.ps1` 在当前用户 Startup 目录生成 `TokenDialHost.vbs`（隐藏运行）；`-Unregister` 移除。`bridge/out/supervisor.hold` 存在时暂停重启 push_service（维护/QA 用，删除后自动恢复）。
+- 以前桌面反复弹出终端窗口，是因为官方 `mosaico.py` 以 `DETACHED_PROCESS` 启动 ESP-Iris Gateway 的控制台 `python.exe`。v2.0 supervisor 强制子进程使用隐藏控制台 `python.exe` + `CREATE_NO_WINDOW`，并每 0.25 s 隐藏标题包含 `esp-mosaico\runtimes\esp-iris` 的 Gateway 终端窗口；不会隐藏用户自己的终端。
+- `/api/health` 版本 `2.0`；Web 控制台截图在静默锁内完成并对瞬态 `0x103` 重试。
 
 ---
 

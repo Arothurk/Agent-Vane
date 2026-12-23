@@ -156,8 +156,11 @@ void av_ui_state_init(av_ui_state_t *ui)
     ui->show_30d = true;
     ui->default_lens = 0;
     ui->live = false;
+    ui->stale = false;
     ui->lens = 0;
     ui->agent_selected = 0;
+    ui->agent_count = 0;
+    ui->agent_running = 0;
 }
 
 int av_ui_setting_count(av_ui_subpage_t page)

@@ -197,7 +197,7 @@ static unsigned as_live_dot_alpha(uint32_t tick, bool reduce_motion)
 /* ------------------------------------------------------------------------- */
 /* Shared top bar                                                            */
 /* ------------------------------------------------------------------------- */
-static void as_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
+static void as_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_motion)
 {
     /* v1.0 unified back affordance: 2 px BONE chevron at the far left. */
     av_draw_line_aa((float)AS_BACK_X0, (float)AS_BACK_Y0,
@@ -211,7 +211,7 @@ static void as_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
                  "AGENT DECK // OPENCODE", AS_TOPBAR_X, AS_TOPBAR_Y,
                  AV_COL_BONE);
 
-    const char *right = live ? "LIVE" : "DEMO";
+    const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
     int rw = av_text_measure(AV_FACE_MONO, AS_TOPBAR_PX, AS_TOPBAR_TRACK,
                              right);
     int rx = AS_TOPBAR_RIGHT - rw;
@@ -221,8 +221,8 @@ static void as_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     float dot_x = (float)rx - 12.0f;
     int lh = av_font_line_height(AV_FACE_MONO, AS_TOPBAR_PX);
     float dot_y = (float)AS_TOPBAR_Y + (float)lh * 0.5f;
-    Color dot = live ? AV_COL_SIGNAL : AV_COL_SYNC;
-    if (live) {
+    Color dot = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
+    if (live && !stale) {
         dot = as_alpha(dot, as_live_dot_alpha(tick, reduce_motion));
     }
     av_draw_disc(dot_x, dot_y, 5.5f, dot);
@@ -398,7 +398,7 @@ void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     const Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
-    as_draw_top_bar(ui->live, tick, reduce_motion);
+    as_draw_top_bar(ui->live, ui->stale, tick, reduce_motion);
 
     const av_agent_snapshot_t *snap = av_agent_snapshot();
     int count = 0;

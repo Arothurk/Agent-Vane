@@ -114,6 +114,7 @@
 #define DT_ZH_SOURCE      "\xE6\x9D\xA5\xE6\xBA\x90" /* source (lai yuan) */
 #define DT_ZH_OFFICIAL    "\xE5\xAE\x98\xE6\x96\xB9" /* official (guan fang) */
 #define DT_ZH_DEMO        "\xE6\xBC\x94\xE7\xA4\xBA" /* demo (yan shi) */
+#define DT_ZH_STALE       "\xE6\x95\xB0\xE6\x8D\xAE\xE8\xBF\x87\xE6\x9C\x9F" /* data stale */
 #define DT_ZH_BURN_RATE   "\xE7\x87\x83\xE7\x83\xA7\xE7\x8E\x87" /* burn rate (ran shao lv) */
 #define DT_ZH_ETA_RUNOUT  "\xE7\x94\xA8\xE5\xB0\xBD" /* run out (yong jin) */
 #define DT_ZH_BACK        "\xE8\xBF\x94\xE5\x9B\x9E" /* back (fan hui) */
@@ -802,12 +803,15 @@ static void dt_format_obs(int second_of_day, char *out, size_t cap)
              second_of_day % 60);
 }
 
-static void dt_build_source_text(bool live, const av_game_view_t *view,
+static void dt_build_source_text(bool live, bool stale, const av_game_view_t *view,
                                  char *out, size_t cap)
 {
     if (live) {
         int age = dt_clamp_int(view->age_seconds, 0, 9999);
         snprintf(out, cap, "OFFICIAL " DT_MIDDOT " " DT_ZH_OFFICIAL " " DT_MIDDOT " %ds", age);
+    } else if (stale) {
+        int age = dt_clamp_int(view->age_seconds, 0, 9999);
+        snprintf(out, cap, "STALE " DT_MIDDOT " " DT_ZH_STALE " " DT_MIDDOT " %ds", age);
     } else {
         snprintf(out, cap, "DEMO " DT_MIDDOT " " DT_ZH_DEMO);
     }
@@ -879,10 +883,11 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
     const int left_x = 56;
     const int right_x = 440;
     const bool live = ui->live;
+    const bool stale = ui->stale;
     char left[40];
     dt_build_brand(ui, view, left, sizeof(left));
-    const char *right = live ? "LIVE" : "DEMO";
-    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
+    const Color dot_base = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
     const int right_gap = 18;
     const int dot_gap = 12;
     const float dot_r = 5.5f;
@@ -928,7 +933,7 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
     av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
     Color dot_col = dot_base;
-    if (live) {
+    if (live && !stale) {
         dot_col.a = (uint8_t)dt_live_dot_alpha(tick, ui->reduce_motion);
     }
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
@@ -1701,7 +1706,7 @@ static void dt_draw_source_row(const av_ui_state_t *ui, const av_game_view_t *vi
 
     /* Source pill: fixed semantic dot + live/demo text. */
     char src[48];
-    dt_build_source_text(ui->live, view, src, sizeof(src));
+    dt_build_source_text(ui->live, ui->stale, view, src, sizeof(src));
     int tw = av_text_measure(AV_FACE_CJK, 13, 0, src);
     int pill_w = tw + 28;
     int pill_x = DT_CARD_X;
@@ -1709,12 +1714,15 @@ static void dt_draw_source_row(const av_ui_state_t *ui, const av_game_view_t *vi
                                   (float)pill_h, pr, DT_CHIP_TOP, DT_CHIP_BOTTOM);
     av_draw_round_rect_stroke((float)pill_x, (float)pill_y, (float)pill_w,
                               (float)pill_h, pr, 1.0f,
-                              ui->live ? DT_PILL_STROKE : DT_SRC_DEMO_STROKE);
+                              ui->stale ? AV_COL_CAUTION
+                                        : (ui->live ? DT_PILL_STROKE : DT_SRC_DEMO_STROKE));
     av_draw_disc((float)pill_x + 11.0f, (float)cy, 3.0f,
-                 ui->live ? AV_COL_SIGNAL : AV_COL_SYNC);
+                 ui->stale ? AV_COL_CAUTION
+                           : (ui->live ? AV_COL_SIGNAL : AV_COL_SYNC));
     av_text_draw(AV_FACE_CJK, 13, 0, src, pill_x + 19,
                  dt_y_top_line_center(AV_FACE_CJK, 13, cy),
-                 ui->live ? AV_COL_BONE : AV_COL_SYNC);
+                 ui->stale ? AV_COL_CAUTION
+                           : (ui->live ? AV_COL_BONE : AV_COL_SYNC));
 
     /* 30D chip in fixed rect x=220..356, y=411..429. */
     if (chip_available) {
@@ -2210,10 +2218,8 @@ static void dt_draw_log(const av_ui_state_t *ui)
 /* ------------------------------------------------------------------------- */
 /* Public entry point                                                        */
 /* ------------------------------------------------------------------------- */
-void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick)
+void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick)
 {
-    ClearBackground(AV_COL_VOID);
-
     av_ui_state_t fallback_ui = { 0 };
     if (!ui) {
         av_ui_state_init(&fallback_ui);
@@ -2240,4 +2246,10 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
     }
 
     dt_draw_footer(ui);
+}
+
+void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick)
+{
+    ClearBackground(AV_COL_VOID);
+    av_detail_draw_layer(ui, view, tick);
 }

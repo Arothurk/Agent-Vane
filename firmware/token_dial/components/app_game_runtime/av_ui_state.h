@@ -79,9 +79,12 @@ typedef struct {
     int accent_theme;            /* 0 SIGNAL, 1 CYAN, 2 AMBER, 3 VIOLET, 4 CORAL */
     bool show_30d;               /* default true; false hides 30D lens/PULSE card */
     int default_lens;            /* 0=5H, 1=WK, 2=30D; applied at boot/reset */
-    bool live;                   /* runtime-derived: fresh host snapshot active */
+    bool live;                   /* runtime-derived: host snapshot active */
+    bool stale;                  /* runtime-derived: showing last live data after timeout */
     int lens;                    /* MAIN window: 0=5H, 1=WK, 2=30D; transient, default 0 */
     int agent_selected;          /* AGENTS selected card 0..3; transient, default 0 */
+    uint8_t agent_count;         /* runtime-derived: AGENTS snapshot count 0..4 */
+    uint8_t agent_running;       /* runtime-derived: AGENTS running entries 0..4 */
 } av_ui_state_t;
 
 /* Defaults: MAIN/PULSE, hub_row=0, DISPLAY row 0, EN, ACTIVE, USB demo,

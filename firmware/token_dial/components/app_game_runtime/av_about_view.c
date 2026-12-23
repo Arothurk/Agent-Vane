@@ -272,12 +272,12 @@ static void ab_draw_back_chevron(void)
                     (float)AB_BACK_W, AV_COL_BONE);
 }
 
-static void ab_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
+static void ab_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_motion)
 {
     const int px = AB_TOPBAR_PX;
     const int tracking = AB_TOPBAR_TRACK;
-    const char *right = live ? "LIVE" : "DEMO";
-    const Color dot_base = live ? AV_COL_SIGNAL : AV_COL_SYNC;
+    const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
+    const Color dot_base = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
 
     ab_draw_back_chevron();
 
@@ -293,7 +293,7 @@ static void ab_draw_top_bar(bool live, uint32_t tick, bool reduce_motion)
     float dot_y = (float)AB_TOPBAR_Y +
                   (float)ab_line_height(AV_FACE_MONO, px) * 0.5f;
     Color dot_col = dot_base;
-    if (live) {
+    if (live && !stale) {
         dot_col = ab_alpha(dot_col, ab_live_dot_alpha(tick, reduce_motion));
     }
     av_draw_disc(dot_x, dot_y, 5.5f, dot_col);
@@ -315,7 +315,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v1.0.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v2.0.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -528,7 +528,7 @@ void av_about_draw(const av_ui_state_t *ui, uint32_t tick)
     const Color accent = av_accent_color(ui->accent_theme);
 
     ClearBackground(AV_COL_VOID);
-    ab_draw_top_bar(ui->live, tick, reduce_motion);
+    ab_draw_top_bar(ui->live, ui->stale, tick, reduce_motion);
     ab_draw_title(lang);
     ab_draw_privacy_card(lang, tick, reduce_motion, accent);
     ab_draw_guide_card(lang);

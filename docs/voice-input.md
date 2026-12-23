@@ -37,11 +37,16 @@
 5. 对 `poll.selected_index` 对应的顶层 OpenCode 会话调用 `POST /api/session/{id}/prompt`（`{id: "msg_"+uuid, text}`，`steer`）；成功 → method 8 state=3 + 1bpp 文本条；失败/空映射 → state=4。
 6. 默认发送目标是设备 `AGENTS` 屏当前选中的会话（默认索引 0 = 最新活跃/最近顶层会话）；选择可通过 `AGENTS` 屏点选或 AI 键短按循环。不会自动切换用户 OpenCode 会话所用的模型。
 
-## 5. 验证与边界
+## 5. v2.0 语音可靠性改进
 
-- **Host 单元/闭环验证**：`bridge/tests/test_opencode_agents.py` 覆盖 Hex/SAPI/opt-in 云转写、RPC 分块/状态/命令、AgentWorker 时钟/动作/语音状态机；`voice_pipeline_host_test.json` 以真实 `AgentWorker` 代码 + 本机 Hex Qwen3-ASR 0.6B（`qwen3_asr06_b`，1.62s 转写）+ 真实 OpenCode `/api/session/{id}/prompt`（专用临时会话）验证完整链路：43 个 AUD1 块 → AVS1 `[1,2,3]`（state3 带 161×20 transcript strip 432 B）→ 真实临时会话收到消息并回复“你好！我这边能正常收到你的消息，语音转文字的测试看起来是成功的！有什么需要我帮忙的吗？”；`ok=true`。
-- **真机 QA 麦克风采集**：`qa_v10.py --device --tag final --require-voice` 的 `voice_capture_probe` 通过：设备真实录音 107,264 B（53 个 AUD1 块），非零字节 78,486（73.17%），peak=62，rms=14.05，`VOICE_STATUS state=1` 清 clip、`state=0` idle，`voice_cancel_probe`（start→cancel→poll）通过；说明 GPIO7/RPC 9 触发的 ES8311/I2S0 真实采集、AUD1 分块下载与状态清理链路有效。
-- **真机叠加层**：`voice_overlay_avs1_sent.png` 为设备真实渲染的 AVS1 `state=3` + transcript strip（141×20 strip 绘制 / `SENT`），随后 state=0 隐藏。
-- **声学回放限制（本机环境）**：本机没有可被设备麦克风拾取的音频输出路径（SAPI 默认输出错误 0x2；WinMM 设备 0 播放 2.9s 时设备录音仅 3.3s 环境噪声，Hex 返回 `no-speech`，见 `voice_mic_manual_capture.log`；失败/超时状态仍会下发 AVS1 state=4 并在设备显示 ERROR）。因此“对麦克风说一句可识别的话”的物理声学闭环需由用户在有可用扬声器或手持设备旁人工复核；软件/协议/转写/OpenCode prompt 闭环已由注入 16 kHz TTS clip 的真实 AgentWorker 测试和真机麦克风采集测试分别验证。
-- **物理 AI 键**：GPIO7 实际按键需人工操作（短按 TAP/切换 AGENTS、长按开始录音、松手/5s 冻结、clip 期间重复按下忽略、清除后可再次录音）；`VOICE_CMD` 1/2/3/4 在固件内走同一状态机，已由 host 单元测试与 QA RPC 覆盖。
-- **资源与版本**：录音上限 5s / 16kHz mono S16LE ≤160,000 B（PSRAM heap 首次录音延迟分配）；本地 ASR 默认零云端 API 调用，`TOKEN_DIAL_ASR_MODEL` 显式 opt-in 才启用 OpenCode 云端转写；不记录音频/转写文本/凭据。
+- **输入增益**：ES8311 通过 `esp_codec_dev_set_in_gain(&dev, 30.0f)` 应用 +30 dB PGA 增益（`VOICE_IN_GAIN_DB`）；之前默认 0 dB 时实测 clip peak 48（-56.7 dBFS）/ rms 12.1，开启后真机 QA：
+  `bytes=42112, chunks=21, nonzero_ratio=0.9013, peak=8316 (-11.9 dBFS), rms=507.79`（`evidence/firmware/v2.0/final/qa_v20.json`）。若 codec 拒绝该增益，仍按默认增益录音并记录 warning，不会阻塞录音。
+- **设备叠加层**：录制时显示 `LISTENING x.xs` + 实时电平条；待上传显示 `CLIP READY x.xs` + `UPLOADING...`；`SENT` 叠加层 240 ticks（8 s）、`ERROR` 150 ticks（5 s）后自动隐藏。真机验证：`v2_voice_overlay_sent.png` 与自动隐藏后的 `v2_voice_overlay_autohide.png` 底部区域差异 17620 px → 0 px。
+- **主机重启待上传 clip**：`AgentWorker` 启动时先轮询设备并采用 `last_sync_seq`（不再用 seq=1 撞设备旧 seq），只基线化旧 `action_seq`；若设备 `clip_ready && voice_len>0`，保留 `voice_seq` 为待处理，首轮同步完成 AGS1 后立即走 clip→转写→prompt 流程。单元测试 `test_startup_processes_pending_voice_clip_but_not_retained_interrupt` 覆盖“处理 pending clip、不重放旧 interrupt”。
+- **验证与边界**：
+  - Host 单元/闭环：`bridge/tests/test_opencode_agents.py` 覆盖 Hex/SAPI/opt-in 云转写、RPC 分块/状态/命令、AgentWorker 时钟/动作/语音状态机与 pending clip 启动；`voice_pipeline_host_test.json`（v1.0 证据保留）以真实 `AgentWorker` + 本机 Hex Qwen3-ASR 0.6B + 真实 OpenCode prompt（专用临时会话）验证完整链路（注入 16 kHz TTS clip）：43 个 AUD1 块 → AVS1 `[1,2,3]`（state3 带 161×20 strip 432 B）→ 临时会话收到消息并回复；`ok=true`。
+  - 真机采集/清除：`qa_v20.py`（`--skip-voice` 可跳过）在 `supervisor.hold` 暂停 push_service 后进行 `VOICE_CMD 1 → wait → 2`、AUD1 分块读取与 AVS1 state 1/0 清除；结果 `cleared=true`；`qa_v10` 旧证据保留在 `evidence/firmware/v1.0/`。
+  - 真机叠加层：`evidence/firmware/v1.0/device/voice_overlay_avs1_sent.png`（strip 真实渲染）与 `evidence/firmware/v2.0/final/v2_voice_overlay_sent.png`（SENT 自动隐藏）。
+  - **声学回放限制（本机环境）**：本机没有可被设备麦克风拾取的音频输出路径（SAPI 默认输出错误 0x2；WinMM 设备 0 播放 2.9s 时设备录音仅 3.3s 环境噪声，Hex 返回 `no-speech`）。因此“对麦克风说一句可识别的话”的物理声学闭环需由用户在有可用扬声器或手持设备旁人工复核；设备麦克风真实采集（增益后 QA peak 8316）与转写→OpenCode prompt 闭环（真实 AgentWorker + 本机 Hex + 真实临时会话注入 clip）分别验证。
+  - **物理 AI 键**：GPIO7 实际按压/短按/长按/5s 上限仍需人工操作；`VOICE_CMD` 1/2/3/4 在固件内走同一状态机，已由 host 单元测试与真机 RPC 覆盖。
+  - **资源与版本**：录音上限 5s / 16kHz mono S16LE ≤160,000 B（PSRAM heap 首次录音延迟分配）；本地 ASR 默认零云端 API 调用，`TOKEN_DIAL_ASR_MODEL` 显式 opt-in 才启用 OpenCode 云端转写；不记录音频/转写文本/凭据。

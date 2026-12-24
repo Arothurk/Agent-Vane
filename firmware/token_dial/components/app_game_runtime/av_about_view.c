@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v2.1 ABOUT / gesture guide screen.
+ * Token Dial v2.2 ABOUT / gesture guide screen.
  *
  * Full 480x480 frame, drawn in the shared chrome language of
  * av_hub_screen.c / av_detail_screen.c / av_main_screen.c:
@@ -13,7 +13,7 @@
  *     alpha when ui->reduce_motion is set). Fixed semantic colors, not themed.
  *   - title row: "ABOUT" (DISPLAY_BOLD 32, baseline 96, x=34) or "关于"
  *     (CJK 32, line-box centred on y=85), with the version tag
- *     "TOKEN DIAL v2.1.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
+ *     "TOKEN DIAL v2.2.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
  *   - privacy card (x=28, y=108, 424x84, r=10): CARBON->CARD vertical
  *     gradient + 1 px DIVIDER stroke, a 4 px accent bar at x=40 (h=52, r=2)
  *     using av_accent_color(ui->accent_theme) with a faint halo and a
@@ -317,7 +317,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v2.1.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v2.2.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);

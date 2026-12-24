@@ -1,0 +1,7 @@
+[+   0.2s] gateway: project=D:\Mosaico\agent_vane_ws\projects\token_dial reusing shared Gateway at http://127.0.0.1:65318
+[+   0.2s] gateway data: D:\Mosaico\agent_vane_ws\projects\token_dial\.gateway
+[+   0.2s] device: selected 4553502d49524953010030eda0f4609e endpoint=usb:location=win-0000.0014.0000.002.000.000.000.000.000:1.0
+I (1188) av_perf: swipe_cache=ready bytes=1382400
+I (71160) av_perf: swipe_cache=blit stride=480
+I (1157) av_perf: swipe_cache=ready bytes=1382400
+I (64153) av_perf: swipe_cache=blit stride=480

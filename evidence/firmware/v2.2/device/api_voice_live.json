@@ -1,0 +1,14 @@
+{
+  "available": true,
+  "last_event": "voice_sent",
+  "ok": true,
+  "selected": 0,
+  "updated_at": 1798107382,
+  "voice_target": {
+    "error": null,
+    "session_id": "ses_d68057519ffdslOcSiIDsi6Qel",
+    "slot": 1,
+    "state": "sent",
+    "title": "Mosaico ASCII小游戏创意方案"
+  }
+}

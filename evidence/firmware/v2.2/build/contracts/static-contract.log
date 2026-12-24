@@ -1,0 +1,33 @@
+generated_at: 2026-12-25T00:03:18+08:00
+tool: verify_v06_contracts.py v0.6.0
+repo_root: D:\Mosaico\token_dial
+project: D:\Mosaico\agent_vane_ws\projects\token_dial
+runtime_dir: D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game_runtime
+strict: true
+status: pass ok=true strict_ok=true exit_code=0 passed=22 failed=0 pending=0 total=22
+
+[PASS] av_live_h_file (live_contract): components/app_game_runtime/av_live.h present
+[PASS] av_live_h_constants (live_contract): components/app_game_runtime/av_live.h: AV_LIVE_PACKET_SIZE=64, AV_LIVE_SERVICE_ID=0x2001, AV_LIVE_METHOD_ID=1, AV_LIVE_STALE_TICKS=450
+[PASS] av_live_h_packet_layout (live_contract): components/app_game_runtime/av_live.h: packed av_live_packet_t=64 bytes, 18 fields/offsets match Python <4sHBBhhhhhHiBB8s16sII6s (64 bytes), _Static_assert sizeof==64 present
+[PASS] av_live_c_file (live_contract): components/app_game_runtime/av_live.c present
+[PASS] av_live_c_functions (live_contract): components/app_game_runtime/av_live.c: defines av_live_init, av_live_shutdown, av_live_set_packet, av_live_get_view, av_live_age_ticks, av_live_rpc_handler
+[PASS] av_live_c_device_host_split (live_contract): components/app_game_runtime/av_live.c: ESP_PLATFORM device branch registers esp_iris_rpc_register; host-visible branch has no esp_iris include/reference
+[PASS] av_hw_c_file (live_contract): components/app_game_runtime/av_hw.c present
+[PASS] av_hw_c_functions (live_contract): components/app_game_runtime/av_hw.c: defines av_hw_init, av_hw_shutdown, av_hw_tick, av_hw_haptic_pulse, av_hw_haptic_stop, av_hw_haptic_available
+[PASS] av_hw_c_host_isolation (live_contract): components/app_game_runtime/av_hw.c: host-visible code has no raylib_lite_example_board symbols; device branch uses raylib_lite_example_board_haptic_init/set
+[PASS] av_ui_state_live_field (live_contract): components/app_game_runtime/av_ui_state.h: av_ui_state_t contains `bool live;`
+[PASS] av_ui_state_live_init (live_contract): components/app_game_runtime/av_ui_state.c: av_ui_state_init sets ui->live = false
+[PASS] runtime_symbols (runtime): components/app_game_runtime/app_game_runtime.c: contains av_live_init, av_live_get_view, av_hw_init, av_hw_tick, av_hw_haptic_pulse, IMU
+[PASS] runtime_live_literal (runtime): components/app_game_runtime/app_game_runtime.c: no uppercase LIVE string literal or standalone word in code (comments and string contents excluded as appropriate)
+[PASS] runtime_demo_literal (runtime): components/app_game_runtime/app_game_runtime.c: preserves uppercase DEMO string literal (verify_firmware.py contract)
+[PASS] cmake_srcs_deps (build_manifest): components/app_game_runtime/CMakeLists.txt: SRCS has av_live.c, av_hw.c; deps include esp_iris, nvs_flash, examples_common
+[PASS] game_sim_sources (build_manifest): game.sim.json: lists av_live.c and av_hw.c; all 23 sources exist
+[PASS] screens_topbar_live (ui_topbar): all 4 screens contain LIVE literal + live-state logic + DEMO fallback: av_main_screen.c, av_detail_screen.c, av_hub_screen.c, av_about_view.c
+[PASS] entry_push_device (integration_entries): bridge/av_bridge/push_device.py present (41910 bytes)
+[PASS] entry_push_device_test (integration_entries): bridge/tests/test_push_device.py present (53942 bytes)
+[PASS] entry_qa_v06 (integration_entries): tools/qa_v06.py present (159086 bytes)
+[PASS] entry_docs_polish_v06 (integration_entries): docs/polish-v0.6.md present (47672 bytes)
+[PASS] entry_design_layout_audit (integration_entries): design/polish-v0.6/layout-audit.json present (141395 bytes)
+
+
+Note: static-only; no build/host-sim/device/flash/restart operations performed.

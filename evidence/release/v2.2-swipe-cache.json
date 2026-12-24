@@ -1,0 +1,69 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial v2.2 (PSRAM full-page framebuffer cache for swipe previews)",
+  "recorded_at": "2026-12-25T00:10:00+08:00",
+  "previous_release": "v2.1",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "chip_target": "esp32s31",
+    "app_version": "2.2.0",
+    "boot_id_after_install": "4866340030771286367",
+    "previous_boot_id": "17919118348133130696",
+    "boot_id_after_qa_reboot": "9657428496868599492",
+    "system_update_operation_id": "4e334c1d-0c6b-4b05-a9ba-df3aefb5b6fe",
+    "app_sha256": "d93525a256f86e5164e54e93aff49c6f8527bde9a5214f7b9a865bc4d44c3246",
+    "app_elf_sha256": "5d3499ce54bdbedfe33f1fc77db7969d7f56426458f85f3cd3587ae7303ac6f5",
+    "app_size_bytes": 2634224,
+    "bundle_sha256": "cc8ffbd168fb99ecdfc1ef0c4bd292343166e06422ebc52ba1e7ec627fb9941a",
+    "bundle_size_bytes": 1553231,
+    "firmware_mode": "normal",
+    "crash_count": 0
+  },
+  "changes": [
+    "Swipe page cache: 3 full-page 480x480 RGB565 snapshots (1,382,400 B = 1.32 MiB) allocated from PSRAM via heap_caps_malloc(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) on device (malloc on host); fallback to v2.1 vector layers if allocation or framebuffer layout is unavailable.",
+    "Drag/settle hot path no longer runs the vector renderer: draw_swipe_pair_cached() reads raylib_lite_raylib_get_framebuffer() and memcpy-composes the two cached pages row-wise at the finger/settle offset over the visible screen, while voice overlay and fade still draw on top unchanged.",
+    "Normal frames refresh the active page snapshot; idle normal frames prewarm one adjacent page per frame (render->snapshot->restore active framebuffer) so both swipe directions are warm; pointer-down frames before the 10 px drag threshold blit the active cache instead of redrawing vectors (0.015 ms host).",
+    "Deterministic per-page render keys ensure correctness: full key (UI + visible view incl. countdown seconds) refreshes idle caches; semantic key ignores per-second countdown/age counters during active drags to avoid rebuild churn; screen+slot validation prevents stale cross-page reuse.",
+    "Device-side logs prove the path is active: swipe_cache=ready bytes=1382400 and swipe_cache=blit stride=480 via official iris logs.",
+    "Mock host timing (raylib_lite_host_game_render_rgb565_v1, same renderer, relative only): drag frames 0.015-0.021 ms with primitive_pixels=0/clear_pixels=0 vs v2.1 1.27-1.82 ms / 63,531 primitive writes; settle cached frames 0.015-0.018 ms; normal frames 0.44-0.48 ms.",
+    "Version bump to 2.2.0 (workspace + public firmware snapshot) and WebUI 2.2; qa_v21 version gate updated to 2.2; sdkconfig generated cache rebuilt so config APP_PROJECT_VER=2.2.0 matches bundle release 2.2.0.",
+    "No changes to UI aesthetics, protocol, gesture thresholds, hot zones, voice target behavior, or NVS structure; PSRAM usage +1.32 MiB of 16 MiB."
+  ],
+  "verification": {
+    "build": "mosaico.py game build --project projects/token_dial --target iris: exit 0, warnings 1, firmware 2.51 MiB; final bundle 1,553,231 B sha256 cc8ffbd168fb99ecdfc1ef0c4bd292343166e06422ebc52ba1e7ec627fb9941a",
+    "install": "mosaico.py iris system-update --bundle evidence/firmware/v2.2/build/token_dial-system-update.irisfw --device-id 4553502d49524953010030eda0f4609e --json: ok=true; op 4e334c1d-0c6b-4b05-a9ba-df3aefb5b6fe; release 2.2.0; app 2,634,224 B sha256 d93525a256f86e5164e54e93aff49c6f8527bde9a5214f7b9a865bc4d44c3246; ELF 5d3499ce54bdbedfe33f1fc77db7969d7f56426458f85f3cd3587ae7303ac6f5; boot 4866340030771286367; healthy true",
+    "device_status": "app_version=2.2.0, firmware_mode=normal, boot_id=9657428496868599492, crash_count=0, online=true",
+    "device_cache_logs": "official iris logs --snapshot --grep av_perf: swipe_cache=ready bytes=1382400 (at 1157 ms) and swipe_cache=blit stride=480 (at 64153 ms); evidence/firmware/v2.2/device/cache_logs.txt",
+    "qa_v20": "python tools/qa_v20.py --out evidence/firmware/v2.2/final: PASS 20/20 checks, failed=[]; 2026-12-24T23:58:15+0800 to 2026-12-25T00:01:01+0800; WebUI 2.2 / app 2.2.0 boot 4866340030771286367",
+    "qa_v20_detail": "MAIN LIVE 99% ring 100.7; left WK 22.0 -> 30D 51.0; right WK 21.7 -> 5H 101.0; PULSE/AGENTS region checks pass; STALE retention 99% caution 88 -> recovered LIVE 101.0; voice bytes=35072 chunks=18 nonzero=0.8426 peak=6386 (-14.2 dBFS) rms=514.2 clipped=0 gain_db=24; overlay diff 19817 px -> 0 px",
+    "qa_v21": "python tools/qa_v21.py --out evidence/firmware/v2.2/final: PASS 8/8 checks; official iris restart boot 4866340030771286367 -> 9657428496868599492; reboot without host restores STALE 99% from NVS then LIVE 101.0 after release",
+    "host_measure": "evidence/firmware/v2.2/build/swipe_cache_host_measure.log: normal 0.4808 ms; pointer-down 0.015 ms; drag 0.015-0.021 ms with 0 primitive pixels/0 clear pixels per frame; cached settle 0.015-0.018 ms; post-settle vector frames 0.44-0.48 ms",
+    "host_sim": "verify_firmware.py 9/9 PASS: model_test 338 checks; host_sim 120 frames exit 0; gesture replay frame hashes tap=8ac157a36ae1 swipe_right=2ac0ea9be3ac swipe_left=e9e29665ec0e; build_artifact references legacy evidence/firmware/build file",
+    "bridge_tests": "python -m unittest discover -s tests (bridge): 311 tests OK",
+    "verify_ui_assets": "exit 0, errors=0, warnings=6 (existing cjk 10px/contrast/hardcoded color/legacy hint warnings), settings_ok=true",
+    "verify_v06_contracts": "--strict --skip-ui-assets: PASS ok=true strict_ok=true exit_code=0; PASS=22 FAIL=0 PENDING=0",
+    "qa_selftests": "qa_v20 --self-test 24/24 PASS; qa_v21 --self-test 10/10 PASS",
+    "host_final_state": "host_supervisor + WebUI 2.2 + push_service running; /api/health version 2.2; /api/device online 2.2.0 boot 9657428496868599492 crash 0; /api/service running; /api/voice available=true (existing real 18:16 voice record target S1 Mosaico ASCII小游戏创意方案 sent); supervisor.hold absent; push_service.log sent=ok",
+    "limitations": "Host ms is relative same-renderer timing, not device FPS; device logs confirm cache allocation and blit path but no hardware frame timer was added. Physical AI key press, real acoustic ASR playback, and Windows logoff/logon autostart still require manual confirmation. BURN/ETA remain derived estimates."
+  },
+  "evidence": {
+    "bundle": "evidence/firmware/v2.2/build/token_dial-system-update.irisfw",
+    "build_log": "evidence/firmware/v2.2/build/iris-build-v2.2-final.log",
+    "install_log": "evidence/firmware/v2.2/device/system-update-v2.2.log",
+    "device_cache_logs": "evidence/firmware/v2.2/device/cache_logs.txt",
+    "qa_dir": "evidence/firmware/v2.2/final/",
+    "host_measure": "evidence/firmware/v2.2/build/swipe_cache_host_measure.log",
+    "host_verify": "evidence/firmware/v2.2/build/verify/",
+    "bridge_tests": "evidence/firmware/v2.2/build/bridge-tests.log",
+    "ui_assets": "evidence/firmware/v2.2/build/ui_assets/",
+    "docs": "docs/polish-v2.2.md",
+    "evidence_index": "evidence/firmware/v2.2/README.md"
+  },
+  "notes": [
+    "Public firmware snapshot firmware/token_dial synced from workspace project after final source changes (app_game_runtime.c cache path, version 2.2.0).",
+    "No changes to homing/, desk_clock/, esp-mosaico-claw/, submodule/esp-mosaico-utils, UI screen files, protocol, or NVS layout.",
+    "Main user OpenCode session was not prompted or interrupted by QA; /api/voice displays the pre-existing real 18:16 voice record. QA clips were cleared before service release."
+  ]
+}

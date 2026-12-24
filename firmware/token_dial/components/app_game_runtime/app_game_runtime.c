@@ -10,7 +10,14 @@
  * state. The render loop is allocation-free.
  */
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "include/app_game_runtime.h"
+#if defined(ESP_PLATFORM)
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#define AV_PERF_TAG "av_perf"
+#endif
 /* Engine Host accepts source lists, not component include paths. Reference only
  * the model's public header so these translation units work on both targets. */
 #include "../app_game/include/app_game.h"
@@ -38,6 +45,39 @@
 #define AV_IMU_FACE_DOWN_Z          (-0.70f)
 #define AV_IMU_FACE_DOWN_RELEASE_Z  (-0.55f)
 #define AV_IMU_FACE_UP_Z            0.30f
+
+/* ------------------------------------------------------------------------- */
+/* Swipe page cache (v2.2): full-page RGB565 snapshots in PSRAM               */
+/* ------------------------------------------------------------------------- */
+enum {
+    AV_PAGE_CACHE_SLOTS = 3, /* MAIN lenses 0..2 / DETAIL tabs 0..2 */
+    AV_PAGE_CACHE_STR_CAP = 16
+};
+
+/* Immutable render key for one cached page. Every field is explicitly set
+ * after memset so padding bytes are deterministic for memcmp. Tick-only
+ * animation phases are intentionally excluded: cached pages are a transient
+ * swipe preview and are refreshed whenever visible data changes. */
+typedef struct {
+    int32_t screen, slot, tab, hub_row, subpage, sub_row, lang, power;
+    int32_t battery_demo, large_type, reduce_motion, aod_enabled, brightness;
+    int32_t sound_on, sound_volume, sound_tone, adaptive_chime, haptics_on;
+    int32_t haptics_strength, dnd, face_dnd, accent_theme, show_30d, default_lens;
+    int32_t live, stale, lens, agent_selected, agent_count, agent_running;
+    int32_t provider, phase, demo, hero_left_pct, week_left_pct, eta_minutes;
+    int32_t overage_pct, reset_seconds, age_minutes, age_seconds, battery_soc;
+    int32_t on_battery, charging, week_reset_seconds, extra_left_pct;
+    int32_t extra_reset_seconds, observed_second_of_day, burn_pp_per_h_x10;
+    int32_t burn_reliable, eta_estimate_minutes, burn_history_count;
+    int16_t burn_history_x10[8];
+    char reset_clock[8];
+    char week_reset_clock[16];
+} av_page_cache_key_t;
+
+typedef struct {
+    bool valid;
+    av_page_cache_key_t key;
+} av_page_cache_entry_t;
 
 /* ------------------------------------------------------------------------- */
 /* Gesture recognition (runtime-owned, small and allocation-free)            */
@@ -146,6 +186,13 @@ typedef struct {
     int32_t swipe_settle_from;
     int32_t swipe_settle_to;
     av_ui_state_t swipe_settle_prev_ui;
+
+    /* v2.2 swipe page cache: 3 full-screen RGB565 snapshots in PSRAM (or host
+     * heap), plus per-slot render keys. NULL when allocation failed; every
+     * cache path then falls back to direct vector rendering. */
+    uint16_t *page_cache_pixels;
+    av_page_cache_entry_t page_cache[AV_PAGE_CACHE_SLOTS];
+    uint8_t page_cache_cursor;
 } host_state_t;
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
@@ -1025,10 +1072,482 @@ static bool swipe_pair_ui(host_state_t *state, int32_t dir,
     return false;
 }
 
+/* ------------------------------------------------------------------------- */
+/* Swipe page cache helpers (v2.2)                                            */
+/* ------------------------------------------------------------------------- */
+
+static uint16_t *page_cache_slot_pixels(host_state_t *state, int slot)
+{
+    if (state->page_cache_pixels == NULL || slot < 0 ||
+            slot >= AV_PAGE_CACHE_SLOTS) {
+        return NULL;
+    }
+    return state->page_cache_pixels +
+           (size_t)slot * (size_t)GAME_WIDTH * (size_t)GAME_HEIGHT;
+}
+
+static void page_cache_key_text(char *dst, size_t cap, const char *src)
+{
+    size_t i = 0u;
+    if (dst == NULL || cap == 0u) {
+        return;
+    }
+    if (src != NULL) {
+        while (i + 1u < cap && src[i] != '\0') {
+            dst[i] = src[i];
+            ++i;
+        }
+    }
+    dst[i] = '\0';
+}
+
+/* Build the deterministic render key for one page slot. */
+static void page_cache_build_key(const av_ui_state_t *ui,
+                                 const av_game_view_t *view, int slot,
+                                 av_page_cache_key_t *key)
+{
+    memset(key, 0, sizeof(*key));
+    key->screen = (int32_t)ui->screen;
+    key->slot = (int32_t)slot;
+    key->tab = (int32_t)ui->tab;
+    key->hub_row = (int32_t)ui->hub_row;
+    key->subpage = (int32_t)ui->subpage;
+    key->sub_row = (int32_t)ui->sub_row;
+    key->lang = (int32_t)ui->lang;
+    key->power = (int32_t)ui->power;
+    key->battery_demo = (int32_t)ui->battery_demo;
+    key->large_type = ui->large_type ? 1 : 0;
+    key->reduce_motion = ui->reduce_motion ? 1 : 0;
+    key->aod_enabled = ui->aod_enabled ? 1 : 0;
+    key->brightness = (int32_t)ui->brightness;
+    key->sound_on = ui->sound_on ? 1 : 0;
+    key->sound_volume = (int32_t)ui->sound_volume;
+    key->sound_tone = (int32_t)ui->sound_tone;
+    key->adaptive_chime = ui->adaptive_chime ? 1 : 0;
+    key->haptics_on = ui->haptics_on ? 1 : 0;
+    key->haptics_strength = (int32_t)ui->haptics_strength;
+    key->dnd = ui->dnd ? 1 : 0;
+    key->face_dnd = ui->face_dnd ? 1 : 0;
+    key->accent_theme = (int32_t)ui->accent_theme;
+    key->show_30d = ui->show_30d ? 1 : 0;
+    key->default_lens = (int32_t)ui->default_lens;
+    key->live = ui->live ? 1 : 0;
+    key->stale = ui->stale ? 1 : 0;
+    key->lens = (int32_t)ui->lens;
+    key->agent_selected = (int32_t)ui->agent_selected;
+    key->agent_count = (int32_t)ui->agent_count;
+    key->agent_running = (int32_t)ui->agent_running;
+
+    key->provider = (int32_t)view->provider;
+    key->phase = (int32_t)view->phase;
+    key->demo = view->demo ? 1 : 0;
+    key->hero_left_pct = (int32_t)view->hero_left_pct;
+    key->week_left_pct = (int32_t)view->week_left_pct;
+    key->eta_minutes = (int32_t)view->eta_minutes;
+    key->overage_pct = (int32_t)view->overage_pct;
+    key->reset_seconds = (int32_t)view->reset_seconds;
+    key->age_minutes = (int32_t)view->age_minutes;
+    key->age_seconds = (int32_t)view->age_seconds;
+    key->battery_soc = (int32_t)view->battery_soc;
+    key->on_battery = view->on_battery ? 1 : 0;
+    key->charging = view->charging ? 1 : 0;
+    key->week_reset_seconds = (int32_t)view->week_reset_seconds;
+    key->extra_left_pct = (int32_t)view->extra_left_pct;
+    key->extra_reset_seconds = (int32_t)view->extra_reset_seconds;
+    key->observed_second_of_day = (int32_t)view->observed_second_of_day;
+    key->burn_pp_per_h_x10 = (int32_t)view->burn_pp_per_h_x10;
+    key->burn_reliable = view->burn_reliable ? 1 : 0;
+    key->eta_estimate_minutes = (int32_t)view->eta_estimate_minutes;
+    int count = (int)view->burn_history_count;
+    if (count < 0) {
+        count = 0;
+    }
+    if (count > 8) {
+        count = 8;
+    }
+    key->burn_history_count = count;
+    for (int i = 0; i < count; ++i) {
+        key->burn_history_x10[i] = view->burn_history_x10[i];
+    }
+    page_cache_key_text(key->reset_clock, sizeof(key->reset_clock),
+                        view->reset_clock);
+    page_cache_key_text(key->week_reset_clock,
+                        sizeof(key->week_reset_clock),
+                        view->week_reset_clock);
+}
+
+/* Compare every visually semantic field, ignoring per-second countdown/age
+ * counters that legitimately tick during a finger drag. */
+static bool page_cache_key_semantic_equal(const av_page_cache_key_t *a,
+                                          const av_page_cache_key_t *b)
+{
+#define PAGE_KEY_EQ(field) if (a->field != b->field) return false
+    PAGE_KEY_EQ(screen);
+    PAGE_KEY_EQ(slot);
+    PAGE_KEY_EQ(tab);
+    PAGE_KEY_EQ(hub_row);
+    PAGE_KEY_EQ(subpage);
+    PAGE_KEY_EQ(sub_row);
+    PAGE_KEY_EQ(lang);
+    PAGE_KEY_EQ(power);
+    PAGE_KEY_EQ(battery_demo);
+    PAGE_KEY_EQ(large_type);
+    PAGE_KEY_EQ(reduce_motion);
+    PAGE_KEY_EQ(aod_enabled);
+    PAGE_KEY_EQ(brightness);
+    PAGE_KEY_EQ(sound_on);
+    PAGE_KEY_EQ(sound_volume);
+    PAGE_KEY_EQ(sound_tone);
+    PAGE_KEY_EQ(adaptive_chime);
+    PAGE_KEY_EQ(haptics_on);
+    PAGE_KEY_EQ(haptics_strength);
+    PAGE_KEY_EQ(dnd);
+    PAGE_KEY_EQ(face_dnd);
+    PAGE_KEY_EQ(accent_theme);
+    PAGE_KEY_EQ(show_30d);
+    PAGE_KEY_EQ(default_lens);
+    PAGE_KEY_EQ(live);
+    PAGE_KEY_EQ(stale);
+    PAGE_KEY_EQ(lens);
+    PAGE_KEY_EQ(agent_selected);
+    PAGE_KEY_EQ(agent_count);
+    PAGE_KEY_EQ(agent_running);
+    PAGE_KEY_EQ(provider);
+    PAGE_KEY_EQ(phase);
+    PAGE_KEY_EQ(demo);
+    PAGE_KEY_EQ(hero_left_pct);
+    PAGE_KEY_EQ(week_left_pct);
+    PAGE_KEY_EQ(eta_minutes);
+    PAGE_KEY_EQ(overage_pct);
+    PAGE_KEY_EQ(age_minutes);
+    PAGE_KEY_EQ(battery_soc);
+    PAGE_KEY_EQ(on_battery);
+    PAGE_KEY_EQ(charging);
+    PAGE_KEY_EQ(extra_left_pct);
+    PAGE_KEY_EQ(burn_pp_per_h_x10);
+    PAGE_KEY_EQ(burn_reliable);
+    PAGE_KEY_EQ(eta_estimate_minutes);
+    PAGE_KEY_EQ(burn_history_count);
+#undef PAGE_KEY_EQ
+    for (int i = 0; i < 8; ++i) {
+        if (a->burn_history_x10[i] != b->burn_history_x10[i]) {
+            return false;
+        }
+    }
+    if (memcmp(a->reset_clock, b->reset_clock, sizeof(a->reset_clock)) != 0 ||
+            memcmp(a->week_reset_clock, b->week_reset_clock,
+                   sizeof(a->week_reset_clock)) != 0) {
+        return false;
+    }
+    return true;
+}
+
+static int page_cache_slot_for_ui(const av_ui_state_t *ui)
+{
+    if (ui->screen == AV_UI_MAIN) {
+        int lens = ui->lens;
+        if (lens < 0 || lens > 2) {
+            lens = 0;
+        }
+        return lens;
+    }
+    if (ui->screen == AV_UI_DETAIL) {
+        int tab = (int)ui->tab;
+        if (tab < 0 || tab >= (int)AV_TAB_COUNT) {
+            tab = 0;
+        }
+        return tab;
+    }
+    return -1;
+}
+
+static bool page_cache_screen_ok(const av_ui_state_t *ui)
+{
+    return ui->power == AV_POWER_ACTIVE &&
+           (ui->screen == AV_UI_MAIN || ui->screen == AV_UI_DETAIL);
+}
+
+static void page_cache_snapshot(host_state_t *state, int slot,
+                                const uint16_t *fb, size_t stride)
+{
+    uint16_t *dst = page_cache_slot_pixels(state, slot);
+    if (dst == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
+        return;
+    }
+    for (int y = 0; y < GAME_HEIGHT; ++y) {
+        memcpy(dst + (size_t)y * (size_t)GAME_WIDTH,
+               fb + (size_t)y * stride,
+               (size_t)GAME_WIDTH * sizeof(uint16_t));
+    }
+}
+
+static void page_cache_restore(const host_state_t *state, int slot,
+                               uint16_t *fb, size_t stride)
+{
+    const uint16_t *src = page_cache_slot_pixels((host_state_t *)state, slot);
+    if (src == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
+        return;
+    }
+    for (int y = 0; y < GAME_HEIGHT; ++y) {
+        memcpy(fb + (size_t)y * stride,
+               src + (size_t)y * (size_t)GAME_WIDTH,
+               (size_t)GAME_WIDTH * sizeof(uint16_t));
+    }
+}
+
+/* While a finger is down on a cacheable page but the 10 px drag threshold has
+ * not been reached yet, present the warm full-page snapshot instead of
+ * re-running the vector renderer. Returns false to request the normal path. */
+static bool page_cache_blit_active_if_fresh(host_state_t *state,
+                                            const av_game_view_t *view,
+                                            uint16_t *fb, size_t stride)
+{
+    if (!page_cache_screen_ok(&state->ui)) {
+        return false;
+    }
+    const int slot = page_cache_slot_for_ui(&state->ui);
+    if (slot < 0) {
+        return false;
+    }
+    av_page_cache_key_t key;
+    page_cache_build_key(&state->ui, view, slot, &key);
+    const av_page_cache_entry_t *entry = &state->page_cache[slot];
+    if (!entry->valid || !page_cache_key_semantic_equal(&entry->key, &key)) {
+        return false;
+    }
+    page_cache_restore(state, slot, fb, stride);
+    return true;
+}
+
+/* Blit one cached page horizontally at offset_x over the visible screen. */
+static void page_cache_blit(const uint16_t *src, uint16_t *fb, size_t stride,
+                            int32_t offset_x)
+{
+    if (src == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
+        return;
+    }
+    int32_t dst_x0 = offset_x > 0 ? offset_x : 0;
+    int32_t dst_x1 = offset_x + (int32_t)GAME_WIDTH;
+    if (dst_x1 > (int32_t)GAME_WIDTH) {
+        dst_x1 = (int32_t)GAME_WIDTH;
+    }
+    if (dst_x0 >= dst_x1) {
+        return;
+    }
+    const int32_t src_x0 = dst_x0 - offset_x;
+    const size_t pixels = (size_t)(dst_x1 - dst_x0);
+    const size_t bytes = pixels * sizeof(uint16_t);
+    for (int y = 0; y < GAME_HEIGHT; ++y) {
+        memcpy(fb + (size_t)y * stride + (size_t)dst_x0,
+               src + (size_t)y * (size_t)GAME_WIDTH + (size_t)src_x0, bytes);
+    }
+}
+
+/* Render one page (no overlay/fade) into the active framebuffer and snapshot
+ * it into its slot cache. Runs before the final presented frame is composed;
+ * the caller restores/composes the real frame afterwards. */
+static bool page_cache_render_page(host_state_t *state,
+                                   const av_game_view_t *view,
+                                   const av_ui_state_t *ui_slot, int slot,
+                                   uint16_t *fb, size_t stride)
+{
+    if (page_cache_slot_pixels(state, slot) == NULL || fb == NULL ||
+            stride < (size_t)GAME_WIDTH) {
+        return false;
+    }
+    if (ui_slot->screen != AV_UI_MAIN && ui_slot->screen != AV_UI_DETAIL) {
+        return false;
+    }
+    ClearBackground(AV_COL_VOID);
+    if (ui_slot->screen == AV_UI_MAIN) {
+        av_main_screen_draw_ui_layer(ui_slot, view, state->clock_ticks, false);
+    } else {
+        av_detail_draw_layer(ui_slot, view, state->clock_ticks);
+    }
+    page_cache_snapshot(state, slot, fb, stride);
+    av_page_cache_key_t key;
+    page_cache_build_key(ui_slot, view, slot, &key);
+    state->page_cache[slot].key = key;
+    state->page_cache[slot].valid = true;
+    return true;
+}
+
+/* Refresh the currently displayed page cache if its content key changed (or
+ * unconditionally when requested at touch start / first drag frame). The
+ * active page has already been painted into the framebuffer at this point. */
+static void page_cache_refresh_active(host_state_t *state,
+                                      const av_game_view_t *view,
+                                      const uint16_t *fb, size_t stride,
+                                      bool force)
+{
+    if (!page_cache_screen_ok(&state->ui)) {
+        return;
+    }
+    const int slot = page_cache_slot_for_ui(&state->ui);
+    if (slot < 0) {
+        return;
+    }
+    av_page_cache_key_t key;
+    page_cache_build_key(&state->ui, view, slot, &key);
+    av_page_cache_entry_t *entry = &state->page_cache[slot];
+    if (!force && entry->valid &&
+            memcmp(&entry->key, &key, sizeof(key)) == 0) {
+        return;
+    }
+    if (page_cache_slot_pixels(state, slot) == NULL || fb == NULL ||
+            stride < (size_t)GAME_WIDTH) {
+        return;
+    }
+    page_cache_snapshot(state, slot, fb, stride);
+    entry->key = key;
+    entry->valid = true;
+}
+
+/* Try to refresh one adjacent page cache during an idle normal frame, then
+ * restore the active page so the presented frame stays unchanged. */
+static bool page_cache_prewarm_dir(host_state_t *state,
+                                   const av_game_view_t *view, int dir,
+                                   uint16_t *fb, size_t stride)
+{
+    av_ui_state_t cur_ui;
+    av_ui_state_t next_ui;
+    if (!swipe_pair_ui(state, dir, &cur_ui, &next_ui)) {
+        return false;
+    }
+    const int cur_slot = page_cache_slot_for_ui(&cur_ui);
+    const int next_slot = page_cache_slot_for_ui(&next_ui);
+    if (cur_slot < 0 || next_slot < 0 || next_slot == cur_slot) {
+        return false;
+    }
+    av_page_cache_key_t key;
+    page_cache_build_key(&next_ui, view, next_slot, &key);
+    av_page_cache_entry_t *entry = &state->page_cache[next_slot];
+    if (entry->valid && memcmp(&entry->key, &key, sizeof(key)) == 0) {
+        return false;
+    }
+    if (!page_cache_render_page(state, view, &next_ui, next_slot, fb,
+                                stride)) {
+        return false;
+    }
+    page_cache_restore(state, cur_slot, fb, stride);
+    return true;
+}
+
+static void page_cache_prewarm(host_state_t *state,
+                               const av_game_view_t *view, uint16_t *fb,
+                               size_t stride)
+{
+    if (!page_cache_screen_ok(&state->ui) || state->pointer_down ||
+            state->swipe_settling || state->fade_ticks > 0u) {
+        return;
+    }
+    const int cur_slot = page_cache_slot_for_ui(&state->ui);
+    if (cur_slot < 0 || !state->page_cache[cur_slot].valid) {
+        return;
+    }
+    const int dir = (state->page_cache_cursor & 1u) != 0u ? -1 : 1;
+    state->page_cache_cursor++;
+    if (!page_cache_prewarm_dir(state, view, dir, fb, stride)) {
+        (void)page_cache_prewarm_dir(state, view, -dir, fb, stride);
+    }
+}
+
+static bool page_cache_ensure_for_drag(host_state_t *state,
+                                       const av_game_view_t *view,
+                                       const av_ui_state_t *ui_slot, int slot,
+                                       uint16_t *fb, size_t stride)
+{
+    av_page_cache_key_t key;
+    page_cache_build_key(ui_slot, view, slot, &key);
+    av_page_cache_entry_t *entry = &state->page_cache[slot];
+    if (entry->valid &&
+            page_cache_key_semantic_equal(&entry->key, &key)) {
+        return true;
+    }
+    return page_cache_render_page(state, view, ui_slot, slot, fb, stride);
+}
+
+/* Compose a two-page swipe frame from the PSRAM page caches. Returns false
+ * when the cache is unavailable so callers fall back to vector layer draws. */
+static bool draw_swipe_pair_cached(host_state_t *state,
+                                   const av_game_view_t *view,
+                                   const av_ui_state_t *first_ui,
+                                   int32_t first_offset,
+                                   const av_ui_state_t *second_ui,
+                                   int32_t second_offset)
+{
+    if (state->page_cache_pixels == NULL) {
+        return false;
+    }
+    int width = 0;
+    int height = 0;
+    size_t stride = 0;
+    uint16_t *fb = raylib_lite_raylib_get_framebuffer(&width, &height,
+                                                      &stride);
+    if (fb == NULL || width != GAME_WIDTH || height != GAME_HEIGHT ||
+            stride < (size_t)GAME_WIDTH) {
+        return false;
+    }
+    const int s1 = page_cache_slot_for_ui(first_ui);
+    const int s2 = page_cache_slot_for_ui(second_ui);
+    if (s1 < 0 || s2 < 0 || s1 == s2) {
+        return false;
+    }
+    if (!page_cache_ensure_for_drag(state, view, first_ui, s1, fb, stride)) {
+        return false;
+    }
+    if (!page_cache_ensure_for_drag(state, view, second_ui, s2, fb, stride)) {
+        return false;
+    }
+    page_cache_blit(page_cache_slot_pixels(state, s1), fb, stride,
+                    first_offset);
+    page_cache_blit(page_cache_slot_pixels(state, s2), fb, stride,
+                    second_offset);
+#if defined(ESP_PLATFORM)
+    static bool s_cache_blit_logged;
+    if (!s_cache_blit_logged) {
+        s_cache_blit_logged = true;
+        ESP_LOGI(AV_PERF_TAG, "swipe_cache=blit stride=%u",
+                 (unsigned)stride);
+    }
+#endif
+    return true;
+}
+
+static uint16_t *page_cache_alloc(void)
+{
+    const size_t bytes = (size_t)AV_PAGE_CACHE_SLOTS *
+                         (size_t)GAME_WIDTH * (size_t)GAME_HEIGHT *
+                         sizeof(uint16_t);
+#if defined(ESP_PLATFORM)
+    return (uint16_t *)heap_caps_malloc(bytes,
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+#else
+    return (uint16_t *)malloc(bytes);
+#endif
+}
+
+static void page_cache_free(uint16_t *pixels)
+{
+    if (pixels == NULL) {
+        return;
+    }
+#if defined(ESP_PLATFORM)
+    heap_caps_free(pixels);
+#else
+    free(pixels);
+#endif
+}
+
 static void draw_swipe_pair(host_state_t *state, const av_game_view_t *view,
                             const av_ui_state_t *first_ui, int32_t first_offset,
                             const av_ui_state_t *second_ui, int32_t second_offset)
 {
+    if (draw_swipe_pair_cached(state, view, first_ui, first_offset,
+                               second_ui, second_offset)) {
+        return;
+    }
+    ClearBackground(AV_COL_VOID);
     if (state->ui.screen == AV_UI_MAIN) {
         (void)draw_layer_visible(draw_main_layer_cb, state, first_ui, view,
                                  state->clock_ticks, first_offset, true);
@@ -1227,6 +1746,13 @@ static int initialize(void *value, const char *asset_root)
     state->fade_ticks = 0;
     InitWindow(GAME_WIDTH, GAME_HEIGHT, GAME_NAME);
     SetTargetFPS(GAME_TICK_HZ);
+    state->page_cache_pixels = page_cache_alloc();
+#if defined(ESP_PLATFORM)
+    ESP_LOGI(AV_PERF_TAG, "swipe_cache=%s bytes=%u",
+             state->page_cache_pixels != NULL ? "ready" : "unavailable",
+             (unsigned)((size_t)AV_PAGE_CACHE_SLOTS * (size_t)GAME_WIDTH *
+                        (size_t)GAME_HEIGHT * sizeof(uint16_t)));
+#endif
     return 0;
 }
 
@@ -1236,6 +1762,8 @@ static void shutdown(void *value)
     if (!state) {
         return;
     }
+    page_cache_free(state->page_cache_pixels);
+    state->page_cache_pixels = NULL;
     av_agent_shutdown();
     av_voice_shutdown();
     av_remote_shutdown();
@@ -1427,16 +1955,46 @@ static int render(void *value)
     resolve_view(state, &view);
     transition_note(state);
     if (state->swipe_settling) {
-        /* Layer entry points do not clear; page screens clear themselves. */
-        ClearBackground(AV_COL_VOID);
+        /* Cached composition covers the full surface; vector fallback clears. */
         draw_swipe_settle(state, &view);
     } else {
         int32_t drag_dx = 0;
         if (horizontal_drag_preview(state, &drag_dx)) {
-            ClearBackground(AV_COL_VOID);
             draw_drag_preview(state, &view, drag_dx);
         } else {
-            DrawCurrentScreen(state, &view);
+            bool cached_touch_frame = false;
+            if (state->pointer_down && state->page_cache_pixels != NULL &&
+                    page_cache_screen_ok(&state->ui)) {
+                int fw = 0;
+                int fh = 0;
+                size_t fstride = 0;
+                uint16_t *fb = raylib_lite_raylib_get_framebuffer(
+                    &fw, &fh, &fstride);
+                if (fb != NULL && fw == GAME_WIDTH && fh == GAME_HEIGHT &&
+                        fstride >= (size_t)GAME_WIDTH) {
+                    cached_touch_frame = page_cache_blit_active_if_fresh(
+                        state, &view, fb, fstride);
+                }
+            }
+            if (!cached_touch_frame) {
+                DrawCurrentScreen(state, &view);
+                /* v2.2: keep PSRAM page snapshots warm for instant swipe blits. */
+                if (state->page_cache_pixels != NULL &&
+                        page_cache_screen_ok(&state->ui)) {
+                    int fw = 0;
+                    int fh = 0;
+                    size_t fstride = 0;
+                    uint16_t *fb = raylib_lite_raylib_get_framebuffer(
+                        &fw, &fh, &fstride);
+                    if (fb != NULL && fw == GAME_WIDTH &&
+                            fh == GAME_HEIGHT &&
+                            fstride >= (size_t)GAME_WIDTH) {
+                        page_cache_refresh_active(state, &view, fb, fstride,
+                                                  state->pointer_down);
+                        page_cache_prewarm(state, &view, fb, fstride);
+                    }
+                }
+            }
         }
     }
     av_voice_draw_ui(&state->ui, state->clock_ticks);

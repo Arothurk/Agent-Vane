@@ -31,6 +31,8 @@
 #include "esp_err.h"
 #include "esp_iris.h"
 #include "freertos/FreeRTOS.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #endif
 
 /* ------------------------------------------------------------------------- */
@@ -77,6 +79,9 @@ enum {
 #define LIVE_FLAG_LIVE 0x0001u /* bit0: snapshot is live */
 #define LIVE_FLAG_LOCAL_SECOND 0x0002u /* bit1: bits2..10 + reserved0 carry sec */
 #define LIVE_CLOCK_FALLBACK "--:--"
+#define LIVE_NVS_NAMESPACE "token_dial"
+#define LIVE_NVS_KEY "live"
+#define LIVE_NVS_SAVE_INTERVAL_TICKS 9000u /* 5 min at 30 Hz */
 
 _Static_assert(LIVE_PROVIDER_MAX == (int)AV_PROVIDER_COUNT - 1,
                "provider range must match av_provider_t");
@@ -118,6 +123,12 @@ static uint32_t s_rx_tick;
 static bool s_has_sequence;
 static uint32_t s_last_sequence;
 static av_live_packet_t s_packet;
+#if defined(ESP_PLATFORM)
+static bool s_nvs_loaded;
+static bool s_persist_dirty;
+static bool s_nvs_ever_saved;
+static uint32_t s_nvs_last_save_tick;
+#endif
 
 /* v1.0 device-derived burn/ETA history. Updated only for accepted packets
  * under the lock; all fields are small and fixed-size (no heap). */
@@ -391,6 +402,9 @@ static bool live_commit(const av_live_packet_t *pkt, uint32_t tick,
         s_last_sequence = pkt->sequence;
         s_has_sequence = true;
         s_valid = true;
+#if defined(ESP_PLATFORM)
+        s_persist_dirty = true;
+#endif
         live_burn_update_locked(pkt);
         if (defer_rx_tick) {
             s_rx_pending = true;
@@ -584,6 +598,95 @@ uint32_t av_live_age_ticks(uint32_t tick)
     LIVE_UNLOCK();
     return age_ticks;
 }
+
+/* ------------------------------------------------------------------------- */
+/* v2.1 NVS persistence (device only)                                        */
+/* ------------------------------------------------------------------------- */
+#if defined(ESP_PLATFORM)
+static void live_nvs_save(const av_live_packet_t *pkt)
+{
+    if (pkt == NULL) {
+        return;
+    }
+    if (nvs_flash_init() != ESP_OK) {
+        /* Never erase NVS here: other application/Vibe data may live there. */
+        return;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(LIVE_NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
+        return;
+    }
+    if (nvs_set_blob(handle, LIVE_NVS_KEY, pkt, sizeof(*pkt)) == ESP_OK) {
+        (void)nvs_commit(handle);
+    }
+    nvs_close(handle);
+}
+
+static void live_nvs_load(uint32_t tick)
+{
+    if (nvs_flash_init() != ESP_OK) {
+        return;
+    }
+    nvs_handle_t handle;
+    if (nvs_open(LIVE_NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
+        return;
+    }
+    av_live_packet_t stored;
+    size_t len = sizeof(stored);
+    esp_err_t err = nvs_get_blob(handle, LIVE_NVS_KEY, &stored, &len);
+    nvs_close(handle);
+    if (err != ESP_OK || len != sizeof(stored)) {
+        return;
+    }
+    av_live_packet_t clean;
+    if (!live_validate(&stored, sizeof(stored), &clean)) {
+        return;
+    }
+    LIVE_LOCK();
+    if (!s_valid) {
+        memcpy(&s_packet, &clean, sizeof(s_packet));
+        s_last_sequence = 0u;
+        s_has_sequence = false; /* allow the first fresh packet to arrive */
+        s_valid = true;
+        s_rx_pending = false;
+        /* A restored packet is always stale immediately after boot. */
+        s_rx_tick = tick - ((uint32_t)AV_LIVE_STALE_TICKS + 1u);
+        live_burn_clear_locked();
+        s_persist_dirty = false;
+    }
+    LIVE_UNLOCK();
+}
+
+void av_live_service(uint32_t tick)
+{
+    if (!s_nvs_loaded) {
+        s_nvs_loaded = true;
+        live_nvs_load(tick);
+    }
+    av_live_packet_t pkt;
+    bool save = false;
+    LIVE_LOCK();
+    if (s_persist_dirty && s_valid) {
+        if (!s_nvs_ever_saved ||
+            (uint32_t)(tick - s_nvs_last_save_tick) >= LIVE_NVS_SAVE_INTERVAL_TICKS) {
+            memcpy(&pkt, &s_packet, sizeof(pkt));
+            s_persist_dirty = false;
+            s_nvs_ever_saved = true;
+            s_nvs_last_save_tick = tick;
+            save = true;
+        }
+    }
+    LIVE_UNLOCK();
+    if (save) {
+        live_nvs_save(&pkt);
+    }
+}
+#else
+void av_live_service(uint32_t tick)
+{
+    (void)tick;
+}
+#endif
 
 /* ------------------------------------------------------------------------- */
 /* RPC handler (exposed entry + device adapter)                              */

@@ -41,6 +41,7 @@
 #include "av_draw.h"
 #include "av_font.h"
 #include "av_theme.h"
+#include "av_agent.h"
 
 #if defined(ESP_PLATFORM)
 #include "sdkconfig.h"
@@ -86,7 +87,7 @@ enum {
 #define VOICE_I2S_WS GPIO_NUM_49
 #define VOICE_I2S_DOUT GPIO_NUM_52
 #define VOICE_I2S_DIN GPIO_NUM_40
-#define VOICE_IN_GAIN_DB 30.0f
+#define VOICE_IN_GAIN_DB 24.0f
 #endif
 
 /* ------------------------------------------------------------------------- */
@@ -559,8 +560,9 @@ static bool voice_device_stream_open(void)
         return false;
     }
     /* v2.0: the ES8311 driver defaults to 0 dB mic gain, which left real
-     * speech near -57 dBFS. +30 dB brings normal speech into a usable range;
-     * a codec that rejects the setting still records at its default gain. */
+     * speech near -57 dBFS. +24 dB brings normal speech into a usable range
+     * without the hard clipping seen at +30 dB on loud transients; a codec
+     * that rejects the setting still records at its default gain. */
     int gain_ret = esp_codec_dev_set_in_gain(s_codec_dev, VOICE_IN_GAIN_DB);
     if (gain_ret != ESP_CODEC_DEV_OK && !s_audio_fail_logged) {
         ESP_LOGW(VOICE_TAG, "ES8311 input gain not applied: 0x%x",
@@ -1058,9 +1060,14 @@ int av_voice_rpc_cmd_handler(const void *request, uint8_t *response,
 /* Overlay card                                                              */
 /* ------------------------------------------------------------------------- */
 enum {
-    VOICE_UI_X = 28, VOICE_UI_Y = 416, VOICE_UI_W = 424, VOICE_UI_H = 42,
-    VOICE_UI_R = 10, VOICE_UI_CY = 437, VOICE_UI_DOT_X = 48,
-    VOICE_UI_TEXT_X = 62, VOICE_UI_TEXT_Y = 427, VOICE_UI_RIGHT = 436
+    VOICE_UI_X = 28, VOICE_UI_W = 424, VOICE_UI_R = 12,
+    VOICE_UI_Y = 400, VOICE_UI_H = 58, VOICE_UI_CY = 417,
+    VOICE_UI_SENT_Y = 378, VOICE_UI_SENT_H = 80, VOICE_UI_SENT_CY = 393,
+    VOICE_UI_DOT_X = 48,
+    VOICE_UI_TEXT_X = 62, VOICE_UI_TEXT_Y = 409, VOICE_UI_SENT_TEXT_Y = 385,
+    VOICE_UI_RIGHT = 436,
+    VOICE_UI_ROW2_Y = 431, VOICE_UI_SENT_ROW2_Y = 409,
+    VOICE_UI_TO_X = 62, VOICE_UI_TITLE_X = 110
 };
 
 static unsigned voice_breath_alpha(uint32_t tick, bool reduce_motion)
@@ -1073,13 +1080,13 @@ static unsigned voice_breath_alpha(uint32_t tick, bool reduce_motion)
     return 140u + (115u * p + 15u) / 30u;
 }
 
-static void voice_ui_dot(Color base, uint32_t tick, bool reduce_motion)
+static void voice_ui_dot(Color base, uint32_t tick, bool reduce_motion, int cy)
 {
     Color c = base;
     c.a = (unsigned char)voice_breath_alpha(tick, reduce_motion);
     Color glow = { c.r, c.g, c.b, (unsigned char)(c.a / 3u) };
-    av_draw_circle_glow((float)VOICE_UI_DOT_X, (float)VOICE_UI_CY, 4.5f, 9.0f, glow);
-    av_draw_disc((float)VOICE_UI_DOT_X, (float)VOICE_UI_CY, 4.5f, c);
+    av_draw_circle_glow((float)VOICE_UI_DOT_X, (float)cy, 4.5f, 9.0f, glow);
+    av_draw_disc((float)VOICE_UI_DOT_X, (float)cy, 4.5f, c);
 }
 
 static void voice_ui_level_bars(int level, Color accent)
@@ -1102,13 +1109,14 @@ static void voice_ui_level_bars(int level, Color accent)
     }
 }
 
-static void voice_ui_strip(uint16_t w, uint16_t h)
+static void voice_ui_strip(uint16_t w, uint16_t h, int row_y)
 {
     if (w == 0u || h == 0u || w > AV_VOICE_STRIP_MAX_W || h > AV_VOICE_STRIP_MAX_H) {
         return;
     }
     int row_bytes = ((int)w + 7) / 8;
-    int x0 = (AV_SCREEN_W - (int)w) / 2, y0 = VOICE_UI_CY - (int)h / 2;
+    int x0 = (AV_SCREEN_W - (int)w) / 2;
+    int y0 = row_y + (AV_VOICE_STRIP_MAX_H - (int)h) / 2;
     for (int row = 0; row < (int)h; ++row) {
         const uint8_t *bits = s_strip_draw + (size_t)row * (size_t)row_bytes;
         for (int x = 0; x < (int)w;) {
@@ -1123,6 +1131,111 @@ static void voice_ui_strip(uint16_t w, uint16_t h)
                 DrawRectangle(x0 + start, y0 + row, x - start, 1, AV_COL_BONE);
             }
         }
+    }
+}
+
+/* Resolve the device-side AGENTS selection that the host will prompt. The
+ * voice overlay mirrors that selection (index + 1bpp title bitmap) so the
+ * user can see which OpenCode conversation receives the spoken prompt. */
+static const av_agent_entry_t *voice_ui_target(int *index_out, int *count_out)
+{
+    int count = av_agent_count();
+    if (count <= 0) {
+        if (index_out != NULL) {
+            *index_out = -1;
+        }
+        if (count_out != NULL) {
+            *count_out = 0;
+        }
+        return NULL;
+    }
+    if (count > (int)AV_AGENT_MAX_ENTRIES) {
+        count = (int)AV_AGENT_MAX_ENTRIES;
+    }
+    int selected = av_agent_selected();
+    if (selected < 0) {
+        selected = 0;
+    }
+    if (selected >= count) {
+        selected = count - 1;
+    }
+    if (index_out != NULL) {
+        *index_out = selected;
+    }
+    if (count_out != NULL) {
+        *count_out = count;
+    }
+    const av_agent_snapshot_t *snap = av_agent_snapshot();
+    if (snap == NULL || snap->count == 0u || selected >= (int)snap->count) {
+        return NULL;
+    }
+    return &snap->entries[selected];
+}
+
+/* Draw a cropped 1bpp title strip (1=ink) with BONE pixels on the overlay's
+ * second row. Width is bounded to max_w so long titles stay inside the card. */
+static void voice_ui_title(const av_agent_entry_t *entry, int x, int y, int max_w)
+{
+    if (entry == NULL || entry->title_bitmap == NULL || max_w <= 0) {
+        return;
+    }
+    uint32_t w = entry->title_w;
+    uint32_t h = entry->title_h;
+    if (w == 0u || h == 0u || w > (uint32_t)AV_AGENT_MAX_TITLE_W ||
+            h > (uint32_t)AV_AGENT_MAX_TITLE_H) {
+        return;
+    }
+    uint32_t stride = (w + 7u) / 8u;
+    if (entry->title_bytes < stride * h) {
+        return;
+    }
+    if ((int)w > max_w) {
+        w = (uint32_t)max_w;
+    }
+    for (uint32_t row = 0u; row < h; ++row) {
+        const uint8_t *src = entry->title_bitmap + (size_t)row * stride;
+        for (uint32_t col = 0u; col < w; ++col) {
+            if ((src[col >> 3] & (uint8_t)(0x80u >> (col & 7u))) != 0u) {
+                DrawPixel(x + (int)col, y + (int)row, AV_COL_BONE);
+            }
+        }
+    }
+}
+
+static void voice_ui_target_row(int index, int count,
+                                const av_agent_entry_t *entry, int row_y)
+{
+    char tag[24];
+    if (index < 0 || count <= 0) {
+        av_text_draw(AV_FACE_MONO, 13, 1, "TO --", VOICE_UI_TO_X,
+                     row_y + 3, AV_COL_ASH);
+        return;
+    }
+    int n = snprintf(tag, sizeof(tag), "TO S%d", index + 1);
+    if (n <= 0) {
+        return;
+    }
+    av_text_draw(AV_FACE_MONO, 13, 1, tag, VOICE_UI_TO_X, row_y + 3,
+                 AV_COL_ASH);
+    bool has_title = entry != NULL &&
+                     ((entry->flags & (uint8_t)AV_AGENT_ENTRY_FLAG_HAS_TITLE) != 0u) &&
+                     entry->title_bitmap != NULL && entry->title_w > 0u &&
+                     entry->title_h > 0u;
+    if (has_title) {
+        voice_ui_title(entry, VOICE_UI_TITLE_X, row_y,
+                       VOICE_UI_RIGHT - VOICE_UI_TITLE_X);
+        return;
+    }
+    char fallback[32];
+    int fn = snprintf(fallback, sizeof(fallback), "SESSION %d", index + 1);
+    if (fn > 0) {
+        int max_w = VOICE_UI_RIGHT - VOICE_UI_TITLE_X;
+        int tracking = 1;
+        if (av_text_measure(AV_FACE_MONO, 13, tracking, fallback) > max_w) {
+            tracking = 0;
+        }
+        av_text_draw(AV_FACE_MONO, 13, tracking, fallback, VOICE_UI_TITLE_X,
+                     row_y + 3, AV_COL_BONE);
     }
 }
 
@@ -1161,13 +1274,11 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     Color fg = AV_COL_BONE;
     Color dot = av_accent_color(ui ? ui->accent_theme : 0);
     bool reduce_motion = ui ? ui->reduce_motion : false;
-
-    av_draw_round_rect_gradient_v((float)VOICE_UI_X, (float)VOICE_UI_Y,
-                                  (float)VOICE_UI_W, (float)VOICE_UI_H,
-                                  (float)VOICE_UI_R, AV_COL_CARBON, AV_COL_CARD);
-    av_draw_round_rect_stroke((float)VOICE_UI_X, (float)VOICE_UI_Y,
-                              (float)VOICE_UI_W, (float)VOICE_UI_H,
-                              (float)VOICE_UI_R, 1.0f, AV_COL_DIVIDER);
+    bool sent_strip = false;
+    int target_index = -1;
+    int target_count = 0;
+    const av_agent_entry_t *target =
+        voice_ui_target(&target_index, &target_count);
 
     if (recording) {
         unsigned deci = (unsigned)rec_ticks / 3u;
@@ -1181,11 +1292,19 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
     } else if (host_state == 2u) {
         label = "SENDING...";
     } else if (host_state == 3u) {
-        if (has_strip && sw > 0u && sh > 0u) {
-            voice_ui_strip(sw, sh);
-            return;
+        if (has_strip && sw > 0u && sh > 0u &&
+                sw <= AV_VOICE_STRIP_MAX_W && sh <= AV_VOICE_STRIP_MAX_H) {
+            sent_strip = true;
+            if (target_index >= 0) {
+                snprintf(label_buf, sizeof(label_buf), "SENT -> S%d",
+                         target_index + 1);
+                label = label_buf;
+            } else {
+                label = "SENT";
+            }
+        } else {
+            label = "SENT";
         }
-        label = "SENT";
     } else if (host_state == 4u) {
         label = "ERROR";
         fg = AV_COL_OVER;
@@ -1202,14 +1321,43 @@ void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         return;
     }
 
-    voice_ui_dot(dot, tick, reduce_motion);
-    av_text_draw(AV_FACE_MONO, 14, 1, label, VOICE_UI_TEXT_X, VOICE_UI_TEXT_Y, fg);
+    int card_y = sent_strip ? VOICE_UI_SENT_Y : VOICE_UI_Y;
+    int card_h = sent_strip ? VOICE_UI_SENT_H : VOICE_UI_H;
+    int dot_cy = sent_strip ? VOICE_UI_SENT_CY : VOICE_UI_CY;
+    int text_y = sent_strip ? VOICE_UI_SENT_TEXT_Y : VOICE_UI_TEXT_Y;
+    int row2_y = sent_strip ? VOICE_UI_SENT_ROW2_Y : VOICE_UI_ROW2_Y;
+
+    av_draw_round_rect_gradient_v((float)VOICE_UI_X, (float)card_y,
+                                  (float)VOICE_UI_W, (float)card_h,
+                                  (float)VOICE_UI_R, AV_COL_CARBON, AV_COL_CARD);
+    av_draw_round_rect_stroke((float)VOICE_UI_X, (float)card_y,
+                              (float)VOICE_UI_W, (float)card_h,
+                              (float)VOICE_UI_R, 1.0f, AV_COL_DIVIDER);
+
+    voice_ui_dot(dot, tick, reduce_motion, dot_cy);
+    av_text_draw(AV_FACE_MONO, 14, 1, label, VOICE_UI_TEXT_X, text_y, fg);
     if (recording) {
         voice_ui_level_bars((int)level, dot);
+    } else if (!sent_strip && !(clip_ready && host_state == 0u) &&
+               target_index >= 0 && target_count > 0) {
+        char idx_buf[16];
+        int n = snprintf(idx_buf, sizeof(idx_buf), "S%d/%d", target_index + 1,
+                         target_count);
+        if (n > 0) {
+            av_text_draw_right(AV_FACE_MONO, 12, 0, idx_buf, VOICE_UI_RIGHT,
+                               413, AV_COL_ASH);
+        }
+    }
+    if (sent_strip) {
+        voice_ui_strip(sw, sh, row2_y);
+        voice_ui_target_row(target_index, target_count, target,
+                            VOICE_UI_ROW2_Y);
+    } else {
+        voice_ui_target_row(target_index, target_count, target, row2_y);
     }
     if (clip_ready && host_state == 0u && !recording) {
         av_text_draw_right(AV_FACE_MONO, 12, 0, "UPLOADING...", VOICE_UI_RIGHT,
-                           429, AV_COL_ASH);
+                           413, AV_COL_ASH);
     }
 }
 

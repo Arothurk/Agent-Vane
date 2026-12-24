@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from av_bridge import host_supervisor as hs
 
@@ -53,6 +55,34 @@ class HostSupervisorTests(unittest.TestCase):
         self.assertIn("--source", push)
         self.assertIn("opencode", push)
         self.assertIn("dev1", push)
+        self.assertIn("--raw-rpc", push)
+
+    def test_children_env_uses_local_usage_unless_explicitly_disabled(self):
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("TOKEN_DIAL_LOCAL_USAGE", None)
+                sup = hs.HostSupervisor(
+                    bridge_dir=Path(td),
+                    workspace=Path(td),
+                    project="projects/token_dial",
+                    device_id="dev1",
+                    out_dir=Path(td) / "out",
+                    logger=lambda m: None,
+                )
+                self.assertEqual(sup._env.get("TOKEN_DIAL_LOCAL_USAGE"), "1")
+                self.assertEqual(sup._env.get("PYTHONUTF8"), "1")
+            with mock.patch.dict(
+                os.environ, {"TOKEN_DIAL_LOCAL_USAGE": "0"}, clear=False
+            ):
+                sup2 = hs.HostSupervisor(
+                    bridge_dir=Path(td),
+                    workspace=Path(td),
+                    project="projects/token_dial",
+                    device_id="dev1",
+                    out_dir=Path(td) / "out2",
+                    logger=lambda m: None,
+                )
+                self.assertEqual(sup2._env.get("TOKEN_DIAL_LOCAL_USAGE"), "0")
 
     def test_supervisor_spawns_children_and_writes_pid_files(self):
         with tempfile.TemporaryDirectory() as td:

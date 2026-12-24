@@ -88,7 +88,10 @@ bool av_voice_clip_ready(void);
 uint32_t av_voice_clip_len(void);
 uint32_t av_voice_voice_seq(void);
 
-/* Overlay card drawn last on every screen (safe area bottom bar). */
+/* Overlay card drawn last on every screen (safe area bottom bar). When the
+ * AGENTS snapshot carries a selection, the card shows the target session
+ * index and title so a spoken prompt's destination is visible before/while
+ * it is transcribed and sent. */
 void av_voice_draw_ui(const av_ui_state_t *ui, uint32_t tick);
 
 /* ESP-Iris RPC handler entries (host tests and device glue).

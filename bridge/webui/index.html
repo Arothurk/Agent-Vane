@@ -189,6 +189,11 @@
         <ol class="agents-list" id="agents-list" aria-label="OpenCode sessions"></ol>
         <div class="agents-empty" id="agents-empty">OPENCODE OFFLINE</div>
 
+        <div class="agents-voice" id="agents-voice">
+          <span class="agents-voice-key">DIAL VOICE TARGET</span>
+          <span class="agents-voice-val" id="agents-voice-target">No dial voice prompt yet</span>
+        </div>
+
         <div class="agents-composer">
           <div class="agents-selected" id="agents-selected">No session selected</div>
           <div class="agents-prompt-row">
@@ -199,7 +204,7 @@
             <button type="button" class="btn btn-primary" id="agents-prompt-send" disabled>SEND PROMPT</button>
           </div>
         </div>
-        <p class="hint">Lists local OpenCode sessions through the console host and sends interrupt or prompt requests only to the local OpenCode service. Up to 8 sessions are shown; the list refreshes with the 4 s poll without overwriting typed prompts. OpenCode credentials stay on the host.</p>
+        <p class="hint">Lists local OpenCode sessions through the console host and sends interrupt or prompt requests only to the local OpenCode service. Typed prompts go to the selected session below; dial voice prompts follow the AGENT DECK selection on the device (S1–S4) shown in DIAL VOICE TARGET. Up to 8 sessions are shown; the list refreshes with the 4 s poll without overwriting typed prompts. OpenCode credentials stay on the host.</p>
       </section>
 
       <section class="panel remote-panel" aria-labelledby="remote-title">

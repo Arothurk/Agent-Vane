@@ -23,7 +23,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Mapping, Sequence
 
 SCRIPT_PATH = Path(__file__).resolve()
 TOOLS_DIR = SCRIPT_PATH.parent
@@ -47,9 +47,258 @@ DEFAULT_OUT = TOKEN_DIAL_ROOT / "evidence" / "firmware" / "v2.0" / "final"
 DEFAULT_BRIDGE_OUT = BRIDGE_DIR / "out"
 SERVICE_ID = 0x2001
 
+# Official RPC 0x2001/4 ACTION contract (av_remote.h / av_remote.c).
+RPC_METHOD_ACTION = 4
+ACTION_SET_LENS = 1
+ACTION_MAIN = 2
+ACTION_DETAIL = 3
+ACTION_HUB = 4
+ACTION_ABOUT = 5
+ACTION_ACCEPTED = 0x00
+
+# Voice PCM clipping rail (S16LE): -32768 / +32767 count as clipped.
+CLIP_SAMPLE_ABS = 32767
+LENS_LEFT_KEYS = ("5H", "WK", "30D")
+
 
 def now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime())
+
+
+def version_matches(value: Any, expected: str, *, allow_suffix: bool = True) -> bool:
+    """Accept an exact version or ``expected`` plus ``.patch`` suffix."""
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text:
+        return False
+    return text == expected or (allow_suffix and text.startswith(expected + "."))
+
+
+def major_version_matches(value: Any, major: str = "2") -> bool:
+    return version_matches(value, major, allow_suffix=True)
+
+
+def pack_action(action: int, arg: int = 0) -> bytes:
+    """Pack the 4-byte RPC ACTION payload ``[action, arg, 0, 0]``."""
+    if isinstance(action, bool) or isinstance(arg, bool):
+        raise ValueError("action/arg must be ints")
+    if not isinstance(action, int) or not isinstance(arg, int):
+        raise ValueError("action/arg must be ints")
+    if not (0 <= action <= 255 and 0 <= arg <= 255):
+        raise ValueError(f"action/arg out of range: {action}/{arg}")
+    return bytes([action, arg, 0, 0])
+
+
+def action_accepted(resp: Any) -> bool:
+    if not isinstance(resp, (bytes, bytearray, memoryview)):
+        return False
+    raw = bytes(resp)
+    return len(raw) >= 1 and raw[0] == ACTION_ACCEPTED
+
+
+def left_values_from_snapshot(snap: Mapping[str, Any]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for win in snap.get("windows") or []:
+        if not isinstance(win, Mapping):
+            continue
+        role = win.get("role") or win.get("id")
+        try:
+            if "left_pct" in win:
+                val = int(win["left_pct"])
+            elif "used_pct" in win:
+                val = 100 - int(win["used_pct"])
+            else:
+                continue
+        except (TypeError, ValueError):
+            continue
+        if role == "primary" or win.get("id") == "five_hour":
+            out["5H"] = val
+        elif role == "weekly" or win.get("id") == "seven_day":
+            out["WK"] = val
+        elif role in ("extra", "extra_monthly") or win.get("id") == "extra_monthly":
+            out["30D"] = val
+    return out
+
+
+def expected_left_for_frame(left: Mapping[str, Any], frame: Mapping[str, Any]
+                            ) -> tuple[str | None, float | None]:
+    dots = frame.get("lens_dots") or {}
+    idx = dots.get("active_index", -1)
+    if isinstance(idx, bool) or not isinstance(idx, int) or not (0 <= idx < len(LENS_LEFT_KEYS)):
+        return None, None
+    key = LENS_LEFT_KEYS[idx]
+    val = left.get(key)
+    if val is None:
+        return key, None
+    try:
+        return key, float(val)
+    except (TypeError, ValueError):
+        return key, None
+
+
+def gesture_payload(points: Sequence[tuple[int, int]],
+                    moves: Sequence[tuple[int, int]] | None = None) -> dict[str, Any]:
+    src = list(moves if moves is not None else points)
+    if not src:
+        raise ValueError("gesture needs at least one point")
+    pts = [{"x": round(x * 10000 / 480), "y": round(y * 10000 / 480)} for x, y in src]
+    if moves is None and len(points) == 2 and points[0] == points[1]:
+        return {"begin": pts[0], "moves": [], "end": pts[-1]}
+    return {"begin": pts[0], "moves": pts[1:-1], "end": pts[-1]}
+
+
+def reset_main_lens0(call_action: Callable[[int, int], bytes], *,
+                     verify: Callable[[], tuple[bool, Any]] | None = None,
+                     attempts: int = 4, action_gap_s: float = 0.5,
+                     settle_s: float = 0.8,
+                     sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    """Send ACTION MAIN then SET_LENS 0 via RPC 0x2001/4 with retries.
+
+    ``call_action(action, arg)`` returns the raw 1-byte status response.
+    With ``verify`` supplied, each attempt settles then probes the device
+    (screenshot) to confirm the runtime actually applied the action.
+    """
+    log: list[dict[str, Any]] = []
+    attempts = max(1, int(attempts))
+    for attempt in range(1, attempts + 1):
+        entry: dict[str, Any] = {"attempt": attempt, "actions": []}
+        accepted_all = True
+        for action, arg in ((ACTION_MAIN, 0), (ACTION_SET_LENS, 0)):
+            try:
+                raw = call_action(action, arg)
+                ok = action_accepted(raw)
+                status = (bytes(raw).hex() if isinstance(raw, (bytes, bytearray, memoryview))
+                          else repr(raw)[:40])
+                entry["actions"].append({"action": action, "arg": arg, "ok": ok, "status": status})
+            except Exception as exc:
+                ok = False
+                entry["actions"].append({"action": action, "arg": arg, "ok": False,
+                                         "error": str(exc)[:120]})
+            accepted_all = accepted_all and ok
+            sleep(action_gap_s)
+        verified = True
+        verify_detail: Any = None
+        if verify is not None:
+            sleep(settle_s)
+            try:
+                verified, verify_detail = verify()
+            except Exception as exc:
+                verified, verify_detail = False, {"error": str(exc)[:120]}
+        entry["accepted"] = bool(accepted_all)
+        entry["verified"] = bool(verified)
+        if verify_detail is not None:
+            entry["verify"] = verify_detail
+        log.append(entry)
+        ok_attempt = verified if verify is not None else accepted_all
+        if ok_attempt:
+            return {"ok": True, "attempts": attempt, "accepted": bool(accepted_all), "log": log}
+        if attempt < attempts:
+            sleep(settle_s)
+    return {"ok": False, "attempts": attempts, "log": log}
+
+
+def ensure_main_lens0(ctx: "QaContext", shot_name: str, *, attempts: int = 4,
+                      action_gap_s: float = 0.5, settle_s: float = 0.8,
+                      sleep: Callable[[float], None] = time.sleep
+                      ) -> tuple[dict[str, Any], dict[str, Any] | None, bytes | None]:
+    """Reset the device to MAIN lens 0 (5H) via official RPC ACTION.
+
+    Verification uses a screenshot probe: no back chevron and lens dot active
+    index 0, so a queued-but-not-applied action cannot masquerade as success.
+    """
+    last: dict[str, Any] = {"frame": None, "rgb": None}
+
+    def verify() -> tuple[bool, dict[str, Any]]:
+        frame, rgb = ctx.shot(shot_name)
+        last["frame"], last["rgb"] = frame, rgb
+        dots = frame.get("lens_dots") or {}
+        ok = (int(dots.get("active_index", -1)) == 0
+              and int(frame.get("chevron_px") or 0) < 5)
+        return ok, {"topbar": frame.get("topbar_mode"), "lens_dots": dots,
+                    "chevron_px": frame.get("chevron_px"),
+                    "safety_within": frame.get("safety_within")}
+
+    def call_action(action: int, arg: int) -> bytes:
+        return ctx.rpc_call(RPC_METHOD_ACTION, pack_action(action, arg), 3000)
+
+    res = reset_main_lens0(call_action, verify=verify, attempts=attempts,
+                           action_gap_s=action_gap_s, settle_s=settle_s, sleep=sleep)
+    return res, last["frame"], last["rgb"]
+
+
+def cleanup_hold(ctx: Any, held: bool, timeout_s: float = 25.0) -> None:
+    """Never leave supervisor.hold behind; restart the push service if held."""
+    if not held:
+        return
+    try:
+        (ctx.bridge_out / "supervisor.hold").unlink(missing_ok=True)
+    except OSError:
+        pass
+    try:
+        ctx.wait_service(True, timeout_s=timeout_s)
+    except Exception:
+        pass
+
+
+def voice_pcm_stats(pcm: bytes) -> dict[str, Any]:
+    """PCM stats for S16LE mono (never logs raw audio), incl. clipping."""
+    even = len(pcm) - (len(pcm) % 2)
+    samples = struct.unpack("<" + str(even // 2) + "h", pcm[:even]) if even >= 2 else ()
+    n = len(samples)
+    peak = max((abs(v) for v in samples), default=0)
+    rms = math.sqrt(sum(v * v for v in samples) / n) if n else 0.0
+    nz = sum(1 for b in pcm if b != 0)
+    clipped = sum(1 for v in samples if abs(v) >= CLIP_SAMPLE_ABS)
+    return {
+        "bytes": len(pcm),
+        "nonzero_bytes": nz,
+        "nonzero_ratio": round(nz / len(pcm), 4) if pcm else 0.0,
+        "peak": int(peak),
+        "peak_dbfs": round(20 * math.log10(max(peak, 1) / 32768), 1),
+        "rms": round(rms, 2),
+        "clipped": int(clipped),
+        "clipped_ratio": round(clipped / n, 4) if n else 0.0,
+    }
+
+
+def wait_live_recovery(ctx: "QaContext", shot_name: str, *,
+                       require_lens_zero: bool = True,
+                       timeout_s: float = 15.0, poll_s: float = 1.5
+                       ) -> tuple[bool, dict[str, Any]]:
+    """Poll snapshot + screenshot until LIVE MAIN returns with matching ring."""
+    deadline = time.time() + timeout_s
+    attempts = 0
+    last: dict[str, Any] = {}
+    while True:
+        attempts += 1
+        snap = ctx.snapshot()
+        left = ctx.left_values(snap)
+        frame, rgb = ctx.shot(shot_name)
+        colors = _topbar_color_counts(rgb)
+        dots = frame.get("lens_dots") or {}
+        active = dots.get("active_index", -1)
+        if require_lens_zero:
+            lens_name, expected = "5H", left.get("5H")
+        else:
+            lens_name, expected = expected_left_for_frame(left, frame)
+        ring_ok = expected is not None and q10.q8.ring_matches(frame, float(expected))
+        main_ok = int(frame.get("chevron_px") or 0) < 5
+        if require_lens_zero:
+            lens_ok = (isinstance(active, int) and not isinstance(active, bool)
+                       and active == 0)
+        else:
+            lens_ok = expected is not None
+        ok = bool(colors["green"] >= 20 and ring_ok and main_ok and lens_ok)
+        last = {
+            "colors": colors, "topbar": frame.get("topbar_mode"),
+            "ring": frame.get("ring_sweep_pct"), "expected_lens": lens_name,
+            "expected_left": expected, "lens_dots": dots,
+            "chevron_px": frame.get("chevron_px"), "attempts": attempts,
+        }
+        if ok or time.time() >= deadline:
+            return ok, last
+        time.sleep(poll_s)
 
 
 def http_json(base: str, path: str, timeout: float = 30.0) -> dict[str, Any]:
@@ -186,11 +435,8 @@ class QaContext:
     def gesture(self, points: list[tuple[int, int]], moves: list[tuple[int, int]] | None = None,
                 hold_s: float = 0.0) -> dict[str, Any]:
         url = self._gateway_url()
-        pts = [{"x": round(x * 10000 / 480), "y": round(y * 10000 / 480)} for x, y in (moves or points)]
-        if moves is None and len(points) == 2 and points[0] == points[1]:
-            gesture = {"begin": pts[0], "moves": [], "end": pts[-1]}
-        else:
-            gesture = {"begin": pts[0], "moves": pts[1:-1], "end": pts[-1]}
+        gesture = gesture_payload(points, moves)
+        src_len = len(moves if moves is not None else points)
         env = os.environ.copy()
         env["PYTHONIOENCODING"] = "utf-8"
         proc = subprocess.run(
@@ -204,7 +450,7 @@ class QaContext:
         if hold_s > 0:
             time.sleep(hold_s)
         time.sleep(0.8)
-        return {"ok": True, "points": len(pts)}
+        return {"ok": True, "points": src_len}
 
     def tap(self, x: int, y: int) -> None:
         self.gesture([(x, y)])
@@ -239,22 +485,7 @@ class QaContext:
         return snap
 
     def left_values(self, snap: dict[str, Any]) -> dict[str, int]:
-        out: dict[str, int] = {}
-        for win in snap.get("windows") or []:
-            role = win.get("role") or win.get("id")
-            if "left_pct" in win:
-                val = int(win["left_pct"])
-            elif "used_pct" in win:
-                val = 100 - int(win["used_pct"])
-            else:
-                continue
-            if role == "primary" or win.get("id") == "five_hour":
-                out["5H"] = val
-            elif role == "weekly" or win.get("id") == "seven_day":
-                out["WK"] = val
-            elif role in ("extra", "extra_monthly") or win.get("id") == "extra_monthly":
-                out["30D"] = val
-        return out
+        return left_values_from_snapshot(snap)
 
     def wait_service(self, running: bool, timeout_s: float = 25.0) -> dict[str, Any]:
         deadline = time.time() + timeout_s
@@ -269,17 +500,38 @@ class QaContext:
             time.sleep(0.5)
         raise RuntimeError(f"service running={running} timeout, last={last}")
 
-    def hold_push_service(self) -> None:
-        self.bridge_out.mkdir(parents=True, exist_ok=True)
-        (self.bridge_out / "supervisor.hold").write_text("qa_v20 voice capture\n", encoding="utf-8")
+    def _push_service_pid(self) -> int | None:
         pid_file = self.bridge_out / "push_service.pid"
         try:
-            pid = int(pid_file.read_text(encoding="utf-8").strip())
-            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, timeout=20)
+            return int(pid_file.read_text(encoding="utf-8").strip())
         except (OSError, ValueError):
             pass
-        self.wait_service(False, timeout_s=10.0)
-        time.sleep(1.0)
+        try:
+            data = http_json(self.base, "/api/service")
+            pid = data.get("pid")
+            if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0:
+                return pid
+        except Exception:
+            pass
+        return None
+
+    def hold_push_service(self, reason: str = "qa_v20 voice capture") -> None:
+        self.bridge_out.mkdir(parents=True, exist_ok=True)
+        hold_file = self.bridge_out / "supervisor.hold"
+        hold_file.write_text(reason + "\n", encoding="utf-8")
+        try:
+            pid = self._push_service_pid()
+            if pid is not None:
+                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
+                               capture_output=True, timeout=20)
+            self.wait_service(False, timeout_s=12.0)
+            time.sleep(1.0)
+        except Exception:
+            try:
+                hold_file.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
 
     def release_push_service(self) -> None:
         (self.bridge_out / "supervisor.hold").unlink(missing_ok=True)
@@ -324,22 +576,13 @@ class QaContext:
             chunks.append(data)
             offset += len(data)
         pcm = b"".join(chunks)
-        samples = struct.unpack("<" + str(len(pcm) // 2) + "h", pcm[: len(pcm) // 2 * 2])
-        peak = max(abs(v) for v in samples) if samples else 0
-        rms = math.sqrt(sum(v * v for v in samples) / len(samples)) if samples else 0.0
-        nz = sum(1 for b in pcm if b != 0)
-        stats = {
-            "bytes": len(pcm),
-            "chunks": len(chunks),
-            "nonzero_bytes": nz,
-            "nonzero_ratio": round(nz / len(pcm), 4) if pcm else 0.0,
-            "peak": peak,
-            "peak_dbfs": round(20 * math.log10(max(peak, 1) / 32768), 1),
-            "rms": round(rms, 2),
+        stats: dict[str, Any] = {"bytes": len(pcm), "chunks": len(chunks)}
+        stats.update(voice_pcm_stats(pcm))
+        stats.update({
             "reported_len": n,
             "voice_seq": poll["voice_seq"],
-            "gain_db": 30,
-        }
+            "gain_db": 24,
+        })
         self.send_voice_status(1)
         self.send_voice_status(0)
         time.sleep(0.4)
@@ -358,10 +601,13 @@ def run_device(args: argparse.Namespace) -> int:
         service = http_json(ctx.base, "/api/service")
         snap = ctx.snapshot()
         left = ctx.left_values(snap)
-        ctx.check("webui_health_v2", health.get("ok") and str(health.get("version")) == "2.0",
-                  {"version": health.get("version")})
+        webui_version = health.get("version")
+        app_version = device.get("app_version")
+        ctx.check("webui_health_v2", bool(health.get("ok")) and major_version_matches(webui_version, "2"),
+                  {"version": webui_version})
         ctx.check("device_app_v2_crash0_online",
-                  str(device.get("app_version")) == "2.0.0" and device.get("online") is True
+                  major_version_matches(app_version, "2")
+                  and device.get("online") is True
                   and int(device.get("crash_count") or 0) == 0,
                   {k: device.get(k) for k in ("app_version", "boot_id", "crash_count", "online", "firmware_mode")})
         ctx.check("resident_service_running", bool(service.get("running")), {"pid": service.get("pid")})
@@ -369,6 +615,17 @@ def run_device(args: argparse.Namespace) -> int:
                   snap.get("provider") == "opencode" and bool(left.get("5H") is not None),
                   {"provider": snap.get("provider"), "observed_at": snap.get("observed_at"),
                    "left": left, "sequence": snap.get("sequence")})
+
+        # --- Reset screen to MAIN lens 0 (5H) via official RPC ACTION -------
+        # Earlier runs/manual use can leave MAIN lens 2 (30D) or DETAIL/AGENTS.
+        reset_res, reset_frame, _reset_rgb = ensure_main_lens0(ctx, "v2_start_state.png")
+        last_reset = reset_res["log"][-1] if reset_res.get("log") else {}
+        ctx.check("start_state_main_lens0", bool(reset_res.get("ok")),
+                  {"attempts": reset_res.get("attempts"),
+                   "accepted": last_reset.get("accepted"),
+                   "actions": last_reset.get("actions"),
+                   "verify": last_reset.get("verify"),
+                   "topbar": (reset_frame or {}).get("topbar_mode")})
 
         # --- LIVE MAIN (5H) -------------------------------------------------
         frame, rgb = ctx.shot("v2_main_live_5h.png")
@@ -467,15 +724,9 @@ def run_device(args: argparse.Namespace) -> int:
         ctx.release_push_service()
         held = False
         time.sleep(4.5)
-        new_snap = ctx.snapshot()
-        new_left = ctx.left_values(new_snap)
-        f_recover, rgb_rec = ctx.shot("v2_live_recovered.png")
-        colors_rec = _topbar_color_counts(rgb_rec)
-        ctx.check("live_recovers_after_stale",
-                  colors_rec["green"] >= 20
-                  and q10.q8.ring_matches(f_recover, float(new_left.get("5H", 0))),
-                  {"colors": colors_rec, "ring": f_recover.get("ring_sweep_pct"),
-                   "expected_left": new_left.get("5H")})
+        recovered_ok, recovered_detail = wait_live_recovery(
+            ctx, "v2_live_recovered.png", require_lens_zero=True, timeout_s=15.0)
+        ctx.check("live_recovers_after_stale", recovered_ok, recovered_detail)
 
         # --- Voice gain + auto-hide overlay ---------------------------------
         if not args.skip_voice:
@@ -525,6 +776,8 @@ def run_device(args: argparse.Namespace) -> int:
             "checks_total": len(ctx.checks),
             "checks_passed": len(ctx.checks) - len(failed),
             "failed_checks": failed,
+            "webui_version": webui_version,
+            "app_version": app_version,
             "device": {k: device.get(k) for k in ("app_version", "boot_id", "crash_count", "online", "firmware_mode")},
             "snapshot_initial": {"provider": snap.get("provider"), "left": left,
                                  "observed_at": snap.get("observed_at"), "sequence": snap.get("sequence")},
@@ -532,16 +785,18 @@ def run_device(args: argparse.Namespace) -> int:
             "frames": {k: q10.frame_brief_v10(v) for k, v in ctx._frames.items()},
             "notes": [
                 "No OpenCode prompt or STOP/interrupt was sent by this QA.",
+                "Start state is reset to MAIN lens 0 via official RPC ACTION 0x2001/4.",
                 "Voice capture runs with the resident push service held; clip is cleared before release.",
+                "Voice stats include clipped sample count/ratio (+24 dB gain, tuned against S16 clipping).",
             ],
         }
         write_json(ctx.out / "qa_v20.json", result)
         lines = [
-            "# Token Dial v2.0 Live Console QA",
+            f"# Token Dial Live Console QA — WebUI {webui_version} / app {app_version}",
             "",
             f"- Time: {started} → {result['finished_at']}",
             f"- Result: **{'PASS' if result['ok'] else 'FAIL'}** ({result['checks_passed']}/{result['checks_total']})",
-            f"- Device: app {result['device'].get('app_version')} boot {result['device'].get('boot_id')} "
+            f"- WebUI: {webui_version} · device app {app_version} boot {result['device'].get('boot_id')} "
             f"online={result['device'].get('online')} crash={result['device'].get('crash_count')}",
             f"- Failed: {failed}",
             "",
@@ -551,23 +806,279 @@ def run_device(args: argparse.Namespace) -> int:
         for name, item in ctx.checks.items():
             lines.append(f"- [{'x' if item['ok'] else ' '}] `{name}`")
         (ctx.out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"v2.0 QA finished: ok={result['ok']} checks={result['checks_passed']}/{result['checks_total']} failed={failed}", flush=True)
+        print(f"QA finished (WebUI {webui_version}, app {app_version}): ok={result['ok']} "
+              f"checks={result['checks_passed']}/{result['checks_total']} failed={failed}", flush=True)
         return 0 if result["ok"] else 1
     finally:
         # Cleanup: never leave the service held or a clip pending.
         if held:
             try:
-                (ctx.bridge_out / "supervisor.hold").unlink(missing_ok=True)
-            except OSError:
-                pass
-            try:
-                ctx.wait_service(True, timeout_s=25.0)
+                ctx.send_voice_status(1)
+                ctx.send_voice_status(0)
+                time.sleep(0.3)
             except Exception:
                 pass
+        cleanup_hold(ctx, held)
         try:
             ctx.rpc.close()
         except Exception:
             pass
+
+
+def self_test() -> int:
+    """Offline helper self-test (no device, network or real subprocess)."""
+    failures: list[str] = []
+    count = 0
+
+    def ck(name: str, cond: bool, detail: Any = "") -> None:
+        nonlocal count
+        count += 1
+        if not cond:
+            failures.append(f"{name}: {detail}")
+        print(f"[{'OK' if cond else 'FAIL'}] {name}" + (f" — {detail}" if (not cond and detail != "") else ""))
+
+    def set_px(buf: bytearray, x: int, y: int, color: tuple[int, int, int]) -> None:
+        off = (y * 480 + x) * 3
+        buf[off:off + 3] = bytes(color)
+
+    # ---- Topbar color classification -------------------------------------
+    rgb = bytearray(480 * 480 * 3)
+    for y in range(32, 40):
+        for x in range(340, 350):
+            set_px(rgb, x, y, (10, 180, 10))
+    for y in range(42, 48):
+        for x in range(360, 372):
+            set_px(rgb, x, y, (190, 130, 20))
+    for y in range(50, 58):
+        for x in range(380, 390):
+            set_px(rgb, x, y, (20, 200, 220))
+    counts = _topbar_color_counts(bytes(rgb))
+    ck("topbar colors classify green/caution/cyan in probe rect",
+       counts == {"green": 80, "cyan": 80, "caution": 72}, counts)
+    ck("topbar colors reject non-480x480 buffer",
+       _topbar_color_counts(b"") == {"green": 0, "cyan": 0, "caution": 0})
+
+    # ---- Region brightness / strip diff ----------------------------------
+    bright = bytearray(480 * 480 * 3)
+    for y in range(132, 136):
+        for x in range(150, 170):
+            set_px(bright, x, y, (150, 90, 20))
+    ink = _region_bright(bytes(bright), 120, 130, 360, 222)
+    ck("region_bright counts pixels at/above threshold inside rect",
+       ink == 80 and _region_bright(b"", 0, 0, 1, 1) == 0, ink)
+
+    base = bytes(480 * 480 * 3)
+    changed = bytearray(base)
+    for x in range(30, 35):
+        for y in range(415, 420):
+            set_px(changed, x, y, (50, 50, 50))
+    ck("strip_diff counts changed pixels >= threshold in bottom strip",
+       _strip_diff(base, bytes(changed)) == 25, _strip_diff(base, bytes(changed)))
+    subtle = bytearray(base)
+    set_px(subtle, 30, 415, (10, 10, 10))
+    ck("strip_diff ignores sub-threshold delta and wrong length",
+       _strip_diff(base, bytes(subtle)) == 0 and _strip_diff(base, b"") == 0)
+
+    # ---- Snapshot left values --------------------------------------------
+    snap = {"windows": [
+        {"id": "five_hour", "role": "primary", "left_pct": 62},
+        {"id": "seven_day", "role": "weekly", "used_pct": 57},
+        {"id": "extra_monthly", "role": "extra", "used_pct": 29},
+        {"id": "other", "left_pct": 50},
+    ]}
+    lv = left_values_from_snapshot(snap)
+    ck("left_values maps 5H/WK/30D from left_pct/used_pct", lv == {"5H": 62, "WK": 43, "30D": 71}, lv)
+    lv_id = left_values_from_snapshot({"windows": [
+        {"id": "five_hour", "left_pct": 10},
+        {"id": "seven_day", "left_pct": 20},
+        {"id": "extra_monthly", "left_pct": 30},
+    ]})
+    ck("left_values maps by window id fallback", lv_id == {"5H": 10, "WK": 20, "30D": 30}, lv_id)
+    ck("left_values tolerates missing/bad windows",
+       left_values_from_snapshot({}) == {}
+       and left_values_from_snapshot({"windows": [None, {"role": "primary"}, {"role": "weekly", "used_pct": "x"}]}) == {})
+
+    # ---- Version checks ---------------------------------------------------
+    ck("version check accepts 2.x / 2.1.x and rejects 1.x/None",
+       major_version_matches("2.0") and major_version_matches("2.1")
+       and major_version_matches("2.1.0") and version_matches("2.1.0", "2.1")
+       and version_matches("2.1", "2.1")
+       and not major_version_matches("1.9") and not major_version_matches(None)
+       and not major_version_matches("") and not version_matches("2.1.0", "2.2"))
+
+    # ---- Gesture payload shapes ------------------------------------------
+    tap = gesture_payload([(240, 240)])
+    ck("tap gesture payload has begin=end normalized and no moves",
+       tap["begin"] == {"x": 5000, "y": 5000} and tap["end"] == tap["begin"] and tap["moves"] == [], tap)
+    swipe = gesture_payload(
+        [(0, 0), (480, 480)],
+        moves=[(0, 0), (160, 160), (320, 320), (480, 480)],
+    )
+    ck("swipe gesture payload begin/moves/end normalized 0..10000",
+       swipe["begin"] == {"x": 0, "y": 0}
+       and swipe["end"] == {"x": 10000, "y": 10000}
+       and swipe["moves"] == [{"x": round(160 * 10000 / 480), "y": round(160 * 10000 / 480)},
+                              {"x": round(320 * 10000 / 480), "y": round(320 * 10000 / 480)}],
+       swipe)
+
+    # ---- ACTION payload / status -----------------------------------------
+    ck("ACTION payload shapes: MAIN=2, SET_LENS=1",
+       pack_action(ACTION_MAIN, 0) == b"\x02\x00\x00\x00"
+       and pack_action(ACTION_SET_LENS, 0) == b"\x01\x00\x00\x00"
+       and pack_action(ACTION_SET_LENS, 2) == b"\x01\x02\x00\x00"
+       and pack_action(ACTION_DETAIL, 1) == b"\x03\x01\x00\x00"
+       and pack_action(ACTION_HUB, 0) == b"\x04\x00\x00\x00"
+       and pack_action(ACTION_ABOUT, 0) == b"\x05\x00\x00\x00")
+    raised = 0
+    for bad in ((True, 0), (1, -1), (1, 256), ("2", 0), (256, 0)):
+        try:
+            pack_action(*bad)
+        except ValueError:
+            raised += 1
+    ck("ACTION pack rejects bool/non-int/out-of-range", raised == 5, raised)
+    ck("ACTION accepted only status byte 0x00",
+       action_accepted(b"\x00") and action_accepted(b"\x00\xff")
+       and not action_accepted(b"\x01") and not action_accepted(b"")
+       and not action_accepted(None))
+
+    # ---- Reset helper with mocks -----------------------------------------
+    calls: list[tuple[int, int]] = []
+
+    def make_call(responses: list[Any]) -> Callable[[int, int], bytes]:
+        items = list(responses)
+
+        def call(action: int, arg: int) -> bytes:
+            calls.append((action, arg))
+            item = items.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+        return call
+
+    res = reset_main_lens0(make_call([b"\x00", b"\x00"]), attempts=3,
+                           action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("reset helper sends MAIN then SET_LENS 0 and succeeds first try",
+       res["ok"] and res["attempts"] == 1 and res["accepted"]
+       and calls == [(ACTION_MAIN, 0), (ACTION_SET_LENS, 0)], (res, calls))
+
+    calls.clear()
+    res = reset_main_lens0(make_call([b"\x01", b"\x00", b"\x00", b"\x00"]), attempts=3,
+                           action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("reset helper retries after rejected RPC status",
+       res["ok"] and res["attempts"] == 2 and len(res["log"]) == 2
+       and res["log"][0]["accepted"] is False and res["log"][1]["accepted"] is True
+       and calls == [(ACTION_MAIN, 0), (ACTION_SET_LENS, 0)] * 2, (res, calls))
+
+    calls.clear()
+    res = reset_main_lens0(make_call([RuntimeError("timeout"), b"\x00", b"\x00", b"\x00"]),
+                           attempts=3, action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("reset helper retries after RPC exception",
+       res["ok"] and res["attempts"] == 2
+       and "error" in res["log"][0]["actions"][0]
+       and calls == [(ACTION_MAIN, 0), (ACTION_SET_LENS, 0)] * 2, (res, calls))
+
+    calls.clear()
+    res = reset_main_lens0(make_call([b"\x01", b"\x01", b"\x01", b"\x01"]), attempts=2,
+                           action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("reset helper reports failure after all attempts rejected",
+       res["ok"] is False and res["attempts"] == 2 and len(res["log"]) == 2
+       and len(calls) == 4, (res, calls))
+
+    verify_results = iter([(False, {"lens_index": 2}), (True, {"lens_index": 0})])
+    verify_calls: list[int] = []
+
+    def fake_verify() -> tuple[bool, dict[str, Any]]:
+        verify_calls.append(1)
+        return next(verify_results)
+
+    res = reset_main_lens0(make_call([b"\x00"] * 4), verify=fake_verify, attempts=3,
+                           action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("reset helper retries until screenshot verify passes",
+       res["ok"] and res["attempts"] == 2 and len(verify_calls) == 2
+       and res["log"][0]["verified"] is False and res["log"][1]["verified"] is True, res)
+
+    class FakeDeviceCtx:
+        def __init__(self, frames: list[dict[str, Any]], responses: list[Any]) -> None:
+            self._frames = list(frames)
+            self._responses = list(responses)
+            self.action_calls: list[tuple[int, bytes]] = []
+
+        def rpc_call(self, method: int, payload: bytes = b"", deadline_ms: int = 3000) -> bytes:
+            del deadline_ms
+            self.action_calls.append((method, payload))
+            item = self._responses.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        def shot(self, name: str) -> tuple[dict[str, Any], bytes]:
+            del name
+            frame = self._frames.pop(0) if len(self._frames) > 1 else self._frames[0]
+            return frame, b""
+
+    fake_ctx = FakeDeviceCtx(
+        [
+            {"lens_dots": {"active_index": 2}, "chevron_px": 0, "topbar_mode": "live"},
+            {"lens_dots": {"active_index": 0}, "chevron_px": 0, "topbar_mode": "live"},
+        ],
+        [b"\x00", b"\x00", b"\x00", b"\x00"],
+    )
+    res, frame, _rgb = ensure_main_lens0(fake_ctx, "fake.png", attempts=2,
+                                         action_gap_s=0, settle_s=0, sleep=lambda _s: None)
+    ck("ensure_main_lens0 verifies via screenshot and retries wrong lens",
+       res["ok"] and res["attempts"] == 2 and len(fake_ctx.action_calls) == 4
+       and all(m == RPC_METHOD_ACTION and len(p) == 4 for m, p in fake_ctx.action_calls)
+       and frame is not None and frame["lens_dots"]["active_index"] == 0,
+       (res, fake_ctx.action_calls))
+
+    # ---- PCM clipping stats ----------------------------------------------
+    pcm = struct.pack("<4h", 0, 1000, -32768, 32767)
+    st = voice_pcm_stats(pcm)
+    ck("voice_pcm_stats records clipped count/ratio at S16 rails",
+       st["bytes"] == 8 and st["peak"] == 32768 and st["peak_dbfs"] == 0.0
+       and st["clipped"] == 2 and st["clipped_ratio"] == 0.5
+       and st["nonzero_bytes"] == 5 and st["nonzero_ratio"] == 0.625, st)
+    empty_st = voice_pcm_stats(b"")
+    ck("voice_pcm_stats empty PCM is zeroed",
+       empty_st["bytes"] == 0 and empty_st["clipped"] == 0
+       and empty_st["clipped_ratio"] == 0.0 and empty_st["peak"] == 0, empty_st)
+
+    # ---- Active-lens left mapping ----------------------------------------
+    left_map = {"5H": 64, "WK": 41, "30D": 71}
+    ck("expected_left_for_frame follows active lens dot index",
+       expected_left_for_frame(left_map, {"lens_dots": {"active_index": 0}}) == ("5H", 64.0)
+       and expected_left_for_frame(left_map, {"lens_dots": {"active_index": 1}}) == ("WK", 41.0)
+       and expected_left_for_frame(left_map, {"lens_dots": {"active_index": 2}}) == ("30D", 71.0)
+       and expected_left_for_frame(left_map, {"lens_dots": {"active_index": -1}}) == (None, None))
+
+    # ---- Hold cleanup -----------------------------------------------------
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="qa_v20_selftest_") as tmp:
+        tmp_path = Path(tmp)
+        hold = tmp_path / "supervisor.hold"
+        hold.write_text("selftest\n", encoding="utf-8")
+
+        class CleanupCtx:
+            def __init__(self, out: Path) -> None:
+                self.bridge_out = out
+                self.calls: list[tuple[bool, float]] = []
+
+            def wait_service(self, running: bool, timeout_s: float = 25.0) -> dict[str, Any]:
+                self.calls.append((running, timeout_s))
+                return {"running": running}
+
+        cctx = CleanupCtx(tmp_path)
+        cleanup_hold(cctx, False)
+        still_there = hold.exists()
+        cleanup_hold(cctx, True)
+        ck("cleanup_hold removes supervisor.hold and waits service restart",
+           still_there and not hold.exists() and cctx.calls == [(True, 25.0)],
+           (still_there, hold.exists(), cctx.calls))
+
+    print(f"qa_v20 self-test: {'PASS' if not failures else 'FAIL'} ({count - len(failures)}/{count})")
+    for item in failures:
+        print("  FAILED: " + item)
+    return 0 if not failures else 1
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -579,8 +1090,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--device-id", default=DEFAULT_DEVICE_ID)
     ap.add_argument("--bridge-out", default=str(DEFAULT_BRIDGE_OUT))
     ap.add_argument("--skip-voice", action="store_true")
+    ap.add_argument("--self-test", action="store_true", help="run offline helper self-tests and exit")
     return ap.parse_args(argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_device(parse_args()))
+    _args = parse_args()
+    raise SystemExit(self_test() if _args.self_test else run_device(_args))

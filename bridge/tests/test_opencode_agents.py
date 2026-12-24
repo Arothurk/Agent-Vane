@@ -1335,8 +1335,8 @@ class GatewayRawRpcTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "http_500")
         self.assertNotIn("SECRET", str(ctx.exception))
 
-        # Always drop -> fixed network_error after retry.
-        self.gw.server.script = [("drop",), ("drop",)]
+        # Always drop -> fixed network_error after cached retry + rediscovery.
+        self.gw.server.script = [("drop",), ("drop",), ("drop",)]
         with self.assertRaises(RawRpcError) as ctx:
             rpc.call(0x2001, 6, b"", 1000)
         self.assertEqual(ctx.exception.code, "network_error")
@@ -1394,6 +1394,105 @@ class GatewayRawRpcTests(unittest.TestCase):
             gateway_raw_rpc._validate_base_url("http://127.0.0.1:1234/"),
             "http://127.0.0.1:1234",
         )
+
+    def test_stale_keepalive_retries_cached_target_then_rediscovers(self):
+        self.gw = _MockGateway(
+            [
+                ("json", 200, {"ok": True, "response": {"payload_base64": "AA=="}}),
+                ("drop",),
+                ("json", 200, {"ok": True, "response": {"payload_base64": "AQ=="}}),
+                ("drop",),
+                ("drop",),
+                ("json", 200, {"ok": True, "response": {"payload_base64": "Ag=="}}),
+            ]
+        )
+        status_calls = []
+
+        def status_runner():
+            status_calls.append(1)
+            return {
+                "running": True,
+                "reachable": True,
+                "session": {"session_id": "s1", "url": self.gw.url},
+                "device_ids": ["dev-status"],
+            }
+
+        rpc = GatewayRawRpc(status_runner=status_runner, environ={})
+        self.addCleanup(rpc.close)
+        self.assertEqual(rpc.call(0x2001, 6, b"", 1000), b"\x00")
+        self.assertEqual(len(status_calls), 1)
+        # A stale keep-alive drop retries the cached target on a fresh socket
+        # without spawning the status CLI again.
+        self.assertEqual(rpc.call(0x2001, 6, b"", 1000), b"\x01")
+        self.assertEqual(len(status_calls), 1)
+        self.assertEqual(len(self.gw.requests), 3)
+        self.assertEqual(
+            self.gw.requests[0]["client_port"],
+            self.gw.requests[1]["client_port"],
+        )
+        self.assertNotEqual(
+            self.gw.requests[1]["client_port"],
+            self.gw.requests[2]["client_port"],
+        )
+        # Two transport failures clear the cached target and rediscover within
+        # the same call (Gateway may have restarted on a new port).
+        self.assertEqual(rpc.call(0x2001, 6, b"", 1000), b"\x02")
+        self.assertEqual(len(status_calls), 2)
+        self.assertEqual(len(self.gw.requests), 6)
+
+    def test_discovery_failure_cooldown_reset_and_recovery(self):
+        now = [100.0]
+        calls = []
+        state = {"ok": False}
+
+        self.gw = _MockGateway(
+            [("json", 200, {"ok": True, "response": {"payload_base64": "AA=="}})]
+        )
+
+        def status_runner():
+            calls.append(1)
+            if not state["ok"]:
+                return {"running": False, "session": None}
+            return {
+                "running": True,
+                "reachable": True,
+                "session": {"url": self.gw.url},
+                "device_ids": ["dev1"],
+            }
+
+        rpc = GatewayRawRpc(
+            status_runner=status_runner,
+            environ={},
+            clock=lambda: now[0],
+            discovery_cooldown=1.0,
+        )
+        self.addCleanup(rpc.close)
+        with self.assertRaises(RawRpcError) as ctx:
+            rpc.call(0x2001, 6, b"", 1000)
+        self.assertEqual(ctx.exception.code, "gateway_unavailable")
+        self.assertEqual(len(calls), 1)
+        # Inside the cooldown the status CLI must not be spawned again.
+        now[0] += 0.5
+        with self.assertRaises(RawRpcError) as ctx:
+            rpc.call(0x2001, 6, b"", 1000)
+        self.assertEqual(ctx.exception.code, "gateway_unavailable")
+        self.assertEqual(len(calls), 1)
+        # reset() clears the failure cache for immediate rediscovery.
+        rpc.reset()
+        with self.assertRaises(RawRpcError) as ctx:
+            rpc.call(0x2001, 6, b"", 1000)
+        self.assertEqual(ctx.exception.code, "gateway_unavailable")
+        self.assertEqual(len(calls), 2)
+        # Once the cooldown elapses a live Gateway is picked up again.
+        now[0] += 1.1
+        state["ok"] = True
+        self.assertEqual(rpc.call(0x2001, 6, b"", 1000), b"\x00")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(self.gw.requests), 1)
+        with self.assertRaises(RawRpcError):
+            GatewayRawRpc(discovery_cooldown=-1.0)
+        with self.assertRaises(RawRpcError):
+            GatewayRawRpc(discovery_cooldown=True)
 
 
 class _FakeSessions:
@@ -1691,7 +1790,8 @@ class AgentWorkerTests(unittest.TestCase):
         self.assertEqual(status["error"], "network_error")
 
     def _voice_worker(self, pcm, poll_kwargs, *, transcriber=None, prompt_result=True,
-                      strip_renderer=None, logger=None, sessions=None):
+                      strip_renderer=None, logger=None, sessions=None,
+                      status_path=None):
         sessions_client = sessions or _FakeSessions([_session("s0", status="running")])
         chunk_size = 3500
         pcm_box = [pcm]
@@ -1742,6 +1842,7 @@ class AgentWorkerTests(unittest.TestCase):
             logger=logger,
             poll_interval=0.01,
             sync_interval=60.0,
+            status_path=status_path,
         )
         return worker, rpc, voice_status_payloads, prompt_calls, recorder
 
@@ -1793,11 +1894,58 @@ class AgentWorkerTests(unittest.TestCase):
         self.assertIsNone(status["error"])
         self.assertTrue(status["clip_ready"])
         self.assertEqual(status["voice_seq"], 5)
+        self.assertEqual(status["voice_target"]["slot"], 1)
+        self.assertEqual(status["voice_target"]["session_id"], "s0")
+        self.assertEqual(status["voice_target"]["state"], "sent")
         joined_logs = "\n".join(logs)
         self.assertIn("event=voice_sent", joined_logs)
+        self.assertIn("target=s1", joined_logs)
         self.assertIn("chars=4", joined_logs)
         self.assertNotIn("你好世界", joined_logs)
         self.assertNotIn("test-secret", joined_logs)
+
+    def test_voice_target_status_file_and_error_state(self):
+        tmp = Path(tempfile.mkdtemp(prefix="td_voice_target_"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        status_path = tmp / "agent_worker_state.json"
+        pcm = b"\x01\x00" * 300
+        sessions = _FakeSessions([
+            _session("s0", title="First chat", status="running"),
+            _session("s1", title="Second chat", status="idle"),
+        ])
+        worker, rpc, status_payloads, prompt_calls, _ = self._voice_worker(
+            pcm,
+            {"count": 2, "selected_index": 1, "voice_seq": 1, "voice_len": len(pcm)},
+            sessions=sessions,
+            status_path=status_path,
+        )
+        status = worker.tick_once()
+        self.assertEqual(prompt_calls, [("s1", "你好世界")])
+        self.assertEqual(status["voice_target"]["slot"], 2)
+        self.assertEqual(status["voice_target"]["session_id"], "s1")
+        self.assertEqual(status["voice_target"]["title"], "Second chat")
+        self.assertEqual(status["voice_target"]["state"], "sent")
+        saved = json.loads(status_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["voice_target"], status["voice_target"])
+        self.assertTrue(saved["ok"])
+        self.assertNotIn("你好世界", status_path.read_text(encoding="utf-8"))
+
+        # A later prompt failure records an error state for the same target.
+        failing_worker, _rpc2, payloads2, calls2, _ = self._voice_worker(
+            pcm,
+            {"count": 2, "selected_index": 1, "voice_seq": 2, "voice_len": len(pcm)},
+            sessions=sessions,
+            status_path=status_path,
+            prompt_result=False,
+        )
+        st2 = failing_worker.tick_once()
+        self.assertEqual(calls2, [("s1", "你好世界")])
+        self.assertEqual(st2["error"], "prompt_failed")
+        self.assertEqual(st2["voice_target"]["state"], "error")
+        self.assertEqual(st2["voice_target"]["error"], "prompt_failed")
+        self.assertEqual([p[5] for p in payloads2], [1, 2, 4])
+        saved2 = json.loads(status_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved2["voice_target"]["state"], "error")
 
     def test_voice_strip_renderer_failure_still_sends_state3(self):
         pcm = b"\x01\x00" * 300
@@ -2081,6 +2229,44 @@ class AgentWorkerTests(unittest.TestCase):
         time.sleep(0.05)
         self.assertEqual(len(calls), count_after_stop)
         self.assertTrue(thread_worker.stop(timeout=0.1))
+
+    def test_stop_is_bounded_during_long_tick(self):
+        entered = threading.Event()
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        class BlockingSessions(_FakeSessions):
+            def list_sessions(self):
+                self.list_calls += 1
+                entered.set()
+                release.wait(timeout=2.0)
+                return []
+
+        worker = AgentWorker(
+            rpc=_FakeRpc({6: _poll(count=0, selected_index=0xFF)}),
+            sessions_client=BlockingSessions([]),
+            renderer=lambda title, **kw: None,
+            strip_renderer=lambda text, **kw: None,
+            now=lambda: 1000.0,
+            poll_interval=0.01,
+            sync_interval=0.01,
+        )
+        self.addCleanup(lambda: worker.stop(timeout=0.5))
+        worker.start()
+        self.assertTrue(entered.wait(timeout=1.0))
+        started = time.monotonic()
+        self.assertFalse(worker.stop(timeout=0.05))
+        self.assertLess(time.monotonic() - started, 1.0)
+        release.set()
+        deadline = time.monotonic() + 2.0
+        stopped = False
+        while time.monotonic() < deadline:
+            if worker.stop(timeout=0.05):
+                stopped = True
+                break
+            time.sleep(0.01)
+        self.assertTrue(stopped)
+        self.assertFalse(worker.status_snapshot()["running"])
 
 
 if __name__ == "__main__":

@@ -489,6 +489,8 @@ static void hs_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
     float dot_x = (float)rx - 12.0f;
     float dot_y = (float)HS_TOPBAR_Y + (float)hs_line_height(AV_FACE_MONO, px) * 0.5f;
     Color dot_col = dot_base;
+    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.0f,
+                        hs_alpha(dot_base, 44u));
     if (live && !stale) {
         dot_col.a = (unsigned char)hs_live_dot_alpha(tick, reduce_motion);
     }

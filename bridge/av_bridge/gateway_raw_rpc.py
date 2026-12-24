@@ -29,6 +29,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 import uuid
 from pathlib import Path
@@ -47,6 +48,7 @@ RPC_PATH_TEMPLATE = "/v2/devices/{device_id}/rpc/raw"
 DEFAULT_RPC_DEADLINE_MS = 1300
 DEFAULT_HTTP_TIMEOUT_S = 5.0
 DEFAULT_STATUS_TIMEOUT_S = 10.0
+DEFAULT_DISCOVERY_COOLDOWN_S = 1.0
 MAX_RPC_RESPONSE_BYTES = 1_048_576
 
 _CODE_RE = re.compile(r"^[a-z0-9_]{1,48}$")
@@ -298,6 +300,8 @@ class GatewayRawRpc:
         status_timeout: float = DEFAULT_STATUS_TIMEOUT_S,
         environ: Mapping[str, str] | None = None,
         connection_factory: Callable[..., http.client.HTTPConnection] | None = None,
+        clock: Callable[[], float] | None = None,
+        discovery_cooldown: float = DEFAULT_DISCOVERY_COOLDOWN_S,
     ) -> None:
         self.workspace = (
             Path(workspace).expanduser() if workspace is not None else Path(DEFAULT_WORKSPACE)
@@ -318,12 +322,22 @@ class GatewayRawRpc:
         if not math.isfinite(status_timeout) or status_timeout <= 0:
             raise RawRpcError("invalid_timeout")
         self.status_timeout = float(status_timeout)
+        if isinstance(discovery_cooldown, bool) or not isinstance(
+            discovery_cooldown, (int, float)
+        ):
+            raise RawRpcError("invalid_cooldown")
+        if not math.isfinite(discovery_cooldown) or discovery_cooldown < 0:
+            raise RawRpcError("invalid_cooldown")
+        self.discovery_cooldown = float(discovery_cooldown)
+        self._clock = clock if callable(clock) else time.monotonic
         self._environ = environ
         self._connection_factory = connection_factory
         self._lock = threading.Lock()
         self._target: tuple[str, str] | None = None
         self._conn: http.client.HTTPConnection | None = None
         self._conn_key: tuple[str, str, int | None] | None = None
+        self._discovery_failed_at: float | None = None
+        self._discovery_error_code: str | None = None
 
     # -- discovery ---------------------------------------------------------
 
@@ -405,10 +419,34 @@ class GatewayRawRpc:
             raise RawRpcError("device_unavailable")
         return base_url, device_id
 
+    def _now(self) -> float:
+        try:
+            value = float(self._clock())
+        except Exception:
+            return 0.0
+        return value if math.isfinite(value) else 0.0
+
     def _get_target(self) -> tuple[str, str]:
-        if self._target is None:
-            self._target = self._discover()
-        return self._target
+        if self._target is not None:
+            return self._target
+        if (
+            self.discovery_cooldown > 0
+            and self._discovery_error_code is not None
+            and self._discovery_failed_at is not None
+            and (self._now() - self._discovery_failed_at) < self.discovery_cooldown
+        ):
+            # Collapse repeated status-CLI spawns while the Gateway is down.
+            raise RawRpcError(self._discovery_error_code)
+        try:
+            target = self._discover()
+        except RawRpcError as exc:
+            self._discovery_failed_at = self._now()
+            self._discovery_error_code = exc.code
+            raise
+        self._target = target
+        self._discovery_failed_at = None
+        self._discovery_error_code = None
+        return target
 
     # -- HTTP keep-alive ---------------------------------------------------
 
@@ -445,6 +483,8 @@ class GatewayRawRpc:
         self._close_connection()
         if clear_target:
             self._target = None
+            self._discovery_failed_at = None
+            self._discovery_error_code = None
 
     def close(self) -> None:
         with self._lock:
@@ -495,7 +535,11 @@ class GatewayRawRpc:
 
         with self._lock:
             last_error = RawRpcError("network_error")
-            for attempt in range(2):
+            # Attempt 0 uses the cached target; a stale keep-alive drop retries
+            # the same target once on a fresh socket (attempt 1). If that also
+            # fails, clear the target and let attempt 2 rediscover a Gateway
+            # that restarted on a new port, all within this call.
+            for attempt in range(3):
                 try:
                     base_url, device_id = self._get_target()
                     conn, path_prefix = self._get_connection(base_url)
@@ -532,13 +576,22 @@ class GatewayRawRpc:
                         continue
                     raise
                 except (http.client.HTTPException, OSError, TimeoutError, socket.timeout) as exc:
-                    self._reset_transport(clear_target=True)
                     if isinstance(exc, (TimeoutError, socket.timeout)):
                         last_error = RawRpcError("timeout")
                     else:
                         last_error = RawRpcError("network_error")
                     if attempt == 0:
+                        # A closed keep-alive socket does not mean the
+                        # Gateway moved; drop only the dead socket and retry
+                        # the cached target before paying for rediscovery.
+                        self._reset_transport(clear_target=False)
                         continue
+                    if attempt == 1:
+                        # Second transport failure: assume the Gateway moved
+                        # (e.g. restarted on a new port) and rediscover once.
+                        self._reset_transport(clear_target=True)
+                        continue
+                    self._reset_transport(clear_target=True)
                     raise last_error from None
             raise last_error
 

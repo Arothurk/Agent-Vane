@@ -23,12 +23,15 @@ never logged; only safe event codes, counts and durations are recorded.
 from __future__ import annotations
 
 import io
+import json
 import math
+import os
 import re
 import struct
 import threading
 import time
 import wave
+from pathlib import Path
 from typing import Any, Callable, Mapping
 
 try:  # package import
@@ -112,6 +115,7 @@ class AgentWorker:
         logger: Any = None,
         poll_interval: float = DEFAULT_POLL_INTERVAL_S,
         sync_interval: float = DEFAULT_SYNC_INTERVAL_S,
+        status_path: str | os.PathLike[str] | None = None,
     ) -> None:
         self._owned_gateway = None
         if rpc is None:
@@ -175,6 +179,8 @@ class AgentWorker:
         self._last_action_seq = 0
         self._last_voice_seq = 0
         self._voice_flags = 0
+        self._last_voice_target: dict[str, Any] | None = None
+        self._status_path = Path(status_path) if status_path is not None else None
         self._last_poll: dict[str, Any] | None = None
         self._last_event = "init"
         self._error: str | None = None
@@ -204,24 +210,44 @@ class AgentWorker:
             return thread
 
     def stop(self, timeout: float = 2.0) -> bool:
-        with self._lock:
+        try:
+            budget = max(0.0, float(timeout))
+        except (TypeError, ValueError):
+            budget = 2.0
+        deadline = time.monotonic() + budget
+        self._stop_event.set()
+        acquired = self._lock.acquire(timeout=budget)
+        if acquired:
+            try:
+                self._started = False
+                thread = self._thread
+            finally:
+                self._lock.release()
+        else:
+            # A long tick (HTTP timeout / voice transcription) still holds
+            # the lock; do not let shutdown hang past the caller's timeout.
             self._started = False
-            self._stop_event.set()
             thread = self._thread
         if thread is not None and thread is not threading.current_thread():
             try:
-                thread.join(timeout=timeout)
+                thread.join(timeout=max(0.0, deadline - time.monotonic()))
             except Exception:
                 pass
         alive = bool(thread is not None and thread.is_alive())
-        with self._lock:
-            if not alive:
-                self._thread = None
-                if self._owned_gateway is not None:
-                    try:
-                        self._owned_gateway.close()
-                    except Exception:
-                        pass
+        if not alive:
+            try:
+                with self._lock:
+                    if self._thread is thread:
+                        self._thread = None
+                    if self._owned_gateway is not None:
+                        gateway = self._owned_gateway
+                        self._owned_gateway = None
+                        try:
+                            gateway.close()
+                        except Exception:
+                            pass
+            except Exception:
+                pass
         return not alive
 
     def _run(self) -> None:
@@ -260,6 +286,35 @@ class AgentWorker:
         except Exception:
             pass
 
+    def _write_status_file(self) -> None:
+        """Publish non-sensitive worker status for the local console (best effort).
+
+        The payload carries only selection index, session id/title already shown
+        by the local agents API, safe event/state codes and timestamps. No
+        transcript text, PCM audio or credentials are ever written.
+        """
+        path = self._status_path
+        if path is None:
+            return
+        try:
+            now = self._now()
+            if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(float(now)):
+                now = time.time()
+            payload = {
+                "ok": True,
+                "updated_at": int(now),
+                "selected": self._selected_index,
+                "last_event": self._last_event,
+                "voice_target": dict(self._last_voice_target) if self._last_voice_target else None,
+            }
+            raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            tmp = path.with_name(path.name + ".tmp")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_bytes(raw)
+            os.replace(tmp, path)
+        except Exception:
+            pass
+
     def _snapshot_locked(self) -> dict[str, Any]:
         thread = self._thread
         running = bool(thread is not None and thread.is_alive())
@@ -284,6 +339,11 @@ class AgentWorker:
             "recording": bool(self._voice_flags & 0x01),
             "clip_ready": bool(self._voice_flags & 0x02),
             "voice_seq": self._last_voice_seq,
+            "voice_target": (
+                dict(self._last_voice_target)
+                if self._last_voice_target is not None
+                else None
+            ),
             "last_action_seq": self._last_action_seq,
         }
 
@@ -626,12 +686,39 @@ class AgentWorker:
     def _voice_fail(self, code: str) -> None:
         safe = _clean_code(code, "voice_error")
         self._set_error(safe, "voice")
+        if self._last_voice_target is not None:
+            self._last_voice_target["state"] = "error"
+            self._last_voice_target["error"] = safe
         self._last_event = "voice_error"
-        self._log(f"event=voice_error error={safe}")
+        slot = None
+        if self._last_voice_target is not None:
+            candidate = self._last_voice_target.get("slot")
+            if isinstance(candidate, int):
+                slot = candidate
+        if slot is not None:
+            self._log(f"event=voice_error target=s{slot} error={safe}")
+        else:
+            self._log(f"event=voice_error error={safe}")
+        self._write_status_file()
         try:
             self._send_voice_status(proto.VOICE_STATE_ERROR, None)
         except Exception:
             pass
+
+    def _set_voice_target(
+        self, index: int, session: Mapping[str, Any], state: str
+    ) -> None:
+        """Record which visible session a voice prompt is being sent to."""
+        title = session.get("title")
+        self._last_voice_target = {
+            "index": int(index),
+            "slot": int(index) + 1,
+            "session_id": session.get("id") if isinstance(session.get("id"), str) else "",
+            "title": title if isinstance(title, str) else "",
+            "state": state,
+            "error": None,
+        }
+        self._write_status_file()
 
     def _handle_voice(self, poll: Mapping[str, Any]) -> None:
         count = int(poll.get("count", 0))
@@ -650,6 +737,7 @@ class AgentWorker:
             self._voice_fail("invalid_selection")
             return
         session_id = pushed[selected]["id"]
+        self._set_voice_target(selected, pushed[selected], "transcribing")
         if voice_len <= 0 or voice_len > MAX_VOICE_BYTES:
             self._voice_fail("invalid_voice_len")
             return
@@ -714,6 +802,9 @@ class AgentWorker:
         transcript = text.strip()
 
         # state 2: sending.
+        if self._last_voice_target is not None:
+            self._last_voice_target["state"] = "sending"
+            self._write_status_file()
         ok, code = self._send_voice_status(proto.VOICE_STATE_SENDING, None)
         if not ok:
             self._voice_fail(code or "voice_status_failed")
@@ -731,19 +822,28 @@ class AgentWorker:
             return
 
         # state 3: sent + optional transcript strip.
+        if self._last_voice_target is not None:
+            self._last_voice_target["state"] = "sent"
         strip = self._render_transcript_strip(transcript)
         ok, code = self._send_voice_status(proto.VOICE_STATE_SENT, strip)
         if not ok:
+            if self._last_voice_target is not None:
+                self._last_voice_target["state"] = "error"
+                self._last_voice_target["error"] = _clean_code(code, "voice_status_failed")
+                self._write_status_file()
             self._set_error(code or "voice_status_failed", "voice")
             self._last_event = "voice_sent"
             self._log(
-                f"event=voice_sent error={self._error} chars={len(transcript)}"
+                f"event=voice_sent target=s{selected + 1} error={self._error} "
+                f"chars={len(transcript)}"
             )
             return
         self._clear_error()
         self._last_event = "voice_sent"
+        self._write_status_file()
         self._log(
-            f"event=voice_sent chars={len(transcript)} strip={'yes' if strip else 'no'}"
+            f"event=voice_sent target=s{selected + 1} chars={len(transcript)} "
+            f"strip={'yes' if strip else 'no'}"
         )
 
 

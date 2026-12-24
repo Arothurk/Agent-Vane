@@ -409,6 +409,7 @@ class PushService:
         python: str | None = None,
         agent_deck: bool | None = None,
         agent_worker_factory: Callable[[], Any] | None = None,
+        raw_rpc: bool = False,
     ) -> None:
         self.source = source
         self.interval = float(interval)
@@ -442,6 +443,8 @@ class PushService:
         self._agent_worker: Any = None
         self._agent_deck_warned = False
         self._last_sequence: int | None = None
+        self.raw_rpc = bool(raw_rpc)
+        self._raw_gateway: Any = None
 
     # -- collection ---------------------------------------------------------
 
@@ -749,6 +752,83 @@ class PushService:
             "final": False,
         }
 
+    def _get_raw_gateway(self) -> Any:
+        """Return the process-wide raw Gateway client for this service.
+
+        Push heartbeats and the Agent Deck worker share one client so the
+        Gateway URL/device discovery (``mosaico.py iris status``) and the
+        keep-alive HTTP connection are reused instead of duplicated.
+        """
+        if self._raw_gateway is None:
+            self._raw_gateway = GatewayRawRpc(
+                workspace=self.workspace,
+                project=self.project,
+                python=self.python,
+                device_id=self.device_id,
+            )
+        return self._raw_gateway
+
+    def _send_via_raw_gateway(self, payload_hex: str, **_kwargs: Any) -> dict[str, Any]:
+        """Send one AVL1 packet with a persistent Gateway HTTP connection.
+
+        This avoids spawning ``mosaico.py iris rpc`` (and possibly a fresh
+        project Gateway session) every 4 s. Any transport error resets the
+        cached client so the next call rediscovers the Gateway, while keeping
+        the shared client object alive for the Agent Deck worker.
+        """
+        try:
+            payload = bytes.fromhex(payload_hex)
+            if not payload:
+                return {"ok": False, "error": "invalid_payload"}
+        except ValueError:
+            return {"ok": False, "error": "invalid_payload"}
+        try:
+            gateway = self._get_raw_gateway()
+            deadline_ms = max(1000, int(float(self.rpc_timeout) * 1000.0))
+            response = gateway.call(0x2001, 1, payload, deadline_ms)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if not isinstance(code, str) or not code:
+                code = "network_error"
+            gateway = self._raw_gateway
+            if gateway is not None:
+                try:
+                    reset = getattr(gateway, "reset", None)
+                    if callable(reset):
+                        reset()
+                    else:
+                        gateway.close()
+                except Exception:
+                    pass
+            if code in ("gateway_unavailable", "gateway_timeout", "network_error"):
+                # On a fresh host boot no project Gateway exists yet. The
+                # official CLI below starts it (the supervisor hides its
+                # console window); following ticks use the raw connection.
+                try:
+                    cli_sender = _hook(
+                        send_rpc,
+                        _ORIGINAL_SEND_RPC,
+                        push_device,
+                        "send_rpc",
+                    )
+                    return cli_sender(
+                        payload_hex,
+                        workspace=self.workspace,
+                        project=self.project,
+                        device_id=self.device_id,
+                        timeout=self.rpc_timeout,
+                        python=self.python,
+                    )
+                except Exception:
+                    pass
+            return {"ok": False, "error": code}
+        raw = bytes(response) if isinstance(response, (bytes, bytearray, memoryview)) else b""
+        if not raw:
+            return {"ok": False, "error": "invalid_response"}
+        if raw[0] == 0x00:
+            return {"ok": True, "response": list(raw)}
+        return {"ok": False, "error": "rpc_rejected", "response": list(raw)}
+
     def run_tick(self, tick: int = 1) -> dict[str, Any]:
         now = _now_unix()
         record = self._base_record(tick, now)
@@ -812,12 +892,15 @@ class PushService:
         record["week_left_pct"] = fields.get("week_left_pct")
 
         try:
-            sender = _hook(
-                send_rpc,
-                _ORIGINAL_SEND_RPC,
-                push_device,
-                "send_rpc",
-            )
+            if self.raw_rpc:
+                sender = self._send_via_raw_gateway
+            else:
+                sender = _hook(
+                    send_rpc,
+                    _ORIGINAL_SEND_RPC,
+                    push_device,
+                    "send_rpc",
+                )
             result = sender(
                 packet.hex(),
                 workspace=self.workspace,
@@ -859,14 +942,13 @@ class PushService:
                 available = False
             if not available:
                 raise OpenCodeAgentsError("state_unavailable")
-        gateway = GatewayRawRpc(
-            workspace=self.workspace,
-            project=self.project,
-            python=self.python,
-            device_id=self.device_id,
-        )
+        gateway = self._get_raw_gateway()
         sessions = OpenCodeSessions()
-        return AgentWorker(rpc=gateway.call, sessions_client=sessions)
+        return AgentWorker(
+            rpc=gateway.call,
+            sessions_client=sessions,
+            status_path=self.out_dir / "agent_worker_state.json",
+        )
 
     def _start_agent_deck(self, err_stream: Any) -> Any:
         if not self.agent_deck:
@@ -972,6 +1054,12 @@ class PushService:
             return 0
         finally:
             self._stop_agent_deck()
+            if self._raw_gateway is not None:
+                try:
+                    self._raw_gateway.close()
+                except Exception:
+                    pass
+                self._raw_gateway = None
 
 
 def format_log_line(record: Mapping[str, Any]) -> str:
@@ -1110,6 +1198,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="collector timeout in seconds (default: 6)",
     )
     parser.add_argument(
+        "--raw-rpc",
+        action="store_true",
+        help=(
+            "send AVL1 packets through a persistent Gateway raw HTTP RPC "
+            "connection instead of spawning mosaico.py per tick"
+        ),
+    )
+    parser.add_argument(
         "--agent-deck",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -1161,6 +1257,7 @@ def main(argv: list[str] | None = None) -> int:
         collect_timeout=args.collect_timeout,
         json_mode=args.json,
         agent_deck=args.agent_deck,
+        raw_rpc=args.raw_rpc,
     )
     return service.run(once=args.once, max_ticks=args.max_ticks)
 

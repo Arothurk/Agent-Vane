@@ -89,7 +89,7 @@ except Exception:  # pragma: no cover - fallback when run as a script
         OpenCodeSessions = None  # type: ignore[assignment]
         OpenCodeAgentsError = None  # type: ignore[assignment]
 
-CONSOLE_VERSION = "2.0"
+CONSOLE_VERSION = "2.1"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -560,6 +560,58 @@ def api_agents_get(ctx: "ConsoleContext") -> dict[str, Any]:
         if normalized is not None:
             sessions.append(normalized)
     return {"ok": True, "connected": True, "sessions": sessions}
+
+
+def api_voice(ctx: "ConsoleContext") -> dict[str, Any]:
+    """Return the Agent Deck worker's last voice-target status (read-only).
+
+    Reads the worker-owned status file under the console out dir and
+    whitelists every field. Transcripts, audio and credentials are never
+    included; missing or malformed files simply report ``available: false``.
+    """
+    path = ctx.out_dir / "agent_worker_state.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return {"ok": True, "available": False, "voice_target": None}
+    if not isinstance(raw, Mapping):
+        return {"ok": True, "available": False, "voice_target": None}
+    updated_at = raw.get("updated_at")
+    if isinstance(updated_at, bool) or not isinstance(updated_at, (int, float)):
+        updated_at = None
+    selected = raw.get("selected")
+    if isinstance(selected, bool) or not isinstance(selected, int):
+        selected = None
+    target_raw = raw.get("voice_target")
+    target: dict[str, Any] | None = None
+    if isinstance(target_raw, Mapping):
+        slot = target_raw.get("slot")
+        if isinstance(slot, bool) or not isinstance(slot, int) or not (1 <= slot <= 4):
+            slot = None
+        state = target_raw.get("state")
+        if state not in ("transcribing", "sending", "sent", "error"):
+            state = None
+        error = target_raw.get("error")
+        if not isinstance(error, str) or not re.fullmatch(r"[a-z0-9_]{1,48}", error):
+            error = None
+        session_id = _agents_clean_text(target_raw.get("session_id"), AGENTS_ID_MAX)
+        title = _agents_clean_text(target_raw.get("title"), AGENTS_TITLE_MAX)
+        if slot is not None and session_id is not None:
+            target = {
+                "slot": slot,
+                "session_id": session_id,
+                "title": title,
+                "state": state,
+                "error": error,
+            }
+    return {
+        "ok": True,
+        "available": True,
+        "updated_at": int(updated_at) if updated_at is not None else None,
+        "selected": selected,
+        "last_event": _agents_clean_text(raw.get("last_event"), 48),
+        "voice_target": target,
+    }
 
 
 def api_agents_post(ctx: "ConsoleContext", body: Any) -> dict[str, Any]:
@@ -2176,6 +2228,7 @@ _GET_API_PATHS = frozenset(
         "/api/service",
         "/api/screenshot",
         "/api/agents",
+        "/api/voice",
     }
 )
 _POST_API_PATHS = frozenset({"/api/prefs", "/api/remote", "/api/service", "/api/agents"})
@@ -2211,7 +2264,7 @@ def api_health(ctx: ConsoleContext) -> dict[str, Any]:
 class ConsoleRequestHandler(BaseHTTPRequestHandler):
     """HTTP/1.1 handler for the local console (no request logging)."""
 
-    server_version = "TokenDialConsole/2.0"
+    server_version = "TokenDialConsole/2.1"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 
@@ -2408,6 +2461,9 @@ class ConsoleRequestHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/agents":
             self._send_json(200, api_agents_get(self.ctx))
+            return
+        if path == "/api/voice":
+            self._send_json(200, api_voice(self.ctx))
             return
         if path == "/api/prefs":
             self._send_json(200, api_prefs_get(self.ctx))
@@ -2756,6 +2812,7 @@ __all__ = [
     "PREF_OFFSETS",
     "api_agents_get",
     "api_agents_post",
+    "api_voice",
     "build_action_payload",
     "build_device_command",
     "build_push_service_command",

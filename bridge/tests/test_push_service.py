@@ -33,6 +33,7 @@ if str(BRIDGE_DIR) not in sys.path:
     sys.path.insert(0, str(BRIDGE_DIR))
 
 from av_bridge import push_service  # noqa: E402
+from av_bridge.gateway_raw_rpc import RawRpcError  # noqa: E402
 from av_bridge.push_service import (  # noqa: E402
     PushService,
     read_sequence_state,
@@ -1368,9 +1369,191 @@ class SendLoopTests(ServiceTestBase):
             "--no-agent-deck",
             "--allow-sample",
             "--json",
+            "--raw-rpc",
             "0x2001",
         ):
             self.assertIn(option, proc.stdout)
+
+
+class RawRpcSendTests(ServiceTestBase):
+    def test_raw_rpc_reuses_single_client_and_never_spawns_cli(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.return_value = b"\x00"
+        created = []
+
+        def factory(**kwargs):
+            created.append(kwargs)
+            return gateway
+
+        svc = self.make_service(file=snap_file, raw_rpc=True)
+        with mock.patch.object(push_service, "GatewayRawRpc", side_effect=factory), \
+                mock.patch.object(push_service, "send_rpc", side_effect=AssertionError("cli")), \
+                mock.patch.object(push_service, "_now_unix", return_value=1000):
+            first = svc.run_tick(1)
+            second = svc.run_tick(2)
+        self.assertTrue(first["ok"])
+        self.assertTrue(first["sent"])
+        self.assertEqual(first["status"], 0)
+        self.assertEqual(second["sequence"], 1001)
+        self.assertTrue(second["ok"])
+        self.assertEqual(len(created), 1)
+        self.assertEqual(created[0]["workspace"], self.ws)
+        self.assertEqual(created[0]["project"], push_service.DEFAULT_PROJECT)
+        self.assertIs(svc._raw_gateway, gateway)
+        self.assertEqual(gateway.call.call_count, 2)
+        args = gateway.call.call_args_list[0][0]
+        self.assertEqual(args[0], 0x2001)
+        self.assertEqual(args[1], 1)
+        self.assertEqual(len(args[2]), 64)
+        self.assertEqual(args[3], int(svc.rpc_timeout * 1000))
+
+    def test_raw_rpc_nonzero_status_is_rejected_without_cli_fallback(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.return_value = b"\x01"
+        svc = self.make_service(file=snap_file, raw_rpc=True)
+        with mock.patch.object(push_service, "GatewayRawRpc", return_value=gateway), \
+                mock.patch.object(push_service, "send_rpc", side_effect=AssertionError("cli")), \
+                mock.patch.object(push_service, "_now_unix", return_value=1000):
+            record = svc.run_tick(1)
+        self.assertFalse(record["ok"])
+        self.assertFalse(record["sent"])
+        self.assertEqual(record["error"], "rpc_rejected")
+        gateway.reset.assert_not_called()
+        self.assertIs(svc._raw_gateway, gateway)
+
+    def test_raw_rpc_fallback_codes_use_cli_and_keep_shared_client(self):
+        for index, code in enumerate(
+            ("gateway_unavailable", "gateway_timeout", "network_error")
+        ):
+            with self.subTest(code=code):
+                snap_file = self.write_claude()
+                gateway = mock.MagicMock()
+                gateway.call.side_effect = [RawRpcError(code), b"\x00"]
+                svc = self.make_service(
+                    file=snap_file,
+                    raw_rpc=True,
+                    state_file=self.tmp / f"state-fallback-{index}.json",
+                )
+                cli_calls = []
+
+                def fake_cli(payload_hex, **kwargs):
+                    cli_calls.append((payload_hex, kwargs))
+                    return _ok_send()
+
+                with mock.patch.object(
+                    push_service, "GatewayRawRpc", return_value=gateway
+                ) as gateway_cls, mock.patch.object(
+                    push_service, "send_rpc", side_effect=fake_cli
+                ), mock.patch.object(push_service, "_now_unix", return_value=1000):
+                    first = svc.run_tick(1)
+                    second = svc.run_tick(2)
+                self.assertTrue(first["ok"], code)
+                self.assertEqual(len(cli_calls), 1)
+                payload_hex, kwargs = cli_calls[0]
+                self.assertEqual(len(payload_hex), 128)
+                self.assertEqual(kwargs["workspace"], self.ws)
+                self.assertEqual(kwargs["project"], push_service.DEFAULT_PROJECT)
+                self.assertEqual(kwargs["timeout"], svc.rpc_timeout)
+                gateway.reset.assert_called_once()
+                gateway.close.assert_not_called()
+                self.assertIs(svc._raw_gateway, gateway)
+                gateway_cls.assert_called_once()
+                self.assertEqual(gateway.call.call_count, 2)
+                self.assertTrue(second["ok"], code)
+
+    def test_raw_rpc_non_fallback_errors_do_not_spawn_cli(self):
+        for index, code in enumerate(("http_500", "rpc_rejected", "invalid_response")):
+            with self.subTest(code=code):
+                snap_file = self.write_claude()
+                gateway = mock.MagicMock()
+                gateway.call.side_effect = RawRpcError(code)
+                svc = self.make_service(
+                    file=snap_file,
+                    raw_rpc=True,
+                    state_file=self.tmp / f"state-nofallback-{index}.json",
+                )
+                with mock.patch.object(
+                    push_service, "GatewayRawRpc", return_value=gateway
+                ), mock.patch.object(
+                    push_service, "send_rpc", side_effect=AssertionError("cli")
+                ), mock.patch.object(push_service, "_now_unix", return_value=1000):
+                    record = svc.run_tick(1)
+                self.assertFalse(record["ok"])
+                self.assertEqual(record["error"], code)
+                gateway.reset.assert_called_once()
+                self.assertIs(svc._raw_gateway, gateway)
+
+    def test_raw_rpc_cli_fallback_failure_reports_raw_error(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.side_effect = RawRpcError("network_error")
+        svc = self.make_service(file=snap_file, raw_rpc=True)
+        with mock.patch.object(push_service, "GatewayRawRpc", return_value=gateway), \
+                mock.patch.object(
+                    push_service, "send_rpc", side_effect=RuntimeError("boom")
+                ), mock.patch.object(push_service, "_now_unix", return_value=1000):
+            record = svc.run_tick(1)
+        self.assertFalse(record["ok"])
+        self.assertEqual(record["error"], "network_error")
+
+    def test_agent_worker_shares_gateway_client_with_push_service(self):
+        snap_file = self.write_claude()
+        for index, raw_rpc in enumerate((True, False)):
+            with self.subTest(raw_rpc=raw_rpc):
+                gateway = mock.MagicMock()
+                gateway.call.return_value = b"\x00"
+                created = []
+                worker_kwargs = {}
+
+                def factory(**kwargs):
+                    created.append(kwargs)
+                    return gateway
+
+                class FakeWorker:
+                    def __init__(self, **kwargs):
+                        worker_kwargs.update(kwargs)
+
+                    def start(self):
+                        return None
+
+                    def stop(self, timeout=None):
+                        return True
+
+                svc = self.make_service(
+                    file=snap_file,
+                    raw_rpc=raw_rpc,
+                    agent_deck=True,
+                    state_file=self.tmp / f"state-agent-{index}.json",
+                )
+                with mock.patch.object(
+                    push_service, "GatewayRawRpc", side_effect=factory
+                ), mock.patch.object(
+                    push_service, "AgentWorker", FakeWorker
+                ), mock.patch.object(
+                    push_service, "OpenCodeSessions", return_value=mock.MagicMock()
+                ), mock.patch.object(
+                    push_service, "send_rpc", return_value=_ok_send()
+                ) as cli, mock.patch.object(
+                    push_service, "_now_unix", return_value=1000
+                ):
+                    rc = svc.run(
+                        once=True,
+                        out_stream=io.StringIO(),
+                        err_stream=io.StringIO(),
+                    )
+                self.assertEqual(rc, 0)
+                self.assertEqual(len(created), 1)
+                self.assertEqual(worker_kwargs["rpc"], gateway.call)
+                gateway.close.assert_called_once()
+                self.assertIsNone(svc._raw_gateway)
+                if raw_rpc:
+                    cli.assert_not_called()
+                    gateway.call.assert_called_once()
+                else:
+                    cli.assert_called_once()
+                    gateway.call.assert_not_called()
 
 
 class CrossProcessTests(ServiceTestBase):

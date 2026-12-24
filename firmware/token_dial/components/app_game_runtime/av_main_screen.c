@@ -86,7 +86,6 @@
 #define MS_ZH_HINT "\xE7\x82\xB9\xE5\x87\xBB\xE7\x8A\xB6\xE6\x80\x81 \xC2\xB7 \xE6\xA8\xAA\xE6\xBB\x91\xE6\x9D\xA5\xE6\xBA\x90" /* 点击状态 · 横滑来源 */
 #define MS_ZH_LOW_POWER "\xE4\xBD\x8E\xE7\x94\xB5\xE9\x87\x8F"        /* 低电量 */
 #define MS_ZH_PLUG_IN "\xE8\xAF\xB7\xE6\x8F\x92\xE7\x94\xB5"          /* 请插电 */
-#define MS_ZH_USED "\xE5\xB7\xB2\xE7\x94\xA8"                        /* 已用 */
 
 #define MS_DEG2RAD (3.14159265358979323846f / 180.0f)
 #define MS_TWO_PI 6.28318530717958647692f
@@ -797,16 +796,14 @@ static void build_eta_text(ms_state_t state, const av_game_view_t *view, int len
     }
     int eta = view->eta_minutes;
     if (eta < 0) {
-        /* No reliable ETA yet: show the real used percentage instead of an
-         * uninformative "OUT —". */
-        int left = clamp_int(view->hero_left_pct, 0, 100);
-        int used = 100 - left;
+        /* v2.1 direction: keep the calm instrument "OUT —" reading when no
+         * ETA is available (never substitute USED on the main dial). */
         if (zh) {
-            snprintf(prefix, pcap, MS_ZH_USED " ");
+            snprintf(prefix, pcap, MS_ZH_OUT " ");
         } else {
-            snprintf(prefix, pcap, "USED ");
+            snprintf(prefix, pcap, "OUT ");
         }
-        snprintf(value, vcap, "%d%%", used);
+        snprintf(value, vcap, MS_UTF8_EMDASH);
     } else {
         if (zh) {
             snprintf(prefix, pcap, MS_ZH_OUT " " MS_UTF8_APPROX " ");
@@ -1062,8 +1059,8 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                            const char *chip_text, ms_layout_t *out)
 {
     static const int hero_sizes[3] = { 112, 104, 88 };
-    static const int pct_sizes[3] = { 64, 56, 40 };
-    static const int tilde_widths[3] = { 40, 37, 32 };
+    static const int pct_sizes[3] = { 64, 48, 40 };
+    static const int tilde_widths[3] = { 40, 36, 32 };
     const bool zh = U->zh;
     const bool large = U->large;
 
@@ -1106,7 +1103,7 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                 L.eta_face = AV_FACE_MONO;
                 L.eta_px = 16;
                 L.eta_tracking = 1;
-                L.eta_value_px = L.has_sub ? 30 : 36;
+                L.eta_value_px = L.has_sub ? 28 : 36;
                 int eta_cap_top = L.has_sub ? 248 : 250;
                 L.eta_y_top = y_top_for_cap_top(AV_FACE_DISPLAY_BOLD, L.eta_value_px,
                                                 eta_cap_top);
@@ -1118,12 +1115,12 @@ static void compute_layout(ms_state_t state, const ms_ui_t *U, const char *num_t
                     if (sub_ch < 1) {
                         sub_ch = 8;
                     }
-                    int sub_cap_top = eta_cap_bottom + 4;
+                    int sub_cap_top = eta_cap_bottom + 5;
                     L.sub_face = AV_FACE_MONO;
                     L.sub_px = 12;
                     L.sub_tracking = 1;
                     L.sub_y_top = y_top_for_cap_top(AV_FACE_MONO, 12, sub_cap_top);
-                    L.chip_y = sub_cap_top + sub_ch + 8;
+                    L.chip_y = sub_cap_top + sub_ch + 7;
                 } else {
                     L.chip_y = MS_CHIP_Y;
                 }
@@ -1318,10 +1315,9 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 40;
     const int right_x = 440;
-    char left_buf[48];
-    const char *provider = (U->provider && U->provider[0] != '\0') ? U->provider : "DEMO";
-    snprintf(left_buf, sizeof(left_buf), "TOKEN DIAL // %s", provider);
-    const char *left = left_buf;
+    /* v2.1 direction: the main dial always carries the instrument title,
+     * independent of the selected provider/lens. */
+    const char *left = "TOKEN DIAL // 01";
     const char *right = U->stale ? "STALE" : (U->live ? "LIVE" : "DEMO");
     const Color dot_base = U->stale ? AV_COL_CAUTION
                                     : (U->live ? AV_COL_SIGNAL : AV_COL_SYNC);
@@ -1369,6 +1365,10 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     if (U->live && !U->stale) {
         dot_col.a = (uint8_t)live_dot_alpha(tick, U->reduce_motion);
     }
+    /* Soft halo keeps the fixed semantic dot legible without changing its
+     * classification color (the core disc keeps the full semantic alpha). */
+    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 5.5f,
+                        color_set_alpha(dot_base, 44u));
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 
     if (U->on_battery) {
@@ -1397,9 +1397,9 @@ static void draw_ticks(const ms_style_t *style)
         }
         bool major = (deg == 0 || deg == 90 || deg == 180 || deg == 270);
         const float outer = (float)AV_RING_R + (float)AV_RING_W * 0.5f;
-        float r0 = major ? outer + 3.0f : outer + 5.0f;
-        float r1 = major ? outer + 13.0f : outer + 12.0f;
-        float width = major ? 2.4f : 2.0f;
+        float r0 = major ? outer + 2.5f : outer + 5.5f;
+        float r1 = major ? outer + 14.0f : outer + 12.0f;
+        float width = major ? 2.6f : 1.8f;
         Color color = major ? style->tick_major : style->tick_minor;
         draw_tick_radial((float)deg, r0, r1, width, color);
         if (style->double_ticks) {
@@ -1449,12 +1449,19 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
     const float w = (float)AV_RING_W;
 
     av_draw_ring_arc(cx, cy, r, w, AV_RING_START_DEG, AV_RING_SWEEP_DEG, AV_COL_TRACK);
+    /* Restrained bevel gives the dormant track instrument depth without
+     * touching the arc/tick probe bands (all values stay below ink thresholds). */
+    av_draw_ring_arc(cx, cy, r + w * 0.5f - 1.3f, 1.5f,
+                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, (Color){ 47, 52, 60, 255 });
+    av_draw_ring_arc(cx, cy, r - w * 0.5f + 1.9f, 2.0f,
+                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, (Color){ 29, 33, 39, 255 });
 
     if (style->dashed) {
-        /* Narrower bead chain inside the track: 0.6 deg dash + 8 deg gap yields
-         * ~35 dotted marks around the 300-degree sweep with clear spacing. */
-        av_draw_ring_dashed(cx, cy, r, 10.0f, AV_RING_START_DEG, AV_RING_SWEEP_DEG,
-                            0.6f, 8.0f, style->arc);
+        /* Refined stale/offline/unpaired scale: finer beads seated in the
+         * track, still clearly distinct from a solid live arc. */
+        Color bead = color_mix(style->arc, AV_COL_BONE, 0.16f);
+        av_draw_ring_dashed(cx, cy, r, 7.0f, AV_RING_START_DEG, AV_RING_SWEEP_DEG,
+                            1.1f, 6.2f, bead);
     } else {
         float pct = clamp_float(active_pct, 0.0f, 100.0f);
         float sweep = pct * (AV_RING_SWEEP_DEG / 100.0f);
@@ -1477,9 +1484,13 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
         if (sweep > 0.05f) {
             float x, y;
             polar_point(AV_RING_START_DEG + sweep, r, &x, &y);
-            Color glow = color_set_alpha(cap_glow_color(state, style),
-                                         glow_alpha_for(U, tick, 72u));
-            av_draw_circle_glow(x, y, 10.5f, 28.0f, glow);
+            Color base_glow = cap_glow_color(state, style);
+            unsigned glow_a = glow_alpha_for(U, tick, 72u);
+            /* Two-pass halo: a wide, low-alpha outer falloff plus the tighter
+             * inner bloom keeps the cap luminous and soft at 1x pixel density. */
+            av_draw_circle_glow(x, y, 10.5f, 33.0f,
+                                color_set_alpha(base_glow, glow_a * 42u / 100u + 4u));
+            av_draw_circle_glow(x, y, 10.5f, 23.0f, color_set_alpha(base_glow, glow_a));
             av_draw_disc(x, y, 10.5f, style->cap);
         }
     }
@@ -1526,7 +1537,8 @@ static void draw_provider(const av_game_view_t *view, int lens)
         chosen_tr = opts[sizeof(opts) / sizeof(opts[0]) - 1].tracking;
     }
     av_text_draw_centered(AV_FACE_MONO, chosen_px, chosen_tr, text,
-                          AV_CX, MS_PROVIDER_Y, AV_COL_ASH);
+                          AV_CX, MS_PROVIDER_Y,
+                          color_mix(AV_COL_ASH, AV_COL_BONE, 0.10f));
 }
 
 /* v0.8 lens indicator: 3 dots when extra/30D is available, else 2; the active
@@ -1649,9 +1661,7 @@ static void draw_eta_row(const ms_style_t *style, const ms_layout_t *L,
         int pre_px = L->eta_prefix_px;
         int val_px = L->eta_value_px;
         int unit_px = L->eta_unit_px;
-        const char *pre_text = (prefix && strncmp(prefix, MS_ZH_USED, strlen(MS_ZH_USED)) == 0)
-                                   ? MS_ZH_USED
-                                   : MS_ZH_OUT;
+        const char *pre_text = MS_ZH_OUT;
         int w_pre = av_text_measure(AV_FACE_CJK, pre_px, 0, pre_text);
         int w_val = av_text_measure(AV_FACE_DISPLAY, val_px, 0, val);
         int w_unit = has_unit ? av_text_measure(AV_FACE_CJK, unit_px, 0, MS_ZH_MIN) : 0;
@@ -1712,14 +1722,17 @@ static void draw_chip(const ms_style_t *style, const ms_layout_t *L, const char 
     if (style->chip_filled) {
         Color top = style->chip_fill_top;
         av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, style->chip_fill);
-    } else {
-        Color top = { 25, 29, 34, 255 };
-        Color bottom = { 13, 15, 18, 255 };
-        av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, bottom);
-        av_draw_round_rect_stroke((float)x, (float)y, w, h, r, 2.0f, style->chip_stroke);
-        Color hair = { 72, 80, 94, 128 };
         av_draw_line_aa((float)x + r, (float)y + 2.0f,
-                        (float)x + w - r, (float)y + 2.0f, 1.0f, hair);
+                        (float)x + w - r, (float)y + 2.0f, 1.0f,
+                        (Color){ 255, 255, 255, 56 });
+    } else {
+        Color top = { 27, 31, 37, 255 };
+        Color bottom = { 11, 13, 16, 255 };
+        av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, bottom);
+        av_draw_round_rect_stroke((float)x, (float)y, w, h, r, 1.8f, style->chip_stroke);
+        Color hair = { 150, 164, 184, 104 };
+        av_draw_line_aa((float)x + r, (float)y + 2.2f,
+                        (float)x + w - r, (float)y + 2.2f, 1.0f, hair);
     }
     int aw = 0;
     int cw = 0;
@@ -2061,14 +2074,17 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
     int bx = x + wk_w + gap1;
     int by = week_cy - seg_h / 2;
     const int pitch = seg_w + seg_gap;
-    Color week_track = { 35, 39, 46, 255 };
+    Color week_track_top = { 40, 45, 52, 255 };
+    Color week_track_bot = { 31, 35, 41, 255 };
     for (int i = 0; i < MS_WEEK_SEGMENTS; ++i) {
-        av_draw_round_rect_fill((float)(bx + i * pitch), (float)by,
-                                (float)seg_w, (float)seg_h,
-                                seg_r, week_track);
+        av_draw_round_rect_gradient_v((float)(bx + i * pitch), (float)by,
+                                      (float)seg_w, (float)seg_h,
+                                      seg_r, week_track_top, week_track_bot);
     }
 
     if (state != MS_UNPAIRED) {
+        Color fill_top = color_mix(style->week_fill, AV_COL_BONE, 0.08f);
+        Color fill_bot = color_mix(style->week_fill, AV_COL_VOID, 0.08f);
         int scaled = pct * MS_WEEK_SEGMENTS; /* 0..1000 */
         int full = scaled / 100;
         int rem = scaled % 100;
@@ -2076,9 +2092,9 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
             full = MS_WEEK_SEGMENTS;
         }
         for (int i = 0; i < full; ++i) {
-            av_draw_round_rect_fill((float)(bx + i * pitch), (float)by,
-                                    (float)seg_w, (float)seg_h,
-                                    seg_r, style->week_fill);
+            av_draw_round_rect_gradient_v((float)(bx + i * pitch), (float)by,
+                                          (float)seg_w, (float)seg_h,
+                                          seg_r, fill_top, fill_bot);
         }
         if (full < MS_WEEK_SEGMENTS && rem > 0) {
             int part = (seg_w * rem + 50) / 100;
@@ -2092,9 +2108,9 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
             if (pr > seg_r) {
                 pr = seg_r;
             }
-            av_draw_round_rect_fill((float)(bx + full * pitch), (float)by,
-                                    (float)part, (float)seg_h,
-                                    pr, style->week_fill);
+            av_draw_round_rect_gradient_v((float)(bx + full * pitch), (float)by,
+                                          (float)part, (float)seg_h,
+                                          pr, fill_top, fill_bot);
         }
     }
 
@@ -2207,42 +2223,32 @@ static void draw_low_battery_bar(const ms_ui_t *U)
 
 static void draw_ai_pill(const ms_ui_t *U)
 {
-    char label[16];
-    uint8_t count = U->agent_count;
-    if (count > 4) {
-        count = 4;
-    }
-    if (count > 0) {
-        snprintf(label, sizeof(label), "AI %u", (unsigned)count);
-    } else {
-        snprintf(label, sizeof(label), "AI");
-    }
+    /* v2.1 direction: compact original capsule silhouette (34x20) showing a
+     * simple "AI" label. A tiny accent dot + accent stroke may signal running
+     * sessions without changing the pill bounds or adding count text. */
     const bool running = U->agent_running > 0;
+    const char *label = "AI";
     const int px = 12;
     const int tr = 1;
     const int lh = av_font_line_height(AV_FACE_MONO, px);
     const int tw = av_text_measure(AV_FACE_MONO, px, tr, label);
-    const int dot_space = running ? 9 : 0;
-    int w = tw + dot_space + 18;
-    if (w < MS_AI_PILL_W) {
-        w = MS_AI_PILL_W;
-    }
-    if (w > 58) {
-        w = 58;
-    }
-    int x = MS_AI_PILL_X;
-    int y = MS_AI_PILL_Y;
-    int h = MS_AI_PILL_H;
-    av_draw_round_rect_fill((float)x, (float)y, (float)w, (float)h, 6.0f, AV_COL_VOID);
-    av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, 6.0f, 1.2f,
+    const int x = MS_AI_PILL_X;
+    const int y = MS_AI_PILL_Y;
+    const int w = MS_AI_PILL_W;
+    const int h = MS_AI_PILL_H;
+    const float r = 6.0f;
+    Color top = { 18, 21, 25, 255 };
+    Color bottom = { 9, 10, 12, 255 };
+    av_draw_round_rect_gradient_v((float)x, (float)y, (float)w, (float)h, r,
+                                  top, bottom);
+    av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, r, 1.2f,
                               running ? U->accent : AV_COL_TICK_MAJOR);
     int ty = y + (h - lh) / 2;
-    int content_w = tw + dot_space;
-    int tx = x + (w - content_w) / 2;
+    const int dot_space = running ? 7 : 0;
+    int tx = x + (w - (tw + dot_space)) / 2;
     if (running) {
-        float cx = (float)tx + 2.0f;
-        float cy = (float)y + (float)h * 0.5f;
-        av_draw_disc(cx, cy, 2.5f, U->accent);
+        av_draw_disc((float)tx + 2.0f, (float)y + (float)h * 0.5f, 2.0f,
+                     U->accent);
         tx += dot_space;
     }
     av_text_draw(AV_FACE_MONO, px, tr, label, tx, ty, AV_COL_BONE);
@@ -2316,6 +2322,9 @@ void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t 
     }
     draw_chip(&style, &L, chip_text);
     draw_reset_row(state, &v, &U, lens);
+    /* Quiet hairline frames the lower instrument bands (reset + week). */
+    av_draw_line_aa(72.0f, 407.5f, 408.0f, 407.5f, 1.0f,
+                    (Color){ 29, 33, 40, 255 });
     draw_week_row(state, &v, &style, &U);
 
     if (U.on_battery && U.battery_soc <= 5) {

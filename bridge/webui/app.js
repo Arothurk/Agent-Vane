@@ -126,6 +126,7 @@
     agentsInterruptBusyId: null,
     agentsPromptBusy: false,
     agentsOfflineLogged: false,
+    voice: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -963,6 +964,7 @@
           (selected.status === 'running' ? ' · running' : ' · idle')
         : 'No session selected';
     }
+    renderVoiceTarget();
 
     const canPrompt = !!(state.agentsConnected && selected) && !state.agentsPromptBusy;
     if (inputEl) inputEl.disabled = !canPrompt;
@@ -970,6 +972,30 @@
       sendBtn.disabled = !canPrompt;
       sendBtn.textContent = state.agentsPromptBusy ? 'SENDING…' : 'SEND PROMPT';
     }
+  }
+
+  function renderVoiceTarget() {
+    const el = $('agents-voice-target');
+    const box = $('agents-voice');
+    if (!el) return;
+    const info = state.voice;
+    const target = info && info.available ? info.voice_target : null;
+    if (box) box.classList.toggle('is-empty', !target);
+    if (!target) {
+      el.textContent = 'No dial voice prompt yet';
+      return;
+    }
+    let stateLabel = 'TRANSCRIBING';
+    if (target.state === 'sending') stateLabel = 'SENDING';
+    else if (target.state === 'sent') stateLabel = 'SENT';
+    else if (target.state === 'error') {
+      stateLabel = 'ERROR' + (target.error ? ' · ' + target.error : '');
+    }
+    const title = typeof target.title === 'string' && target.title
+      ? target.title
+      : target.session_id;
+    const label = truncateText(String(title || ''), 60);
+    el.textContent = 'S' + target.slot + ' · ' + label + ' · ' + stateLabel;
   }
 
   async function fetchAgents(manual) {
@@ -982,6 +1008,10 @@
     }
     if (manual) logActivity('Refreshing OpenCode agents…', 'busy');
     const { data } = await requestJson('/api/agents');
+    const voiceRes = await requestJson('/api/voice');
+    if (voiceRes && voiceRes.data && voiceRes.data.ok) {
+      state.voice = voiceRes.data;
+    }
     state.agentsFetching = false;
     if (data && data.ok && data.connected === true && Array.isArray(data.sessions)) {
       state.agentsConnected = true;

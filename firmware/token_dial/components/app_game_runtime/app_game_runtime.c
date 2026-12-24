@@ -52,6 +52,7 @@ enum {
     LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
     FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
     FADE_ALPHA_MAX = 150,    /* first-frame black overlay alpha */
+    SWIPE_SETTLE_TICKS = 5,  /* ~167 ms swipe release settle at 30 Hz */
     FACE_DOWN_TICKS = 24,    /* ~0.8 s face-down debounce at 30 Hz */
     FACE_UP_TICKS = 9,       /* ~0.3 s face-up wake debounce at 30 Hz */
     HAPTIC_TAP_LIGHT_PCT = 35,
@@ -134,6 +135,17 @@ typedef struct {
     /* v2.0 dirty flag: input/events request an immediate redraw; idle frames
      * render at 10 Hz while interaction/animation runs at the full 30 Hz. */
     bool render_dirty;
+
+    /* v2.1 horizontal swipe release settle (fixed-tick, deterministic).
+     * swipe_settle_offset* values track the pre-swipe page's x offset; a
+     * committed page sits one page width ahead along swipe_settle_dir. */
+    bool swipe_settling;
+    bool swipe_settle_commit;
+    int8_t swipe_settle_dir;
+    uint32_t swipe_settle_elapsed;
+    int32_t swipe_settle_from;
+    int32_t swipe_settle_to;
+    av_ui_state_t swipe_settle_prev_ui;
 } host_state_t;
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
@@ -147,6 +159,27 @@ static int32_t clamp_coord(int32_t value, int32_t limit)
     return value;
 }
 
+static void swipe_settle_clear(host_state_t *state)
+{
+    state->swipe_settling = false;
+    state->swipe_settle_commit = false;
+    state->swipe_settle_dir = 1;
+    state->swipe_settle_elapsed = 0;
+    state->swipe_settle_from = 0;
+    state->swipe_settle_to = 0;
+}
+
+static void swipe_settle_begin(host_state_t *state, int32_t from_dx,
+                               int32_t dir, bool commit, int32_t to_dx)
+{
+    state->swipe_settling = true;
+    state->swipe_settle_commit = commit;
+    state->swipe_settle_dir = (int8_t)(dir < 0 ? -1 : 1);
+    state->swipe_settle_elapsed = 0;
+    state->swipe_settle_from = from_dx;
+    state->swipe_settle_to = to_dx;
+}
+
 static void gesture_clear(host_state_t *state)
 {
     state->pointer_down = false;
@@ -157,10 +190,12 @@ static void gesture_clear(host_state_t *state)
     state->last_x = 0;
     state->last_y = 0;
     state->press_tick = state->clock_ticks;
+    swipe_settle_clear(state);
 }
 
 static void gesture_begin(host_state_t *state, int32_t x, int32_t y)
 {
+    swipe_settle_clear(state);
     state->pointer_down = true;
     state->gesture_fired = false;
     state->moved_far = false;
@@ -211,6 +246,7 @@ static bool ui_state_equal(const av_ui_state_t *a, const av_ui_state_t *b)
 static int current_extra_left_pct(host_state_t *state);
 static bool lens_30d_available(host_state_t *state);
 static void clamp_lens_if_unavailable(host_state_t *state);
+static void transition_sync(host_state_t *state);
 
 static void face_down_reset(host_state_t *state)
 {
@@ -738,8 +774,31 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
         uint32_t held = state->clock_ticks - state->press_tick;
         bool horizontal_swipe = adx >= SWIPE_MIN_PX && adx * 5 > ady * 6;
         bool vertical_swipe = ady >= SWIPE_MIN_PX && ady * 5 > adx * 6;
+        bool preview_screen =
+            state->ui.power == AV_POWER_ACTIVE &&
+            (state->ui.screen == AV_UI_MAIN || state->ui.screen == AV_UI_DETAIL);
+        bool preview_active = preview_screen && dx != 0 &&
+            adx >= DRAG_PREVIEW_MIN_PX && adx * 5 > ady * 6;
+        int32_t drag_dx = dx < 0 ? -DRAG_OFFSET_LIMIT_PX : DRAG_OFFSET_LIMIT_PX;
+        if (adx <= DRAG_OFFSET_LIMIT_PX) {
+            drag_dx = dx;
+        }
+        int32_t drag_dir = drag_dx < 0 ? 1 : -1;
 
-        if (horizontal_swipe) {
+        if (preview_active && horizontal_swipe) {
+            /* Commit immediately (same haptic/state semantics), then slide
+             * the new page in from the residual drag offset. */
+            const int32_t to_dx = -drag_dir * (int32_t)GAME_WIDTH;
+            state->swipe_settle_prev_ui = state->ui;
+            state->gesture_fired = true;
+            handle_horizontal_swipe(state, dx);
+            /* The slide replaces any tab/power fade; never double-animate. */
+            transition_sync(state);
+            state->fade_ticks = 0;
+            if (!state->ui.reduce_motion && drag_dx != to_dx) {
+                swipe_settle_begin(state, drag_dx, drag_dir, true, to_dx);
+            }
+        } else if (horizontal_swipe) {
             state->gesture_fired = true;
             handle_horizontal_swipe(state, dx);
         } else if (vertical_swipe) {
@@ -749,6 +808,11 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             state->gesture_fired = true;
             if (handle_tap(state, end_x, end_y)) {
                 haptic_tap(state);
+            }
+        } else if (preview_active) {
+            /* Below the 48 px swipe threshold: spring back to rest. */
+            if (!state->ui.reduce_motion) {
+                swipe_settle_begin(state, drag_dx, drag_dir, false, 0);
             }
         }
     }
@@ -885,23 +949,6 @@ static bool horizontal_drag_preview(const host_state_t *state, int32_t *dx_out)
     return true;
 }
 
-static void draw_layer_translated(void (*draw_fn)(const host_state_t *,
-                                                  const av_ui_state_t *,
-                                                  const av_game_view_t *,
-                                                  uint32_t, bool),
-                                  const host_state_t *state,
-                                  const av_ui_state_t *ui,
-                                  const av_game_view_t *view,
-                                  uint32_t tick, int32_t offset_x, bool animate)
-{
-    Camera2D camera = (Camera2D){ 0 };
-    camera.offset.x = (float)offset_x;
-    camera.zoom = 1.0f;
-    BeginMode2D(camera);
-    draw_fn(state, ui, view, tick, animate);
-    EndMode2D();
-}
-
 static void draw_main_layer_cb(const host_state_t *state,
                                const av_ui_state_t *ui,
                                const av_game_view_t *view,
@@ -921,13 +968,39 @@ static void draw_detail_layer_cb(const host_state_t *state,
     av_detail_draw_layer(ui, view, tick);
 }
 
-/* v2.0 direct-manipulation carousel preview. The current page follows the
- * finger; the adjacent page slides in from the natural side. The caller
- * clears the background once; layer entry points do not clear it. */
-static void draw_drag_preview(host_state_t *state, const av_game_view_t *view,
-                              int32_t dx)
+/* Draw one translated page only over its visible screen span. The scissor is
+ * set in screen coordinates and stays outside the 2D camera transform, so
+ * off-screen parts of the 480 px page never write pixels. */
+static bool draw_layer_visible(
+    void (*draw_fn)(const host_state_t *, const av_ui_state_t *,
+                    const av_game_view_t *, uint32_t, bool),
+    const host_state_t *state, const av_ui_state_t *ui,
+    const av_game_view_t *view, uint32_t tick, int32_t offset_x, bool animate)
 {
     const int32_t width = (int32_t)GAME_WIDTH;
+    int32_t x0 = offset_x < 0 ? 0 : offset_x;
+    int32_t x1 = offset_x + width > width ? width : offset_x + width;
+    if (x0 >= x1) {
+        return false;
+    }
+    BeginScissorMode(x0, 0, x1 - x0, GAME_HEIGHT);
+    Camera2D camera = (Camera2D){ 0 };
+    camera.offset.x = (float)offset_x;
+    camera.zoom = 1.0f;
+    BeginMode2D(camera);
+    draw_fn(state, ui, view, tick, animate);
+    EndMode2D();
+    EndScissorMode();
+    return true;
+}
+
+/* Resolve current + adjacent page UI copies for a horizontal swipe.
+ * dir=+1 selects the next page (left drag), dir=-1 the previous page. */
+static bool swipe_pair_ui(host_state_t *state, int32_t dir,
+                          av_ui_state_t *cur_ui, av_ui_state_t *next_ui)
+{
+    *cur_ui = state->ui;
+    *next_ui = state->ui;
     if (state->ui.screen == AV_UI_MAIN) {
         const bool has_extra = lens_30d_available(state);
         const int count = has_extra ? 3 : 2;
@@ -935,36 +1008,94 @@ static void draw_drag_preview(host_state_t *state, const av_game_view_t *view,
         if (cur < 0 || cur >= count) {
             cur = 0;
         }
-        int dir = dx < 0 ? 1 : -1;
-        int neighbor = (cur + dir + count) % count;
-        av_ui_state_t ui_cur = state->ui;
-        av_ui_state_t ui_next = state->ui;
-        ui_cur.lens = cur;
-        ui_next.lens = neighbor;
-        int32_t next_x = dx + (dx < 0 ? width : -width);
-        draw_layer_translated(draw_main_layer_cb, state, &ui_cur, view,
-                              state->clock_ticks, dx, true);
-        draw_layer_translated(draw_main_layer_cb, state, &ui_next, view,
-                              state->clock_ticks, next_x, false);
-        return;
+        cur_ui->lens = cur;
+        next_ui->lens = (cur + (int)dir + count) % count;
+        return true;
     }
     if (state->ui.screen == AV_UI_DETAIL) {
+        const int count = (int)AV_TAB_COUNT;
         int cur = (int)state->ui.tab;
-        if (cur < 0 || cur >= (int)AV_TAB_COUNT) {
+        if (cur < 0 || cur >= count) {
             cur = 0;
         }
-        int dir = dx < 0 ? 1 : -1;
-        int neighbor = (cur + dir + (int)AV_TAB_COUNT) % (int)AV_TAB_COUNT;
-        av_ui_state_t ui_cur = state->ui;
-        av_ui_state_t ui_next = state->ui;
-        ui_cur.tab = (av_ui_tab_t)cur;
-        ui_next.tab = (av_ui_tab_t)neighbor;
-        int32_t next_x = dx + (dx < 0 ? width : -width);
-        draw_layer_translated(draw_detail_layer_cb, state, &ui_cur, view,
-                              state->clock_ticks, dx, true);
-        draw_layer_translated(draw_detail_layer_cb, state, &ui_next, view,
-                              state->clock_ticks, next_x, false);
+        cur_ui->tab = (av_ui_tab_t)cur;
+        next_ui->tab = (av_ui_tab_t)((cur + (int)dir + count) % count);
+        return true;
     }
+    return false;
+}
+
+static void draw_swipe_pair(host_state_t *state, const av_game_view_t *view,
+                            const av_ui_state_t *first_ui, int32_t first_offset,
+                            const av_ui_state_t *second_ui, int32_t second_offset)
+{
+    if (state->ui.screen == AV_UI_MAIN) {
+        (void)draw_layer_visible(draw_main_layer_cb, state, first_ui, view,
+                                 state->clock_ticks, first_offset, true);
+        (void)draw_layer_visible(draw_main_layer_cb, state, second_ui, view,
+                                 state->clock_ticks, second_offset, false);
+    } else if (state->ui.screen == AV_UI_DETAIL) {
+        (void)draw_layer_visible(draw_detail_layer_cb, state, first_ui, view,
+                                 state->clock_ticks, first_offset, true);
+        (void)draw_layer_visible(draw_detail_layer_cb, state, second_ui, view,
+                                 state->clock_ticks, second_offset, false);
+    }
+}
+
+/* v2.0 direct-manipulation carousel preview. The current page follows the
+ * finger; the adjacent page slides in from the natural side. The caller
+ * clears the background once; layer entry points do not clear it. */
+static void draw_drag_preview(host_state_t *state, const av_game_view_t *view,
+                              int32_t dx)
+{
+    const int32_t width = (int32_t)GAME_WIDTH;
+    const int32_t dir = dx < 0 ? 1 : -1;
+    av_ui_state_t ui_cur;
+    av_ui_state_t ui_next;
+    if (!swipe_pair_ui(state, dir, &ui_cur, &ui_next)) {
+        return;
+    }
+    draw_swipe_pair(state, view, &ui_cur, dx, &ui_next,
+                    dx + dir * width);
+}
+
+/* Cubic ease-out progress offset: 0 at the release offset, target at tick
+ * SWIPE_SETTLE_TICKS. Integer math keeps host replays deterministic. */
+static int32_t swipe_settle_offset(const host_state_t *state)
+{
+    if (!state->swipe_settling) {
+        return 0;
+    }
+    if (state->swipe_settle_elapsed >= (uint32_t)SWIPE_SETTLE_TICKS) {
+        return state->swipe_settle_to;
+    }
+    const int32_t n = (int32_t)SWIPE_SETTLE_TICKS;
+    const int32_t inv = n - (int32_t)state->swipe_settle_elapsed;
+    const int32_t denom = n * n * n;
+    const int32_t eased = denom - inv * inv * inv;
+    const int32_t delta = state->swipe_settle_to - state->swipe_settle_from;
+    return state->swipe_settle_from +
+           (int32_t)(((int64_t)delta * (int64_t)eased) / (int64_t)denom);
+}
+
+static void draw_swipe_settle(host_state_t *state, const av_game_view_t *view)
+{
+    const int32_t width = (int32_t)GAME_WIDTH;
+    const int32_t offset = swipe_settle_offset(state);
+    const int32_t dir = (int32_t)state->swipe_settle_dir;
+    if (state->swipe_settle_commit) {
+        /* state->ui is already the new page; prev_ui slides out behind it. */
+        draw_swipe_pair(state, view, &state->swipe_settle_prev_ui, offset,
+                        &state->ui, offset + dir * width);
+        return;
+    }
+    av_ui_state_t ui_cur;
+    av_ui_state_t ui_next;
+    if (!swipe_pair_ui(state, dir, &ui_cur, &ui_next)) {
+        return;
+    }
+    draw_swipe_pair(state, view, &ui_cur, offset,
+                    &ui_next, offset + dir * width);
 }
 
 static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *view)
@@ -1187,6 +1318,15 @@ static void update(void *value)
         return;
     }
     state->clock_ticks++;
+    if (state->swipe_settling) {
+        state->swipe_settle_elapsed++;
+        state->render_dirty = true;
+        if (state->swipe_settle_elapsed >= (uint32_t)SWIPE_SETTLE_TICKS) {
+            state->swipe_settling = false;
+            state->swipe_settle_commit = false;
+        }
+    }
+    av_live_service(state->clock_ticks);
     app_game_update(state->game);
     av_hw_tick(state->clock_ticks);
 
@@ -1242,6 +1382,12 @@ static void update(void *value)
         prev_running != state->ui.agent_running) {
         state->render_dirty = true;
     }
+    if (state->swipe_settling &&
+        (state->ui.power != AV_POWER_ACTIVE || state->ui.reduce_motion ||
+         (state->ui.screen != AV_UI_MAIN && state->ui.screen != AV_UI_DETAIL))) {
+        swipe_settle_clear(state);
+        state->render_dirty = true;
+    }
 
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
@@ -1265,7 +1411,7 @@ static int render(void *value)
      * animating the arc, or recording/uploading voice. Idle screens (clock dot
      * and subtle glow only) redraw at 10 Hz; events mark render_dirty. */
     const bool full_rate = state->render_dirty || state->pointer_down ||
-                           state->fade_ticks > 0u ||
+                           state->swipe_settling || state->fade_ticks > 0u ||
                            av_main_screen_animating() ||
                            av_voice_recording() || av_voice_clip_ready();
     if (!full_rate &&
@@ -1280,14 +1426,18 @@ static int render(void *value)
     av_game_view_t view;
     resolve_view(state, &view);
     transition_note(state);
-    ClearBackground(AV_COL_VOID);
-    int32_t drag_dx = 0;
-    if (horizontal_drag_preview(state, &drag_dx)) {
-        BeginScissorMode(0, 0, GAME_WIDTH, GAME_HEIGHT);
-        draw_drag_preview(state, &view, drag_dx);
-        EndScissorMode();
+    if (state->swipe_settling) {
+        /* Layer entry points do not clear; page screens clear themselves. */
+        ClearBackground(AV_COL_VOID);
+        draw_swipe_settle(state, &view);
     } else {
-        DrawCurrentScreen(state, &view);
+        int32_t drag_dx = 0;
+        if (horizontal_drag_preview(state, &drag_dx)) {
+            ClearBackground(AV_COL_VOID);
+            draw_drag_preview(state, &view, drag_dx);
+        } else {
+            DrawCurrentScreen(state, &view);
+        }
     }
     av_voice_draw_ui(&state->ui, state->clock_ticks);
     if (state->fade_ticks > 0) {

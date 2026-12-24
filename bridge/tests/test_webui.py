@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "2.0")
+        self.assertEqual(data["version"], "2.1")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))
@@ -2049,6 +2049,63 @@ class AgentsApiTests(WebUIServerTestBase):
         status, _headers, data = self.get_json("/api/agents")
         self.assertEqual(status, 200)
         self.assertEqual(data, {"ok": True, "connected": True, "sessions": []})
+
+    def test_voice_endpoint_whitelists_worker_target(self) -> None:
+        status, _headers, data = self.get_json("/api/voice")
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"ok": True, "available": False, "voice_target": None})
+        state_file = self.out / "agent_worker_state.json"
+        state_file.write_text(
+            json.dumps(
+                {
+                    "ok": True,
+                    "updated_at": 1700000000,
+                    "selected": 1,
+                    "last_event": "voice_sent",
+                    "voice_target": {
+                        "index": 1,
+                        "slot": 2,
+                        "session_id": "ses_target02",
+                        "title": "Second chat",
+                        "state": "sent",
+                        "error": None,
+                        "transcript": "SECRET_TRANSCRIPT",
+                        "audio": "SECRET_AUDIO",
+                    },
+                    "transcript": "SECRET_TOP",
+                }
+            ),
+            encoding="utf-8",
+        )
+        status, _headers, raw = self.request("GET", "/api/voice")
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"SECRET_", raw)
+        data = json.loads(raw.decode("utf-8"))
+        self.assertEqual(data["available"], True)
+        self.assertEqual(data["updated_at"], 1700000000)
+        self.assertEqual(data["selected"], 1)
+        self.assertEqual(
+            data["voice_target"],
+            {
+                "slot": 2,
+                "session_id": "ses_target02",
+                "title": "Second chat",
+                "state": "sent",
+                "error": None,
+            },
+        )
+        # Malformed state files degrade cleanly instead of failing the API.
+        state_file.write_text("{bad", encoding="utf-8")
+        status, _headers, data = self.get_json("/api/voice")
+        self.assertEqual(status, 200)
+        self.assertEqual(data, {"ok": True, "available": False, "voice_target": None})
+        state_file.write_text(json.dumps([1, 2]), encoding="utf-8")
+        status, _headers, data = self.get_json("/api/voice")
+        self.assertEqual(data["available"], False)
+        # Non-GET methods are rejected with Allow: GET.
+        status, headers, raw = self.request("POST", "/api/voice")
+        self.assertEqual(status, 405)
+        self.assertEqual(headers.get("allow"), "GET")
 
     def test_agents_get_unavailable_sanitized_503(self) -> None:
         secret = "AGENT_OFFLINE_SECRET_112233"

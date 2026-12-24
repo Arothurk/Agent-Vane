@@ -535,6 +535,38 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.agents-voice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-deep);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.agents-voice-key {
+  color: var(--ash-2);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.agents-voice-val {
+  color: var(--bone);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agents-voice.is-empty .agents-voice-val {
+  color: var(--ash-2);
+}
+
 .agents-prompt-row {
   display: flex;
   align-items: flex-end;

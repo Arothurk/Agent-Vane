@@ -63,6 +63,7 @@ OC2 integration:
 from __future__ import annotations
 
 import argparse
+import base64
 import http.client
 import json
 import math
@@ -70,6 +71,7 @@ import os
 import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -97,6 +99,13 @@ MAX_RESPONSE_BYTES = 1_048_576
 SNAPSHOT_FILENAME = "snapshot_opencode.json"
 
 _DEFAULT_TOKEN_ENV = "OPENCODE_API_KEY"
+_LOCAL_USAGE_ENV = "TOKEN_DIAL_LOCAL_USAGE"
+_LOCAL_STATE_ENV = "TOKEN_DIAL_OPENCODE_STATE"
+_LOCAL_USAGE_PATH = "/api/experimental/usage/limits"
+_LOCAL_STATE_REL = Path(".local") / "state" / "opencode" / "service.json"
+_LOCAL_BASIC_USER = "opencode"
+_LOCAL_USAGE_TIMEOUT_S = 2.0
+_MIN_FALLBACK_BUDGET_S = 0.05
 _AUTH_PROVIDERS = ("opencode-go", "opencode")
 _AUTH_TOKEN_FIELDS = ("key", "api_key", "token", "access_token", "access")
 _REQUIRED_METERS = ("rolling", "weekly", "monthly")
@@ -348,6 +357,8 @@ def _http_get_json(
     token: str | None,
     cookie: str | None,
     timeout: float,
+    authorization: str | None = None,
+    direct: bool = False,
 ) -> Mapping[str, Any]:
     headers = {
         "Accept": "application/json",
@@ -355,10 +366,17 @@ def _http_get_json(
     }
     if token is not None:
         headers["Authorization"] = "Bearer " + token
+    elif authorization is not None:
+        headers["Authorization"] = authorization
     if cookie is not None:
         headers["Cookie"] = cookie
     request = urllib.request.Request(url, headers=headers, method="GET")
-    opener = urllib.request.build_opener(_NoRedirectHandler())
+    if direct:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _NoRedirectHandler()
+        )
+    else:
+        opener = urllib.request.build_opener(_NoRedirectHandler())
     try:
         with opener.open(request, timeout=timeout) as response:
             status = getattr(response, "status", None) or response.getcode()
@@ -459,6 +477,54 @@ def _adapt_official_payload(
 # ---------------------------------------------------------------------------
 # Public collector API
 # ---------------------------------------------------------------------------
+
+
+def _local_usage_target(
+    environ: Mapping[str, str] | None = None,
+) -> tuple[str, str] | None:
+    """Return (usage URL, Basic auth header) for the local OpenCode server.
+
+    Enabled only when ``TOKEN_DIAL_LOCAL_USAGE`` is truthy. Reads the local
+    service descriptor (same file as ``OpenCodeSessions``) and only accepts a
+    plain-HTTP loopback service URL; credentials are never returned/logged.
+    """
+    env = os.environ if environ is None else environ
+    flag = str(env.get(_LOCAL_USAGE_ENV, "")).strip().lower()
+    if flag not in ("1", "true", "yes", "on"):
+        return None
+    raw_state = env.get(_LOCAL_STATE_ENV)
+    try:
+        path = Path(raw_state).expanduser() if raw_state else (Path.home() / _LOCAL_STATE_REL)
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(data, Mapping):
+        return None
+    url = data.get("url")
+    password = data.get("password")
+    if not isinstance(url, str) or not isinstance(password, str) or not password:
+        return None
+    if any(ch in password for ch in ("\r", "\n", "\x00")):
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+    except ValueError:
+        return None
+    if parts.scheme != "http" or not parts.hostname or parts.username or parts.password:
+        return None
+    if parts.hostname not in _LOOPBACK_HOSTS:
+        return None
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if port is None or not (1 <= port <= 65535):
+        return None
+    endpoint = urllib.parse.urlunsplit(
+        (parts.scheme, parts.netloc, _LOCAL_USAGE_PATH, "", "")
+    )
+    token = base64.b64encode(f"{_LOCAL_BASIC_USER}:{password}".encode("utf-8")).decode("ascii")
+    return endpoint, "Basic " + token
 
 
 def collect_opencode_official(
@@ -613,7 +679,57 @@ def collect_to_out_dir(
                 snapshot_id=options.get("snapshot_id"),
             )
         else:
-            snapshot = collect_opencode_official(**options)
+            snapshot = None
+            explicit_transport = any(
+                options.get(key) is not None
+                for key in ("auth_file", "cookie_file", "cookie_env", "token_env",
+                            "base_url", "endpoint")
+            )
+            if not explicit_transport:
+                target = _local_usage_target(options.get("environ"))
+                if target is not None:
+                    budget = _validate_timeout(
+                        options.get("timeout", DEFAULT_TIMEOUT_S)
+                    )
+                    local_timeout = min(_LOCAL_USAGE_TIMEOUT_S, budget)
+                    started = time.monotonic()
+                    local_error = "collect_failed"
+                    try:
+                        payload = _http_get_json(
+                            target[0],
+                            token=None,
+                            cookie=None,
+                            timeout=local_timeout,
+                            authorization=target[1],
+                            direct=True,
+                        )
+                        local_options = {
+                            k: v for k, v in options.items()
+                            if k not in ("observed_at", "sequence", "snapshot_id",
+                                         "timeout", "environ")
+                        }
+                        snapshot = _adapt_official_payload(
+                            payload,
+                            observed_at=options.get("observed_at"),
+                            sequence=options.get("sequence"),
+                            snapshot_id=options.get("snapshot_id"),
+                            options=local_options,
+                        )
+                    except OpenCodeLiveError as exc:
+                        local_error = exc.code
+                        snapshot = None
+                    except Exception:
+                        local_error = "collect_failed"
+                        snapshot = None
+                    if snapshot is None:
+                        remaining = budget - (time.monotonic() - started)
+                        if remaining < _MIN_FALLBACK_BUDGET_S:
+                            raise OpenCodeLiveError(local_error)
+                        # Keep local probe + remote fallback inside the
+                        # caller's single-attempt timeout budget.
+                        options["timeout"] = min(budget, remaining)
+            if snapshot is None:
+                snapshot = collect_opencode_official(**options)
 
         try:
             live_mod._write_snapshot(resolved_out, "opencode", snapshot)

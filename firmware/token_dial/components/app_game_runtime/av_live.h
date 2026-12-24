@@ -72,6 +72,13 @@ bool av_live_get_view(av_game_view_t *out, uint32_t tick);
  * Returns false only when no packet has ever been accepted. */
 bool av_live_get_last_view(av_game_view_t *out, uint32_t tick);
 
+/* Main-loop housekeeping (v2.1): persist the newest accepted live packet to
+ * device NVS (throttled to every 5 minutes, plus immediately on the first
+ * arrival) so a device reboot with the host offline shows the last real values
+ * as STALE instead of DEMO. Host builds: no-op. Call once per update tick with
+ * the same tick domain used by the view getters. */
+void av_live_service(uint32_t tick);
+
 /* 0xFFFFFFFF when no packet has ever been accepted. */
 uint32_t av_live_age_ticks(uint32_t tick);
 

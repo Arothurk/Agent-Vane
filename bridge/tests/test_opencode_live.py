@@ -10,6 +10,7 @@ OpenCode credential file, the device, or the real ``bridge/out`` directory.
 
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import os
@@ -21,6 +22,7 @@ import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 BRIDGE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BRIDGE_DIR.parent
@@ -968,6 +970,225 @@ class OfficialCollectorTests(unittest.TestCase):
             self.assertFalse(ok_write)
             self.assertEqual(err_write, "write_failed")
             self.assertEqual(blocker.read_text(encoding="utf-8"), "x")
+
+    def test_collect_to_out_dir_local_usage_endpoint(self) -> None:
+        with _MockEndpoint() as mock, tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            password = "local-test-password-0123456789"
+            state = root / "opencode_service.json"
+            state.write_text(
+                json.dumps({"url": mock.base_url, "password": password}),
+                encoding="utf-8",
+            )
+            env = {
+                opencode_live._LOCAL_USAGE_ENV: "1",
+                opencode_live._LOCAL_STATE_ENV: str(state),
+            }
+            mock.set_response(body=_go_payload(rolling_pct=41))
+
+            ok, snap = opencode_live.collect_to_out_dir(
+                out, observed_at=OBS, timeout=5.0, environ=env
+            )
+            self.assertTrue(ok)
+            assert isinstance(snap, dict)
+            self.assertEqual(snap["provider"], "opencode")
+            self.assertEqual(snap["source"], "official")
+            self.assertEqual(snap["sequence"], 1)
+            by_id = {w["id"]: w for w in snap["windows"]}
+            self.assertEqual(by_id["five_hour"]["used_pct"], 41)
+            _assert_schema(self, snap)
+
+            req = mock.requests[-1]
+            self.assertEqual(req["path"], "/api/experimental/usage/limits")
+            token = base64.b64encode(
+                f"opencode:{password}".encode("utf-8")
+            ).decode("ascii")
+            self.assertEqual(req["headers"].get("authorization"), "Basic " + token)
+            path = out / "snapshot_opencode.json"
+            for secret in (password, token, f"opencode:{password}"):
+                self.assertNotIn(secret, json.dumps(snap, ensure_ascii=False))
+                self.assertNotIn(secret, path.read_text(encoding="utf-8"))
+
+            ok2, snap2 = opencode_live.collect_to_out_dir(
+                out, observed_at=OBS, timeout=5.0, environ=env
+            )
+            self.assertTrue(ok2)
+            assert isinstance(snap2, dict)
+            self.assertEqual(snap2["sequence"], 2)
+            self.assertEqual(len(mock.requests), 2)
+
+    def test_local_usage_target_guardrails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def write_state(url: str, password: str = "pw") -> Path:
+                path = root / "state.json"
+                path.write_text(
+                    json.dumps({"url": url, "password": password}),
+                    encoding="utf-8",
+                )
+                return path
+
+            state = write_state("http://127.0.0.1:4096")
+            for flag in ("", "0", "off", "no"):
+                self.assertIsNone(
+                    opencode_live._local_usage_target(
+                        {
+                            opencode_live._LOCAL_USAGE_ENV: flag,
+                            opencode_live._LOCAL_STATE_ENV: str(state),
+                        }
+                    ),
+                    flag,
+                )
+            target = opencode_live._local_usage_target(
+                {
+                    opencode_live._LOCAL_USAGE_ENV: "1",
+                    opencode_live._LOCAL_STATE_ENV: str(state),
+                }
+            )
+            self.assertIsNotNone(target)
+            assert target is not None
+            self.assertEqual(
+                target[0], "http://127.0.0.1:4096/api/experimental/usage/limits"
+            )
+            self.assertTrue(target[1].startswith("Basic "))
+            for url in (
+                "https://127.0.0.1:4096",
+                "http://192.168.1.5:4096",
+                "http://user:pw@127.0.0.1:4096",
+                "http://127.0.0.1",
+                "http://127.0.0.1:0",
+            ):
+                bad = write_state(url)
+                self.assertIsNone(
+                    opencode_live._local_usage_target(
+                        {
+                            opencode_live._LOCAL_USAGE_ENV: "1",
+                            opencode_live._LOCAL_STATE_ENV: str(bad),
+                        }
+                    ),
+                    url,
+                )
+            empty_pw = write_state("http://127.0.0.1:4096", password="")
+            self.assertIsNone(
+                opencode_live._local_usage_target(
+                    {
+                        opencode_live._LOCAL_USAGE_ENV: "1",
+                        opencode_live._LOCAL_STATE_ENV: str(empty_pw),
+                    }
+                )
+            )
+            self.assertIsNone(
+                opencode_live._local_usage_target(
+                    {
+                        opencode_live._LOCAL_USAGE_ENV: "1",
+                        opencode_live._LOCAL_STATE_ENV: str(root / "missing.json"),
+                    }
+                )
+            )
+
+    def test_local_usage_failure_falls_back_within_timeout_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            state = root / "state.json"
+            state.write_text(
+                json.dumps({"url": "http://127.0.0.1:9", "password": "pw"}),
+                encoding="utf-8",
+            )
+            env = {
+                opencode_live._LOCAL_USAGE_ENV: "1",
+                opencode_live._LOCAL_STATE_ENV: str(state),
+            }
+            calls = []
+
+            def fake_get(url, *, token, cookie, timeout, authorization=None, direct=False):
+                calls.append(
+                    {
+                        "url": url,
+                        "timeout": timeout,
+                        "direct": direct,
+                        "authorization": authorization,
+                    }
+                )
+                raise OpenCodeLiveError("network_error")
+
+            remote_snapshot = opencode_live.collect_opencode_sample()
+            with mock.patch.object(
+                opencode_live, "_http_get_json", side_effect=fake_get
+            ), mock.patch.object(
+                opencode_live,
+                "collect_opencode_official",
+                return_value=remote_snapshot,
+            ) as remote:
+                ok, snap = opencode_live.collect_to_out_dir(
+                    out, observed_at=OBS, timeout=3.0, environ=env
+                )
+            self.assertTrue(ok)
+            self.assertEqual(snap, remote_snapshot)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0]["url"], "http://127.0.0.1:9/api/experimental/usage/limits")
+            self.assertEqual(calls[0]["timeout"], 2.0)
+            self.assertTrue(calls[0]["direct"])
+            self.assertTrue(calls[0]["authorization"].startswith("Basic "))
+            remote.assert_called_once()
+            remote_timeout = remote.call_args.kwargs["timeout"]
+            self.assertGreater(remote_timeout, 0.0)
+            self.assertLessEqual(remote_timeout, 3.0)
+
+    def test_local_usage_exhausted_budget_returns_local_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state.json"
+            state.write_text(
+                json.dumps({"url": "http://127.0.0.1:9", "password": "pw"}),
+                encoding="utf-8",
+            )
+            env = {
+                opencode_live._LOCAL_USAGE_ENV: "1",
+                opencode_live._LOCAL_STATE_ENV: str(state),
+            }
+            with mock.patch.object(
+                opencode_live,
+                "_http_get_json",
+                side_effect=OpenCodeLiveError("timeout"),
+            ), mock.patch.object(
+                opencode_live, "collect_opencode_official"
+            ) as remote:
+                ok, err = opencode_live.collect_to_out_dir(
+                    root / "out", observed_at=OBS, timeout=0.01, environ=env
+                )
+            self.assertFalse(ok)
+            self.assertEqual(err, "timeout")
+            remote.assert_not_called()
+
+    def test_local_usage_invalid_timeout_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state.json"
+            state.write_text(
+                json.dumps({"url": "http://127.0.0.1:4096", "password": "pw"}),
+                encoding="utf-8",
+            )
+            env = {
+                opencode_live._LOCAL_USAGE_ENV: "1",
+                opencode_live._LOCAL_STATE_ENV: str(state),
+            }
+            for bad in (0, -1, True, "3", float("nan"), float("inf")):
+                with self.subTest(timeout=bad):
+                    with mock.patch.object(
+                        opencode_live, "_http_get_json"
+                    ) as fetch:
+                        ok, err = opencode_live.collect_to_out_dir(
+                            root / "out",
+                            observed_at=OBS,
+                            timeout=bad,
+                            environ=env,
+                        )
+                    self.assertFalse(ok)
+                    self.assertEqual(err, "invalid_timeout")
+                    fetch.assert_not_called()
 
     def test_lazy_package_exports(self) -> None:
         import av_bridge

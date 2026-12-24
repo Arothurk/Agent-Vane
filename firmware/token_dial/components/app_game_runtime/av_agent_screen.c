@@ -23,14 +23,17 @@
  *     Right status label IDLE/RUNNING/ATTENTION/ERROR (Mono 12 tr0, right=440,
  *     y_top=row_y+10, same status color) starts at x>=377 so it never
  *     overlaps a maximum-width title strip.
- *     Second line "AGENT OPENCODE · {children_running} SUB · UPD HH:MM"
- *     (Mono 12 tr1 ASH, x=48, y_top=row_y+42; time derived from entry
+ *     Second line "S{slot} · OPENCODE · {children_running} SUB · UPD HH:MM"
+ *     (Mono 12 tr1 ASH, x=48, y_top=row_y+42; slot is the 1-based AI/voice
+ *     target index mirrored by the voice overlay; time derived from entry
  *     updated_unix as UTC HH:MM via modulo 86400 arithmetic, no time API).
  *   - Empty state (count == 0): centered placeholder card x=28..452,
  *     y=169..329 with "NO AGENT DATA" (Display Bold 24 BONE) and
- *     "HOLD AI: TALK" (Mono 12 tr1 ASH).
- *   - Footer: left hint "TAP: SELECT · HOLD AI: TALK" (Mono 12 tr1 ASH,
- *     x=28, y_top=444; safe ink <= y=458). When count > 0 a STOP capsule at
+ *     "NO SESSION TARGET" (Mono 12 tr1 ASH).
+ *   - Footer: left hint "TAP: SELECT · HOLD AI -> S{n}" with the AI target
+ *     suffix in BONE (Mono 12 tr1, x=28, y_top=444; safe ink <= y=458). When
+ *     count == 0 the hint reads "NO SESSION TARGET · WAIT FOR SYNC". When
+ *     count > 0 a STOP capsule at
  *     x=356..452, y=424..454 (r=15, CARBON fill, 2 px accent stroke,
  *     "STOP" Mono 14 tr1 BONE centered) mirrors av_agent_hit_stop().
  *
@@ -222,6 +225,8 @@ static void as_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
     int lh = av_font_line_height(AV_FACE_MONO, AS_TOPBAR_PX);
     float dot_y = (float)AS_TOPBAR_Y + (float)lh * 0.5f;
     Color dot = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
+    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.0f,
+                        as_alpha(dot, 44u));
     if (live && !stale) {
         dot = as_alpha(dot, as_live_dot_alpha(tick, reduce_motion));
     }
@@ -248,6 +253,9 @@ static void as_draw_card_shell(int y, bool selected, Color accent)
     float bar_h = selected ? (float)AS_BAR_SEL_H : (float)AS_BAR_IDLE_H;
     float bar_y = cy - bar_h * 0.5f;
     if (selected) {
+        Color glow = as_alpha(accent, 34u);
+        av_draw_circle_glow((float)AS_BAR_X + (float)AS_BAR_W * 0.5f, cy,
+                            1.5f, 14.0f, glow);
         av_draw_round_rect_stroke((float)AS_CARD_X, (float)y,
                                   (float)AS_CARD_W, (float)AS_CARD_H,
                                   (float)AS_CARD_RADIUS, 2.0f, accent);
@@ -260,6 +268,14 @@ static void as_draw_card_shell(int y, bool selected, Color accent)
         av_draw_round_rect_fill((float)AS_BAR_X, bar_y, (float)AS_BAR_W,
                                 bar_h, (float)AS_BAR_RADIUS, AV_COL_TRACK);
     }
+    /* 1 px top-edge hairline matches DETAIL/HUB card material. */
+    float inset = (float)AS_CARD_RADIUS + 2.0f;
+    av_draw_line_aa((float)AS_CARD_X + inset,
+                    (float)y + (selected ? 2.5f : 1.5f),
+                    (float)AS_CARD_X + (float)AS_CARD_W - inset,
+                    (float)y + (selected ? 2.5f : 1.5f), 1.0f,
+                    as_alpha((Color){ 150, 164, 184, 255 },
+                             selected ? 54u : 40u));
 }
 
 /* Draw a 1bpp MSB-left title strip (1=ink) with BONE pixels. Bounded to
@@ -325,18 +341,19 @@ static Color as_status_color(uint8_t status, Color accent)
     }
 }
 
-/* Second line: "AGENT OPENCODE · {n} SUB · UPD HH:MM" (UTC derived manually
- * from entry->updated_unix via modulo 86400, avoiding time APIs on device). */
-static void as_draw_meta(const av_agent_entry_t *entry, int y)
+/* Second line: "S{slot} · OPENCODE · {n} SUB · UPD HH:MM" (UTC derived
+ * manually from entry->updated_unix via modulo 86400, avoiding time APIs on
+ * device). The slot prefix matches the voice overlay's "TO S{n}" target. */
+static void as_draw_meta(const av_agent_entry_t *entry, int y, int slot)
 {
     uint32_t sec = entry->updated_unix % (uint32_t)86400u;
     unsigned hh = (unsigned)(sec / 3600u);
     unsigned mm = (unsigned)((sec % 3600u) / 60u);
     char buf[64];
     int n = snprintf(buf, sizeof(buf),
-                     "AGENT OPENCODE " AS_MIDDOT " %u SUB " AS_MIDDOT
-                     " UPD %02u:%02u",
-                     (unsigned)entry->children_running, hh, mm);
+                     "S%d " AS_MIDDOT " OPENCODE " AS_MIDDOT " %u SUB "
+                     AS_MIDDOT " UPD %02u:%02u",
+                     slot, (unsigned)entry->children_running, hh, mm);
     if (n <= 0) {
         return;
     }
@@ -349,7 +366,7 @@ static void as_draw_meta(const av_agent_entry_t *entry, int y)
                  y + AS_META_Y, AV_COL_ASH);
 }
 
-static void as_draw_empty_state(void)
+static void as_draw_empty_state(Color accent)
 {
     av_draw_round_rect_gradient_v((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
                                   (float)AS_EMPTY_W, (float)AS_EMPTY_H,
@@ -358,28 +375,62 @@ static void as_draw_empty_state(void)
     av_draw_round_rect_stroke((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
                               (float)AS_EMPTY_W, (float)AS_EMPTY_H,
                               (float)AS_EMPTY_RADIUS, 1.0f, AV_COL_DIVIDER);
+    float inset = (float)AS_EMPTY_RADIUS + 2.0f;
+    av_draw_line_aa((float)AS_EMPTY_X + inset, (float)AS_EMPTY_Y + 1.5f,
+                    (float)AS_EMPTY_X + (float)AS_EMPTY_W - inset,
+                    (float)AS_EMPTY_Y + 1.5f, 1.0f,
+                    as_alpha((Color){ 150, 164, 184, 255 }, 46u));
+    /* Quiet accent rule anchors the placeholder card in the instrument grid. */
+    av_draw_round_rect_fill((float)AV_CX - 12.0f, (float)AS_EMPTY_Y + 30.0f,
+                            24.0f, 3.0f, 1.5f, as_alpha(accent, 210u));
     av_text_draw_centered(AV_FACE_DISPLAY_BOLD, AS_EMPTY_TITLE_PX, 0,
                           "NO AGENT DATA", AV_CX, AS_EMPTY_TITLE_Y,
                           AV_COL_BONE);
-    av_text_draw_centered(AV_FACE_MONO, AS_EMPTY_HINT_PX, 1, "HOLD AI: TALK",
-                          AV_CX, AS_EMPTY_HINT_Y, AV_COL_ASH);
+    av_text_draw_centered(AV_FACE_MONO, AS_EMPTY_HINT_PX, 1,
+                          "NO SESSION TARGET", AV_CX, AS_EMPTY_HINT_Y,
+                          AV_COL_ASH);
 }
 
-static void as_draw_footer(bool has_stop, Color accent)
+static void as_draw_footer(bool has_stop, Color accent, int selected)
 {
     if (has_stop) {
-        av_draw_round_rect_fill((float)AS_STOP_X, (float)AS_STOP_Y,
-                                (float)AS_STOP_W, (float)AS_STOP_H,
-                                (float)AS_STOP_RADIUS, AV_COL_CARBON);
+        av_draw_round_rect_gradient_v((float)AS_STOP_X, (float)AS_STOP_Y,
+                                      (float)AS_STOP_W, (float)AS_STOP_H,
+                                      (float)AS_STOP_RADIUS,
+                                      (Color){ 30, 34, 40, 255 },
+                                      (Color){ 15, 17, 21, 255 });
         av_draw_round_rect_stroke((float)AS_STOP_X, (float)AS_STOP_Y,
                                   (float)AS_STOP_W, (float)AS_STOP_H,
-                                  (float)AS_STOP_RADIUS, 2.0f, accent);
+                                  (float)AS_STOP_RADIUS, 1.8f, accent);
+        float inset = (float)AS_STOP_RADIUS + 2.0f;
+        av_draw_line_aa((float)AS_STOP_X + inset, (float)AS_STOP_Y + 2.0f,
+                        (float)AS_STOP_X + (float)AS_STOP_W - inset,
+                        (float)AS_STOP_Y + 2.0f, 1.0f,
+                        as_alpha((Color){ 150, 164, 184, 255 }, 44u));
         av_text_draw_centered(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK, "STOP",
                               AS_STOP_X + AS_STOP_W / 2, AS_STOP_TEXT_Y,
                               AV_COL_BONE);
+        const char *lead = "TAP: SELECT " AS_MIDDOT " ";
+        char target[32];
+        int n = snprintf(target, sizeof(target), "HOLD AI -> S%d", selected + 1);
+        int lead_w = av_text_measure(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK,
+                                     lead);
+        av_text_draw(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK, lead,
+                     AS_HINT_X, AS_HINT_Y, AV_COL_ASH);
+        if (n > 0) {
+            int max_w = AS_STOP_X - 8 - (AS_HINT_X + lead_w);
+            int tracking = AS_HINT_TRACK;
+            if (av_text_measure(AV_FACE_MONO, AS_HINT_PX, tracking, target) >
+                    max_w) {
+                tracking = 0;
+            }
+            av_text_draw(AV_FACE_MONO, AS_HINT_PX, tracking, target,
+                         AS_HINT_X + lead_w, AS_HINT_Y, AV_COL_BONE);
+        }
+        return;
     }
     av_text_draw(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK,
-                 "TAP: SELECT " AS_MIDDOT " HOLD AI: TALK", AS_HINT_X,
+                 "NO SESSION TARGET " AS_MIDDOT " WAIT FOR SYNC", AS_HINT_X,
                  AS_HINT_Y, AV_COL_ASH);
 }
 
@@ -417,25 +468,41 @@ void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
             running++;
         }
     }
-    char subtitle[48];
-    int sub_n = snprintf(subtitle, sizeof(subtitle),
-                         "%d ACTIVE " AS_MIDDOT " %d SESSIONS", running,
-                         count);
-    if (sub_n > 0) {
+    /* Split subtitle: active count gets the brighter ink when sessions are
+     * running; separator and total sessions stay in ash for clear hierarchy. */
+    char active_part[24];
+    char sessions_part[24];
+    int na = snprintf(active_part, sizeof(active_part), "%d ACTIVE", running);
+    int ns = snprintf(sessions_part, sizeof(sessions_part), "%d SESSIONS",
+                      count);
+    if (na > 0 && ns > 0) {
+        const char *sep = " " AS_MIDDOT " ";
+        int wa = av_text_measure(AV_FACE_MONO, AS_SUBTITLE_PX,
+                                 AS_SUBTITLE_TRACK, active_part);
+        int wsep = av_text_measure(AV_FACE_MONO, AS_SUBTITLE_PX,
+                                   AS_SUBTITLE_TRACK, sep);
+        int sx = AS_SUBTITLE_X;
         av_text_draw(AV_FACE_MONO, AS_SUBTITLE_PX, AS_SUBTITLE_TRACK,
-                     subtitle, AS_SUBTITLE_X, AS_SUBTITLE_Y, AV_COL_ASH);
+                     active_part, sx, AS_SUBTITLE_Y,
+                     running > 0 ? AV_COL_BONE : AV_COL_ASH);
+        sx += wa;
+        av_text_draw(AV_FACE_MONO, AS_SUBTITLE_PX, AS_SUBTITLE_TRACK,
+                     sep, sx, AS_SUBTITLE_Y, AV_COL_ASH);
+        sx += wsep;
+        av_text_draw(AV_FACE_MONO, AS_SUBTITLE_PX, AS_SUBTITLE_TRACK,
+                     sessions_part, sx, AS_SUBTITLE_Y, AV_COL_ASH);
     }
 
+    int selected = av_agent_selected();
+    if (selected < 0) {
+        selected = 0;
+    }
+    if (count > 0 && selected >= count) {
+        selected = count - 1;
+    }
     if (count == 0) {
-        as_draw_empty_state();
+        as_draw_empty_state(accent);
     } else {
-        int selected = av_agent_selected();
-        if (selected < 0) {
-            selected = 0;
-        }
-        if (selected >= count) {
-            selected = count - 1;
-        }
         for (int i = 0; i < count; ++i) {
             int y = as_row_y(i);
             const av_agent_entry_t *entry = &snap->entries[i];
@@ -447,6 +514,8 @@ void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
             as_draw_card_shell(y, is_selected, accent);
 
             Color status_color = as_status_color(status, accent);
+            av_draw_circle_glow(42.5f, (float)y + 19.5f, 3.0f, 8.0f,
+                                as_alpha(status_color, 44u));
             av_draw_disc(42.5f, (float)y + 19.5f, 3.0f, status_color);
 
             bool has_title =
@@ -470,11 +539,11 @@ void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
             av_text_draw_right(AV_FACE_MONO, AS_STATUS_PX, AS_STATUS_TRACK,
                                as_status_text(status), AS_STATUS_RIGHT,
                                y + AS_STATUS_Y, status_color);
-            as_draw_meta(entry, y);
+            as_draw_meta(entry, y, i + 1);
         }
     }
 
-    as_draw_footer(count > 0, accent);
+    as_draw_footer(count > 0, accent, selected);
 }
 
 /* ------------------------------------------------------------------------- */

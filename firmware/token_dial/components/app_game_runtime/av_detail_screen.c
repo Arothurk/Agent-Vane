@@ -936,6 +936,8 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
     if (live && !stale) {
         dot_col.a = (uint8_t)dt_live_dot_alpha(tick, ui->reduce_motion);
     }
+    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 5.5f,
+                        dt_alpha(dot_base, 44u));
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 }
 
@@ -1133,7 +1135,7 @@ static void dt_draw_card_bg_r(float x, float y, float w, float h, float r,
         inset = 12.0f;
     }
     av_draw_line_aa(x + inset, y + 1.5f, x + w - inset, y + 1.5f, 1.0f,
-                    dt_alpha(DT_HAIRLINE, 46u));
+                    dt_alpha(DT_HAIRLINE, 54u));
 }
 
 static void dt_draw_card_bg(float x, float y, float w, float h)
@@ -1145,7 +1147,9 @@ static void dt_draw_card_bg(float x, float y, float w, float h)
 static void dt_draw_bar(float x, float y, float w, float h, float pct, Color fill_col)
 {
     const float r = h * 0.5f;
-    av_draw_round_rect_fill(x, y, w, h, r, DT_PROGRESS_TRACK);
+    av_draw_round_rect_gradient_v(x, y, w, h, r,
+                                  (Color){ 40, 44, 52, 255 },
+                                  (Color){ 30, 34, 40, 255 });
     if (!(pct > 0.0f)) {
         return;
     }
@@ -1431,7 +1435,9 @@ static void dt_draw_card_bar(float x, float y, float w, float h, int left_pct,
                              Color cap_col, bool show_cap)
 {
     const float r = h * 0.5f;
-    av_draw_round_rect_fill(x, y, w, h, r, DT_PROGRESS_TRACK);
+    av_draw_round_rect_gradient_v(x, y, w, h, r,
+                                  (Color){ 40, 44, 52, 255 },
+                                  (Color){ 29, 33, 39, 255 });
     if (!show_fill) {
         return;
     }
@@ -1497,6 +1503,9 @@ static void dt_draw_big_card(const dt_big_card_t *c)
                       c->selected ? DT_WIN_SEL_TOP : DT_CARD_TOP,
                       c->selected ? DT_WIN_SEL_BOTTOM : DT_CARD_BOTTOM);
     if (c->selected) {
+        Color bar_glow = c->sel_accent;
+        bar_glow.a = 34u;
+        av_draw_circle_glow(x + 5.5f, y + 50.0f, 1.5f, 14.0f, bar_glow);
         av_draw_round_rect_stroke(x, y, w, h, DT_CARD_R, 2.0f, c->sel_accent);
         av_draw_round_rect_fill(x + 4.0f, y + 28.0f, 3.0f, 44.0f, 1.5f,
                                 c->sel_accent);

@@ -34,6 +34,7 @@ DEFAULT_POLL_INTERVAL_S = 2.0
 MAX_RESTART_BACKOFF_S = 10.0
 INITIAL_RESTART_BACKOFF_S = 1.0
 STOP_TIMEOUT_S = 5.0
+HIDE_WINDOW_INTERVAL_S = 1.0
 
 
 def _now_iso() -> str:
@@ -78,6 +79,7 @@ def build_push_args(
         "--workspace", str(workspace),
         "--device-id", str(device_id),
         "--out", str(out_dir),
+        "--raw-rpc",
     ]
 
 
@@ -337,6 +339,7 @@ class HostSupervisor:
         env = os.environ.copy()
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
+        env.setdefault("TOKEN_DIAL_LOCAL_USAGE", "1")
         self._env = env
 
         self.children: list[ManagedChild] = []
@@ -495,17 +498,30 @@ class HostSupervisor:
             f"supervisor_start pid={os.getpid()} port={self.port} "
             f"children={[c.spec.name for c in self.children]}"
         )
+        last_hide: float | None = None
+
+        def hide_due() -> None:
+            nonlocal last_hide
+            if os.name != "nt":
+                return
+            now = time.monotonic()
+            if last_hide is not None and (now - last_hide) < HIDE_WINDOW_INTERVAL_S:
+                return
+            _hide_gateway_console_windows()
+            last_hide = time.monotonic()
+
         try:
             while not self.stop_requested:
                 self.run_once()
-                _hide_gateway_console_windows()
+                hide_due()
                 # Sleep in small slices so Ctrl-C is responsive and any
-                # detached Gateway console window is hidden promptly.
+                # detached Gateway console window is hidden promptly without
+                # enumerating every desktop window on every slice.
                 remaining = self.poll_interval
                 while remaining > 0 and not self.stop_requested:
                     step = min(0.25, remaining)
                     self.sleep(step)
-                    _hide_gateway_console_windows()
+                    hide_due()
                     remaining -= step
         finally:
             for child in self.children:

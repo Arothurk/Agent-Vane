@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v1.0 ABOUT / gesture guide screen.
+ * Token Dial v2.1 ABOUT / gesture guide screen.
  *
  * Full 480x480 frame, drawn in the shared chrome language of
  * av_hub_screen.c / av_detail_screen.c / av_main_screen.c:
@@ -13,7 +13,7 @@
  *     alpha when ui->reduce_motion is set). Fixed semantic colors, not themed.
  *   - title row: "ABOUT" (DISPLAY_BOLD 32, baseline 96, x=34) or "关于"
  *     (CJK 32, line-box centred on y=85), with the version tag
- *     "TOKEN DIAL v1.0.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
+ *     "TOKEN DIAL v2.1.0" (Mono 12, tracking 1, right 452, baseline 96, ASH).
  *   - privacy card (x=28, y=108, 424x84, r=10): CARBON->CARD vertical
  *     gradient + 1 px DIVIDER stroke, a 4 px accent bar at x=40 (h=52, r=2)
  *     using av_accent_color(ui->accent_theme) with a faint halo and a
@@ -293,6 +293,8 @@ static void ab_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
     float dot_y = (float)AB_TOPBAR_Y +
                   (float)ab_line_height(AV_FACE_MONO, px) * 0.5f;
     Color dot_col = dot_base;
+    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.0f,
+                        ab_alpha(dot_base, 44u));
     if (live && !stale) {
         dot_col = ab_alpha(dot_col, ab_live_dot_alpha(tick, reduce_motion));
     }
@@ -315,7 +317,7 @@ static void ab_draw_title(av_ui_lang_t lang)
     }
 
     av_text_draw_right(AV_FACE_MONO, AB_VERSION_PX, AB_VERSION_TRACK,
-                       "TOKEN DIAL v2.0.0", AB_CARD_RIGHT,
+                       "TOKEN DIAL v2.1.0", AB_CARD_RIGHT,
                        ab_y_baseline(AV_FACE_MONO, AB_VERSION_PX,
                                      AB_TITLE_BASELINE),
                        AV_COL_ASH);
@@ -353,6 +355,18 @@ static void ab_breath_alphas(bool reduce_motion, uint32_t tick, Color accent,
     *glow = ab_alpha(accent, 22u + (26u * p + 15u) / 30u);
 }
 
+static void ab_draw_card_shell(float x, float y, float w, float h)
+{
+    av_draw_round_rect_gradient_v(x, y, w, h, (float)AB_CARD_RADIUS,
+                                  (Color){ 23, 27, 32, 255 },
+                                  (Color){ 12, 15, 20, 255 });
+    av_draw_round_rect_stroke(x, y, w, h, (float)AB_CARD_RADIUS, 1.0f,
+                              AV_COL_TRACK);
+    float inset = (float)AB_CARD_RADIUS + 2.0f;
+    av_draw_line_aa(x + inset, y + 1.5f, x + w - inset, y + 1.5f, 1.0f,
+                    ab_alpha((Color){ 150, 164, 184, 255 }, 50u));
+}
+
 static void ab_draw_privacy_card(av_ui_lang_t lang, uint32_t tick,
                                  bool reduce_motion, Color accent)
 {
@@ -361,10 +375,7 @@ static void ab_draw_privacy_card(av_ui_lang_t lang, uint32_t tick,
     const float w = (float)AB_CARD_W;
     const float h = (float)AB_PRIV_H;
 
-    av_draw_round_rect_gradient_v(x, y, w, h, (float)AB_CARD_RADIUS,
-                                  AV_COL_CARBON, AV_COL_CARD);
-    av_draw_round_rect_stroke(x, y, w, h, (float)AB_CARD_RADIUS, 1.0f,
-                              AV_COL_DIVIDER);
+    ab_draw_card_shell(x, y, w, h);
 
     /* Theme accent bar + faint halo behind it. */
     Color bar;
@@ -447,11 +458,17 @@ static void ab_draw_guide_row(int index, av_ui_lang_t lang)
                         AV_COL_DIVIDER);
     }
 
-    /* Outlined context pill with Mono tag centred inside. */
+    /* Outlined context pill with subtle chip fill + Mono tag centred inside. */
     const int pill_y = cy - AB_PILL_H / 2;
+    av_draw_round_rect_gradient_v((float)AB_PILL_X, (float)pill_y,
+                                  (float)AB_PILL_W, (float)AB_PILL_H,
+                                  (float)AB_PILL_RADIUS,
+                                  (Color){ 25, 29, 34, 255 },
+                                  (Color){ 13, 15, 18, 255 });
     av_draw_round_rect_stroke((float)AB_PILL_X, (float)pill_y,
                               (float)AB_PILL_W, (float)AB_PILL_H,
-                              (float)AB_PILL_RADIUS, 1.0f, AV_COL_DIVIDER);
+                              (float)AB_PILL_RADIUS, 1.0f,
+                              (Color){ 60, 66, 76, 255 });
     av_text_draw_centered(AV_FACE_MONO, AB_TAG_PX, AB_TAG_TRACK, row->tag,
                           AB_PILL_TEXT_CX,
                           ab_y_center_line(AV_FACE_MONO, AB_TAG_PX, cy),
@@ -495,10 +512,7 @@ static void ab_draw_guide_card(av_ui_lang_t lang)
     const float w = (float)AB_CARD_W;
     const float h = (float)AB_GUIDE_H;
 
-    av_draw_round_rect_gradient_v(x, y, w, h, (float)AB_CARD_RADIUS,
-                                  AV_COL_CARBON, AV_COL_CARD);
-    av_draw_round_rect_stroke(x, y, w, h, (float)AB_CARD_RADIUS, 1.0f,
-                              AV_COL_DIVIDER);
+    ab_draw_card_shell(x, y, w, h);
 
     ab_draw_guide_header(lang);
 

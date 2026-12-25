@@ -1,0 +1,10 @@
+I (659) PERIPH_LEDC: LEDC initialized: speed_mode=0, channel=1, gpio=8, freq=20000Hz
+I (825) DEV_LEDC_CTRL: LEDC control device vibration_motor initialized: channel=1, default_percent=0%, duty=0
+E (1210) ledc: Fade service not installed, call ledc_fade_func_install
+E (1216) ledc: ledc_set_duty_and_update(1655): LEDC fade channel init error, not enough memory or service not installed
+W (1227) av_hw: board haptic init failed (ESP_FAIL); trying vibration_motor LEDC
+I (1242) av_hw: haptic=ready (ledc ch=1)
+I (1254) co5300_spi: set brightness to 80% (hardware value: 204)
+I (1259) av_hw: brightness=80 applied
+I (69345) av_hw: haptic pulse strength=50 ms=50 ticks=2
+I (79579) av_hw: haptic pulse strength=50 ms=50 ticks=2

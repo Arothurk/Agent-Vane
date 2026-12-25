@@ -215,13 +215,13 @@ static const int kSizeSummaryCjk[] = { 14, 13, 12 };
 static const int kSizeTileTitleEn[] = { 24, 22, 20, 18 };
 static const int kSizeTileTitleCjk[] = { 22, 20, 18, 16 };
 
-/* Restrained material endpoints for hub/subpage cards. */
-#define HS_CARD_TOP        ((Color){ 23, 27, 32, 255 })
-#define HS_CARD_BOTTOM     ((Color){ 12, 15, 20, 255 })
-#define HS_CARD_SEL_TOP    ((Color){ 28, 34, 39, 255 })
-#define HS_CARD_SEL_BOTTOM ((Color){ 14, 16, 19, 255 })
-#define HS_HAIRLINE        ((Color){ 150, 164, 184, 255 })
-#define HS_CTRL_FILL       ((Color){ 30, 34, 40, 255 }) /* ASH text >= 4.9:1 */
+/* Shared v2.3 material tokens for hub/subpage cards and controls. */
+#define HS_CARD_TOP        AV_COL_SURFACE_TOP
+#define HS_CARD_BOTTOM     AV_COL_SURFACE_BOT
+#define HS_CARD_SEL_TOP    AV_COL_SURFACE_SEL_TOP
+#define HS_CARD_SEL_BOTTOM AV_COL_SURFACE_SEL_BOT
+#define HS_HAIRLINE        AV_COL_HAIRLINE_BASE
+#define HS_CTRL_FILL       AV_COL_CONTROL_TOP /* ASH text >= 4.9:1 */
 
 /* Row control kinds; mirrors av_subpage_hit_adjust() semantics. */
 typedef enum {
@@ -489,11 +489,15 @@ static void hs_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
     float dot_x = (float)rx - 12.0f;
     float dot_y = (float)HS_TOPBAR_Y + (float)hs_line_height(AV_FACE_MONO, px) * 0.5f;
     Color dot_col = dot_base;
-    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.0f,
-                        hs_alpha(dot_base, 44u));
+    unsigned halo_alpha = 44u;
     if (live && !stale) {
-        dot_col.a = (unsigned char)hs_live_dot_alpha(tick, reduce_motion);
+        unsigned dot_a = hs_live_dot_alpha(tick, reduce_motion);
+        dot_col.a = (unsigned char)dot_a;
+        halo_alpha = 34u + (dot_a - (unsigned)HS_LIVE_DOT_ALPHA_MIN) * 18u /
+                        (unsigned)(HS_LIVE_DOT_ALPHA_MAX - HS_LIVE_DOT_ALPHA_MIN);
     }
+    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.5f,
+                        hs_alpha(dot_base, halo_alpha));
     av_draw_disc(dot_x, dot_y, 5.5f, dot_col);
 }
 
@@ -621,23 +625,23 @@ static void hs_draw_card_shell(float x, float y, float w, float h, float radius,
         av_draw_circle_glow(bx + (float)HS_BAR_W * 0.5f, cy, 2.0f,
                             (float)HS_HALO_RADIUS, glow);
         av_draw_round_rect_stroke(x, y, w, h, radius, 2.0f, stroke);
+        /* Inner top sheen sits just below the 2 px accent stroke. */
+        float inset = radius + 4.0f;
+        av_draw_line_aa(x + inset, y + 3.2f, x + w - inset, y + 3.2f, 1.0f,
+                        hs_alpha(HS_HAIRLINE, 62u));
         av_draw_round_rect_fill(bx, by, (float)HS_BAR_W, bar_h,
                                 (float)HS_BAR_RADIUS, bar);
     } else {
         av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f, AV_COL_TRACK);
+        float inset = radius + 2.0f;
+        if (inset < 12.0f) {
+            inset = 12.0f;
+        }
+        av_draw_line_aa(x + inset, y + 1.5f, x + w - inset, y + 1.5f, 1.0f,
+                        hs_alpha(HS_HAIRLINE, 40u));
         av_draw_round_rect_fill(bx, by, (float)HS_BAR_W, bar_h,
                                 (float)HS_BAR_RADIUS, AV_COL_TRACK);
     }
-    /* Subtle 1 px top edge hairline (drawn after the stroke so it stays
-     * visible just inside the rounded top edge). */
-    float inset = radius + 2.0f;
-    if (inset < 12.0f) {
-        inset = 12.0f;
-    }
-    float hy = selected ? y + 2.5f : y + 1.5f;
-    Color hairline = HS_HAIRLINE;
-    hairline.a = (unsigned char)(selected ? 48u : 34u);
-    av_draw_line_aa(x + inset, hy, x + w - inset, hy, 1.0f, hairline);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -766,6 +770,21 @@ void av_hub_draw_ui(const av_ui_state_t *ui, uint32_t tick)
                            (float)HS_CARD_RADIUS, selected_tile, tick,
                            reduce_motion, (float)HS_HUB_BAR_SEL_H,
                            (float)HS_HUB_BAR_IDLE_H, accent);
+
+        /* Keycap plate behind the icon: gives each tile a recessed module
+         * finish and lets the themed icon read cleanly when selected. */
+        const float plate_sz = 38.0f;
+        const float plate_x = (float)(tx + HS_HUB_ICON_CX_OFF) - plate_sz * 0.5f;
+        const float plate_y = (float)(ty + HS_HUB_ICON_CY) - plate_sz * 0.5f;
+        av_draw_round_rect_gradient_v(plate_x, plate_y, plate_sz, plate_sz,
+                                      10.0f, HS_CTRL_FILL, AV_COL_CONTROL_BOT);
+        av_draw_round_rect_stroke(plate_x, plate_y, plate_sz, plate_sz, 10.0f,
+                                  1.0f, selected_tile
+                                      ? hs_alpha(accent, 128u)
+                                      : AV_COL_TRACK);
+        av_draw_line_aa(plate_x + 9.0f, plate_y + 2.0f,
+                        plate_x + plate_sz - 9.0f, plate_y + 2.0f, 1.0f,
+                        hs_alpha(HS_HAIRLINE, selected_tile ? 52u : 36u));
 
         /* Tile index 01..06: Display Bold 32 top-left. */
         char index[4];
@@ -1029,9 +1048,14 @@ static int hs_ctrl_btn_h(int row_h)
 
 static void hs_draw_ctrl_button(float x, float y, float w, float h)
 {
-    av_draw_round_rect_fill(x, y, w, h, (float)HS_SUB_BTN_RADIUS, HS_CTRL_FILL);
-    av_draw_round_rect_stroke(x, y, w, h, (float)HS_SUB_BTN_RADIUS, 1.0f,
-                              AV_COL_DIVIDER);
+    float radius = (float)HS_SUB_BTN_RADIUS;
+    av_draw_round_rect_gradient_v(x, y, w, h, radius, HS_CTRL_FILL,
+                                  AV_COL_CONTROL_BOT);
+    av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f, AV_COL_DIVIDER);
+    if (w >= 16.0f) {
+        av_draw_line_aa(x + 6.0f, y + 2.0f, x + w - 6.0f, y + 2.0f, 1.0f,
+                        hs_alpha(HS_HAIRLINE, 46u));
+    }
 }
 
 static void hs_draw_minus_sign(float cx, float cy, float half, float width,
@@ -1066,15 +1090,22 @@ static void hs_draw_toggle_switch(float x, float y, float w, float h, bool on,
 {
     float radius = h * 0.5f;
     if (on) {
+        av_draw_circle_glow(x + w - radius, y + radius, radius,
+                            radius + 7.0f, hs_alpha(accent, 54u));
         av_draw_round_rect_fill(x, y, w, h, radius, accent);
+        av_draw_line_aa(x + radius, y + 2.0f, x + w - radius, y + 2.0f, 1.0f,
+                        hs_alpha(AV_COL_SHEEN, 74u));
     } else {
-        av_draw_round_rect_fill(x, y, w, h, radius, AV_COL_TRACK);
+        av_draw_round_rect_gradient_v(x, y, w, h, radius, AV_COL_WELL_TOP,
+                                      AV_COL_WELL_BOT);
         av_draw_round_rect_stroke(x, y, w, h, radius, 1.0f,
                                   AV_COL_TICK_MAJOR);
     }
     float knob_r = (h - 6.0f) * 0.5f; /* 9 px for the 44x24 capsule */
     float knob_x = on ? (x + w - radius) : (x + radius);
     float knob_y = y + radius;
+    av_draw_disc(knob_x, knob_y + 0.7f, knob_r + 0.6f,
+                 hs_alpha(AV_COL_VOID, on ? 90u : 60u));
     av_draw_disc(knob_x, knob_y, knob_r, on ? AV_COL_VOID : AV_COL_BONE);
 }
 
@@ -1222,8 +1253,9 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
         const float bar_x = (float)HS_SUB_NUM_X;
         const float bar_w = (float)(HS_SUB_NUM_RIGHT - HS_SUB_NUM_X);
         const int bar_y = top + line_h + gap;
-        av_draw_round_rect_fill(bar_x, (float)bar_y, bar_w, (float)bar_h,
-                                (float)bar_h * 0.5f, AV_COL_TRACK);
+        av_draw_round_rect_gradient_v(bar_x, (float)bar_y, bar_w,
+                                      (float)bar_h, (float)bar_h * 0.5f,
+                                      AV_COL_WELL_TOP, AV_COL_WELL_BOT);
         int slider_v = hs_setting_slider_value(ui, pg, row);
         float frac = (float)(slider_v - 20) / 80.0f;
         if (frac < 0.0f) {
@@ -1237,6 +1269,12 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
         }
         av_draw_round_rect_fill(bar_x, (float)bar_y, fill_w, (float)bar_h,
                                 (float)bar_h * 0.5f, accent);
+        float thumb_x = bar_x + fill_w;
+        float thumb_y = (float)bar_y + (float)bar_h * 0.5f;
+        av_draw_circle_glow(thumb_x, thumb_y, 3.2f, 8.0f,
+                            hs_alpha(accent, selected ? 62u : 34u));
+        av_draw_disc(thumb_x, thumb_y, 3.2f,
+                     selected ? AV_COL_BONE : AV_COL_ASH);
         for (int i = 0; i < 5; ++i) {
             float tx = bar_x + bar_w * (float)i / 4.0f;
             av_draw_line_aa(tx, (float)(bar_y + bar_h + 1),
@@ -1282,12 +1320,19 @@ static void hs_draw_subpage_row(const av_ui_state_t *ui, int page, int row,
     int pill_x = pill_min_x + (pill_span - pill_w) / 2;
     int pill_h = hs_enum_pill_height(row_h);
     int pill_y = cy - pill_h / 2;
-    av_draw_round_rect_fill((float)pill_x, (float)pill_y, (float)pill_w,
-                            (float)pill_h, (float)pill_h * 0.5f, HS_CTRL_FILL);
+    av_draw_round_rect_gradient_v((float)pill_x, (float)pill_y, (float)pill_w,
+                                  (float)pill_h, (float)pill_h * 0.5f,
+                                  HS_CTRL_FILL, AV_COL_CONTROL_BOT);
     av_draw_round_rect_stroke((float)pill_x, (float)pill_y, (float)pill_w,
                               (float)pill_h, (float)pill_h * 0.5f, 1.0f,
                               selected ? hs_alpha(accent, 170u)
                                        : AV_COL_DIVIDER);
+    if (pill_w >= 20) {
+        float hr = (float)pill_h * 0.5f;
+        av_draw_line_aa((float)pill_x + hr, (float)pill_y + 2.0f,
+                        (float)(pill_x + pill_w) - hr, (float)pill_y + 2.0f,
+                        1.0f, hs_alpha(HS_HAIRLINE, selected ? 64u : 44u));
+    }
     if (value[0] != '\0' && text_w <= pill_w) {
         int tx = pill_x + (pill_w - text_w) / 2;
         av_text_draw(face, px, value_track, value, tx,

@@ -800,7 +800,8 @@ class PushService:
                         gateway.close()
                 except Exception:
                     pass
-            if code in ("gateway_unavailable", "gateway_timeout", "network_error"):
+            if code in ("gateway_unavailable", "gateway_timeout", "network_error",
+                        "timeout"):
                 # On a fresh host boot no project Gateway exists yet. The
                 # official CLI below starts it (the supervisor hides its
                 # console window); following ticks use the raw connection.

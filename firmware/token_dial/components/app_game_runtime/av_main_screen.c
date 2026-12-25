@@ -104,10 +104,10 @@ enum {
     MS_LOW_BATT_H = 24,
     MS_TOPBAR_Y = 44,
     MS_PROVIDER_Y = 108,
-    MS_AI_PILL_X = 34,
-    MS_AI_PILL_Y = 438,
-    MS_AI_PILL_W = 34,
-    MS_AI_PILL_H = 20,
+    MS_AI_PILL_X = 32,
+    MS_AI_PILL_Y = 436,
+    MS_AI_PILL_W = 36,
+    MS_AI_PILL_H = 22,
     MS_RING_INNER_R = AV_RING_R - AV_RING_W / 2, /* 140 */
     MS_SAFE_SIDE = 24,
     MS_WEEK_SEGMENTS = 10,
@@ -1362,13 +1362,18 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
     av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
     Color dot_col = dot_base;
+    unsigned halo_alpha = 44u;
     if (U->live && !U->stale) {
-        dot_col.a = (uint8_t)live_dot_alpha(tick, U->reduce_motion);
+        unsigned dot_a = live_dot_alpha(tick, U->reduce_motion);
+        dot_col.a = (uint8_t)dot_a;
+        halo_alpha = 34u + (dot_a - (unsigned)MS_LIVE_DOT_ALPHA_MIN) * 18u /
+                        (unsigned)(MS_LIVE_DOT_ALPHA_MAX - MS_LIVE_DOT_ALPHA_MIN);
     }
     /* Soft halo keeps the fixed semantic dot legible without changing its
-     * classification color (the core disc keeps the full semantic alpha). */
-    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 5.5f,
-                        color_set_alpha(dot_base, 44u));
+     * classification color (the core disc keeps the full semantic alpha);
+     * the LIVE halo breathes in step with the core. */
+    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 6.0f,
+                        color_set_alpha(dot_base, halo_alpha));
     av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
 
     if (U->on_battery) {
@@ -1391,16 +1396,41 @@ static void draw_tick_radial(float deg, float r0, float r1, float width, Color c
 
 static void draw_ticks(const ms_style_t *style)
 {
+    const float outer = (float)AV_RING_R + (float)AV_RING_W * 0.5f;
+    /* Finer half-step graduations between the 15-degree ticks give the dial
+     * a machined instrument scale without crossing the probe annulus. */
+    Color micro = color_mix(style->tick_minor, AV_COL_VOID, 0.30f);
+    for (int hd = 15; hd < 720; hd += 15) {
+        float deg = (float)hd * 0.5f;
+        if (deg > 60.0f && deg < 120.0f) {
+            continue;
+        }
+        draw_tick_radial(deg, outer + 5.2f, outer + 8.8f, 1.2f, micro);
+    }
     for (int deg = 0; deg < 360; deg += 15) {
         if (deg > 60 && deg < 120) {
             continue; /* bottom opening of the ring */
         }
         bool major = (deg == 0 || deg == 90 || deg == 180 || deg == 270);
-        const float outer = (float)AV_RING_R + (float)AV_RING_W * 0.5f;
-        float r0 = major ? outer + 2.5f : outer + 5.5f;
-        float r1 = major ? outer + 14.0f : outer + 12.0f;
-        float width = major ? 2.6f : 1.8f;
-        Color color = major ? style->tick_major : style->tick_minor;
+        bool mid = !major && (deg % 90 == 45);
+        float r0, r1, width;
+        Color color;
+        if (major) {
+            r0 = outer + 1.8f;
+            r1 = outer + 15.0f;
+            width = 2.4f;
+            color = style->tick_major;
+        } else if (mid) {
+            r0 = outer + 2.6f;
+            r1 = outer + 13.2f;
+            width = 2.0f;
+            color = color_mix(style->tick_minor, style->tick_major, 0.5f);
+        } else {
+            r0 = outer + 4.0f;
+            r1 = outer + 12.0f;
+            width = 1.6f;
+            color = style->tick_minor;
+        }
         draw_tick_radial((float)deg, r0, r1, width, color);
         if (style->double_ticks) {
             float a = (float)deg * MS_DEG2RAD;
@@ -1448,13 +1478,18 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
     const float r = (float)AV_RING_R;
     const float w = (float)AV_RING_W;
 
-    av_draw_ring_arc(cx, cy, r, w, AV_RING_START_DEG, AV_RING_SWEEP_DEG, AV_COL_TRACK);
-    /* Restrained bevel gives the dormant track instrument depth without
-     * touching the arc/tick probe bands (all values stay below ink thresholds). */
-    av_draw_ring_arc(cx, cy, r + w * 0.5f - 1.3f, 1.5f,
-                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, (Color){ 47, 52, 60, 255 });
-    av_draw_ring_arc(cx, cy, r - w * 0.5f + 1.9f, 2.0f,
-                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, (Color){ 29, 33, 39, 255 });
+    Color track_base = color_mix(AV_COL_TRACK, AV_COL_VOID, 0.12f);
+    av_draw_ring_arc(cx, cy, r, w, AV_RING_START_DEG, AV_RING_SWEEP_DEG, track_base);
+    /* Milled three-step channel: lit outer shoulder, base, soft inner shade
+     * and a crisp inner cut line give the dormant track hardware depth
+     * (every layer stays below ink thresholds used by the ring probe). */
+    av_draw_ring_arc(cx, cy, r + w * 0.5f - 1.5f, 2.6f,
+                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, AV_COL_BEVEL_LIGHT);
+    av_draw_ring_arc(cx, cy, r - w * 0.5f + 2.8f, 3.8f,
+                     AV_RING_START_DEG, AV_RING_SWEEP_DEG,
+                     color_mix(AV_COL_TRACK, AV_COL_VOID, 0.42f));
+    av_draw_ring_arc(cx, cy, r - w * 0.5f + 0.8f, 1.2f,
+                     AV_RING_START_DEG, AV_RING_SWEEP_DEG, AV_COL_BEVEL_DEEP);
 
     if (style->dashed) {
         /* Refined stale/offline/unpaired scale: finer beads seated in the
@@ -1488,10 +1523,16 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
             unsigned glow_a = glow_alpha_for(U, tick, 72u);
             /* Two-pass halo: a wide, low-alpha outer falloff plus the tighter
              * inner bloom keeps the cap luminous and soft at 1x pixel density. */
-            av_draw_circle_glow(x, y, 10.5f, 33.0f,
-                                color_set_alpha(base_glow, glow_a * 42u / 100u + 4u));
-            av_draw_circle_glow(x, y, 10.5f, 23.0f, color_set_alpha(base_glow, glow_a));
+            av_draw_circle_glow(x, y, 10.5f, 34.0f,
+                                color_set_alpha(base_glow, glow_a * 40u / 100u + 4u));
+            av_draw_circle_glow(x, y, 10.5f, 22.5f, color_set_alpha(base_glow, glow_a));
             av_draw_disc(x, y, 10.5f, style->cap);
+            /* Lit-lens core: a warm centre + small specular pin make the cap
+             * read as a glassy hardware LED instead of a flat vector disc. */
+            Color core = color_mix(style->cap, AV_COL_BONE, 0.42f);
+            av_draw_disc(x, y, 3.9f, color_set_alpha(core, 225u));
+            Color spec = color_mix(style->cap, AV_COL_BONE, 0.88f);
+            av_draw_disc(x - 1.7f, y - 1.7f, 1.5f, color_set_alpha(spec, 190u));
         }
     }
 }
@@ -1538,12 +1579,13 @@ static void draw_provider(const av_game_view_t *view, int lens)
     }
     av_text_draw_centered(AV_FACE_MONO, chosen_px, chosen_tr, text,
                           AV_CX, MS_PROVIDER_Y,
-                          color_mix(AV_COL_ASH, AV_COL_BONE, 0.10f));
+                          color_mix(AV_COL_ASH, AV_COL_BONE, 0.14f));
 }
 
 /* v0.8 lens indicator: 3 dots when extra/30D is available, else 2; the active
- * dot follows ui->accent_theme (v0.9) and inactive dots are tick-minor.
- * Omitted in large type to keep the ring clean. */
+ * window reads as a short accent capsule (same ink run 2..9 px) and inactive
+ * windows as quiet beads. Active follows ui->accent_theme (v0.9), inactive
+ * beads sit between tick-minor and ash. Omitted in large type. */
 static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U)
 {
     if (U->large) {
@@ -1555,11 +1597,16 @@ static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U
     }
     const float pitch = (float)MS_LENS_DOT_PITCH;
     const float cy = (float)MS_LENS_DOT_CY;
-    const float radius = (float)MS_LENS_DOT_R;
     float x0 = (float)AV_CX - pitch * (float)(count - 1) * 0.5f;
+    Color bead = color_mix(AV_COL_TICK_MINOR, AV_COL_ASH, 0.30f);
     for (int i = 0; i < count; ++i) {
-        Color color = (i == lens) ? U->accent : AV_COL_TICK_MINOR;
-        av_draw_disc(x0 + pitch * (float)i, cy, radius, color);
+        float cx = x0 + pitch * (float)i;
+        if (i == lens) {
+            av_draw_round_rect_fill(cx - 4.0f, cy - 1.5f, 8.0f, 3.0f,
+                                    1.5f, U->accent);
+        } else {
+            av_draw_disc(cx, cy, (float)MS_LENS_DOT_R, bead);
+        }
     }
 }
 
@@ -1724,15 +1771,17 @@ static void draw_chip(const ms_style_t *style, const ms_layout_t *L, const char 
         av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, style->chip_fill);
         av_draw_line_aa((float)x + r, (float)y + 2.0f,
                         (float)x + w - r, (float)y + 2.0f, 1.0f,
-                        (Color){ 255, 255, 255, 56 });
+                        av_with_alpha(AV_COL_SHEEN, 78));
+        av_draw_line_aa((float)x + r * 0.7f, (float)y + h - 2.2f,
+                        (float)x + w - r * 0.7f, (float)y + h - 2.2f, 1.0f,
+                        av_with_alpha(AV_COL_VOID, 46));
     } else {
-        Color top = { 27, 31, 37, 255 };
-        Color bottom = { 11, 13, 16, 255 };
-        av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r, top, bottom);
-        av_draw_round_rect_stroke((float)x, (float)y, w, h, r, 1.8f, style->chip_stroke);
-        Color hair = { 150, 164, 184, 104 };
-        av_draw_line_aa((float)x + r, (float)y + 2.2f,
-                        (float)x + w - r, (float)y + 2.2f, 1.0f, hair);
+        av_draw_round_rect_gradient_v((float)x, (float)y, w, h, r,
+                                      AV_COL_CHIP_TOP, AV_COL_CHIP_BOT);
+        av_draw_round_rect_stroke((float)x, (float)y, w, h, r, 1.6f, style->chip_stroke);
+        av_draw_line_aa((float)x + r, (float)y + 2.0f,
+                        (float)x + w - r, (float)y + 2.0f, 1.0f,
+                        av_with_alpha(AV_COL_HAIRLINE_BASE, 92));
     }
     int aw = 0;
     int cw = 0;
@@ -2074,8 +2123,8 @@ static void draw_week_row(ms_state_t state, const av_game_view_t *view,
     int bx = x + wk_w + gap1;
     int by = week_cy - seg_h / 2;
     const int pitch = seg_w + seg_gap;
-    Color week_track_top = { 40, 45, 52, 255 };
-    Color week_track_bot = { 31, 35, 41, 255 };
+    Color week_track_top = AV_COL_WELL_TOP;
+    Color week_track_bot = AV_COL_WELL_BOT;
     for (int i = 0; i < MS_WEEK_SEGMENTS; ++i) {
         av_draw_round_rect_gradient_v((float)(bx + i * pitch), (float)by,
                                       (float)seg_w, (float)seg_h,
@@ -2223,9 +2272,10 @@ static void draw_low_battery_bar(const ms_ui_t *U)
 
 static void draw_ai_pill(const ms_ui_t *U)
 {
-    /* v2.1 direction: compact original capsule silhouette (34x20) showing a
-     * simple "AI" label. A tiny accent dot + accent stroke may signal running
-     * sessions without changing the pill bounds or adding count text. */
+    /* v2.3: compact 36x22 capsule silhouette (inside the [26,92)x[430,468)
+     * hot zone) with shared chip material and a simple "AI" label. A tiny
+     * accent dot + accent stroke signal running sessions without changing the
+     * hit zone or adding count text. */
     const bool running = U->agent_running > 0;
     const char *label = "AI";
     const int px = 12;
@@ -2236,20 +2286,25 @@ static void draw_ai_pill(const ms_ui_t *U)
     const int y = MS_AI_PILL_Y;
     const int w = MS_AI_PILL_W;
     const int h = MS_AI_PILL_H;
-    const float r = 6.0f;
-    Color top = { 18, 21, 25, 255 };
-    Color bottom = { 9, 10, 12, 255 };
+    const float r = 7.0f;
     av_draw_round_rect_gradient_v((float)x, (float)y, (float)w, (float)h, r,
-                                  top, bottom);
-    av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, r, 1.2f,
+                                  AV_COL_CHIP_TOP, AV_COL_CHIP_BOT);
+    av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, r,
+                              running ? 1.5f : 1.2f,
                               running ? U->accent : AV_COL_TICK_MAJOR);
+    av_draw_line_aa((float)x + 9.0f, (float)y + 2.0f,
+                    (float)x + (float)w - 9.0f, (float)y + 2.0f, 1.0f,
+                    av_with_alpha(AV_COL_HAIRLINE_BASE, running ? 84 : 58));
     int ty = y + (h - lh) / 2;
-    const int dot_space = running ? 7 : 0;
-    int tx = x + (w - (tw + dot_space)) / 2;
+    const float dot_space = running ? 7.5f : 0.0f;
+    int tx = x + (int)(((float)w - ((float)tw + dot_space)) * 0.5f);
     if (running) {
-        av_draw_disc((float)tx + 2.0f, (float)y + (float)h * 0.5f, 2.0f,
-                     U->accent);
-        tx += dot_space;
+        float dx = (float)tx + 2.4f;
+        float dy = (float)y + (float)h * 0.5f;
+        av_draw_circle_glow(dx, dy, 2.2f, 6.5f,
+                            color_set_alpha(U->accent, 70u));
+        av_draw_disc(dx, dy, 2.2f, U->accent);
+        tx += (int)dot_space;
     }
     av_text_draw(AV_FACE_MONO, px, tr, label, tx, ty, AV_COL_BONE);
 }
@@ -2323,8 +2378,10 @@ void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t 
     draw_chip(&style, &L, chip_text);
     draw_reset_row(state, &v, &U, lens);
     /* Quiet hairline frames the lower instrument bands (reset + week). */
-    av_draw_line_aa(72.0f, 407.5f, 408.0f, 407.5f, 1.0f,
+    av_draw_line_aa(64.0f, 407.5f, 416.0f, 407.5f, 1.0f,
                     (Color){ 29, 33, 40, 255 });
+    av_draw_line_aa(184.0f, 407.5f, 296.0f, 407.5f, 1.0f,
+                    av_with_alpha(AV_COL_HAIRLINE_BASE, 34));
     draw_week_row(state, &v, &style, &U);
 
     if (U.on_battery && U.battery_soc <= 5) {

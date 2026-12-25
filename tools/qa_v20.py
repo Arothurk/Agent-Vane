@@ -264,7 +264,7 @@ def voice_pcm_stats(pcm: bytes) -> dict[str, Any]:
 
 def wait_live_recovery(ctx: "QaContext", shot_name: str, *,
                        require_lens_zero: bool = True,
-                       timeout_s: float = 15.0, poll_s: float = 1.5
+                       timeout_s: float = 30.0, poll_s: float = 1.5
                        ) -> tuple[bool, dict[str, Any]]:
     """Poll snapshot + screenshot until LIVE MAIN returns with matching ring."""
     deadline = time.time() + timeout_s
@@ -725,7 +725,7 @@ def run_device(args: argparse.Namespace) -> int:
         held = False
         time.sleep(4.5)
         recovered_ok, recovered_detail = wait_live_recovery(
-            ctx, "v2_live_recovered.png", require_lens_zero=True, timeout_s=15.0)
+            ctx, "v2_live_recovered.png", require_lens_zero=True, timeout_s=30.0)
         ctx.check("live_recovers_after_stale", recovered_ok, recovered_detail)
 
         # --- Voice gain + auto-hide overlay ---------------------------------

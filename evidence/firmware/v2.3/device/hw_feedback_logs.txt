@@ -1,0 +1,37 @@
+=== boot (matching lines retained) ===
+I (2240) co5300_spi: set brightness to 80% (hardware value: 204)
+E (1119) ledc: Fade service not installed, call ledc_fade_func_install
+E (1125) ledc: ledc_set_duty_and_update(1655): LEDC fade channel init error, not enough memory or service not installed
+W (1136) av_hw: board haptic init failed (ESP_FAIL); trying vibration_motor LEDC
+I (1151) av_hw: haptic=ready (ledc ch=1)
+I (1163) co5300_spi: set brightness to 80% (hardware value: 204)
+I (1168) av_hw: brightness=80 applied
+I (138503) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (149103) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (171036) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (179502) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (193236) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (201470) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (206769) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (209536) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (220469) av_hw: haptic pulse strength=60 ms=40 ticks=2
+=== haptics_strength_standard_to_light ===
+I (330405) av_hw: haptic pulse strength=50 ms=80 ticks=3
+=== haptics_strength_light_to_standard ===
+I (346571) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== haptics_toggle_off ===
+(no new matching log lines)
+=== haptics_strength_while_off ===
+(no new matching log lines)
+=== haptics_toggle_on_preview_light ===
+I (376805) av_hw: haptic pulse strength=50 ms=80 ticks=3
+=== haptics_strength_light_to_standard_again ===
+I (384438) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== display_brightness_plus_80_to_90 ===
+I (402205) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (402207) co5300_spi: set brightness to 90% (hardware value: 229)
+I (402213) av_hw: brightness=90 applied
+=== display_brightness_minus_90_to_80 ===
+I (414871) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (414873) co5300_spi: set brightness to 80% (hardware value: 204)
+I (414879) av_hw: brightness=80 applied

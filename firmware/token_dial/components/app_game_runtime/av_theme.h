@@ -28,6 +28,33 @@
 #define AV_COL_DIVIDER     ((Color){ 39, 43, 50, 255 })
 #define AV_COL_CARD        ((Color){ 15, 17, 20, 255 })
 
+/* v2.3 instrument material tokens (shared cards, chips, wells, hairlines). */
+#define AV_COL_SURFACE_TOP     ((Color){ 23, 27, 32, 255 })
+#define AV_COL_SURFACE_BOT     ((Color){ 12, 15, 20, 255 })
+#define AV_COL_SURFACE_SEL_TOP ((Color){ 28, 34, 39, 255 })
+#define AV_COL_SURFACE_SEL_BOT ((Color){ 14, 16, 19, 255 })
+#define AV_COL_CHIP_TOP        ((Color){ 27, 31, 37, 255 })
+#define AV_COL_CHIP_BOT        ((Color){ 11, 13, 16, 255 })
+#define AV_COL_CONTROL_TOP     ((Color){ 34, 39, 46, 255 })
+#define AV_COL_CONTROL_BOT     ((Color){ 24, 28, 34, 255 })
+#define AV_COL_HAIRLINE_BASE   ((Color){ 150, 164, 184, 255 })
+#define AV_COL_WELL_TOP        ((Color){ 40, 45, 52, 255 })
+#define AV_COL_WELL_BOT        ((Color){ 28, 32, 38, 255 })
+#define AV_COL_BEVEL_LIGHT     ((Color){ 48, 53, 61, 255 })
+#define AV_COL_BEVEL_DEEP      ((Color){ 20, 23, 27, 255 })
+#define AV_COL_SHEEN           ((Color){ 255, 255, 255, 255 })
+#define AV_COL_STROKE_SOFT     ((Color){ 60, 66, 76, 255 })
+
+/* Return `c` with its alpha channel replaced (no new color literal). */
+static inline Color av_with_alpha(Color c, unsigned alpha)
+{
+    if (alpha > 255u) {
+        alpha = 255u;
+    }
+    c.a = (unsigned char)alpha;
+    return c;
+}
+
 /* v0.9 accent themes (UI selection/emphasis only; LIVE/DEMO semantic dot and
  * status colors stay fixed). theme: 0=SIGNAL 1=CYAN 2=AMBER 3=VIOLET
  * 4=CORAL; any invalid value falls back to 0 (SIGNAL). */

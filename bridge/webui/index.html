@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
   <title>TOKEN DIAL // LOCAL CONSOLE</title>
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -37,10 +38,20 @@
     </div>
   </header>
 
+  <nav class="section-nav" aria-label="Console sections">
+    <a href="#preview-panel">Preview</a>
+    <a href="#windows-panel">Windows</a>
+    <a href="#agents-panel">Agents</a>
+    <a href="#remote-panel">Remote</a>
+    <a href="#service-panel">Service</a>
+    <a href="#prefs-panel">Settings</a>
+    <a href="#activity-panel">Activity</a>
+  </nav>
+
   <main id="main" class="console-grid">
     <div class="col-main">
 
-      <section class="panel preview-panel" aria-labelledby="preview-title">
+      <section class="panel preview-panel" id="preview-panel" aria-labelledby="preview-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">LIVE DEVICE PREVIEW</p>
@@ -92,30 +103,33 @@
                 <text id="dial-wk-text" x="446" y="423" text-anchor="end" class="svg-wk-text">--% · --</text>
               </svg>
             </div>
-            <p class="hint" id="preview-hint">Preview renders the latest snapshot. Remote controls send RPC 0x2001/4; preferences use AVC1 0x2001/2–3.</p>
+            <p class="hint preview-hint" id="preview-hint">Preview renders the latest snapshot. Remote controls send RPC 0x2001/4; preferences use AVC1 0x2001/2–3.</p>
           </div>
 
           <div class="shot-column">
             <div class="shot-head">
-              <div>
+              <div class="shot-title">
                 <p class="eyebrow">DEVICE CAPTURE</p>
                 <h3>480 × 480 screenshot</h3>
               </div>
-              <button type="button" class="btn btn-primary" id="btn-screenshot">Capture screenshot</button>
+              <button type="button" class="btn btn-primary btn-capture" id="btn-screenshot">
+                <span class="btn-glyph" aria-hidden="true"></span>
+                <span id="btn-screenshot-label">Capture screenshot</span>
+              </button>
             </div>
             <div class="shot-box" id="shot-box">
               <img id="device-shot" alt="Live 480 by 480 device screenshot" hidden>
               <div class="shot-empty" id="screenshot-empty">
                 <span class="shot-empty-mark" aria-hidden="true"></span>
-                <span>No capture yet. Press Capture screenshot to read the device display through mosaico.py.</span>
+                <span class="shot-empty-text">No capture yet. Press Capture screenshot to read the device display through mosaico.py.</span>
               </div>
             </div>
-            <p class="status-line" id="screenshot-status" role="status" aria-live="polite"></p>
+            <p class="status-line shot-status" id="screenshot-status" role="status" aria-live="polite"></p>
           </div>
         </div>
       </section>
 
-      <section class="panel windows-panel" aria-labelledby="windows-title">
+      <section class="panel windows-panel" id="windows-panel" aria-labelledby="windows-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">SNAPSHOT WINDOWS</p>
@@ -124,7 +138,7 @@
           <button type="button" class="btn" id="btn-refresh-snapshot">Refresh snapshot</button>
         </div>
 
-        <div class="meta-grid" aria-label="Snapshot metadata">
+        <div class="meta-grid" role="group" aria-label="Snapshot metadata" tabindex="0">
           <div class="meta-item"><span class="meta-key">PROVIDER</span><span class="meta-val" id="meta-provider">—</span></div>
           <div class="meta-item"><span class="meta-key">STATE</span><span class="meta-val" id="meta-state">—</span></div>
           <div class="meta-item"><span class="meta-key">SOURCE</span><span class="meta-val" id="meta-source">—</span></div>
@@ -135,7 +149,7 @@
         </div>
         <p class="status-line" id="snapshot-error" role="status" aria-live="polite"></p>
 
-        <div class="windows-grid">
+        <div class="windows-grid" role="group" aria-label="Snapshot windows" tabindex="0">
           <article class="window-card" id="window-5h">
             <header class="window-head">
               <div class="window-title"><span class="window-tag">5H</span><span class="window-role" id="win-5h-role">PRIMARY</span></div>
@@ -186,16 +200,26 @@
 
         <p class="status-line" id="agents-message" role="status" aria-live="polite">Loading OpenCode sessions…</p>
 
+        <div class="agents-voice is-empty" id="agents-voice" aria-live="polite">
+          <div class="agents-voice-head">
+            <span class="agents-voice-key">DIAL VOICE TARGET</span>
+            <span class="agents-voice-chips">
+              <span class="voice-slot" id="agents-voice-slot" hidden>S1</span>
+              <span class="voice-state" id="agents-voice-state" hidden>TRANSCRIBING</span>
+            </span>
+          </div>
+          <p class="agents-voice-title" id="agents-voice-target">No dial voice prompt yet</p>
+          <p class="agents-voice-meta" id="agents-voice-meta">Dial voice prompts follow the AGENT DECK selection on the device (S1–S4).</p>
+        </div>
+
         <ol class="agents-list" id="agents-list" aria-label="OpenCode sessions"></ol>
         <div class="agents-empty" id="agents-empty">OPENCODE OFFLINE</div>
 
-        <div class="agents-voice" id="agents-voice">
-          <span class="agents-voice-key">DIAL VOICE TARGET</span>
-          <span class="agents-voice-val" id="agents-voice-target">No dial voice prompt yet</span>
-        </div>
-
-        <div class="agents-composer">
-          <div class="agents-selected" id="agents-selected">No session selected</div>
+        <div class="agents-composer" id="agents-composer">
+          <div class="agents-composer-head">
+            <span class="agents-composer-key">TYPED PROMPT TARGET</span>
+            <span class="agents-selected" id="agents-selected">No session selected</span>
+          </div>
           <div class="agents-prompt-row">
             <label class="field-inline agents-prompt-field" for="agents-prompt-input">
               <span>Prompt (2000 chars max)</span>
@@ -207,7 +231,7 @@
         <p class="hint">Lists local OpenCode sessions through the console host and sends interrupt or prompt requests only to the local OpenCode service. Typed prompts go to the selected session below; dial voice prompts follow the AGENT DECK selection on the device (S1–S4) shown in DIAL VOICE TARGET. Up to 8 sessions are shown; the list refreshes with the 4 s poll without overwriting typed prompts. OpenCode credentials stay on the host.</p>
       </section>
 
-      <section class="panel remote-panel" aria-labelledby="remote-title">
+      <section class="panel remote-panel" id="remote-panel" aria-labelledby="remote-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">RPC 0x2001 / 4</p>
@@ -245,7 +269,7 @@
         <p class="status-line" id="remote-status" role="status" aria-live="polite">Waiting for an action.</p>
       </section>
 
-      <section class="panel service-panel" aria-labelledby="service-title">
+      <section class="panel service-panel" id="service-panel" aria-labelledby="service-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">RESIDENT HEARTBEAT</p>
@@ -284,7 +308,7 @@
     </div>
 
     <aside class="col-side">
-      <section class="panel prefs-panel" aria-labelledby="prefs-title">
+      <section class="panel prefs-panel" id="prefs-panel" aria-labelledby="prefs-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">AVC1 · 24 BYTES</p>
@@ -432,7 +456,7 @@
         </form>
       </section>
 
-      <section class="panel activity-panel" aria-labelledby="activity-title">
+      <section class="panel activity-panel" id="activity-panel" aria-labelledby="activity-title">
         <div class="panel-head">
           <div>
             <p class="eyebrow">SESSION TRACE</p>

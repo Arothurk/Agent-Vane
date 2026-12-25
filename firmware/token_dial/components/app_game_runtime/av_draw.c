@@ -101,6 +101,33 @@ static inline unsigned char av_round_u8(float v)
     return (unsigned char)(v + 0.5f);
 }
 
+/* Fill an inclusive horizontal span of full-coverage pixels with one opaque
+ * (or constant-alpha) rectangle. The engine paints a span with 32-bit pair /
+ * PIE stores and the exact same RGB565 blend formula as DrawPixel(), so the
+ * pixels are bit-identical to a per-pixel loop, without the per-pixel call,
+ * camera transform, bounds/scissor checks and counter updates. */
+static inline void av_fill_span(int y, int x0, int x1, Color color)
+{
+    if (x1 < x0) {
+        return;
+    }
+    if (x1 == x0) {
+        DrawPixel(x0, y, color);
+        return;
+    }
+    DrawRectangle(x0, y, x1 - x0 + 1, 1, color);
+}
+
+/* Flush a pending run of full-coverage pixels on row y. run_hi < run_lo means
+ * no run is pending. */
+static inline void av_run_flush(int y, int *run_lo, int *run_hi, Color color)
+{
+    if (*run_hi >= *run_lo) {
+        av_fill_span(y, *run_lo, *run_hi, color);
+        *run_hi = -1;
+    }
+}
+
 /* Clamp continuous geometric bounds to the framebuffer and return the range
  * of integer pixel indices whose centers can be covered. */
 static bool av_pixel_bounds(float minx, float miny, float maxx, float maxy,
@@ -532,6 +559,12 @@ void av_draw_ring_arc(float cx, float cy, float radius, float width,
     float full_in2 = has_full_in ? full_in * full_in : 0.0f;
     float full_out = radius + (half - 0.51f);
     float full_out2 = full_band ? full_out * full_out : 0.0f;
+    /* Round end caps reach full coverage when the distance to the nearer
+     * spine endpoint is <= half - 0.51; collect those pixels into row runs
+     * exactly like the annular band. */
+    float full_cap_r = half - 0.51f;
+    bool has_full_cap = full_cap_r > 0.0f;
+    float full_cap_r2 = has_full_cap ? full_cap_r * full_cap_r : 0.0f;
 
     for (int y = y0; y <= y1; ++y) {
         float py = ((float)y + 0.5f) - cy;
@@ -539,48 +572,65 @@ void av_draw_ring_arc(float cx, float cy, float radius, float width,
         int nspans = av_annulus_spans(y, cy, rin2, rout2, has_inner, cx,
                                       x0, x1, spans);
         for (int si = 0; si < nspans; ++si) {
+            int run_lo = 0;
+            int run_hi = -1;
             for (int x = spans[si].lo; x <= spans[si].hi; ++x) {
                 float px = ((float)x + 0.5f) - cx;
                 float r2 = px * px + py * py;
-                if (r2 > rout2) {
-                    continue;
-                }
-                if (has_inner && r2 < rin2) {
-                    continue;
-                }
-                if (full) {
-                    if (full_band && r2 <= full_out2 &&
-                        (!has_full_in || r2 >= full_in2)) {
-                        DrawPixel(x, y, color);
-                        continue;
-                    }
-                    float d_spine = fabsf(sqrtf(r2) - radius);
-                    av_plot_sdf(x, y, d_spine - half, color);
-                } else {
-                    float c0 = u0x * py - u0y * px;
-                    float c1 = px * u1y - py * u1x;
-                    bool in_span = short_span ? (c0 >= 0.0f && c1 >= 0.0f)
-                                              : (c0 >= 0.0f || c1 >= 0.0f);
-                    if (in_span) {
+                bool full_cov = false;
+                if (r2 <= rout2 && !(has_inner && r2 < rin2)) {
+                    if (full) {
                         if (full_band && r2 <= full_out2 &&
                             (!has_full_in || r2 >= full_in2)) {
-                            DrawPixel(x, y, color);
-                            continue;
+                            full_cov = true;
+                        } else {
+                            av_run_flush(y, &run_lo, &run_hi, color);
+                            float d_spine = fabsf(sqrtf(r2) - radius);
+                            av_plot_sdf(x, y, d_spine - half, color);
                         }
-                        float d_spine = fabsf(sqrtf(r2) - radius);
-                        av_plot_sdf(x, y, d_spine - half, color);
                     } else {
-                        float dx0 = px - e0x;
-                        float dy0 = py - e0y;
-                        float dx1 = px - e1x;
-                        float dy1 = py - e1y;
-                        float d0 = dx0 * dx0 + dy0 * dy0;
-                        float d1 = dx1 * dx1 + dy1 * dy1;
-                        float d_spine = sqrtf(d0 < d1 ? d0 : d1);
-                        av_plot_sdf(x, y, d_spine - half, color);
+                        float c0 = u0x * py - u0y * px;
+                        float c1 = px * u1y - py * u1x;
+                        bool in_span = short_span ? (c0 >= 0.0f && c1 >= 0.0f)
+                                                  : (c0 >= 0.0f || c1 >= 0.0f);
+                        if (in_span) {
+                            if (full_band && r2 <= full_out2 &&
+                                (!has_full_in || r2 >= full_in2)) {
+                                full_cov = true;
+                            } else {
+                                av_run_flush(y, &run_lo, &run_hi, color);
+                                float d_spine = fabsf(sqrtf(r2) - radius);
+                                av_plot_sdf(x, y, d_spine - half, color);
+                            }
+                        } else {
+                            float dx0 = px - e0x;
+                            float dy0 = py - e0y;
+                            float dx1 = px - e1x;
+                            float dy1 = py - e1y;
+                            float d0 = dx0 * dx0 + dy0 * dy0;
+                            float d1 = dx1 * dx1 + dy1 * dy1;
+                            if (has_full_cap &&
+                                (d0 < d1 ? d0 <= full_cap_r2
+                                         : d1 <= full_cap_r2)) {
+                                full_cov = true;
+                            } else {
+                                av_run_flush(y, &run_lo, &run_hi, color);
+                                float d_spine = sqrtf(d0 < d1 ? d0 : d1);
+                                av_plot_sdf(x, y, d_spine - half, color);
+                            }
+                        }
                     }
                 }
+                if (full_cov) {
+                    if (run_hi < run_lo) {
+                        run_lo = x;
+                    }
+                    run_hi = x;
+                } else {
+                    av_run_flush(y, &run_lo, &run_hi, color);
+                }
             }
+            av_run_flush(y, &run_lo, &run_hi, color);
         }
     }
 }
@@ -956,9 +1006,59 @@ void av_draw_disc(float cx, float cy, float radius, Color color)
     float full2 = has_full ? full_r * full_r : 0.0f;
     for (int y = y0; y <= y1; ++y) {
         float dy = ((float)y + 0.5f) - cy;
-        for (int x = x0; x <= x1; ++x) {
+        float dy2 = dy * dy;
+        int full_lo = x1 + 1;
+        int full_hi = x1;
+        if (has_full && dy2 <= full2) {
+            /* Interior full-coverage span: expand by 1 px, then tighten with
+             * the exact per-pixel test so float rounding can never drop or
+             * add a pixel compared to the scalar loop. */
+            float h = sqrtf(full2 - dy2);
+            int lo = (int)ceilf(cx - h - 0.5f) - 1;
+            int hi = (int)floorf(cx + h - 0.5f) + 1;
+            if (lo < x0) {
+                lo = x0;
+            }
+            if (hi > x1) {
+                hi = x1;
+            }
+            while (lo <= hi) {
+                float dx = ((float)lo + 0.5f) - cx;
+                if (dx * dx + dy2 <= full2) {
+                    break;
+                }
+                ++lo;
+            }
+            while (lo <= hi) {
+                float dx = ((float)hi + 0.5f) - cx;
+                if (dx * dx + dy2 <= full2) {
+                    break;
+                }
+                --hi;
+            }
+            full_lo = lo;
+            full_hi = hi;
+        }
+        int x = x0;
+        for (; x < full_lo && x <= x1; ++x) {
             float dx = ((float)x + 0.5f) - cx;
-            float d2 = dx * dx + dy * dy;
+            float d2 = dx * dx + dy2;
+            if (d2 >= reach2) {
+                continue;
+            }
+            if (has_full && d2 <= full2) {
+                DrawPixel(x, y, color);
+                continue;
+            }
+            av_plot_sdf(x, y, sqrtf(d2) - radius, color);
+        }
+        if (full_lo <= full_hi) {
+            av_fill_span(y, full_lo, full_hi, color);
+            x = full_hi + 1;
+        }
+        for (; x <= x1; ++x) {
+            float dx = ((float)x + 0.5f) - cx;
+            float d2 = dx * dx + dy2;
             if (d2 >= reach2) {
                 continue;
             }
@@ -1077,6 +1177,24 @@ void av_draw_line_aa(float x0, float y0, float x1, float y1,
     }
 }
 
+static inline void av_rect_aa_edge_pixel(int px, int py, float fx, float x,
+                                         float xr, float fy, float y, float yb,
+                                         float iy, Color color)
+{
+    float ix = fminf(fx - x, xr - fx);
+    float d;
+    if (ix > 0.0f && iy > 0.0f) {
+        d = -fminf(ix, iy);
+    } else {
+        float ox = fmaxf(fmaxf(x - fx, fx - xr), 0.0f);
+        float oy = fmaxf(fmaxf(y - fy, fy - yb), 0.0f);
+        d = sqrtf(ox * ox + oy * oy);
+    }
+    if (d < AV_AA_REACH) {
+        av_plot_sdf(px, py, d, color);
+    }
+}
+
 void av_draw_rect_aa(float x, float y, float w, float h, Color color)
 {
     if (color.a == 0 || !isfinite(x) || !isfinite(y) ||
@@ -1089,26 +1207,41 @@ void av_draw_rect_aa(float x, float y, float w, float h, Color color)
     }
     float xr = x + w;
     float yb = y + h;
+    /* Full-coverage x span (ix >= 0.5) does not depend on the row; tighten a
+     * conservative estimate with the exact per-pixel expression used below. */
+    int full_x_lo = x0;
+    int full_x_hi = x1;
+    while (full_x_lo <= full_x_hi) {
+        float fx = (float)full_x_lo + 0.5f;
+        if (fminf(fx - x, xr - fx) >= 0.5f) {
+            break;
+        }
+        ++full_x_lo;
+    }
+    while (full_x_lo <= full_x_hi) {
+        float fx = (float)full_x_hi + 0.5f;
+        if (fminf(fx - x, xr - fx) >= 0.5f) {
+            break;
+        }
+        --full_x_hi;
+    }
     for (int py = y0; py <= y1; ++py) {
         float fy = (float)py + 0.5f;
         float iy = fminf(fy - y, yb - fy);
-        for (int px = x0; px <= x1; ++px) {
-            float fx = (float)px + 0.5f;
-            float ix = fminf(fx - x, xr - fx);
-            if (ix >= 0.5f && iy >= 0.5f) {
-                DrawPixel(px, py, color);
-                continue;
+        if (iy >= 0.5f && full_x_lo <= full_x_hi) {
+            for (int px = x0; px < full_x_lo; ++px) {
+                av_rect_aa_edge_pixel(px, py, (float)px + 0.5f, x, xr, fy, y,
+                                      yb, iy, color);
             }
-            float d;
-            if (ix > 0.0f && iy > 0.0f) {
-                d = -fminf(ix, iy);
-            } else {
-                float ox = fmaxf(fmaxf(x - fx, fx - xr), 0.0f);
-                float oy = fmaxf(fmaxf(y - fy, fy - yb), 0.0f);
-                d = sqrtf(ox * ox + oy * oy);
+            av_fill_span(py, full_x_lo, full_x_hi, color);
+            for (int px = full_x_hi + 1; px <= x1; ++px) {
+                av_rect_aa_edge_pixel(px, py, (float)px + 0.5f, x, xr, fy, y,
+                                      yb, iy, color);
             }
-            if (d < AV_AA_REACH) {
-                av_plot_sdf(px, py, d, color);
+        } else {
+            for (int px = x0; px <= x1; ++px) {
+                av_rect_aa_edge_pixel(px, py, (float)px + 0.5f, x, xr, fy, y,
+                                      yb, iy, color);
             }
         }
     }
@@ -1161,9 +1294,7 @@ void av_draw_round_rect_fill(float x, float y, float w, float h,
                     av_round_fill_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                         has_full_q, full_q, color);
                 }
-                for (int px = fast_lo; px <= fast_hi; ++px) {
-                    DrawPixel(px, py, color);
-                }
+                av_fill_span(py, fast_lo, fast_hi, color);
                 for (int px = fast_hi + 1; px <= x1; ++px) {
                     av_round_fill_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                         has_full_q, full_q, color);
@@ -1199,9 +1330,7 @@ void av_draw_round_rect_fill(float x, float y, float w, float h,
                 av_round_fill_top_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                         has_corner_full, corner_r2, c_const, color);
             }
-            for (int px = fast0_lo; px <= fast0_hi; ++px) {
-                DrawPixel(px, py, c_const);
-            }
+            av_fill_span(py, fast0_lo, fast0_hi, c_const);
             for (int px = fast0_hi + 1; px <= x1; ++px) {
                 av_round_fill_top_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                         has_corner_full, corner_r2, c_const, color);
@@ -1381,9 +1510,7 @@ void av_draw_round_rect_gradient_v(float x, float y, float w, float h,
                                         has_full_q, full_q, cr, cg, cb, base_a,
                                         row_color);
                 }
-                for (int px = fast_lo; px <= fast_hi; ++px) {
-                    DrawPixel(px, py, row_color);
-                }
+                av_fill_span(py, fast_lo, fast_hi, row_color);
                 for (int px = fast_hi + 1; px <= x1; ++px) {
                     av_grad_solid_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                         has_full_q, full_q, cr, cg, cb, base_a,
@@ -1421,9 +1548,7 @@ void av_draw_round_rect_gradient_v(float x, float y, float w, float h,
                                   has_corner_full, corner_r2, cr, cg, cb, base_a,
                                   row_color, c_const);
             }
-            for (int px = fast0_lo; px <= fast0_hi; ++px) {
-                DrawPixel(px, py, c_const);
-            }
+            av_fill_span(py, fast0_lo, fast0_hi, c_const);
             for (int px = fast0_hi + 1; px <= x1; ++px) {
                 av_grad_top_pixel(px, py, cx, qxbase, qlimit, qy, r,
                                   has_corner_full, corner_r2, cr, cg, cb, base_a,
@@ -1459,6 +1584,7 @@ void av_draw_circle_glow(float cx, float cy, float radius,
     }
     float halo2 = halo_radius * halo_radius;
     float halo_w = halo_radius - radius;
+    float inv_halo_w = 1.0f / halo_w;
     float solid_r = radius - 0.001f;
     bool has_solid = solid_r > 0.0f;
     float solid2 = has_solid ? solid_r * solid_r : 0.0f;
@@ -1470,14 +1596,43 @@ void av_draw_circle_glow(float cx, float cy, float radius,
         if (dy2 >= halo2) {
             continue;
         }
-        for (int x = x0; x <= x1; ++x) {
+        int solid_lo = x1 + 1;
+        int solid_hi = x1;
+        if (has_solid && dy2 <= solid2) {
+            float h = sqrtf(solid2 - dy2);
+            int lo = (int)ceilf(cx - h - 0.5f) - 1;
+            int hi = (int)floorf(cx + h - 0.5f) + 1;
+            if (lo < x0) {
+                lo = x0;
+            }
+            if (hi > x1) {
+                hi = x1;
+            }
+            while (lo <= hi) {
+                float dx = ((float)lo + 0.5f) - cx;
+                if (dx * dx + dy2 <= solid2) {
+                    break;
+                }
+                ++lo;
+            }
+            while (lo <= hi) {
+                float dx = ((float)hi + 0.5f) - cx;
+                if (dx * dx + dy2 <= solid2) {
+                    break;
+                }
+                --hi;
+            }
+            solid_lo = lo;
+            solid_hi = hi;
+        }
+        int x = x0;
+        for (; x < solid_lo && x <= x1; ++x) {
             float dx = ((float)x + 0.5f) - cx;
             float d2 = dx * dx + dy2;
             if (d2 >= halo2) {
                 continue;
             }
             if (has_solid && d2 <= solid2) {
-                /* Fully inside the solid core: peak alpha = color.a. */
                 DrawPixel(x, y, color);
                 continue;
             }
@@ -1486,7 +1641,7 @@ void av_draw_circle_glow(float cx, float cy, float radius,
             if (d <= radius) {
                 cov = 1.0f;
             } else {
-                float u = (d - radius) / halo_w;
+                float u = (d - radius) * inv_halo_w;
                 if (u >= 1.0f) {
                     continue;
                 }
@@ -1494,6 +1649,40 @@ void av_draw_circle_glow(float cx, float cy, float radius,
                 float halo = s * s;
                 /* Blend the 1px AA fringe of the solid core into the halo
                  * so a thin halo still has a smooth inner boundary. */
+                float solid = (radius + AV_AA_REACH) - d;
+                if (solid < 0.0f) {
+                    solid = 0.0f;
+                }
+                cov = solid + (1.0f - solid) * halo;
+            }
+            av_plot_rgba(x, y, color.r, color.g, color.b, base_alpha, cov);
+        }
+        if (solid_lo <= solid_hi) {
+            /* Fully inside the solid core: peak alpha = color.a. */
+            av_fill_span(y, solid_lo, solid_hi, color);
+            x = solid_hi + 1;
+        }
+        for (; x <= x1; ++x) {
+            float dx = ((float)x + 0.5f) - cx;
+            float d2 = dx * dx + dy2;
+            if (d2 >= halo2) {
+                continue;
+            }
+            if (has_solid && d2 <= solid2) {
+                DrawPixel(x, y, color);
+                continue;
+            }
+            float d = sqrtf(d2);
+            float cov;
+            if (d <= radius) {
+                cov = 1.0f;
+            } else {
+                float u = (d - radius) * inv_halo_w;
+                if (u >= 1.0f) {
+                    continue;
+                }
+                float s = 1.0f - u;
+                float halo = s * s;
                 float solid = (radius + AV_AA_REACH) - d;
                 if (solid < 0.0f) {
                     solid = 0.0f;

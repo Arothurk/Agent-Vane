@@ -16,6 +16,7 @@
 #if defined(ESP_PLATFORM)
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #define AV_PERF_TAG "av_perf"
 #endif
 /* Engine Host accepts source lists, not component include paths. Reference only
@@ -79,6 +80,20 @@ typedef struct {
     av_page_cache_key_t key;
 } av_page_cache_entry_t;
 
+/* v2.3 device render timing instrumentation (ESP_PLATFORM only; compiled out
+ * on Host so frame timing, state_hash and replays stay byte-identical). */
+enum {
+    AV_PERF_NORMAL_WINDOW_TICKS = 150,  /* 5 s at 30 Hz normal-frame summary */
+    AV_PERF_GESTURE_FLUSH_FRAMES = 120  /* split long drags every ~4 s */
+};
+
+/* Swipe pair presentation mode reported to the device timing counters. */
+typedef enum {
+    AV_SWIPE_DRAW_FALLBACK = 0, /* vector layers rendered */
+    AV_SWIPE_DRAW_CACHED = 1,   /* pure cached composition */
+    AV_SWIPE_DRAW_SYNCED = 2    /* cached composition after re-rendering a stale page */
+} av_swipe_draw_t;
+
 /* ------------------------------------------------------------------------- */
 /* Gesture recognition (runtime-owned, small and allocation-free)            */
 /* ------------------------------------------------------------------------- */
@@ -100,6 +115,11 @@ enum {
     HAPTIC_TAP_MS = 40,
     HAPTIC_SETTING_PCT = 30,
     HAPTIC_SETTING_MS = 30,
+    /* Haptics-page preview pulses (turning haptics on / changing strength):
+     * long and strong enough to compare LIGHT vs STANDARD by feel. */
+    HAPTIC_PREVIEW_LIGHT_PCT = 50,
+    HAPTIC_PREVIEW_STANDARD_PCT = 80,
+    HAPTIC_PREVIEW_MS = 80,
     HAPTIC_SWITCH_PCT = 50,
     HAPTIC_SWITCH_MS = 50,
     HAPTIC_WARN_PCT = 60,
@@ -176,6 +196,10 @@ typedef struct {
      * render at 10 Hz while interaction/animation runs at the full 30 Hz. */
     bool render_dirty;
 
+    /* Last brightness percentage applied to the CO5300 panel (-1 forces a
+     * fresh apply after state resets). */
+    int32_t applied_brightness;
+
     /* v2.1 horizontal swipe release settle (fixed-tick, deterministic).
      * swipe_settle_offset* values track the pre-swipe page's x offset; a
      * committed page sits one page width ahead along swipe_settle_dir. */
@@ -193,7 +217,111 @@ typedef struct {
     uint16_t *page_cache_pixels;
     av_page_cache_entry_t page_cache[AV_PAGE_CACHE_SLOTS];
     uint8_t page_cache_cursor;
+    /* v2.3: whole-second bucket of the last full vector render for the
+     * cacheable page; cached blits carry the frozen snapshot until the next
+     * second boundary (or semantic data change) refreshes countdown/live-dot. */
+    uint32_t page_vector_second;
+
+#if defined(ESP_PLATFORM)
+    /* v2.3 device timing accumulators (allocation-free; one av_perf summary
+     * per gesture and one per 5 s normal-frame window). */
+    bool perf_gesture_active;
+    uint32_t perf_gesture_frames;
+    uint32_t perf_gesture_cached;
+    uint32_t perf_gesture_fallback;
+    uint64_t perf_gesture_sum_us;
+    uint32_t perf_gesture_max_us;
+    uint32_t perf_normal_frames;
+    uint32_t perf_normal_prewarm;
+    uint64_t perf_normal_sum_us;
+    uint32_t perf_normal_max_us;
+    uint32_t perf_normal_window_tick;
+#endif
 } host_state_t;
+
+#if defined(ESP_PLATFORM)
+static void perf_state_reset(host_state_t *state)
+{
+    state->perf_gesture_active = false;
+    state->perf_gesture_frames = 0;
+    state->perf_gesture_cached = 0;
+    state->perf_gesture_fallback = 0;
+    state->perf_gesture_sum_us = 0;
+    state->perf_gesture_max_us = 0;
+    state->perf_normal_frames = 0;
+    state->perf_normal_prewarm = 0;
+    state->perf_normal_sum_us = 0;
+    state->perf_normal_max_us = 0;
+    state->perf_normal_window_tick = state->clock_ticks;
+}
+
+static void perf_log_gesture(host_state_t *state)
+{
+    const uint32_t frames = state->perf_gesture_frames;
+    if (frames == 0u) {
+        return;
+    }
+    ESP_LOGI(AV_PERF_TAG,
+             "render_perf gesture=drag frames=%u avg_us=%u max_us=%u cached=%u fallback=%u",
+             (unsigned)frames,
+             (unsigned)(state->perf_gesture_sum_us / frames),
+             (unsigned)state->perf_gesture_max_us,
+             (unsigned)state->perf_gesture_cached,
+             (unsigned)state->perf_gesture_fallback);
+    state->perf_gesture_frames = 0;
+    state->perf_gesture_cached = 0;
+    state->perf_gesture_fallback = 0;
+    state->perf_gesture_sum_us = 0;
+    state->perf_gesture_max_us = 0;
+}
+
+static void perf_note_frame(host_state_t *state, bool gesture, bool pure_cached,
+                            bool prewarmed, uint32_t render_us)
+{
+    if (gesture) {
+        state->perf_gesture_frames++;
+        if (pure_cached) {
+            state->perf_gesture_cached++;
+        } else {
+            state->perf_gesture_fallback++;
+        }
+        state->perf_gesture_sum_us += render_us;
+        if (render_us > state->perf_gesture_max_us) {
+            state->perf_gesture_max_us = render_us;
+        }
+        if (state->perf_gesture_frames >=
+                (uint32_t)AV_PERF_GESTURE_FLUSH_FRAMES) {
+            perf_log_gesture(state);
+        }
+        return;
+    }
+    state->perf_normal_frames++;
+    if (prewarmed) {
+        state->perf_normal_prewarm++;
+    }
+    state->perf_normal_sum_us += render_us;
+    if (render_us > state->perf_normal_max_us) {
+        state->perf_normal_max_us = render_us;
+    }
+    if ((uint32_t)(state->clock_ticks - state->perf_normal_window_tick) >=
+            (uint32_t)AV_PERF_NORMAL_WINDOW_TICKS) {
+        if (state->perf_normal_frames > 0u) {
+            ESP_LOGI(AV_PERF_TAG,
+                     "render_perf normal frames=%u avg_us=%u max_us=%u prewarm=%u",
+                     (unsigned)state->perf_normal_frames,
+                     (unsigned)(state->perf_normal_sum_us /
+                                state->perf_normal_frames),
+                     (unsigned)state->perf_normal_max_us,
+                     (unsigned)state->perf_normal_prewarm);
+        }
+        state->perf_normal_frames = 0;
+        state->perf_normal_prewarm = 0;
+        state->perf_normal_sum_us = 0;
+        state->perf_normal_max_us = 0;
+        state->perf_normal_window_tick = state->clock_ticks;
+    }
+}
+#endif
 
 static int32_t clamp_coord(int32_t value, int32_t limit)
 {
@@ -334,6 +462,16 @@ static void haptic_setting_adjust(host_state_t *state)
 {
     if (!state->ui.haptics_on) {
         av_hw_haptic_stop();
+        return;
+    }
+    /* v2.3: on the HAPTICS page, preview the selected strength (and preview
+     * when toggling ON) instead of a fixed weak tick that felt identical for
+     * LIGHT and STANDARD. Other settings keep the short confirm pulse. */
+    if (state->ui.subpage == AV_SUB_HAPTICS) {
+        const uint8_t pct = state->ui.haptics_strength == 0
+                                ? (uint8_t)HAPTIC_PREVIEW_LIGHT_PCT
+                                : (uint8_t)HAPTIC_PREVIEW_STANDARD_PCT;
+        av_hw_haptic_pulse(pct, (uint16_t)HAPTIC_PREVIEW_MS);
         return;
     }
     av_hw_haptic_pulse((uint8_t)HAPTIC_SETTING_PCT,
@@ -914,6 +1052,9 @@ static void reset_session_state(host_state_t *state)
     /* Boot/reset always snaps without a fade. */
     state->fade_ticks = 0;
     state->render_dirty = true;
+#if defined(ESP_PLATFORM)
+    perf_state_reset(state);
+#endif
     transition_sync(state);
 }
 
@@ -1274,10 +1415,16 @@ static void page_cache_snapshot(host_state_t *state, int slot,
     if (dst == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
         return;
     }
-    for (int y = 0; y < GAME_HEIGHT; ++y) {
-        memcpy(dst + (size_t)y * (size_t)GAME_WIDTH,
-               fb + (size_t)y * stride,
-               (size_t)GAME_WIDTH * sizeof(uint16_t));
+    const size_t row = (size_t)GAME_WIDTH;
+    const size_t bytes = row * sizeof(uint16_t);
+    if (stride == row) {
+        /* Contiguous full-width framebuffer (device and Host): one copying
+         * call instead of 480 row calls. */
+        memcpy(dst, fb, bytes * (size_t)GAME_HEIGHT);
+        return;
+    }
+    for (size_t y = 0; y < (size_t)GAME_HEIGHT; ++y) {
+        memcpy(dst + y * row, fb + y * stride, bytes);
     }
 }
 
@@ -1288,11 +1435,48 @@ static void page_cache_restore(const host_state_t *state, int slot,
     if (src == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
         return;
     }
-    for (int y = 0; y < GAME_HEIGHT; ++y) {
-        memcpy(fb + (size_t)y * stride,
-               src + (size_t)y * (size_t)GAME_WIDTH,
-               (size_t)GAME_WIDTH * sizeof(uint16_t));
+    const size_t row = (size_t)GAME_WIDTH;
+    const size_t bytes = row * sizeof(uint16_t);
+    if (stride == row) {
+        memcpy(fb, src, bytes * (size_t)GAME_HEIGHT);
+        return;
     }
+    for (size_t y = 0; y < (size_t)GAME_HEIGHT; ++y) {
+        memcpy(fb + y * stride, src + y * row, bytes);
+    }
+}
+
+/* Normal-frame fast path: present the active cached page when it still
+ * matches the current semantics and this second's vector snapshot has already
+ * been rendered. Avoids ~45 ms vector redraws at idle 10 Hz on device. */
+static bool page_cache_try_blit_normal(host_state_t *state,
+                                       const av_game_view_t *view,
+                                       uint16_t *fb, size_t stride)
+{
+    if (!page_cache_screen_ok(&state->ui) ||
+            av_main_screen_animating()) {
+        return false;
+    }
+    const int slot = page_cache_slot_for_ui(&state->ui);
+    if (slot < 0 || state->page_cache_pixels == NULL) {
+        return false;
+    }
+    const av_page_cache_entry_t *entry = &state->page_cache[slot];
+    if (!entry->valid || entry->key.screen != (int32_t)state->ui.screen ||
+            entry->key.slot != (int32_t)slot) {
+        return false;
+    }
+    av_page_cache_key_t key;
+    page_cache_build_key(&state->ui, view, slot, &key);
+    if (!page_cache_key_semantic_equal(&entry->key, &key)) {
+        return false;
+    }
+    const uint32_t second = state->clock_ticks / (uint32_t)GAME_TICK_HZ;
+    if (second != state->page_vector_second) {
+        return false;
+    }
+    page_cache_restore(state, slot, fb, stride);
+    return true;
 }
 
 /* While a finger is down on a cacheable page but the 10 px drag threshold has
@@ -1326,20 +1510,72 @@ static void page_cache_blit(const uint16_t *src, uint16_t *fb, size_t stride,
     if (src == NULL || fb == NULL || stride < (size_t)GAME_WIDTH) {
         return;
     }
+    const int32_t width = (int32_t)GAME_WIDTH;
     int32_t dst_x0 = offset_x > 0 ? offset_x : 0;
-    int32_t dst_x1 = offset_x + (int32_t)GAME_WIDTH;
-    if (dst_x1 > (int32_t)GAME_WIDTH) {
-        dst_x1 = (int32_t)GAME_WIDTH;
+    int32_t dst_x1 = offset_x + width;
+    if (dst_x1 > width) {
+        dst_x1 = width;
     }
     if (dst_x0 >= dst_x1) {
         return;
     }
-    const int32_t src_x0 = dst_x0 - offset_x;
+    const size_t src_x0 = (size_t)(dst_x0 - offset_x);
+    const size_t dst_x = (size_t)dst_x0;
     const size_t pixels = (size_t)(dst_x1 - dst_x0);
+    const size_t row = (size_t)GAME_WIDTH;
+    if (dst_x == 0u && pixels == row && stride == row) {
+        memcpy(fb, src, row * (size_t)GAME_HEIGHT * sizeof(uint16_t));
+        return;
+    }
     const size_t bytes = pixels * sizeof(uint16_t);
-    for (int y = 0; y < GAME_HEIGHT; ++y) {
-        memcpy(fb + (size_t)y * stride + (size_t)dst_x0,
-               src + (size_t)y * (size_t)GAME_WIDTH + (size_t)src_x0, bytes);
+    for (size_t y = 0; y < (size_t)GAME_HEIGHT; ++y) {
+        memcpy(fb + y * stride + dst_x, src + y * row + src_x0, bytes);
+    }
+}
+
+/* Compose two horizontally offset cached pages in a single pass over the
+ * destination rows. Handles 0 / positive / negative / fully off-screen
+ * offsets; when only one page is visible it falls back to the single blit
+ * (which has a full-width contiguous fast path). */
+static void page_cache_blit_pair(const uint16_t *first, int32_t first_offset,
+                                 const uint16_t *second, int32_t second_offset,
+                                 uint16_t *fb, size_t stride)
+{
+    if (fb == NULL || stride < (size_t)GAME_WIDTH) {
+        return;
+    }
+    const int32_t width = (int32_t)GAME_WIDTH;
+    int32_t a_x0 = first_offset > 0 ? first_offset : 0;
+    int32_t a_x1 = first_offset + width;
+    if (a_x1 > width) {
+        a_x1 = width;
+    }
+    int32_t b_x0 = second_offset > 0 ? second_offset : 0;
+    int32_t b_x1 = second_offset + width;
+    if (b_x1 > width) {
+        b_x1 = width;
+    }
+    const bool has_a = first != NULL && a_x0 < a_x1;
+    const bool has_b = second != NULL && b_x0 < b_x1;
+    if (!has_b) {
+        page_cache_blit(first, fb, stride, first_offset);
+        return;
+    }
+    if (!has_a) {
+        page_cache_blit(second, fb, stride, second_offset);
+        return;
+    }
+    const size_t row = (size_t)GAME_WIDTH;
+    const size_t a_src = (size_t)(a_x0 - first_offset);
+    const size_t b_src = (size_t)(b_x0 - second_offset);
+    const size_t a_dst = (size_t)a_x0;
+    const size_t b_dst = (size_t)b_x0;
+    const size_t a_bytes = (size_t)(a_x1 - a_x0) * sizeof(uint16_t);
+    const size_t b_bytes = (size_t)(b_x1 - b_x0) * sizeof(uint16_t);
+    for (size_t y = 0; y < (size_t)GAME_HEIGHT; ++y) {
+        uint16_t *dst = fb + y * stride;
+        memcpy(dst + a_dst, first + y * row + a_src, a_bytes);
+        memcpy(dst + b_dst, second + y * row + b_src, b_bytes);
     }
 }
 
@@ -1404,7 +1640,10 @@ static void page_cache_refresh_active(host_state_t *state,
 }
 
 /* Try to refresh one adjacent page cache during an idle normal frame, then
- * restore the active page so the presented frame stays unchanged. */
+ * restore the active page so the presented frame stays unchanged. The
+ * semantic key comparison ignores per-second countdown/age counters: those
+ * are refreshed on demand when a gesture starts (see page_cache_ensure_for_drag)
+ * instead of re-rendering both neighbours every idle second. */
 static bool page_cache_prewarm_dir(host_state_t *state,
                                    const av_game_view_t *view, int dir,
                                    uint16_t *fb, size_t stride)
@@ -1422,7 +1661,8 @@ static bool page_cache_prewarm_dir(host_state_t *state,
     av_page_cache_key_t key;
     page_cache_build_key(&next_ui, view, next_slot, &key);
     av_page_cache_entry_t *entry = &state->page_cache[next_slot];
-    if (entry->valid && memcmp(&entry->key, &key, sizeof(key)) == 0) {
+    if (entry->valid &&
+            page_cache_key_semantic_equal(&entry->key, &key)) {
         return false;
     }
     if (!page_cache_render_page(state, view, &next_ui, next_slot, fb,
@@ -1433,29 +1673,35 @@ static bool page_cache_prewarm_dir(host_state_t *state,
     return true;
 }
 
-static void page_cache_prewarm(host_state_t *state,
+static bool page_cache_prewarm(host_state_t *state,
                                const av_game_view_t *view, uint16_t *fb,
                                size_t stride)
 {
     if (!page_cache_screen_ok(&state->ui) || state->pointer_down ||
             state->swipe_settling || state->fade_ticks > 0u) {
-        return;
+        return false;
     }
     const int cur_slot = page_cache_slot_for_ui(&state->ui);
     if (cur_slot < 0 || !state->page_cache[cur_slot].valid) {
-        return;
+        return false;
     }
     const int dir = (state->page_cache_cursor & 1u) != 0u ? -1 : 1;
     state->page_cache_cursor++;
-    if (!page_cache_prewarm_dir(state, view, dir, fb, stride)) {
-        (void)page_cache_prewarm_dir(state, view, -dir, fb, stride);
+    if (page_cache_prewarm_dir(state, view, dir, fb, stride)) {
+        return true;
     }
+    return page_cache_prewarm_dir(state, view, -dir, fb, stride);
 }
 
+/* Ensure one cached page matches the current view. Semantic equality ignores
+ * per-second countdown/age counters so a swipe never pays a vector re-render
+ * just because a second ticked while idle; data/state changes still rebuild
+ * immediately. The normal post-settle frame repaints fresh live values. */
 static bool page_cache_ensure_for_drag(host_state_t *state,
                                        const av_game_view_t *view,
                                        const av_ui_state_t *ui_slot, int slot,
-                                       uint16_t *fb, size_t stride)
+                                       uint16_t *fb, size_t stride,
+                                       bool *rendered)
 {
     av_page_cache_key_t key;
     page_cache_build_key(ui_slot, view, slot, &key);
@@ -1464,20 +1710,25 @@ static bool page_cache_ensure_for_drag(host_state_t *state,
             page_cache_key_semantic_equal(&entry->key, &key)) {
         return true;
     }
-    return page_cache_render_page(state, view, ui_slot, slot, fb, stride);
+    if (!page_cache_render_page(state, view, ui_slot, slot, fb, stride)) {
+        return false;
+    }
+    *rendered = true;
+    return true;
 }
 
-/* Compose a two-page swipe frame from the PSRAM page caches. Returns false
- * when the cache is unavailable so callers fall back to vector layer draws. */
-static bool draw_swipe_pair_cached(host_state_t *state,
-                                   const av_game_view_t *view,
-                                   const av_ui_state_t *first_ui,
-                                   int32_t first_offset,
-                                   const av_ui_state_t *second_ui,
-                                   int32_t second_offset)
+/* Compose a two-page swipe frame from the PSRAM page caches. Returns
+ * AV_SWIPE_DRAW_FALLBACK when the cache is unavailable so callers fall back
+ * to vector layer draws. */
+static av_swipe_draw_t draw_swipe_pair_cached(host_state_t *state,
+                                              const av_game_view_t *view,
+                                              const av_ui_state_t *first_ui,
+                                              int32_t first_offset,
+                                              const av_ui_state_t *second_ui,
+                                              int32_t second_offset)
 {
     if (state->page_cache_pixels == NULL) {
-        return false;
+        return AV_SWIPE_DRAW_FALLBACK;
     }
     int width = 0;
     int height = 0;
@@ -1486,23 +1737,25 @@ static bool draw_swipe_pair_cached(host_state_t *state,
                                                       &stride);
     if (fb == NULL || width != GAME_WIDTH || height != GAME_HEIGHT ||
             stride < (size_t)GAME_WIDTH) {
-        return false;
+        return AV_SWIPE_DRAW_FALLBACK;
     }
     const int s1 = page_cache_slot_for_ui(first_ui);
     const int s2 = page_cache_slot_for_ui(second_ui);
     if (s1 < 0 || s2 < 0 || s1 == s2) {
-        return false;
+        return AV_SWIPE_DRAW_FALLBACK;
     }
-    if (!page_cache_ensure_for_drag(state, view, first_ui, s1, fb, stride)) {
-        return false;
+    bool rendered = false;
+    if (!page_cache_ensure_for_drag(state, view, first_ui, s1, fb, stride,
+                                    &rendered)) {
+        return AV_SWIPE_DRAW_FALLBACK;
     }
-    if (!page_cache_ensure_for_drag(state, view, second_ui, s2, fb, stride)) {
-        return false;
+    if (!page_cache_ensure_for_drag(state, view, second_ui, s2, fb, stride,
+                                    &rendered)) {
+        return AV_SWIPE_DRAW_FALLBACK;
     }
-    page_cache_blit(page_cache_slot_pixels(state, s1), fb, stride,
-                    first_offset);
-    page_cache_blit(page_cache_slot_pixels(state, s2), fb, stride,
-                    second_offset);
+    page_cache_blit_pair(page_cache_slot_pixels(state, s1), first_offset,
+                         page_cache_slot_pixels(state, s2), second_offset,
+                         fb, stride);
 #if defined(ESP_PLATFORM)
     static bool s_cache_blit_logged;
     if (!s_cache_blit_logged) {
@@ -1511,7 +1764,7 @@ static bool draw_swipe_pair_cached(host_state_t *state,
                  (unsigned)stride);
     }
 #endif
-    return true;
+    return rendered ? AV_SWIPE_DRAW_SYNCED : AV_SWIPE_DRAW_CACHED;
 }
 
 static uint16_t *page_cache_alloc(void)
@@ -1539,13 +1792,18 @@ static void page_cache_free(uint16_t *pixels)
 #endif
 }
 
-static void draw_swipe_pair(host_state_t *state, const av_game_view_t *view,
-                            const av_ui_state_t *first_ui, int32_t first_offset,
-                            const av_ui_state_t *second_ui, int32_t second_offset)
+static av_swipe_draw_t draw_swipe_pair(host_state_t *state,
+                                       const av_game_view_t *view,
+                                       const av_ui_state_t *first_ui,
+                                       int32_t first_offset,
+                                       const av_ui_state_t *second_ui,
+                                       int32_t second_offset)
 {
-    if (draw_swipe_pair_cached(state, view, first_ui, first_offset,
-                               second_ui, second_offset)) {
-        return;
+    const av_swipe_draw_t cached =
+        draw_swipe_pair_cached(state, view, first_ui, first_offset,
+                               second_ui, second_offset);
+    if (cached != AV_SWIPE_DRAW_FALLBACK) {
+        return cached;
     }
     ClearBackground(AV_COL_VOID);
     if (state->ui.screen == AV_UI_MAIN) {
@@ -1559,23 +1817,25 @@ static void draw_swipe_pair(host_state_t *state, const av_game_view_t *view,
         (void)draw_layer_visible(draw_detail_layer_cb, state, second_ui, view,
                                  state->clock_ticks, second_offset, false);
     }
+    return AV_SWIPE_DRAW_FALLBACK;
 }
 
 /* v2.0 direct-manipulation carousel preview. The current page follows the
  * finger; the adjacent page slides in from the natural side. The caller
  * clears the background once; layer entry points do not clear it. */
-static void draw_drag_preview(host_state_t *state, const av_game_view_t *view,
-                              int32_t dx)
+static av_swipe_draw_t draw_drag_preview(host_state_t *state,
+                                         const av_game_view_t *view,
+                                         int32_t dx)
 {
     const int32_t width = (int32_t)GAME_WIDTH;
     const int32_t dir = dx < 0 ? 1 : -1;
     av_ui_state_t ui_cur;
     av_ui_state_t ui_next;
     if (!swipe_pair_ui(state, dir, &ui_cur, &ui_next)) {
-        return;
+        return AV_SWIPE_DRAW_FALLBACK;
     }
-    draw_swipe_pair(state, view, &ui_cur, dx, &ui_next,
-                    dx + dir * width);
+    return draw_swipe_pair(state, view, &ui_cur, dx, &ui_next,
+                           dx + dir * width);
 }
 
 /* Cubic ease-out progress offset: 0 at the release offset, target at tick
@@ -1597,24 +1857,24 @@ static int32_t swipe_settle_offset(const host_state_t *state)
            (int32_t)(((int64_t)delta * (int64_t)eased) / (int64_t)denom);
 }
 
-static void draw_swipe_settle(host_state_t *state, const av_game_view_t *view)
+static av_swipe_draw_t draw_swipe_settle(host_state_t *state,
+                                         const av_game_view_t *view)
 {
     const int32_t width = (int32_t)GAME_WIDTH;
     const int32_t offset = swipe_settle_offset(state);
     const int32_t dir = (int32_t)state->swipe_settle_dir;
     if (state->swipe_settle_commit) {
         /* state->ui is already the new page; prev_ui slides out behind it. */
-        draw_swipe_pair(state, view, &state->swipe_settle_prev_ui, offset,
-                        &state->ui, offset + dir * width);
-        return;
+        return draw_swipe_pair(state, view, &state->swipe_settle_prev_ui,
+                               offset, &state->ui, offset + dir * width);
     }
     av_ui_state_t ui_cur;
     av_ui_state_t ui_next;
     if (!swipe_pair_ui(state, dir, &ui_cur, &ui_next)) {
-        return;
+        return AV_SWIPE_DRAW_FALLBACK;
     }
-    draw_swipe_pair(state, view, &ui_cur, offset,
-                    &ui_next, offset + dir * width);
+    return draw_swipe_pair(state, view, &ui_cur, offset,
+                           &ui_next, offset + dir * width);
 }
 
 static void DrawCurrentScreen(const host_state_t *state, const av_game_view_t *view)
@@ -1739,6 +1999,8 @@ static int initialize(void *value, const char *asset_root)
     av_hw_init();
     reset_session_state(state);
     av_prefs_load(&state->ui);
+    state->applied_brightness = state->ui.brightness;
+    (void)av_hw_brightness_set((uint8_t)state->applied_brightness);
     apply_default_lens(state);
     sync_agent_selected(state);
     av_remote_publish(&state->ui);
@@ -1778,8 +2040,8 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
     if (!event || !state) {
         return;
     }
-    state->render_dirty = true;
     if (event->type == RAYLIB_LITE_GAME_INPUT_POINTER && event->track_id == 0) {
+        state->render_dirty = true;
         int32_t x = clamp_coord(event->x, GAME_WIDTH);
         int32_t y = clamp_coord(event->y, GAME_HEIGHT);
         bool pressed = event->pressed;
@@ -1815,8 +2077,18 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
             gesture_finish(state, x, y);
         }
     } else if (event->type == RAYLIB_LITE_GAME_INPUT_IMU) {
+        /* Native board input posts IMU samples every 20 ms; only wake/sleep
+         * power changes alter pixels. Do not mark every sample dirty or the
+         * idle 10 Hz redraw budget is defeated on device. */
+        const av_ui_power_t before_power = state->ui.power;
+        const bool before_latched = state->face_sleep_latched;
         imu_handle(state, event->value_z);
+        if (state->ui.power != before_power ||
+                state->face_sleep_latched != before_latched) {
+            state->render_dirty = true;
+        }
     } else if (event->type == RAYLIB_LITE_GAME_INPUT_CONTROL) {
+        state->render_dirty = true;
         switch (event->code) {
         case RAYLIB_LITE_GAME_CONTROL_PAUSE: app_game_set_paused(state->game, true); break;
         case RAYLIB_LITE_GAME_CONTROL_RESUME: app_game_set_paused(state->game, false); break;
@@ -1828,6 +2100,7 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         default: break;
         }
     } else if (event->type == RAYLIB_LITE_GAME_INPUT_ACTION && event->pressed) {
+        state->render_dirty = true;
         if (event->code == GAME_ACTION_RESET) {
             app_game_reset(state->game);
             reset_session_state(state);
@@ -1866,6 +2139,10 @@ static void update(void *value)
     if (remote_bits & AV_REMOTE_TICK_CONFIG_CHANGED) {
         clamp_lens_if_unavailable(state);
         av_prefs_save(&state->ui);
+    }
+    if (state->ui.brightness != state->applied_brightness) {
+        state->applied_brightness = state->ui.brightness;
+        (void)av_hw_brightness_set((uint8_t)state->applied_brightness);
     }
     if (remote_bits & AV_REMOTE_TICK_ACTION_APPLIED) {
         clamp_lens_if_unavailable(state);
@@ -1936,33 +2213,56 @@ static int render(void *value)
         return -1;
     }
     /* v2.0 frame budget: full 30 Hz redraws while touching/dragging, fading,
-     * animating the arc, or recording/uploading voice. Idle screens (clock dot
-     * and subtle glow only) redraw at 10 Hz; events mark render_dirty. */
+     * or recording/uploading voice. Idle screens (clock dot and subtle glow
+     * only) redraw at 10 Hz and normally just blit the active page cache; the
+     * arc sweep stays on the 10 Hz budget instead of forcing 30 Hz vector
+     * storms on device. Events mark render_dirty. */
     const bool full_rate = state->render_dirty || state->pointer_down ||
                            state->swipe_settling || state->fade_ticks > 0u ||
-                           av_main_screen_animating() ||
                            av_voice_recording() || av_voice_clip_ready();
     if (!full_rate &&
         (state->clock_ticks % (uint32_t)IDLE_RENDER_DIV) != 0u) {
         return 0;
     }
+#if defined(ESP_PLATFORM)
+    const bool gesture_frame = state->pointer_down || state->swipe_settling;
+    /* Close out the previous gesture before the next normal frame renders. */
+    if (!gesture_frame && state->perf_gesture_active) {
+        perf_log_gesture(state);
+        state->perf_gesture_active = false;
+    }
+    const int64_t perf_t0 = esp_timer_get_time();
+#endif
     BeginDrawing();
     if (!raylib_lite_raylib_frame_available()) {
         EndDrawing();
         return 0;
     }
+#if defined(ESP_PLATFORM)
+    if (gesture_frame && !state->perf_gesture_active) {
+        state->perf_gesture_active = true;
+        state->perf_gesture_frames = 0;
+        state->perf_gesture_cached = 0;
+        state->perf_gesture_fallback = 0;
+        state->perf_gesture_sum_us = 0;
+        state->perf_gesture_max_us = 0;
+    }
+#endif
     av_game_view_t view;
     resolve_view(state, &view);
     transition_note(state);
+    av_swipe_draw_t swipe_draw = AV_SWIPE_DRAW_FALLBACK;
+    bool prewarmed = false;
+    bool cached_touch_frame = false;
+    bool cached_normal_frame = false;
     if (state->swipe_settling) {
         /* Cached composition covers the full surface; vector fallback clears. */
-        draw_swipe_settle(state, &view);
+        swipe_draw = draw_swipe_settle(state, &view);
     } else {
         int32_t drag_dx = 0;
         if (horizontal_drag_preview(state, &drag_dx)) {
-            draw_drag_preview(state, &view, drag_dx);
+            swipe_draw = draw_drag_preview(state, &view, drag_dx);
         } else {
-            bool cached_touch_frame = false;
             if (state->pointer_down && state->page_cache_pixels != NULL &&
                     page_cache_screen_ok(&state->ui)) {
                 int fw = 0;
@@ -1976,7 +2276,27 @@ static int render(void *value)
                         state, &view, fb, fstride);
                 }
             }
-            if (!cached_touch_frame) {
+            if (!cached_touch_frame && !state->pointer_down &&
+                    state->page_cache_pixels != NULL &&
+                    page_cache_screen_ok(&state->ui)) {
+                int fw = 0;
+                int fh = 0;
+                size_t fstride = 0;
+                uint16_t *fb = raylib_lite_raylib_get_framebuffer(
+                    &fw, &fh, &fstride);
+                if (fb != NULL && fw == GAME_WIDTH && fh == GAME_HEIGHT &&
+                        fstride >= (size_t)GAME_WIDTH) {
+                    cached_normal_frame = page_cache_try_blit_normal(
+                        state, &view, fb, fstride);
+                    if (cached_normal_frame) {
+                        /* One neighbour per idle frame keeps the opposite
+                         * page warm; active page is restored before overlay. */
+                        prewarmed = page_cache_prewarm(state, &view, fb,
+                                                       fstride);
+                    }
+                }
+            }
+            if (!cached_touch_frame && !cached_normal_frame) {
                 DrawCurrentScreen(state, &view);
                 /* v2.2: keep PSRAM page snapshots warm for instant swipe blits. */
                 if (state->page_cache_pixels != NULL &&
@@ -1989,9 +2309,10 @@ static int render(void *value)
                     if (fb != NULL && fw == GAME_WIDTH &&
                             fh == GAME_HEIGHT &&
                             fstride >= (size_t)GAME_WIDTH) {
+                        state->page_vector_second =
+                            state->clock_ticks / (uint32_t)GAME_TICK_HZ;
                         page_cache_refresh_active(state, &view, fb, fstride,
                                                   state->pointer_down);
-                        page_cache_prewarm(state, &view, fb, fstride);
                     }
                 }
             }
@@ -2006,6 +2327,20 @@ static int render(void *value)
         state->fade_ticks--;
     }
     EndDrawing();
+#if defined(ESP_PLATFORM)
+    uint32_t perf_us = 0u;
+    const int64_t perf_elapsed = esp_timer_get_time() - perf_t0;
+    if (perf_elapsed > 0) {
+        perf_us = (uint32_t)perf_elapsed;
+    }
+    const bool pure_cached = cached_touch_frame || cached_normal_frame ||
+                             swipe_draw == AV_SWIPE_DRAW_CACHED;
+    perf_note_frame(state, gesture_frame, pure_cached, prewarmed, perf_us);
+#else
+    (void)swipe_draw;
+    (void)prewarmed;
+    (void)cached_touch_frame;
+#endif
     state->render_dirty = false;
     return 0;
 }

@@ -833,6 +833,13 @@
     return null;
   }
 
+  function voiceTargetInfo() {
+    const info = state.voice;
+    const target = info && info.available ? info.voice_target : null;
+    if (!target || typeof target !== 'object') return null;
+    return target;
+  }
+
   function renderAgents() {
     const statusEl = $('agents-status');
     const listEl = $('agents-list');
@@ -841,6 +848,11 @@
     const inputEl = $('agents-prompt-input');
     const sendBtn = $('agents-prompt-send');
     const refreshBtn = $('agents-refresh');
+    const voiceTarget = voiceTargetInfo();
+    const voiceSessionId = voiceTarget && typeof voiceTarget.session_id === 'string'
+      ? voiceTarget.session_id
+      : null;
+    const voiceSlot = voiceTarget && typeof voiceTarget.slot === 'number' ? voiceTarget.slot : null;
 
     if (statusEl) {
       if (state.agentsConnected) {
@@ -865,10 +877,12 @@
       sessions.forEach((session) => {
         const row = document.createElement('li');
         const isSelected = session.id === state.agentsSelectedId;
+        const isVoiceTarget = !!(voiceSessionId && session.id === voiceSessionId);
         row.className =
           'agent-row is-' +
           (session.status === 'running' ? 'running' : 'idle') +
-          (isSelected ? ' is-selected' : '');
+          (isSelected ? ' is-selected' : '') +
+          (isVoiceTarget ? ' is-voice-target' : '');
         row.dataset.sessionId = session.id;
 
         const selectBtn = document.createElement('button');
@@ -909,6 +923,13 @@
           dir.className = 'agent-dir';
           dir.textContent = truncateText(directory, 72);
           body.appendChild(dir);
+        }
+
+        if (isVoiceTarget) {
+          const tag = document.createElement('span');
+          tag.className = 'agent-voice-tag';
+          tag.textContent = voiceSlot != null ? 'VOICE S' + voiceSlot : 'VOICE TARGET';
+          body.appendChild(tag);
         }
 
         selectBtn.appendChild(dot);
@@ -963,6 +984,7 @@
         ? 'Selected · ' + agentLabel(selected) +
           (selected.status === 'running' ? ' · running' : ' · idle')
         : 'No session selected';
+      selectedEl.classList.toggle('has-selection', !!selected);
     }
     renderVoiceTarget();
 
@@ -974,28 +996,88 @@
     }
   }
 
+  function formatVoiceUpdated(seconds) {
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds)) return '';
+    const d = new Date(seconds * 1000);
+    if (Number.isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function voiceStateKey(target) {
+    const raw = target && typeof target.state === 'string' ? target.state : '';
+    if (raw === 'sending' || raw === 'sent' || raw === 'error' || raw === 'transcribing') {
+      return raw;
+    }
+    return 'transcribing';
+  }
+
   function renderVoiceTarget() {
     const el = $('agents-voice-target');
     const box = $('agents-voice');
-    if (!el) return;
+    const slotEl = $('agents-voice-slot');
+    const stateEl = $('agents-voice-state');
+    const metaEl = $('agents-voice-meta');
+    if (!el || !box) return;
     const info = state.voice;
-    const target = info && info.available ? info.voice_target : null;
-    if (box) box.classList.toggle('is-empty', !target);
+    const target = voiceTargetInfo();
+    ['is-empty', 'is-transcribing', 'is-sending', 'is-sent', 'is-error'].forEach((cls) => {
+      box.classList.remove(cls);
+    });
+    box.classList.toggle('is-empty', !target);
     if (!target) {
       el.textContent = 'No dial voice prompt yet';
+      el.removeAttribute('title');
+      if (slotEl) {
+        slotEl.hidden = true;
+        slotEl.textContent = '';
+      }
+      if (stateEl) {
+        stateEl.hidden = true;
+        stateEl.textContent = '';
+        stateEl.className = 'voice-state';
+      }
+      if (metaEl) {
+        metaEl.textContent = 'Dial voice prompts follow the AGENT DECK selection on the device (S1–S4).';
+      }
       return;
     }
-    let stateLabel = 'TRANSCRIBING';
-    if (target.state === 'sending') stateLabel = 'SENDING';
-    else if (target.state === 'sent') stateLabel = 'SENT';
-    else if (target.state === 'error') {
-      stateLabel = 'ERROR' + (target.error ? ' · ' + target.error : '');
+
+    const stateKey = voiceStateKey(target);
+    const stateLabel = stateKey.toUpperCase();
+    const slot =
+      typeof target.slot === 'number' && target.slot >= 1 && target.slot <= 4
+        ? target.slot
+        : null;
+    const rawTitle =
+      typeof target.title === 'string' && target.title
+        ? target.title
+        : typeof target.session_id === 'string'
+          ? target.session_id
+          : 'session';
+    el.textContent = rawTitle;
+    el.setAttribute('title', rawTitle);
+
+    if (slotEl) {
+      slotEl.hidden = slot == null;
+      slotEl.textContent = slot != null ? 'S' + slot : '';
     }
-    const title = typeof target.title === 'string' && target.title
-      ? target.title
-      : target.session_id;
-    const label = truncateText(String(title || ''), 60);
-    el.textContent = 'S' + target.slot + ' · ' + label + ' · ' + stateLabel;
+    if (stateEl) {
+      stateEl.hidden = false;
+      stateEl.textContent = stateLabel;
+      stateEl.className = 'voice-state voice-state-' + stateKey;
+    }
+    box.classList.add('is-' + stateKey);
+
+    if (metaEl) {
+      const parts = [];
+      if (stateKey === 'error' && typeof target.error === 'string' && target.error) {
+        parts.push('Error code ' + truncateText(target.error, 48));
+      }
+      const updated = formatVoiceUpdated(info && info.updated_at);
+      if (updated) parts.push('Updated ' + updated);
+      parts.push('Follows AGENT DECK selection (S1–S4).');
+      metaEl.textContent = parts.join(' · ');
+    }
   }
 
   async function fetchAgents(manual) {
@@ -1007,8 +1089,11 @@
       refreshBtn.textContent = 'REFRESHING…';
     }
     if (manual) logActivity('Refreshing OpenCode agents…', 'busy');
-    const { data } = await requestJson('/api/agents');
-    const voiceRes = await requestJson('/api/voice');
+    const [agentsRes, voiceRes] = await Promise.all([
+      requestJson('/api/agents'),
+      requestJson('/api/voice'),
+    ]);
+    const data = agentsRes ? agentsRes.data : null;
     if (voiceRes && voiceRes.data && voiceRes.data.ok) {
       state.voice = voiceRes.data;
     }
@@ -1260,14 +1345,18 @@
   // Screenshot
   // ------------------------------------------------------------------
 
+  function setScreenshotButton(disabled, labelText) {
+    const button = $('btn-screenshot');
+    const label = $('btn-screenshot-label');
+    if (button) button.disabled = disabled;
+    if (label) label.textContent = labelText;
+    else if (button) button.textContent = labelText;
+  }
+
   async function captureScreenshot() {
     if (state.screenshotBusy) return;
     state.screenshotBusy = true;
-    const button = $('btn-screenshot');
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Capturing…';
-    }
+    setScreenshotButton(true, 'Capturing…');
     setStatus($('screenshot-status'), 'Capturing device screenshot via mosaico.py…', 'busy');
     try {
       const response = await fetch('/api/screenshot?t=' + Date.now(), {
@@ -1287,11 +1376,13 @@
         state.screenshotUrl = URL.createObjectURL(blob);
         const img = $('device-shot');
         const empty = $('screenshot-empty');
+        const box = $('shot-box');
         if (img) {
           img.src = state.screenshotUrl;
           img.hidden = false;
         }
         if (empty) empty.hidden = true;
+        if (box) box.classList.add('has-shot');
         setStatus(
           $('screenshot-status'),
           'Captured at ' + new Date().toLocaleTimeString('en-GB', { hour12: false }) + '.',
@@ -1314,10 +1405,7 @@
       logActivity('Screenshot request failed: network error.', 'error');
     } finally {
       state.screenshotBusy = false;
-      if (button) {
-        button.disabled = false;
-        button.textContent = 'Capture screenshot';
-      }
+      setScreenshotButton(false, 'Capture screenshot');
     }
   }
 
@@ -1341,9 +1429,24 @@
     return active ? Number(active.dataset.value) : 0;
   }
 
+  function updateRangeFill(input) {
+    if (!input) return;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(value) || max <= min) {
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+    input.style.setProperty('--range-fill', pct.toFixed(1) + '%');
+  }
+
   function setRangeValue(id, outId, value) {
     const input = $(id);
-    if (input) input.value = String(value);
+    if (input) {
+      input.value = String(value);
+      updateRangeFill(input);
+    }
     const out = $(outId);
     if (out) out.textContent = String(value) + '%';
   }
@@ -1565,6 +1668,7 @@
     const updateOutput = () => {
       const out = $(outId);
       if (out) out.textContent = input.value + '%';
+      updateRangeFill(input);
     };
     const change = (direction) => {
       const current = Number(input.value);
@@ -1578,6 +1682,7 @@
     const inc = $(incId);
     if (dec) dec.addEventListener('click', () => change(-1));
     if (inc) inc.addEventListener('click', () => change(1));
+    updateRangeFill(input);
   }
 
   function setupListeners() {

@@ -25,7 +25,7 @@
 
 /* ------------------------------------------------------------------------- */
 /* Layout (480x480). Content stays inside x 24..456 / y 20..460; the footer  */
-/* hint at y=456 mirrors av_main_screen.c (ink ends at y=468).               */
+/* hint at y=444 mirrors the shared screen chrome (ink <= 458).              */
 /* ------------------------------------------------------------------------- */
 enum {
     /* Shared chrome (mirrors av_main_screen.c). */
@@ -34,7 +34,7 @@ enum {
     TOPBAR_Y = 40,
     TOPBAR_PX = 16,
     TOPBAR_TRACK = 1,
-    HINT_Y = 456,
+    HINT_Y = 444,
     HINT_PX = 12,
     HINT_TRACK = 1,
 

@@ -234,15 +234,27 @@ static void draw_glyph_inside(const av_glyph_t *glyph, int origin_x, int origin_
             }
             if (alpha != 0u) {
                 Color pixel = { color.r, color.g, color.b, (uint8_t)alpha };
-                for (int i = 0; i < count; ++i) {
-                    DrawPixel(x, y, pixel);
-                    if (++col == width) {
+                /* Constant-alpha packed run: paint each on-screen row segment
+                 * with one rectangle span (same RGB565 blend as DrawPixel, no
+                 * per-pixel call/bounds/scissor checks). */
+                int remaining = count;
+                while (remaining > 0) {
+                    int room = width - col;
+                    int seg = remaining < room ? remaining : room;
+                    if (seg >= 2) {
+                        DrawRectangle(x, y, seg, 1, pixel);
+                    } else {
+                        DrawPixel(x, y, pixel);
+                    }
+                    remaining -= seg;
+                    if (seg == room) {
                         col = 0;
                         ++row;
                         x = origin_x;
                         y = origin_y + row;
                     } else {
-                        ++x;
+                        col += seg;
+                        x += seg;
                     }
                 }
             } else {

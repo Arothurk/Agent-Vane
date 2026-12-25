@@ -89,7 +89,7 @@ except Exception:  # pragma: no cover - fallback when run as a script
         OpenCodeSessions = None  # type: ignore[assignment]
         OpenCodeAgentsError = None  # type: ignore[assignment]
 
-CONSOLE_VERSION = "2.2"
+CONSOLE_VERSION = "2.3"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -2264,7 +2264,7 @@ def api_health(ctx: ConsoleContext) -> dict[str, Any]:
 class ConsoleRequestHandler(BaseHTTPRequestHandler):
     """HTTP/1.1 handler for the local console (no request logging)."""
 
-    server_version = "TokenDialConsole/2.2"
+    server_version = "TokenDialConsole/2.3"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 

@@ -1,0 +1,22 @@
+I (1263) av_perf: swipe_cache=ready bytes=1382400
+I (6364) av_perf: render_perf normal frames=51 avg_us=16098 max_us=68547 prewarm=2
+I (11365) av_perf: render_perf normal frames=50 avg_us=12190 max_us=56910 prewarm=0
+I (16364) av_perf: render_perf normal frames=50 avg_us=18056 max_us=64332 prewarm=4
+I (21364) av_perf: render_perf normal frames=50 avg_us=14893 max_us=63589 prewarm=2
+I (26367) av_perf: render_perf normal frames=49 avg_us=12152 max_us=56046 prewarm=0
+I (31364) av_perf: render_perf normal frames=50 avg_us=14911 max_us=63488 prewarm=2
+I (42232) av_perf: render_perf normal frames=49 avg_us=15054 max_us=63611 prewarm=2
+I (47232) av_perf: render_perf normal frames=50 avg_us=14894 max_us=63496 prewarm=2
+I (52232) av_perf: render_perf normal frames=50 avg_us=14192 max_us=63496 prewarm=2
+I (57232) av_perf: render_perf normal frames=50 avg_us=14901 max_us=63451 prewarm=2
+I (62232) av_perf: render_perf normal frames=51 avg_us=14785 max_us=63384 prewarm=2
+I (67222) av_perf: render_perf normal frames=50 avg_us=12789 max_us=55127 prewarm=0
+I (69354) av_perf: swipe_cache=blit stride=480
+I (69479) av_perf: render_perf gesture=drag frames=4 avg_us=8490 max_us=9016 cached=4 fallback=0
+I (72225) av_perf: render_perf normal frames=48 avg_us=15998 max_us=63546 prewarm=2
+I (77225) av_perf: render_perf normal frames=50 avg_us=11451 max_us=48984 prewarm=0
+I (79713) av_perf: render_perf gesture=drag frames=4 avg_us=7815 max_us=7949 cached=4 fallback=0
+I (82231) av_perf: render_perf normal frames=49 avg_us=13850 max_us=52753 prewarm=0
+I (87232) av_perf: render_perf normal frames=50 avg_us=12125 max_us=55917 prewarm=0
+I (92232) av_perf: render_perf normal frames=49 avg_us=12092 max_us=52981 prewarm=0
+I (97232) av_perf: render_perf normal frames=50 avg_us=11993 max_us=52843 prewarm=0

@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "2.2")
+        self.assertEqual(data["version"], "2.3")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))
@@ -1017,6 +1017,101 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         )
         self.assertEqual(status, 400)
         self.assertEqual(json.loads(raw.decode("utf-8"))["error"], "invalid_body")
+
+    def test_sidebar_layout_markup_and_voice_target(self) -> None:
+        status, _headers, raw = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        html = raw.decode("utf-8")
+        self.assertIn('name="viewport" content="width=device-width, initial-scale=1"', html)
+        self.assertIn('class="skip-link"', html)
+        self.assertIn('id="main"', html)
+        for element_id in (
+            "preview-panel",
+            "windows-panel",
+            "remote-panel",
+            "service-panel",
+            "prefs-panel",
+            "activity-panel",
+            "agents-voice",
+            "agents-voice-target",
+            "agents-voice-slot",
+            "agents-voice-state",
+            "agents-voice-meta",
+            "btn-screenshot-label",
+            "screenshot-empty",
+        ):
+            self.assertIn(f'id="{element_id}"', html, element_id)
+        # Voice target callout sits above the list/composer and labels both
+        # prompt targets distinctly (dial voice vs typed prompt).
+        self.assertIn("DIAL VOICE TARGET", html)
+        self.assertIn("TYPED PROMPT TARGET", html)
+        self.assertIn("AGENT DECK", html)
+        self.assertLess(html.index('id="agents-voice"'), html.index('id="agents-list"'))
+        self.assertLess(html.index('id="agents-voice"'), html.index('id="agents-composer"'))
+        # Compact anchor strip + scrollable/focusable window and metadata strips.
+        self.assertIn('class="section-nav"', html)
+        for anchor in (
+            "#preview-panel",
+            "#windows-panel",
+            "#agents-panel",
+            "#remote-panel",
+            "#service-panel",
+            "#prefs-panel",
+            "#activity-panel",
+        ):
+            self.assertIn(f'href="{anchor}"', html, anchor)
+        self.assertIn('class="meta-grid" role="group" aria-label="Snapshot metadata" tabindex="0"', html)
+        self.assertIn('class="windows-grid" role="group" aria-label="Snapshot windows" tabindex="0"', html)
+        # Capture button keeps an inline icon span next to its text label.
+        self.assertIn('id="btn-screenshot"', html)
+        self.assertIn("Capture screenshot", html)
+        self.assertIn('class="btn-glyph"', html)
+
+    def test_sidebar_assets_responsive_and_voice_rendering(self) -> None:
+        status, _headers, css_raw = self.request("GET", "/style.css")
+        self.assertEqual(status, 200)
+        css = css_raw.decode("utf-8")
+        for needle in (
+            "@media (max-width: 560px)",
+            "@media (max-width: 380px)",
+            "prefers-reduced-motion",
+            "body.reduce-motion",
+            "overflow-x: auto",
+            "scroll-snap-type",
+            ".section-nav",
+            ".agents-voice",
+            ".voice-slot",
+            ".voice-state-sent",
+            ".voice-state-error",
+            ".agent-voice-tag",
+            ".shot-column",
+            ".btn-glyph",
+            "--range-fill",
+        ):
+            self.assertIn(needle, css, needle)
+        self.assertNotIn("@import", css)
+
+        status, _headers, js_raw = self.request("GET", "/app.js")
+        self.assertEqual(status, 200)
+        js = js_raw.decode("utf-8")
+        for needle in (
+            "renderVoiceTarget",
+            "voiceTargetInfo",
+            "agents-voice-slot",
+            "agents-voice-state",
+            "agents-voice-meta",
+            "voice-state-",
+            "is-voice-target",
+            "agent-voice-tag",
+            "/api/voice",
+            "setScreenshotButton",
+            "btn-screenshot-label",
+            "has-shot",
+            "updateRangeFill",
+        ):
+            self.assertIn(needle, js, needle)
+        for unsafe in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(unsafe, js, unsafe)
 
 
 class SnapshotApiTests(WebUIServerTestBase):

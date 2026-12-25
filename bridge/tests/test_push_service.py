@@ -1425,7 +1425,7 @@ class RawRpcSendTests(ServiceTestBase):
 
     def test_raw_rpc_fallback_codes_use_cli_and_keep_shared_client(self):
         for index, code in enumerate(
-            ("gateway_unavailable", "gateway_timeout", "network_error")
+            ("gateway_unavailable", "gateway_timeout", "network_error", "timeout")
         ):
             with self.subTest(code=code):
                 snap_file = self.write_claude()

@@ -120,9 +120,9 @@ enum {
     AS_EMPTY_H = 160,
     AS_EMPTY_RADIUS = 12,
     AS_EMPTY_TITLE_PX = 24,
-    AS_EMPTY_TITLE_Y = 219,
+    AS_EMPTY_TITLE_Y = 246,
     AS_EMPTY_HINT_PX = 12,
-    AS_EMPTY_HINT_Y = 258,
+    AS_EMPTY_HINT_Y = 278,
 
     /* Footer. */
     AS_HINT_X = 28,
@@ -155,25 +155,6 @@ static Color as_alpha(Color c, unsigned alpha)
     }
     c.a = (unsigned char)alpha;
     return c;
-}
-
-/* Blend token color a toward token color b by pct percent (0..100). Derives
- * the lifted selected-card gradient endpoints without new color literals. */
-static Color as_mix(Color a, Color b, unsigned pct)
-{
-    if (pct > 100u) {
-        pct = 100u;
-    }
-    unsigned inv = 100u - pct;
-    Color out;
-    out.r = (unsigned char)(((unsigned)a.r * inv + (unsigned)b.r * pct + 50u) /
-                            100u);
-    out.g = (unsigned char)(((unsigned)a.g * inv + (unsigned)b.g * pct + 50u) /
-                            100u);
-    out.b = (unsigned char)(((unsigned)a.b * inv + (unsigned)b.b * pct + 50u) /
-                            100u);
-    out.a = 255u;
-    return out;
 }
 
 static int as_row_y(int row)
@@ -225,11 +206,15 @@ static void as_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
     int lh = av_font_line_height(AV_FACE_MONO, AS_TOPBAR_PX);
     float dot_y = (float)AS_TOPBAR_Y + (float)lh * 0.5f;
     Color dot = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
-    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.0f,
-                        as_alpha(dot, 44u));
+    unsigned halo_alpha = 44u;
     if (live && !stale) {
-        dot = as_alpha(dot, as_live_dot_alpha(tick, reduce_motion));
+        unsigned dot_a = as_live_dot_alpha(tick, reduce_motion);
+        dot = as_alpha(dot, dot_a);
+        halo_alpha = 34u + (dot_a - (unsigned)AS_LIVE_DOT_ALPHA_MIN) * 18u /
+                        (unsigned)(AS_LIVE_DOT_ALPHA_MAX - AS_LIVE_DOT_ALPHA_MIN);
     }
+    Color halo = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
+    av_draw_circle_glow(dot_x, dot_y, 5.5f, 11.5f, as_alpha(halo, halo_alpha));
     av_draw_disc(dot_x, dot_y, 5.5f, dot);
 }
 
@@ -238,13 +223,9 @@ static void as_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_mo
 /* ------------------------------------------------------------------------- */
 static void as_draw_card_shell(int y, bool selected, Color accent)
 {
-    Color top = AV_COL_CARBON;
-    Color bottom = AV_COL_CARD;
-    if (selected) {
-        /* Lifted material endpoints derived from palette tokens. */
-        top = as_mix(AV_COL_CARBON, AV_COL_TRACK, 30u);
-        bottom = as_mix(AV_COL_CARD, AV_COL_CARBON, 35u);
-    }
+    /* Shared v2.3 card material: same surface ramp as DETAIL/HUB/ABOUT. */
+    Color top = selected ? AV_COL_SURFACE_SEL_TOP : AV_COL_SURFACE_TOP;
+    Color bottom = selected ? AV_COL_SURFACE_SEL_BOT : AV_COL_SURFACE_BOT;
     av_draw_round_rect_gradient_v((float)AS_CARD_X, (float)y,
                                   (float)AS_CARD_W, (float)AS_CARD_H,
                                   (float)AS_CARD_RADIUS, top, bottom);
@@ -253,29 +234,29 @@ static void as_draw_card_shell(int y, bool selected, Color accent)
     float bar_h = selected ? (float)AS_BAR_SEL_H : (float)AS_BAR_IDLE_H;
     float bar_y = cy - bar_h * 0.5f;
     if (selected) {
-        Color glow = as_alpha(accent, 34u);
+        Color glow = as_alpha(accent, 38u);
         av_draw_circle_glow((float)AS_BAR_X + (float)AS_BAR_W * 0.5f, cy,
-                            1.5f, 14.0f, glow);
+                            1.5f, 15.0f, glow);
         av_draw_round_rect_stroke((float)AS_CARD_X, (float)y,
                                   (float)AS_CARD_W, (float)AS_CARD_H,
                                   (float)AS_CARD_RADIUS, 2.0f, accent);
+        av_draw_line_aa((float)AS_CARD_X + 16.0f, (float)y + 3.2f,
+                        (float)AS_CARD_X + (float)AS_CARD_W - 16.0f,
+                        (float)y + 3.2f, 1.0f,
+                        as_alpha(AV_COL_HAIRLINE_BASE, 64u));
         av_draw_round_rect_fill((float)AS_BAR_X, bar_y, (float)AS_BAR_W,
                                 bar_h, (float)AS_BAR_RADIUS, accent);
     } else {
         av_draw_round_rect_stroke((float)AS_CARD_X, (float)y,
                                   (float)AS_CARD_W, (float)AS_CARD_H,
                                   (float)AS_CARD_RADIUS, 1.0f, AV_COL_TRACK);
+        av_draw_line_aa((float)AS_CARD_X + 14.0f, (float)y + 1.5f,
+                        (float)AS_CARD_X + (float)AS_CARD_W - 14.0f,
+                        (float)y + 1.5f, 1.0f,
+                        as_alpha(AV_COL_HAIRLINE_BASE, 44u));
         av_draw_round_rect_fill((float)AS_BAR_X, bar_y, (float)AS_BAR_W,
                                 bar_h, (float)AS_BAR_RADIUS, AV_COL_TRACK);
     }
-    /* 1 px top-edge hairline matches DETAIL/HUB card material. */
-    float inset = (float)AS_CARD_RADIUS + 2.0f;
-    av_draw_line_aa((float)AS_CARD_X + inset,
-                    (float)y + (selected ? 2.5f : 1.5f),
-                    (float)AS_CARD_X + (float)AS_CARD_W - inset,
-                    (float)y + (selected ? 2.5f : 1.5f), 1.0f,
-                    as_alpha((Color){ 150, 164, 184, 255 },
-                             selected ? 54u : 40u));
 }
 
 /* Draw a 1bpp MSB-left title strip (1=ink) with BONE pixels. Bounded to
@@ -349,29 +330,37 @@ static void as_draw_meta(const av_agent_entry_t *entry, int y, int slot)
     uint32_t sec = entry->updated_unix % (uint32_t)86400u;
     unsigned hh = (unsigned)(sec / 3600u);
     unsigned mm = (unsigned)((sec % 3600u) / 60u);
-    char buf[64];
-    int n = snprintf(buf, sizeof(buf),
-                     "S%d " AS_MIDDOT " OPENCODE " AS_MIDDOT " %u SUB "
+    char slot_buf[16];
+    char rest[64];
+    int ns = snprintf(slot_buf, sizeof(slot_buf), "S%d", slot);
+    int n = snprintf(rest, sizeof(rest),
+                     " " AS_MIDDOT " OPENCODE " AS_MIDDOT " %u SUB "
                      AS_MIDDOT " UPD %02u:%02u",
-                     slot, (unsigned)entry->children_running, hh, mm);
-    if (n <= 0) {
+                     (unsigned)entry->children_running, hh, mm);
+    if (ns <= 0 || n <= 0) {
         return;
     }
     int max_w = AS_META_RIGHT - AS_META_X;
     int tracking = AS_META_TRACK;
-    if (av_text_measure(AV_FACE_MONO, AS_META_PX, tracking, buf) > max_w) {
+    int w_slot = av_text_measure(AV_FACE_MONO, AS_META_PX, tracking, slot_buf);
+    int w_rest = av_text_measure(AV_FACE_MONO, AS_META_PX, tracking, rest);
+    if (w_slot + w_rest > max_w) {
         tracking = 0;
+        w_slot = av_text_measure(AV_FACE_MONO, AS_META_PX, tracking, slot_buf);
     }
-    av_text_draw(AV_FACE_MONO, AS_META_PX, tracking, buf, AS_META_X,
-                 y + AS_META_Y, AV_COL_ASH);
+    int y_top = y + AS_META_Y;
+    av_text_draw(AV_FACE_MONO, AS_META_PX, tracking, slot_buf, AS_META_X,
+                 y_top, AV_COL_BONE);
+    av_text_draw(AV_FACE_MONO, AS_META_PX, tracking, rest,
+                 AS_META_X + w_slot, y_top, AV_COL_ASH);
 }
 
 static void as_draw_empty_state(Color accent)
 {
     av_draw_round_rect_gradient_v((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
                                   (float)AS_EMPTY_W, (float)AS_EMPTY_H,
-                                  (float)AS_EMPTY_RADIUS, AV_COL_CARBON,
-                                  AV_COL_CARD);
+                                  (float)AS_EMPTY_RADIUS, AV_COL_SURFACE_TOP,
+                                  AV_COL_SURFACE_BOT);
     av_draw_round_rect_stroke((float)AS_EMPTY_X, (float)AS_EMPTY_Y,
                               (float)AS_EMPTY_W, (float)AS_EMPTY_H,
                               (float)AS_EMPTY_RADIUS, 1.0f, AV_COL_DIVIDER);
@@ -379,10 +368,18 @@ static void as_draw_empty_state(Color accent)
     av_draw_line_aa((float)AS_EMPTY_X + inset, (float)AS_EMPTY_Y + 1.5f,
                     (float)AS_EMPTY_X + (float)AS_EMPTY_W - inset,
                     (float)AS_EMPTY_Y + 1.5f, 1.0f,
-                    as_alpha((Color){ 150, 164, 184, 255 }, 46u));
-    /* Quiet accent rule anchors the placeholder card in the instrument grid. */
-    av_draw_round_rect_fill((float)AV_CX - 12.0f, (float)AS_EMPTY_Y + 30.0f,
-                            24.0f, 3.0f, 1.5f, as_alpha(accent, 210u));
+                    as_alpha(AV_COL_HAIRLINE_BASE, 48u));
+    /* Quiet acquisition reticle anchors the placeholder card in the same
+     * instrument scale as the dial and live status LEDs. */
+    const float rcx = (float)AV_CX;
+    const float rcy = (float)AS_EMPTY_Y + 51.0f;
+    av_draw_ring_arc(rcx, rcy, 11.0f, 1.5f, 0.0f, 360.0f, AV_COL_TICK_MAJOR);
+    av_draw_line_aa(rcx, rcy - 17.0f, rcx, rcy - 13.5f, 1.5f, AV_COL_TICK_MINOR);
+    av_draw_line_aa(rcx, rcy + 13.5f, rcx, rcy + 17.0f, 1.5f, AV_COL_TICK_MINOR);
+    av_draw_line_aa(rcx - 17.0f, rcy, rcx - 13.5f, rcy, 1.5f, AV_COL_TICK_MINOR);
+    av_draw_line_aa(rcx + 13.5f, rcy, rcx + 17.0f, rcy, 1.5f, AV_COL_TICK_MINOR);
+    av_draw_circle_glow(rcx, rcy, 3.0f, 10.0f, as_alpha(accent, 76u));
+    av_draw_disc(rcx, rcy, 3.0f, accent);
     av_text_draw_centered(AV_FACE_DISPLAY_BOLD, AS_EMPTY_TITLE_PX, 0,
                           "NO AGENT DATA", AV_CX, AS_EMPTY_TITLE_Y,
                           AV_COL_BONE);
@@ -397,19 +394,28 @@ static void as_draw_footer(bool has_stop, Color accent, int selected)
         av_draw_round_rect_gradient_v((float)AS_STOP_X, (float)AS_STOP_Y,
                                       (float)AS_STOP_W, (float)AS_STOP_H,
                                       (float)AS_STOP_RADIUS,
-                                      (Color){ 30, 34, 40, 255 },
-                                      (Color){ 15, 17, 21, 255 });
+                                      AV_COL_CONTROL_TOP, AV_COL_CONTROL_BOT);
         av_draw_round_rect_stroke((float)AS_STOP_X, (float)AS_STOP_Y,
                                   (float)AS_STOP_W, (float)AS_STOP_H,
                                   (float)AS_STOP_RADIUS, 1.8f, accent);
         float inset = (float)AS_STOP_RADIUS + 2.0f;
-        av_draw_line_aa((float)AS_STOP_X + inset, (float)AS_STOP_Y + 2.0f,
+        av_draw_line_aa((float)AS_STOP_X + inset, (float)AS_STOP_Y + 2.2f,
                         (float)AS_STOP_X + (float)AS_STOP_W - inset,
-                        (float)AS_STOP_Y + 2.0f, 1.0f,
-                        as_alpha((Color){ 150, 164, 184, 255 }, 44u));
-        av_text_draw_centered(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK, "STOP",
-                              AS_STOP_X + AS_STOP_W / 2, AS_STOP_TEXT_Y,
-                              AV_COL_BONE);
+                        (float)AS_STOP_Y + 2.2f, 1.0f,
+                        as_alpha(AV_COL_HAIRLINE_BASE, 60u));
+        /* Small vector stop-square + centred label reads as a transport key. */
+        const int sq = 8;
+        const int sq_gap = 7;
+        int tw = av_text_measure(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK,
+                                 "STOP");
+        int gx = AS_STOP_X + (AS_STOP_W - (sq + sq_gap + tw)) / 2;
+        float stop_cy = (float)AS_STOP_Y + (float)AS_STOP_H * 0.5f;
+        av_draw_circle_glow((float)gx + 4.0f, stop_cy, 4.0f, 10.0f,
+                            as_alpha(accent, 54u));
+        av_draw_round_rect_fill((float)gx, stop_cy - 4.0f, (float)sq,
+                                (float)sq, 1.6f, accent);
+        av_text_draw(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK, "STOP",
+                     gx + sq + sq_gap, AS_STOP_TEXT_Y, AV_COL_BONE);
         const char *lead = "TAP: SELECT " AS_MIDDOT " ";
         char target[32];
         int n = snprintf(target, sizeof(target), "HOLD AI -> S%d", selected + 1);

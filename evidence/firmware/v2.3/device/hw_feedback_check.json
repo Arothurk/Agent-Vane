@@ -1,0 +1,145 @@
+{
+  "steps": [
+    {
+      "step": "haptics_strength_standard_to_light",
+      "new_logs": [
+        "I (330405) av_hw: haptic pulse strength=50 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_strength_light_to_standard",
+      "new_logs": [
+        "I (346571) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_toggle_off",
+      "new_logs": []
+    },
+    {
+      "step": "haptics_strength_while_off",
+      "new_logs": []
+    },
+    {
+      "step": "haptics_toggle_on_preview_light",
+      "new_logs": [
+        "I (376805) av_hw: haptic pulse strength=50 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_strength_light_to_standard_again",
+      "new_logs": [
+        "I (384438) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "display_brightness_plus_80_to_90",
+      "new_logs": [
+        "I (402205) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (402207) co5300_spi: set brightness to 90% (hardware value: 229)",
+        "I (402213) av_hw: brightness=90 applied"
+      ]
+    },
+    {
+      "step": "display_brightness_minus_90_to_80",
+      "new_logs": [
+        "I (414871) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (414873) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (414879) av_hw: brightness=80 applied"
+      ]
+    }
+  ],
+  "checks": {
+    "start_main_lens0": {
+      "ok": true,
+      "detail": {
+        "attempts": 1,
+        "topbar": "live"
+      }
+    },
+    "boot_haptic_ready_ledc": {
+      "ok": true,
+      "detail": [
+        "I (1151) av_hw: haptic=ready (ledc ch=1)"
+      ]
+    },
+    "boot_brightness_applied": {
+      "ok": true,
+      "detail": [
+        "I (1168) av_hw: brightness=80 applied"
+      ]
+    },
+    "strength_light_preview_50pct_80ms": {
+      "ok": true,
+      "detail": [
+        "I (330405) av_hw: haptic pulse strength=50 ms=80 ticks=3"
+      ]
+    },
+    "strength_standard_preview_80pct_80ms": {
+      "ok": true,
+      "detail": [
+        "I (346571) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    "haptics_off_suppresses_pulse": {
+      "ok": true,
+      "detail": []
+    },
+    "haptics_off_strength_adjust_suppresses_pulse": {
+      "ok": true,
+      "detail": []
+    },
+    "haptics_on_previews_light": {
+      "ok": true,
+      "detail": [
+        "I (376805) av_hw: haptic pulse strength=50 ms=80 ticks=3"
+      ]
+    },
+    "strength_standard_preview_again": {
+      "ok": true,
+      "detail": [
+        "I (384438) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    "brightness_plus_applied_90": {
+      "ok": true,
+      "detail": [
+        "I (402205) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (402207) co5300_spi: set brightness to 90% (hardware value: 229)",
+        "I (402213) av_hw: brightness=90 applied"
+      ]
+    },
+    "panel_brightness_command_90": {
+      "ok": true,
+      "detail": [
+        "I (402205) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (402207) co5300_spi: set brightness to 90% (hardware value: 229)",
+        "I (402213) av_hw: brightness=90 applied"
+      ]
+    },
+    "brightness_minus_applied_80": {
+      "ok": true,
+      "detail": [
+        "I (414871) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (414873) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (414879) av_hw: brightness=80 applied"
+      ]
+    },
+    "panel_brightness_command_80": {
+      "ok": true,
+      "detail": [
+        "I (414871) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (414873) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (414879) av_hw: brightness=80 applied"
+      ]
+    },
+    "returned_to_main": {
+      "ok": true,
+      "detail": {
+        "topbar": "live",
+        "chevron_px": 0
+      }
+    }
+  },
+  "ok": true
+}

@@ -1,0 +1,12 @@
+[PASS] impl_brief: D:\Mosaico\agent_vane_ws\projects\token_dial\IMPLEMENTATION.md (10038 bytes)
+[PASS] header_contract: D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game\include\app_game.h: base API missing=none; v0.2 contract missing=none
+[PASS] model_source: D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game\app_game.c: TODO=0; missing contract functions=none; leftover template comments=['Add touch-driven game logic here', 'Add fixed-step game logic here']
+[PASS] runtime_contract: D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game_runtime\app_game_runtime.c: TODO=0; missing model refs=none; draw calls=['DrawCurrentScreen', 'DrawRectangle']; DEMO literal=True; LIVE literal=False; left...
+[PASS] game_sim_manifest: D:\Mosaico\agent_vane_ws\projects\token_dial\game.sim.json: schema=raylib-lite-game-sim/v1; sources=['main/game_entry.c', 'components/app_game/app_game.c', 'components/app_game_runtime/app_game_runtime.c', 'components/ap...
+[PASS] model_test: MODEL_TEST_PASS (338 checks)
+[PASS] host_sim: PASS: exit 0, 480x480 frame rendered from projects/token_dial after 120 headless frames; frame copied to D:\Mosaico\token_dial\evidence\firmware\v2.4\build\verify\host_sim_frame.png (42692 bytes); game_id=token_dial
+[PASS] host_sim_gestures: 3 replay scenarios rendered distinct 480x480 frames after 8 headless frames (input adapter exercised; baseline differs): tap=4270293c874e; swipe_right=dd79fa56cf84; swipe_left=acefefe4529d
+[PASS] build_artifact: found 1 .irisfw artifact(s) (checksummed only, never sent to device): evidence/firmware/build/token_dial-system-update.irisfw size=468395 sha256=5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4
+RESULT: OK (pass=9 fail=0 pending=0 blocked=0 total=9)
+evidence: D:\Mosaico\token_dial\evidence\firmware\v2.4\build\verify\verification.json
+summary:  D:\Mosaico\token_dial\evidence\firmware\v2.4\build\verify\summary.md

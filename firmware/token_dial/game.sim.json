@@ -23,6 +23,7 @@
     "components/app_game_runtime/av_hw.c",
     "components/app_game_runtime/av_agent.c",
     "components/app_game_runtime/av_agent_screen.c",
-    "components/app_game_runtime/av_voice.c"
+    "components/app_game_runtime/av_voice.c",
+    "components/app_game_runtime/av_audio.c"
   ]
 }

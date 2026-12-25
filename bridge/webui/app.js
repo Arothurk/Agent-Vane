@@ -527,6 +527,23 @@
   }
 
   function renderPreview() {
+    const prefs = state.formPrefs || state.prefs || DEFAULT_PREFS;
+    const zh = Number(prefs.lang) === 1;
+    const largeType = !!prefs.large_type;
+    const brightness = Math.max(20, Math.min(100, Number(prefs.brightness) || DEFAULT_PREFS.brightness));
+    const stage = $('dial-preview');
+    if (stage) {
+      /* Simulate the CO5300 panel brightness on the live SVG preview. */
+      const factor = 0.40 + 0.60 * (brightness / 100);
+      stage.style.setProperty('--preview-brightness', factor.toFixed(3));
+      stage.classList.toggle('is-large-type', largeType);
+    }
+    const heroEl = $('dial-hero');
+    if (heroEl) heroEl.setAttribute('font-size', largeType ? '122' : '104');
+    const unitEl = $('dial-hero-unit');
+    if (unitEl) unitEl.setAttribute('font-size', largeType ? '44' : '36');
+    const resetLabel = $('dial-reset-label');
+    if (resetLabel) resetLabel.textContent = zh ? '重置 ' : 'RESET ';
     const lens = state.previewLens;
     const lensDisabled = lens === 2 && !state.show30d;
     const snapshot = state.snapshotOk ? state.snapshot : null;
@@ -577,17 +594,29 @@
 
     if (lensDisabled) {
       setText('dial-state', '30D OFF');
-      setText('dial-out', 'OUT —');
+      setText('dial-out', zh ? '预计 —' : 'OUT —');
     } else {
-      setText('dial-state', statusCapsule(snapshot));
+      const capsule = statusCapsule(snapshot);
+      let stateLabel = capsule;
+      if (zh) {
+        const zhState = {
+          CRUISE: 'CRUISE · 巡航',
+          PACE: 'PACE · 节奏',
+          NORMAL: 'NORMAL · 正常',
+          DEMO: 'DEMO · 演示',
+          LIVE: 'LIVE · 实时',
+        };
+        stateLabel = zhState[capsule] || capsule;
+      }
+      setText('dial-state', stateLabel);
       const eta =
         snapshot && snapshot.pace && typeof snapshot.pace === 'object'
           ? snapshot.pace.eta_minutes
           : null;
       if (typeof eta === 'number' && Number.isFinite(eta) && eta >= 0) {
-        setText('dial-out', 'OUT ≈ ' + Math.round(eta) + 'm');
+        setText('dial-out', (zh ? '预计 ≈ ' : 'OUT ≈ ') + Math.round(eta) + 'm');
       } else {
-        setText('dial-out', 'OUT —');
+        setText('dial-out', zh ? '预计 —' : 'OUT —');
       }
     }
 
@@ -1532,6 +1561,9 @@
     if (remote30) remote30.disabled = !state.show30d;
     renderPreview();
     renderWindows();
+    if (state.prefsLoaded && !state.applying) {
+      setStatus($('prefs-status'), 'Unsaved changes — preview updated; press Apply to send.', 'warn');
+    }
   }
 
   function applyPrefsToUI(prefs, options = {}) {
@@ -1587,6 +1619,11 @@
       const accentName = data.prefs.accent_name || (ACCENTS[data.prefs.accent_theme] || ACCENTS[0]).name;
       setStatus($('prefs-status'), 'Applied — device accepted accent ' + accentName + '.', 'ok');
       logActivity('Preferences applied (device status 0x00).', 'ok');
+      /* Show the real device settings effect in the capture card shortly
+       * after the main loop applies the config and redraws. */
+      window.setTimeout(() => {
+        if (!state.screenshotBusy) captureScreenshot();
+      }, 350);
     } else {
       const msg = apiErrorText(data);
       setStatus($('prefs-status'), 'Apply failed: ' + msg, 'error');
@@ -1659,7 +1696,7 @@
   // Event wiring
   // ------------------------------------------------------------------
 
-  function bindStepper(inputId, outId, decId, incId) {
+  function bindStepper(inputId, outId, decId, incId, onChange) {
     const input = $(inputId);
     if (!input) return;
     const step = Number(input.step) || 1;
@@ -1669,6 +1706,7 @@
       const out = $(outId);
       if (out) out.textContent = input.value + '%';
       updateRangeFill(input);
+      if (onChange) onChange();
     };
     const change = (direction) => {
       const current = Number(input.value);
@@ -1678,6 +1716,7 @@
       updateOutput();
     };
     input.addEventListener('input', updateOutput);
+    input.addEventListener('change', updateOutput);
     const dec = $(decId);
     const inc = $(incId);
     if (dec) dec.addEventListener('click', () => change(-1));
@@ -1751,8 +1790,8 @@
       const input = $(id);
       if (input) input.addEventListener('change', syncFormDerived);
     });
-    bindStepper('pref-brightness', 'pref-brightness-val', 'pref-brightness-dec', 'pref-brightness-inc');
-    bindStepper('pref-volume', 'pref-volume-val', 'pref-volume-dec', 'pref-volume-inc');
+    bindStepper('pref-brightness', 'pref-brightness-val', 'pref-brightness-dec', 'pref-brightness-inc', syncFormDerived);
+    bindStepper('pref-volume', 'pref-volume-val', 'pref-volume-dec', 'pref-volume-inc', syncFormDerived);
 
     document.querySelectorAll('.seg-btn[data-pref-group]').forEach((button) => {
       button.addEventListener('click', () => {

@@ -88,7 +88,7 @@
                 <text id="dial-out" x="240" y="270" text-anchor="middle" class="svg-out">OUT —</text>
                 <rect x="156" y="282" width="168" height="42" rx="21" fill="none" stroke="#F0EEE4" stroke-opacity="0.5" stroke-width="1.5"/>
                 <text id="dial-state" x="240" y="309" text-anchor="middle" class="svg-state">DEMO</text>
-                <text x="240" y="384" text-anchor="middle" class="svg-reset"><tspan fill="#A9AEB6">RESET </tspan><tspan id="dial-reset" fill="#F0EEE4">--:--:-- → --:--</tspan></text>
+                <text x="240" y="384" text-anchor="middle" class="svg-reset"><tspan id="dial-reset-label" fill="#A9AEB6">RESET </tspan><tspan id="dial-reset" fill="#F0EEE4">--:--:-- → --:--</tspan></text>
                 <text x="42" y="423" class="svg-wk-label">WK</text>
                 <g id="dial-wk-bar" aria-hidden="true">
                   <rect x="88" y="412" width="22" height="10" rx="2" class="wk-seg"/>
@@ -331,7 +331,7 @@
               </div>
             </div>
             <label class="switch-row" for="pref-large-type">
-              <span class="switch-label">Large type <small>bigger hero numerals</small></span>
+              <span class="switch-label">Large type <small>MAIN focus numerals</small></span>
               <input type="checkbox" class="switch-input" id="pref-large-type">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
@@ -341,7 +341,7 @@
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-aod">
-              <span class="switch-label">AOD <small>ambient display</small></span>
+              <span class="switch-label">AOD <small>saved pref · panel AOD not wired</small></span>
               <input type="checkbox" class="switch-input" id="pref-aod">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
@@ -399,7 +399,7 @@
               </div>
             </div>
             <label class="switch-row" for="pref-adaptive-chime">
-              <span class="switch-label">Adaptive chime <small>context-aware cue</small></span>
+              <span class="switch-label">Adaptive chime <small>saved pref · no mic analysis</small></span>
               <input type="checkbox" class="switch-input" id="pref-adaptive-chime">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
@@ -438,6 +438,8 @@
               </div>
             </div>
           </fieldset>
+
+          <p class="hint prefs-note" id="prefs-note">Preview updates live for brightness, large type, language, accent, 30D and motion; Apply sends the 24-byte AVC1 block (0x2001/2) to Mosaico. AOD and adaptive chime are saved preferences only; power/battery states remain UI demos.</p>
 
           <div class="preset-row">
             <span class="meta-key">PRESETS</span>

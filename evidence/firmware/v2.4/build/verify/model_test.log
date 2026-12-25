@@ -1,0 +1,18 @@
+compiler: D:\Mosaico\agent_vane_ws\.tools\host-cc\bin\cc.cmd (kind=gnu)
+compile command: ['D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd', '-std=c11', '-Wall', '-Wextra', '-Werror', '-O1', '-I', 'D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game\\include', 'D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.4\\build\\verify\\model_test.c', 'D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game\\app_game.c', '-o', 'D:\\Mosaico\\token_dial\\evidence\\firmware\\v2.4\\build\\verify\\model_test.exe']
+compile exit: 0
+--- compile stdout ---
+
+--- compile stderr ---
+
+run command: [D:\Mosaico\token_dial\evidence\firmware\v2.4\build\verify\model_test.exe]
+run exit: 0
+--- run stdout ---
+PHASE CLAUDE
+PROVIDER CODEX
+PROVIDER OPENCODE
+PROVIDER WRAP
+MODEL_TEST_PASS (338 checks)
+
+--- run stderr ---
+

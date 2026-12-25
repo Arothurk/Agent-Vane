@@ -1,0 +1,298 @@
+{
+  "steps": [
+    {
+      "step": "haptics_strength_standard_to_light",
+      "new_logs": [
+        "I (48908) av_hw: haptic pulse strength=52 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_strength_light_to_standard",
+      "new_logs": [
+        "I (60975) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_toggle_off",
+      "new_logs": []
+    },
+    {
+      "step": "haptics_strength_while_off",
+      "new_logs": []
+    },
+    {
+      "step": "haptics_toggle_on_preview_light",
+      "new_logs": [
+        "I (86975) av_hw: haptic pulse strength=52 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "haptics_strength_light_to_standard_again",
+      "new_logs": [
+        "I (94041) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    {
+      "step": "sound_toggle_on_soft_35",
+      "new_logs": [
+        "I (110641) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (110642) av_audio: service=ready",
+        "I (110830) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (110833) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (110852) av_audio: tone=soft vol=35 frames=2688",
+        "I (111077) av_audio: tone=stopped"
+      ]
+    },
+    {
+      "step": "sound_tone_soft_to_relay",
+      "new_logs": [
+        "I (122442) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (122600) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (122605) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (122641) av_audio: tone=relay vol=35 frames=2304",
+        "I (122839) av_audio: tone=stopped"
+      ]
+    },
+    {
+      "step": "sound_volume_plus_35_to_40",
+      "new_logs": [
+        "I (135841) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (135999) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (136004) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (136040) av_audio: tone=relay vol=40 frames=2304",
+        "I (136237) av_audio: tone=stopped"
+      ]
+    },
+    {
+      "step": "sound_toggle_off",
+      "new_logs": [
+        "I (145842) av_hw: haptic pulse strength=30 ms=30 ticks=1"
+      ]
+    },
+    {
+      "step": "sound_tone_while_off",
+      "new_logs": [
+        "I (161941) av_hw: haptic pulse strength=30 ms=30 ticks=1"
+      ]
+    },
+    {
+      "step": "display_brightness_plus_70_to_80",
+      "new_logs": [
+        "I (184381) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (184405) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (184407) av_hw: brightness=80 applied"
+      ]
+    },
+    {
+      "step": "display_brightness_minus_80_to_70",
+      "new_logs": [
+        "I (197342) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (197345) co5300_spi: set brightness to 70% (hardware value: 178)",
+        "I (197351) av_hw: brightness=70 applied"
+      ]
+    }
+  ],
+  "checks": {
+    "test_start_prefs_applied": {
+      "ok": true,
+      "detail": {
+        "resp": "00"
+      }
+    },
+    "start_main_lens0": {
+      "ok": true,
+      "detail": {
+        "attempts": 1,
+        "topbar": "live"
+      }
+    },
+    "boot_haptic_ready_ledc": {
+      "ok": true,
+      "detail": [
+        "I (1192) av_hw: haptic=ready (ledc ch=1)"
+      ]
+    },
+    "boot_brightness_applied": {
+      "ok": true,
+      "detail": [
+        "I (1115901) av_hw: brightness=70 applied",
+        "I (1209) av_hw: brightness=70 applied"
+      ]
+    },
+    "strength_light_preview_52pct_80ms": {
+      "ok": true,
+      "detail": [
+        "I (48908) av_hw: haptic pulse strength=52 ms=80 ticks=3"
+      ]
+    },
+    "strength_standard_preview_80pct_80ms": {
+      "ok": true,
+      "detail": [
+        "I (60975) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    "haptics_off_suppresses_pulse": {
+      "ok": true,
+      "detail": []
+    },
+    "haptics_off_strength_adjust_suppresses_pulse": {
+      "ok": true,
+      "detail": []
+    },
+    "haptics_on_previews_light_52": {
+      "ok": true,
+      "detail": [
+        "I (86975) av_hw: haptic pulse strength=52 ms=80 ticks=3"
+      ]
+    },
+    "strength_standard_preview_again": {
+      "ok": true,
+      "detail": [
+        "I (94041) av_hw: haptic pulse strength=80 ms=80 ticks=3"
+      ]
+    },
+    "sound_on_soft_preview": {
+      "ok": true,
+      "detail": [
+        "I (110641) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (110642) av_audio: service=ready",
+        "I (110830) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (110833) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (110852) av_audio: tone=soft vol=35 frames=2688",
+        "I (111077) av_audio: tone=stopped"
+      ]
+    },
+    "sound_tone_relay_preview": {
+      "ok": true,
+      "detail": [
+        "I (122442) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (122600) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (122605) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (122641) av_audio: tone=relay vol=35 frames=2304",
+        "I (122839) av_audio: tone=stopped"
+      ]
+    },
+    "sound_volume_plus_relay_40": {
+      "ok": true,
+      "detail": [
+        "I (135841) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (135999) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16",
+        "I (136004) mosaico_audio: Non-silent PCM submitted to ES8311",
+        "I (136040) av_audio: tone=relay vol=40 frames=2304",
+        "I (136237) av_audio: tone=stopped"
+      ]
+    },
+    "sound_off_toggle_no_tone": {
+      "ok": true,
+      "detail": [
+        "I (145842) av_hw: haptic pulse strength=30 ms=30 ticks=1"
+      ]
+    },
+    "sound_off_suppresses_tone": {
+      "ok": true,
+      "detail": [
+        "I (161941) av_hw: haptic pulse strength=30 ms=30 ticks=1"
+      ]
+    },
+    "brightness_plus_applied_80": {
+      "ok": true,
+      "detail": [
+        "I (184381) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (184405) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (184407) av_hw: brightness=80 applied"
+      ]
+    },
+    "panel_brightness_command_80": {
+      "ok": true,
+      "detail": [
+        "I (184381) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (184405) co5300_spi: set brightness to 80% (hardware value: 204)",
+        "I (184407) av_hw: brightness=80 applied"
+      ]
+    },
+    "brightness_minus_applied_70": {
+      "ok": true,
+      "detail": [
+        "I (197342) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (197345) co5300_spi: set brightness to 70% (hardware value: 178)",
+        "I (197351) av_hw: brightness=70 applied"
+      ]
+    },
+    "panel_brightness_command_70": {
+      "ok": true,
+      "detail": [
+        "I (197342) av_hw: haptic pulse strength=30 ms=30 ticks=1",
+        "I (197345) co5300_spi: set brightness to 70% (hardware value: 178)",
+        "I (197351) av_hw: brightness=70 applied"
+      ]
+    },
+    "returned_to_main": {
+      "ok": true,
+      "detail": {
+        "topbar": "live",
+        "chevron_px": 0
+      }
+    },
+    "restored_orig_prefs": {
+      "ok": true,
+      "detail": {
+        "resp": "00",
+        "readback": {
+          "accent_theme": 0,
+          "adaptive_chime": false,
+          "aod_enabled": false,
+          "brightness": 70,
+          "default_lens": 0,
+          "dnd": true,
+          "face_dnd": true,
+          "haptics_on": true,
+          "haptics_strength": 1,
+          "lang": 1,
+          "large_type": false,
+          "reduce_motion": false,
+          "show_30d": true,
+          "sound_on": false,
+          "sound_tone": 1,
+          "sound_volume": 35
+        }
+      }
+    }
+  },
+  "orig_prefs": {
+    "accent_theme": 0,
+    "adaptive_chime": false,
+    "aod_enabled": false,
+    "brightness": 70,
+    "default_lens": 0,
+    "dnd": true,
+    "face_dnd": true,
+    "haptics_on": true,
+    "haptics_strength": 1,
+    "lang": 1,
+    "large_type": false,
+    "reduce_motion": false,
+    "show_30d": true,
+    "sound_on": false,
+    "sound_tone": 1,
+    "sound_volume": 35
+  },
+  "test_start_prefs": {
+    "accent_theme": 0,
+    "adaptive_chime": false,
+    "aod_enabled": false,
+    "brightness": 70,
+    "default_lens": 0,
+    "dnd": true,
+    "face_dnd": true,
+    "haptics_on": true,
+    "haptics_strength": 1,
+    "lang": 1,
+    "large_type": false,
+    "reduce_motion": false,
+    "show_30d": true,
+    "sound_on": false,
+    "sound_tone": 1,
+    "sound_volume": 35
+  },
+  "ok": true
+}

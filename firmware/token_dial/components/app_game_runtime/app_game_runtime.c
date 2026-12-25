@@ -29,6 +29,7 @@
 #include "av_agent.h"
 #include "av_agent_screen.h"
 #include "av_voice.h"
+#include "av_audio.h"
 #include "av_hw.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
@@ -38,6 +39,7 @@
 #include "av_theme.h"
 #include "private/game_config.h"
 #include "raylib_lite_raylib.h"
+#include "raylib_lite_raylib_port.h"
 
 /* Fixed milestone label shown by the screen modules (always demo data). */
 #define AV_MILESTONE_LABEL "DEMO"
@@ -110,14 +112,12 @@ enum {
     SWIPE_SETTLE_TICKS = 5,  /* ~167 ms swipe release settle at 30 Hz */
     FACE_DOWN_TICKS = 24,    /* ~0.8 s face-down debounce at 30 Hz */
     FACE_UP_TICKS = 9,       /* ~0.3 s face-up wake debounce at 30 Hz */
-    HAPTIC_TAP_LIGHT_PCT = 35,
     HAPTIC_TAP_STANDARD_PCT = 60,
     HAPTIC_TAP_MS = 40,
     HAPTIC_SETTING_PCT = 30,
     HAPTIC_SETTING_MS = 30,
     /* Haptics-page preview pulses (turning haptics on / changing strength):
      * long and strong enough to compare LIGHT vs STANDARD by feel. */
-    HAPTIC_PREVIEW_LIGHT_PCT = 50,
     HAPTIC_PREVIEW_STANDARD_PCT = 80,
     HAPTIC_PREVIEW_MS = 80,
     HAPTIC_SWITCH_PCT = 50,
@@ -127,7 +127,9 @@ enum {
     HAPTIC_CRIT_PCT = 80,
     HAPTIC_CRIT_MS = 120,
     HAPTIC_OVER_PCT = 100,
-    HAPTIC_OVER_MS = 200
+    HAPTIC_OVER_MS = 200,
+    HAPTIC_LIGHT_SCALE_PCT = 65,
+    HAPTIC_LIGHT_MIN_PCT = 15
 };
 
 /* v0.8 direct-touch hit zones (480x480 screen coordinates, inclusive). */
@@ -197,8 +199,12 @@ typedef struct {
     bool render_dirty;
 
     /* Last brightness percentage applied to the CO5300 panel (-1 forces a
-     * fresh apply after state resets). */
+     * fresh apply after state resets). Brightness is only sent after the
+     * async display worker has been drained (`port_flush`), otherwise the
+     * CO5300 0x51 tx_param races the presenter's queued SPI color transfer
+     * and can deadlock the SPI panel IO. */
     int32_t applied_brightness;
+    uint32_t brightness_retry_tick;
 
     /* v2.1 horizontal swipe release settle (fixed-tick, deterministic).
      * swipe_settle_offset* values track the pre-swipe page's x offset; a
@@ -436,75 +442,132 @@ static void face_tracking_clear(host_state_t *state)
     state->face_up_since_tick = 0;
 }
 
+/* v2.4 output gating: DND quiet hours [22:00, 08:00) derived from the local
+ * time-of-day metadata in the displayed live/demo view; screen preview states
+ * other than ACTIVE are silent too. Unknown time (-1) does not mute. */
+static int current_observed_second_of_day(const host_state_t *state)
+{
+    av_game_view_t view;
+    if (av_live_get_last_view(&view, state->clock_ticks)) {
+        return view.observed_second_of_day;
+    }
+    view = av_game_view(state->game);
+    return view.observed_second_of_day;
+}
+
+static bool quiet_hours_active(const host_state_t *state)
+{
+    if (!state->ui.dnd) {
+        return false;
+    }
+    const int sod = current_observed_second_of_day(state);
+    if (sod < 0) {
+        return false;
+    }
+    return sod >= 22 * 3600 || sod < 8 * 3600;
+}
+
+static bool output_muted(const host_state_t *state)
+{
+    return state->ui.power != AV_POWER_ACTIVE || quiet_hours_active(state);
+}
+
+static uint8_t haptic_scale_strength(const host_state_t *state, uint8_t base_pct)
+{
+    if (state->ui.haptics_strength != 0) {
+        return base_pct;
+    }
+    uint32_t scaled = ((uint32_t)base_pct * (uint32_t)HAPTIC_LIGHT_SCALE_PCT +
+                       50u) / 100u;
+    if (scaled < (uint32_t)HAPTIC_LIGHT_MIN_PCT) {
+        scaled = (uint32_t)HAPTIC_LIGHT_MIN_PCT;
+    }
+    return (uint8_t)scaled;
+}
+
 static void haptics_pulse(host_state_t *state, uint8_t strength_pct,
                           uint16_t duration_ms)
 {
-    if (!state->ui.haptics_on) {
+    if (!state->ui.haptics_on || output_muted(state)) {
         av_hw_haptic_stop();
         return;
     }
-    av_hw_haptic_pulse(strength_pct, duration_ms);
+    av_hw_haptic_pulse(haptic_scale_strength(state, strength_pct),
+                       duration_ms);
 }
 
-static uint8_t haptic_tap_strength(const host_state_t *state)
+static void sound_play_feedback(host_state_t *state)
 {
-    return state->ui.haptics_strength == 0
-               ? (uint8_t)HAPTIC_TAP_LIGHT_PCT
-               : (uint8_t)HAPTIC_TAP_STANDARD_PCT;
+    if (!state->ui.sound_on) {
+        av_audio_stop();
+        return;
+    }
+    if (output_muted(state) || av_voice_recording() || av_voice_clip_ready()) {
+        return;
+    }
+    int vol = state->ui.sound_volume;
+    if (vol < 20) {
+        vol = 20;
+    } else if (vol > 100) {
+        vol = 100;
+    }
+    (void)av_audio_play((uint8_t)(state->ui.sound_tone != 0 ? 1u : 0u),
+                        (uint8_t)vol);
+}
+
+static void haptic_preview_selected(host_state_t *state)
+{
+    haptics_pulse(state, (uint8_t)HAPTIC_PREVIEW_STANDARD_PCT,
+                  (uint16_t)HAPTIC_PREVIEW_MS);
 }
 
 static void haptic_tap(host_state_t *state)
 {
-    haptics_pulse(state, haptic_tap_strength(state), (uint16_t)HAPTIC_TAP_MS);
+    haptics_pulse(state, (uint8_t)HAPTIC_TAP_STANDARD_PCT,
+                  (uint16_t)HAPTIC_TAP_MS);
 }
 
 static void haptic_setting_adjust(host_state_t *state)
 {
-    if (!state->ui.haptics_on) {
-        av_hw_haptic_stop();
-        return;
-    }
-    /* v2.3: on the HAPTICS page, preview the selected strength (and preview
-     * when toggling ON) instead of a fixed weak tick that felt identical for
-     * LIGHT and STANDARD. Other settings keep the short confirm pulse. */
+    /* v2.4: the HAPTICS page previews the selected strength (LIGHT scales the
+     * 80% base to 52%); other settings keep the short confirm pulse. Quiet
+     * hours and non-ACTIVE preview states suppress output and stop the motor. */
     if (state->ui.subpage == AV_SUB_HAPTICS) {
-        const uint8_t pct = state->ui.haptics_strength == 0
-                                ? (uint8_t)HAPTIC_PREVIEW_LIGHT_PCT
-                                : (uint8_t)HAPTIC_PREVIEW_STANDARD_PCT;
-        av_hw_haptic_pulse(pct, (uint16_t)HAPTIC_PREVIEW_MS);
+        haptic_preview_selected(state);
         return;
     }
-    av_hw_haptic_pulse((uint8_t)HAPTIC_SETTING_PCT,
-                       (uint16_t)HAPTIC_SETTING_MS);
+    haptics_pulse(state, (uint8_t)HAPTIC_SETTING_PCT,
+                  (uint16_t)HAPTIC_SETTING_MS);
 }
 
 static void haptic_phase_switch(host_state_t *state, av_phase_t phase)
 {
-    if (!state->ui.haptics_on) {
-        av_hw_haptic_stop();
-        return;
-    }
     switch (phase) {
     case AV_PHASE_WARN80:
-        av_hw_haptic_pulse((uint8_t)HAPTIC_WARN_PCT, (uint16_t)HAPTIC_WARN_MS);
+        haptics_pulse(state, (uint8_t)HAPTIC_WARN_PCT,
+                      (uint16_t)HAPTIC_WARN_MS);
         break;
     case AV_PHASE_CRIT95:
-        av_hw_haptic_pulse((uint8_t)HAPTIC_CRIT_PCT, (uint16_t)HAPTIC_CRIT_MS);
+        haptics_pulse(state, (uint8_t)HAPTIC_CRIT_PCT,
+                      (uint16_t)HAPTIC_CRIT_MS);
         break;
     case AV_PHASE_OVER:
-        av_hw_haptic_pulse((uint8_t)HAPTIC_OVER_PCT, (uint16_t)HAPTIC_OVER_MS);
+        haptics_pulse(state, (uint8_t)HAPTIC_OVER_PCT,
+                      (uint16_t)HAPTIC_OVER_MS);
         break;
     default:
-        av_hw_haptic_pulse((uint8_t)HAPTIC_SWITCH_PCT,
-                           (uint16_t)HAPTIC_SWITCH_MS);
+        haptics_pulse(state, (uint8_t)HAPTIC_SWITCH_PCT,
+                      (uint16_t)HAPTIC_SWITCH_MS);
         break;
     }
+    sound_play_feedback(state);
 }
 
 static void haptic_provider_switch(host_state_t *state)
 {
     haptics_pulse(state, (uint8_t)HAPTIC_SWITCH_PCT,
                   (uint16_t)HAPTIC_SWITCH_MS);
+    sound_play_feedback(state);
 }
 
 /* Adjust the selected setting, then persist only when the state actually
@@ -522,6 +585,9 @@ static bool adjust_setting(host_state_t *state, int direction)
         }
         av_prefs_save(&state->ui);
         haptic_setting_adjust(state);
+        if (state->ui.subpage == AV_SUB_SOUND) {
+            sound_play_feedback(state);
+        }
         return true;
     }
     return false;
@@ -1995,6 +2061,7 @@ static int initialize(void *value, const char *asset_root)
     av_live_init();
     av_remote_init();
     av_voice_init();
+    av_audio_init();
     av_agent_init();
     av_hw_init();
     reset_session_state(state);
@@ -2027,6 +2094,7 @@ static void shutdown(void *value)
     page_cache_free(state->page_cache_pixels);
     state->page_cache_pixels = NULL;
     av_agent_shutdown();
+    av_audio_shutdown();
     av_voice_shutdown();
     av_remote_shutdown();
     av_live_shutdown();
@@ -2132,6 +2200,7 @@ static void update(void *value)
     av_hw_tick(state->clock_ticks);
 
     /* Remote configuration/control (RPC staged -> main-loop apply). */
+    const av_ui_state_t before_remote = state->ui;
     const uint32_t remote_bits = av_remote_tick(&state->ui);
     if (remote_bits != 0u) {
         state->render_dirty = true;
@@ -2139,10 +2208,34 @@ static void update(void *value)
     if (remote_bits & AV_REMOTE_TICK_CONFIG_CHANGED) {
         clamp_lens_if_unavailable(state);
         av_prefs_save(&state->ui);
+        const bool haptics_changed =
+            before_remote.haptics_on != state->ui.haptics_on ||
+            before_remote.haptics_strength != state->ui.haptics_strength;
+        const bool sound_changed =
+            before_remote.sound_on != state->ui.sound_on ||
+            before_remote.sound_volume != state->ui.sound_volume ||
+            before_remote.sound_tone != state->ui.sound_tone ||
+            before_remote.adaptive_chime != state->ui.adaptive_chime;
+        if (haptics_changed) {
+            haptic_preview_selected(state);
+        }
+        if (sound_changed) {
+            sound_play_feedback(state);
+        }
     }
-    if (state->ui.brightness != state->applied_brightness) {
-        state->applied_brightness = state->ui.brightness;
-        (void)av_hw_brightness_set((uint8_t)state->applied_brightness);
+    if (state->ui.brightness != state->applied_brightness &&
+            state->clock_ticks >= state->brightness_retry_tick) {
+        /* Wait for the async presenter/display worker to finish any queued
+         * SPI color transfer before sending the CO5300 brightness command.
+         * Calling panel IO from the main loop while a frame is in flight can
+         * deadlock the shared SPI panel IO (observed as a frozen main loop at
+         * 'Device handle display_lcd found'). */
+        if (raylib_lite_raylib_port_flush(250u) == RAYLIB_LITE_OK) {
+            state->applied_brightness = state->ui.brightness;
+            (void)av_hw_brightness_set((uint8_t)state->applied_brightness);
+        } else {
+            state->brightness_retry_tick = state->clock_ticks + 30u;
+        }
     }
     if (remote_bits & AV_REMOTE_TICK_ACTION_APPLIED) {
         clamp_lens_if_unavailable(state);
@@ -2177,6 +2270,11 @@ static void update(void *value)
     case AV_VOICE_EVT_NONE:
     default:
         break;
+    }
+    if (av_voice_recording() || av_voice_clip_ready()) {
+        av_audio_stop();
+    } else {
+        av_audio_tick(state->clock_ticks);
     }
     const int prev_sel = state->ui.agent_selected;
     const uint8_t prev_count = state->ui.agent_count;

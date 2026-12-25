@@ -1142,6 +1142,8 @@ button.pill:hover {
   display: block;
   width: 100%;
   height: auto;
+  filter: brightness(var(--preview-brightness, 1));
+  transition: filter 140ms ease;
 }
 
 .dial-svg text {
@@ -1949,6 +1951,10 @@ input[type="range"]:focus-visible {
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 0 4px;
+}
+
+.prefs-note {
+  margin: 10px 0 0;
 }
 
 .preset-row .btn-row {

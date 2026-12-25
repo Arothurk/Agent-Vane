@@ -1,0 +1,45 @@
+[+   0.0s] build: preparing D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project
+[+  10.5s] build: preparing build environment (10s elapsed)
+[+  19.3s] build: configuring (CMake)
+[+  19.3s] build: resolving 18 dependencies
+[+  29.4s] build: configuring (10s elapsed)
+[+  39.5s] build: configuring (20s elapsed)
+[+  48.2s] build: configuration complete (41.1s)
+[+  53.7s] build: building 0% (1/1488)
+[+  63.8s] build: building (10s elapsed)
+[+  74.5s] build: building 10% (149/1488)
+[+  85.8s] build: building (32s elapsed)
+[+  89.0s] build: building 20% (298/1488)
+[+ 100.9s] build: building (47s elapsed)
+[+ 101.9s] build: building 30% (447/1488)
+[+ 112.0s] build: building (58s elapsed)
+[+ 114.5s] build: building 40% (596/1488)
+[+ 124.9s] build: building (71s elapsed)
+[+ 128.9s] build: building 50% (744/1488)
+[+ 139.9s] build: building (86s elapsed)
+[+ 145.4s] build: building 60% (893/1488)
+[+ 155.5s] build: building (101s elapsed)
+[+ 166.4s] build: building (112s elapsed)
+[+ 166.7s] build: building 70% (1042/1488)
+[+ 177.9s] build: building (124s elapsed)
+[+ 181.0s] build: building 80% (1191/1488)
+[+ 191.3s] build: building (137s elapsed)
+[+ 195.6s] build: building 90% (1340/1488)
+[+ 207.2s] build: building (153s elapsed)
+[+ 217.2s] build: building (163s elapsed)
+[+ 227.3s] build: building (173s elapsed)
+[+ 233.3s] build: linking application
+[+ 233.9s] build: generating firmware image
+[+ 234.2s] build: checking firmware size
+[+ 234.2s] build: building 100% (1488/1488)
+[+ 234.3s] build: configuring (CMake)
+[+ 234.5s] build: complete in 234.2s, warnings: 4, firmware: 2.53 MiB
+[+ 287.2s] idf: building 14% (1/7)
+[+ 287.3s] idf: building 28% (2/7)
+[+ 297.5s] idf: building 42% (3/7)
+[+ 299.2s] idf: building 57% (4/7)
+[+ 299.7s] idf: building 71% (5/7)
+[+ 300.0s] idf: building 85% (6/7)
+[+ 301.2s] idf: building 100% (7/7)
+[+ 301.2s] idf: Executing action: system-update-bundle
+[+ 301.4s] system update bundle: D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project\build\token_dial-system-update.irisfw

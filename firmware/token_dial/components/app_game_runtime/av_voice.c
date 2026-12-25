@@ -42,6 +42,7 @@
 #include "av_font.h"
 #include "av_theme.h"
 #include "av_agent.h"
+#include "av_audio.h"
 
 #if defined(ESP_PLATFORM)
 #include "sdkconfig.h"
@@ -538,6 +539,10 @@ fail:
 
 static bool voice_device_stream_open(void)
 {
+    /* The chime worker and the voice capture path both own the ES8311/I2S
+     * codec; release the short chime playback before opening the microphone
+     * stream so the two codec clients never overlap. */
+    av_audio_stop();
     if (!voice_device_audio_objects_init()) {
         return false;
     }

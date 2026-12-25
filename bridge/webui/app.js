@@ -10,6 +10,68 @@
     4: { name: 'CORAL', hex: '#FF6E64', rgb: '255, 110, 100', ink: '#1C0807' },
   };
 
+  /* Chinese copy for the Custom settings panel. The HTML keeps the English
+   * source strings; applyPanelLanguage swaps textContent and aria labels
+   * only (no HTML injection) when the device language field is 中文. */
+  const PANEL_ZH = {
+    'prefs.eyebrow': 'AVC1 · 24 字节',
+    'prefs.title': '自定义设置',
+    'prefs.group.display': '显示',
+    'prefs.group.sound': '声音与触感',
+    'prefs.group.focus': '专注与系统',
+    'prefs.lang': '语言',
+    'prefs.lang.hint': '英语 / 中文',
+    'prefs.large_type': '大号字体',
+    'prefs.large_type.hint': '仅 MAIN 主数字',
+    'prefs.reduce_motion': '减弱动效',
+    'prefs.reduce_motion.hint': '静态强调与光晕',
+    'prefs.aod': '息屏显示',
+    'prefs.aod.hint': '仅保存偏好 · 面板 AOD 未接入',
+    'prefs.show_30d': '30D 窗口',
+    'prefs.show_30d.hint': '额外月度镜头',
+    'prefs.brightness': '亮度',
+    'prefs.brightness.hint': '20–100 步进 10',
+    'prefs.accent': '强调色',
+    'prefs.accent.hint': '仪表主题',
+    'prefs.sound': '声音',
+    'prefs.sound.hint': '总开关',
+    'prefs.volume': '音量',
+    'prefs.volume.hint': '20–100 步进 5',
+    'prefs.tone': '提示音',
+    'prefs.tone.relay': '接力',
+    'prefs.tone.soft': '柔和',
+    'prefs.adaptive_chime': '自适应提示音',
+    'prefs.adaptive_chime.hint': '仅保存偏好 · 无麦克风分析',
+    'prefs.haptics': '触觉反馈',
+    'prefs.haptics.hint': '触控反馈',
+    'prefs.haptics_strength': '触觉强度',
+    'prefs.haptics.light': '轻',
+    'prefs.haptics.standard': '标准',
+    'prefs.dnd': '免打扰',
+    'prefs.dnd.hint': '静音时段',
+    'prefs.face_dnd': '面朝下免打扰',
+    'prefs.face_dnd.hint': '自动静音',
+    'prefs.default_window': '默认窗口',
+    'prefs.default_window.hint': '启动 / 重置时应用',
+    'prefs.note': '亮度、大号字体、语言、强调色、30D 与动效在预览中即时更新；应用会通过 0x2001/2 向 Mosaico 发送 24 字节 AVC1。AOD 与自适应提示音仅保存偏好；电源 / 电池状态仍为 UI 演示。',
+    'prefs.presets': '预设',
+    'prefs.preset.focus': '专注',
+    'prefs.preset.showcase': '展示',
+    'prefs.preset.night': '夜间',
+    'prefs.apply': '应用',
+    'prefs.reload': '重新读取',
+    'prefs.reset_defaults': '恢复默认',
+    'prefs.aria.language': '语言',
+    'prefs.aria.accent': '强调色主题',
+    'prefs.aria.tone': '提示音音色',
+    'prefs.aria.haptics_strength': '触觉强度',
+    'prefs.aria.default_window': '默认窗口',
+    'prefs.aria.brightness_dec': '降低亮度',
+    'prefs.aria.brightness_inc': '提高亮度',
+    'prefs.aria.volume_dec': '降低音量',
+    'prefs.aria.volume_inc': '提高音量',
+  };
+
   const DEFAULT_PREFS = {
     lang: 0,
     large_type: false,
@@ -109,6 +171,7 @@
     deviceLogged: false,
     prefs: null,
     prefsLoaded: false,
+    uiLang: 0,
     formPrefs: { ...DEFAULT_PREFS },
     previewLens: 0,
     show30d: true,
@@ -134,6 +197,50 @@
   function setText(id, text) {
     const el = $(id);
     if (el) el.textContent = text;
+  }
+
+  let i18nDefaultsCaptured = false;
+
+  function captureI18nDefaults() {
+    if (i18nDefaultsCaptured) return;
+    i18nDefaultsCaptured = true;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.dataset.i18nDefault = el.textContent;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.dataset.i18nAriaDefault = el.getAttribute('aria-label') || '';
+    });
+  }
+
+  function panelZh() {
+    return Number(state.uiLang) === 1;
+  }
+
+  function panelText(en, zh) {
+    return panelZh() ? zh : en;
+  }
+
+  /* Localize the Custom settings panel itself from the language preference
+   * (draft while editing, applied value after load/apply). Uses textContent
+   * and aria-label updates only; no HTML injection. */
+  function applyPanelLanguage(lang) {
+    captureI18nDefaults();
+    const zh = Number(lang) === 1;
+    state.uiLang = zh ? 1 : 0;
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      const translated = PANEL_ZH[key];
+      el.textContent = zh && translated ? translated : (el.dataset.i18nDefault || el.textContent);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.dataset.i18nAria;
+      const translated = PANEL_ZH[key];
+      el.setAttribute(
+        'aria-label',
+        zh && translated ? translated : (el.dataset.i18nAriaDefault || el.getAttribute('aria-label') || '')
+      );
+    });
   }
 
   function setStatus(el, text, kind) {
@@ -1540,29 +1647,40 @@
         ? prefs.accent_name
         : (ACCENTS[prefs.accent_theme] || ACCENTS[0]).name;
     const lens = LENS_LABELS[prefs.default_lens] || '5H';
-    const summary =
-      'Device: accent ' + accentName +
-      ' · 30D ' + (prefs.show_30d ? 'ON' : 'OFF') +
-      ' · default ' + lens +
-      ' · brightness ' + prefs.brightness + '%' +
-      ' · volume ' + prefs.sound_volume + '%' +
-      ' · ' + (prefs.lang === 1 ? '中文' : 'EN');
+    const summary = panelZh()
+      ? '设备：强调色 ' + accentName +
+        ' · 30D ' + (prefs.show_30d ? '开' : '关') +
+        ' · 默认 ' + lens +
+        ' · 亮度 ' + prefs.brightness + '%' +
+        ' · 音量 ' + prefs.sound_volume + '%' +
+        ' · 设备语言 ' + (prefs.lang === 1 ? '中文' : 'EN')
+      : 'Device: accent ' + accentName +
+        ' · 30D ' + (prefs.show_30d ? 'ON' : 'OFF') +
+        ' · default ' + lens +
+        ' · brightness ' + prefs.brightness + '%' +
+        ' · volume ' + prefs.sound_volume + '%' +
+        ' · ' + (prefs.lang === 1 ? '中文' : 'EN');
     setText('prefs-current', summary);
   }
 
   function syncFormDerived() {
     const prefs = readPrefsForm();
     state.formPrefs = prefs;
+    applyPanelLanguage(prefs.lang);
     state.show30d = !!prefs.show_30d;
     applyAccentTheme(prefs.accent_theme);
     document.body.classList.toggle('reduce-motion', !!prefs.reduce_motion);
     if (!state.show30d && state.previewLens === 2) state.previewLens = 0;
     const remote30 = $('remote-lens-30d');
     if (remote30) remote30.disabled = !state.show30d;
+    if (state.prefsLoaded) updatePrefsSummary(state.prefs || prefs);
     renderPreview();
     renderWindows();
     if (state.prefsLoaded && !state.applying) {
-      setStatus($('prefs-status'), 'Unsaved changes — preview updated; press Apply to send.', 'warn');
+      setStatus($('prefs-status'), panelText(
+        'Unsaved changes — preview updated; press Apply to send.',
+        '未应用更改 — 预览已更新；点击“应用”发送。'
+      ), 'warn');
     }
   }
 
@@ -1570,6 +1688,7 @@
     const merged = { ...DEFAULT_PREFS, ...prefs };
     prefsToForm(merged);
     state.formPrefs = { ...merged };
+    applyPanelLanguage(merged.lang);
     state.show30d = !!merged.show_30d;
     applyAccentTheme(Number(merged.accent_theme) || 0);
     document.body.classList.toggle('reduce-motion', !!merged.reduce_motion);
@@ -1586,19 +1705,25 @@
   }
 
   async function loadPrefs(manual) {
-    if (manual) setStatus($('prefs-status'), 'Reloading device preferences…', 'busy');
+    if (manual) setStatus($('prefs-status'), panelText('Reloading device preferences…', '正在重新读取设备偏好…'), 'busy');
     const { data } = await requestJson('/api/prefs');
     if (data.ok && data.prefs && typeof data.prefs === 'object') {
       applyPrefsToUI(data.prefs, { devicePrefs: true });
-      setStatus($('prefs-status'), 'Loaded device preferences (AVC1 · 0x2001/3).', 'ok');
-      if (manual) logActivity('Preferences reloaded from device.', 'ok');
+      setStatus($('prefs-status'), panelText(
+        'Loaded device preferences (AVC1 · 0x2001/3).',
+        '已读取设备偏好（AVC1 · 0x2001/3）。'
+      ), 'ok');
+      if (manual) logActivity(panelText('Preferences reloaded from device.', '已从设备重新读取偏好。'), 'ok');
     } else {
       const msg = apiErrorText(data);
-      setStatus($('prefs-status'), 'Device prefs unavailable: ' + msg, 'error');
+      setStatus($('prefs-status'), panelText('Device prefs unavailable: ', '设备偏好不可用：') + msg, 'error');
       if (manual) {
-        logActivity('Reload prefs failed: ' + msg, 'error');
+        logActivity(panelText('Reload prefs failed: ', '重新读取偏好失败：') + msg, 'error');
       } else if (!state.prefsLoaded) {
-        logActivity('Device prefs unavailable — form keeps local defaults until Apply/Reload.', 'warn');
+        logActivity(panelText(
+          'Device prefs unavailable — form keeps local defaults until Apply/Reload.',
+          '设备偏好不可用 — 表单在应用 / 重新读取前保留本地默认值。'
+        ), 'warn');
       }
     }
     return data;
@@ -1610,15 +1735,24 @@
     const button = $('btn-apply-prefs');
     if (button) button.disabled = true;
     const body = readPrefsForm();
-    setStatus($('prefs-status'), 'Applying preferences via RPC 0x2001/2…', 'busy');
+    setStatus($('prefs-status'), panelText(
+      'Applying preferences via RPC 0x2001/2…',
+      '正在通过 RPC 0x2001/2 应用偏好…'
+    ), 'busy');
     const { data } = await requestJson('/api/prefs', { method: 'POST', body });
     state.applying = false;
     if (button) button.disabled = false;
     if (data.ok && data.prefs && typeof data.prefs === 'object') {
       applyPrefsToUI(data.prefs, { devicePrefs: true });
       const accentName = data.prefs.accent_name || (ACCENTS[data.prefs.accent_theme] || ACCENTS[0]).name;
-      setStatus($('prefs-status'), 'Applied — device accepted accent ' + accentName + '.', 'ok');
-      logActivity('Preferences applied (device status 0x00).', 'ok');
+      setStatus($('prefs-status'), panelText(
+        'Applied — device accepted accent ' + accentName + '.',
+        '已应用 — 设备已接受强调色 ' + accentName + '。'
+      ), 'ok');
+      logActivity(panelText(
+        'Preferences applied (device status 0x00).',
+        '偏好已应用（设备状态 0x00）。'
+      ), 'ok');
       /* Show the real device settings effect in the capture card shortly
        * after the main loop applies the config and redraws. */
       window.setTimeout(() => {
@@ -1626,8 +1760,8 @@
       }, 350);
     } else {
       const msg = apiErrorText(data);
-      setStatus($('prefs-status'), 'Apply failed: ' + msg, 'error');
-      logActivity('Apply prefs failed: ' + msg, 'error');
+      setStatus($('prefs-status'), panelText('Apply failed: ', '应用失败：') + msg, 'error');
+      logActivity(panelText('Apply prefs failed: ', '应用偏好失败：') + msg, 'error');
     }
   }
 
@@ -1636,15 +1770,30 @@
     if (!preset) return;
     const merged = { ...readPrefsForm(), ...preset };
     applyPrefsToUI(merged, { devicePrefs: false });
-    const label = name.charAt(0).toUpperCase() + name.slice(1);
-    setStatus($('prefs-status'), 'Preset ' + label + ' loaded into the form — press Apply to send.', 'warn');
-    logActivity('Preset ' + label + ' loaded (not yet sent).', 'info');
+    const labelsZh = { focus: '专注', showcase: '展示', night: '夜间' };
+    const label = panelZh()
+      ? (labelsZh[name] || name)
+      : (name.charAt(0).toUpperCase() + name.slice(1));
+    setStatus($('prefs-status'), panelText(
+      'Preset ' + label + ' loaded into the form — press Apply to send.',
+      '预设“' + label + '”已载入表单 — 按“应用”发送。'
+    ), 'warn');
+    logActivity(panelText(
+      'Preset ' + label + ' loaded (not yet sent).',
+      '预设“' + label + '”已载入（尚未发送）。'
+    ), 'info');
   }
 
   function resetDefaults() {
     applyPrefsToUI({ ...DEFAULT_PREFS }, { devicePrefs: false });
-    setStatus($('prefs-status'), 'Defaults loaded into the form — press Apply to send.', 'warn');
-    logActivity('Defaults loaded into form (not yet sent).', 'info');
+    setStatus($('prefs-status'), panelText(
+      'Defaults loaded into the form — press Apply to send.',
+      '默认值已载入表单 — 按“应用”发送。'
+    ), 'warn');
+    logActivity(panelText(
+      'Defaults loaded into form (not yet sent).',
+      '默认值已载入表单（尚未发送）。'
+    ), 'info');
   }
 
   // ------------------------------------------------------------------

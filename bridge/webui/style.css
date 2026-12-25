@@ -1957,6 +1957,37 @@ input[type="range"]:focus-visible {
   margin: 10px 0 0;
 }
 
+/* Custom settings Chinese typography: use the local CJK stack so the panel
+ * (labels, hints, buttons, status, summary) reads cleanly after switching
+ * the device language field to 中文. No external font requests. */
+html[lang="zh-CN"] #prefs-panel,
+html[lang="zh-CN"] #prefs-panel button,
+html[lang="zh-CN"] #prefs-panel .switch-label small,
+html[lang="zh-CN"] #prefs-panel .prefs-current,
+html[lang="zh-CN"] #prefs-panel .prefs-note,
+html[lang="zh-CN"] #prefs-panel .status-line {
+  font-family: var(--font-cjk);
+}
+
+html[lang="zh-CN"] #prefs-panel .switch-label small {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+html[lang="zh-CN"] #prefs-panel .prefs-current {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+html[lang="zh-CN"] #prefs-panel .seg-btn {
+  letter-spacing: 0.03em;
+}
+
+html[lang="zh-CN"] #prefs-panel .meta-key,
+html[lang="zh-CN"] #prefs-panel .eyebrow {
+  letter-spacing: 0.08em;
+}
+
 .preset-row .btn-row {
   gap: 6px;
 }

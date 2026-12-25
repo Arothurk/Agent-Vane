@@ -31,6 +31,7 @@
 #include "av_voice.h"
 #include "av_audio.h"
 #include "av_hw.h"
+#include "av_motion.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
 #include "av_hub_screen.h"
@@ -2315,9 +2316,13 @@ static int render(void *value)
      * only) redraw at 10 Hz and normally just blit the active page cache; the
      * arc sweep stays on the 10 Hz budget instead of forcing 30 Hz vector
      * storms on device. Events mark render_dirty. */
+    /* v2.5 motion polish: the 8-tick (~267 ms) main arc sweep is the only
+     * vector animation allowed to run at 30 Hz; idle frames stay at 10 Hz
+     * and cached page blits remain untouched the rest of the time. */
     const bool full_rate = state->render_dirty || state->pointer_down ||
                            state->swipe_settling || state->fade_ticks > 0u ||
-                           av_voice_recording() || av_voice_clip_ready();
+                           av_voice_recording() || av_voice_clip_ready() ||
+                           av_main_screen_animating();
     if (!full_rate &&
         (state->clock_ticks % (uint32_t)IDLE_RENDER_DIV) != 0u) {
         return 0;
@@ -2418,10 +2423,18 @@ static int render(void *value)
     }
     av_voice_draw_ui(&state->ui, state->clock_ticks);
     if (state->fade_ticks > 0) {
-        unsigned char alpha = (unsigned char)(
-            (FADE_ALPHA_MAX * state->fade_ticks) / (uint32_t)FADE_TICKS);
-        DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
-                      (Color){ 0, 0, 0, alpha });
+        /* v2.5: ease-out decay of the transition veil instead of a linear
+         * ramp; quick first response, long soft tail, same 6-tick budget. */
+        const uint32_t fade_elapsed =
+            (uint32_t)FADE_TICKS - state->fade_ticks;
+        const uint32_t remain_q8 = av_motion_fade_remaining_q8(
+            fade_elapsed, (uint32_t)FADE_TICKS);
+        const unsigned char alpha = (unsigned char)(
+            ((uint32_t)FADE_ALPHA_MAX * remain_q8 + 128u) / 256u);
+        if (alpha > 0u) {
+            DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
+                          (Color){ 0, 0, 0, alpha });
+        }
         state->fade_ticks--;
     }
     EndDrawing();

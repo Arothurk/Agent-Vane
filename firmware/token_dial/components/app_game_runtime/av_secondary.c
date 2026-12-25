@@ -17,6 +17,7 @@
 #include "av_secondary.h"
 #include "av_draw.h"
 #include "av_font.h"
+#include "av_motion.h"
 #include "av_theme.h"
 
 /* UTF-8 glyphs provided by the firmware font atlas. */
@@ -416,10 +417,10 @@ static void draw_pulse_left(const av_vis_style_t *style, uint32_t tick)
     int w = av_text_measure(AV_FACE_MONO, px, track, "LEFT");
     int cy = PULSE_LEFT_BASE - font_cap_h(AV_FACE_MONO, px) / 2;
 
-    /* Restrained breathing dot: 3 s period (90 ticks at 30 Hz). */
-    uint32_t ph = tick % 90u;
-    int tri = ph < 45u ? (int)ph : (int)(90u - ph); /* 0..45 */
-    float radius = 2.4f + (0.9f * (float)tri) / 45.0f;
+    /* v2.5: shared 2 s smooth breath (was a 3 s linear triangle) so PULSE
+     * uses the same instrument rhythm as every other screen. */
+    uint32_t breath = av_motion_breath_q8(tick);
+    float radius = 2.4f + (0.9f * (float)breath) / 256.0f;
     float dot_x = (float)(AV_CX - w / 2 - 12);
     av_draw_disc(dot_x, (float)cy, radius, style->accent);
 
@@ -668,13 +669,11 @@ void av_hub_draw(int selected_row, uint32_t tick)
     av_text_draw(AV_FACE_MONO, 12, 1, "SETTINGS", tx,
                  y_for_baseline(AV_FACE_MONO, 12, base), AV_COL_ASH);
 
-    /* Restrained 2 s selection pulse (60 ticks at 30 Hz). */
-    uint32_t ph = tick % 60u;
-    int tri = ph < 30u ? (int)ph : (int)(60u - ph); /* 0..30 */
+    /* v2.5: shared 2 s smooth selection breath. */
     Color sel_bar = AV_COL_SIGNAL;
-    sel_bar.a = (unsigned char)(176 + (79 * tri) / 30);
+    sel_bar.a = (unsigned char)av_motion_breath_span(tick, 176u, 255u);
     Color sel_stroke = AV_COL_SIGNAL;
-    sel_stroke.a = (unsigned char)(204 + (51 * tri) / 30);
+    sel_stroke.a = (unsigned char)av_motion_breath_span(tick, 204u, 255u);
 
     for (int i = 0; i < AV_HUB_ROWS; ++i) {
         int y = HUB_ROW_Y0 + i * (HUB_ROW_H + HUB_ROW_GAP);

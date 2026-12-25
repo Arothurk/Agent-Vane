@@ -1,0 +1,61 @@
+=== boot / latest relevant lines retained ===
+I (2246) co5300_spi: set brightness to 80% (hardware value: 204)
+E (1119) ledc: Fade service not installed, call ledc_fade_func_install
+E (1125) ledc: ledc_set_duty_and_update(1655): LEDC fade channel init error, not enough memory or service not installed
+W (1136) av_hw: board haptic init failed (ESP_FAIL); trying vibration_motor LEDC
+I (1151) av_hw: haptic=ready (ledc ch=1)
+I (1163) co5300_spi: set brightness to 100% (hardware value: 255)
+I (1168) av_hw: brightness=100 applied
+I (50541) co5300_spi: set brightness to 70% (hardware value: 178)
+I (50543) av_hw: brightness=70 applied
+I (199969) co5300_spi: set brightness to 80% (hardware value: 204)
+I (199972) av_hw: brightness=80 applied
+I (211404) co5300_spi: set brightness to 70% (hardware value: 178)
+I (211407) av_hw: brightness=70 applied
+I (223941) co5300_spi: set brightness to 100% (hardware value: 255)
+I (223944) av_hw: brightness=100 applied
+I (251508) co5300_spi: set brightness to 70% (hardware value: 178)
+I (251510) av_hw: brightness=70 applied
+=== haptics_strength_standard_to_light ===
+I (278440) av_hw: haptic pulse strength=52 ms=80 ticks=3
+=== haptics_strength_light_to_standard ===
+I (290040) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== haptics_toggle_off ===
+(no new matching log lines)
+=== haptics_strength_while_off ===
+(no new matching log lines)
+=== haptics_toggle_on_preview_light ===
+I (315740) av_hw: haptic pulse strength=52 ms=80 ticks=3
+=== haptics_strength_light_to_standard_again ===
+I (322740) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== sound_toggle_on_soft_35 ===
+I (339373) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (339374) av_audio: service=ready
+I (339561) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (339564) mosaico_audio: Non-silent PCM submitted to ES8311
+I (339583) av_audio: tone=soft vol=35 frames=2688
+I (339809) av_audio: tone=stopped
+=== sound_tone_soft_to_relay ===
+I (350940) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (351098) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (351103) mosaico_audio: Non-silent PCM submitted to ES8311
+I (351139) av_audio: tone=relay vol=35 frames=2304
+I (351439) av_audio: tone=stopped
+=== sound_volume_plus_35_to_40 ===
+I (362547) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (362705) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (362710) mosaico_audio: Non-silent PCM submitted to ES8311
+I (362746) av_audio: tone=relay vol=40 frames=2304
+I (362943) av_audio: tone=stopped
+=== sound_toggle_off ===
+I (369607) av_hw: haptic pulse strength=30 ms=30 ticks=1
+=== sound_tone_while_off ===
+I (377075) av_hw: haptic pulse strength=30 ms=30 ticks=1
+=== display_brightness_plus_70_to_80 ===
+I (397907) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (397910) co5300_spi: set brightness to 80% (hardware value: 204)
+I (397915) av_hw: brightness=80 applied
+=== display_brightness_minus_80_to_70 ===
+I (409613) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (409636) co5300_spi: set brightness to 70% (hardware value: 178)
+I (409639) av_hw: brightness=70 applied

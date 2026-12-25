@@ -41,6 +41,7 @@
 #include "av_draw.h"
 #include "av_font.h"
 #include "av_theme.h"
+#include "av_motion.h"
 #include "av_agent.h"
 #include "av_audio.h"
 
@@ -1080,9 +1081,8 @@ static unsigned voice_breath_alpha(uint32_t tick, bool reduce_motion)
     if (reduce_motion) {
         return 255u;
     }
-    uint32_t ph = tick % 60u, half = 30u;
-    uint32_t p = (ph < half) ? (half - ph) : (ph - half);
-    return 140u + (115u * p + 15u) / 30u;
+    /* v2.5: shared 2 s smooth breath (140..255) with the other LIVE dots. */
+    return (unsigned)av_motion_breath_span(tick, 140u, 255u);
 }
 
 static void voice_ui_dot(Color base, uint32_t tick, bool reduce_motion, int cy)

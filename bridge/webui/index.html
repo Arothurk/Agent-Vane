@@ -311,8 +311,8 @@
       <section class="panel prefs-panel" id="prefs-panel" aria-labelledby="prefs-title">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">AVC1 · 24 BYTES</p>
-            <h2 id="prefs-title">Custom settings</h2>
+            <p class="eyebrow" data-i18n="prefs.eyebrow">AVC1 · 24 BYTES</p>
+            <h2 id="prefs-title" data-i18n="prefs.title">Custom settings</h2>
           </div>
           <span class="badge">0x2001 / 2–3</span>
         </div>
@@ -322,48 +322,48 @@
 
         <form id="prefs-form" class="prefs-form" autocomplete="off">
           <fieldset class="prefs-group">
-            <legend>DISPLAY</legend>
+            <legend data-i18n="prefs.group.display">DISPLAY</legend>
             <div class="switch-row">
-              <span class="switch-label">Language <small>EN / 中文</small></span>
-              <div class="seg-control seg-compact" role="group" aria-label="Language">
+              <span class="switch-label"><span data-i18n="prefs.lang">Language</span> <small data-i18n="prefs.lang.hint">EN / 中文</small></span>
+              <div class="seg-control seg-compact" role="group" aria-label="Language" data-i18n-aria="prefs.aria.language">
                 <button type="button" class="seg-btn is-active" id="pref-lang-en" data-pref-group="lang" data-value="0" aria-pressed="true">EN</button>
                 <button type="button" class="seg-btn" id="pref-lang-zh" data-pref-group="lang" data-value="1" aria-pressed="false">中文</button>
               </div>
             </div>
             <label class="switch-row" for="pref-large-type">
-              <span class="switch-label">Large type <small>MAIN focus numerals</small></span>
+              <span class="switch-label"><span data-i18n="prefs.large_type">Large type</span> <small data-i18n="prefs.large_type.hint">MAIN focus numerals</small></span>
               <input type="checkbox" class="switch-input" id="pref-large-type">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-reduce-motion">
-              <span class="switch-label">Reduce motion <small>static accents</small></span>
+              <span class="switch-label"><span data-i18n="prefs.reduce_motion">Reduce motion</span> <small data-i18n="prefs.reduce_motion.hint">static accents</small></span>
               <input type="checkbox" class="switch-input" id="pref-reduce-motion">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-aod">
-              <span class="switch-label">AOD <small>saved pref · panel AOD not wired</small></span>
+              <span class="switch-label"><span data-i18n="prefs.aod">AOD</span> <small data-i18n="prefs.aod.hint">saved pref · panel AOD not wired</small></span>
               <input type="checkbox" class="switch-input" id="pref-aod">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-show-30d">
-              <span class="switch-label">30D window <small>extra monthly lens</small></span>
+              <span class="switch-label"><span data-i18n="prefs.show_30d">30D window</span> <small data-i18n="prefs.show_30d.hint">extra monthly lens</small></span>
               <input type="checkbox" class="switch-input" id="pref-show-30d" checked>
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <div class="slider-row">
               <div class="slider-head">
-                <label for="pref-brightness">Brightness <small>20–100 step 10</small></label>
+                <label for="pref-brightness"><span data-i18n="prefs.brightness">Brightness</span> <small data-i18n="prefs.brightness.hint">20–100 step 10</small></label>
                 <output id="pref-brightness-val" for="pref-brightness">60%</output>
               </div>
               <div class="slider-controls">
-                <button type="button" class="stepper" id="pref-brightness-dec" aria-label="Decrease brightness">−</button>
+                <button type="button" class="stepper" id="pref-brightness-dec" aria-label="Decrease brightness" data-i18n-aria="prefs.aria.brightness_dec">−</button>
                 <input type="range" id="pref-brightness" min="20" max="100" step="10" value="60">
-                <button type="button" class="stepper" id="pref-brightness-inc" aria-label="Increase brightness">+</button>
+                <button type="button" class="stepper" id="pref-brightness-inc" aria-label="Increase brightness" data-i18n-aria="prefs.aria.brightness_inc">+</button>
               </div>
             </div>
             <div class="seg-field">
-              <span class="switch-label">Accent <small>instrument theme</small></span>
-              <div class="seg-control seg-wrap" role="group" aria-label="Accent theme">
+              <span class="switch-label"><span data-i18n="prefs.accent">Accent</span> <small data-i18n="prefs.accent.hint">instrument theme</small></span>
+              <div class="seg-control seg-wrap" role="group" aria-label="Accent theme" data-i18n-aria="prefs.aria.accent">
                 <button type="button" class="seg-btn is-active" id="pref-accent-signal" data-pref-group="accent_theme" data-value="0" aria-pressed="true">SIGNAL</button>
                 <button type="button" class="seg-btn" id="pref-accent-cyan" data-pref-group="accent_theme" data-value="1" aria-pressed="false">CYAN</button>
                 <button type="button" class="seg-btn" id="pref-accent-amber" data-pref-group="accent_theme" data-value="2" aria-pressed="false">AMBER</button>
@@ -374,64 +374,64 @@
           </fieldset>
 
           <fieldset class="prefs-group">
-            <legend>SOUND &amp; HAPTICS</legend>
+            <legend data-i18n="prefs.group.sound">SOUND &amp; HAPTICS</legend>
             <label class="switch-row" for="pref-sound-on">
-              <span class="switch-label">Sound <small>master switch</small></span>
+              <span class="switch-label"><span data-i18n="prefs.sound">Sound</span> <small data-i18n="prefs.sound.hint">master switch</small></span>
               <input type="checkbox" class="switch-input" id="pref-sound-on">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <div class="slider-row">
               <div class="slider-head">
-                <label for="pref-volume">Volume <small>20–100 step 5</small></label>
+                <label for="pref-volume"><span data-i18n="prefs.volume">Volume</span> <small data-i18n="prefs.volume.hint">20–100 step 5</small></label>
                 <output id="pref-volume-val" for="pref-volume">35%</output>
               </div>
               <div class="slider-controls">
-                <button type="button" class="stepper" id="pref-volume-dec" aria-label="Decrease volume">−</button>
+                <button type="button" class="stepper" id="pref-volume-dec" aria-label="Decrease volume" data-i18n-aria="prefs.aria.volume_dec">−</button>
                 <input type="range" id="pref-volume" min="20" max="100" step="5" value="35">
-                <button type="button" class="stepper" id="pref-volume-inc" aria-label="Increase volume">+</button>
+                <button type="button" class="stepper" id="pref-volume-inc" aria-label="Increase volume" data-i18n-aria="prefs.aria.volume_inc">+</button>
               </div>
             </div>
             <div class="seg-field">
-              <span class="switch-label">Tone</span>
-              <div class="seg-control" role="group" aria-label="Sound tone">
-                <button type="button" class="seg-btn is-active" id="pref-tone-relay" data-pref-group="sound_tone" data-value="0" aria-pressed="true">RELAY</button>
-                <button type="button" class="seg-btn" id="pref-tone-soft" data-pref-group="sound_tone" data-value="1" aria-pressed="false">SOFT</button>
+              <span class="switch-label" data-i18n="prefs.tone">Tone</span>
+              <div class="seg-control" role="group" aria-label="Sound tone" data-i18n-aria="prefs.aria.tone">
+                <button type="button" class="seg-btn is-active" id="pref-tone-relay" data-pref-group="sound_tone" data-value="0" aria-pressed="true" data-i18n="prefs.tone.relay">RELAY</button>
+                <button type="button" class="seg-btn" id="pref-tone-soft" data-pref-group="sound_tone" data-value="1" aria-pressed="false" data-i18n="prefs.tone.soft">SOFT</button>
               </div>
             </div>
             <label class="switch-row" for="pref-adaptive-chime">
-              <span class="switch-label">Adaptive chime <small>saved pref · no mic analysis</small></span>
+              <span class="switch-label"><span data-i18n="prefs.adaptive_chime">Adaptive chime</span> <small data-i18n="prefs.adaptive_chime.hint">saved pref · no mic analysis</small></span>
               <input type="checkbox" class="switch-input" id="pref-adaptive-chime">
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-haptics-on">
-              <span class="switch-label">Haptics <small>touch feedback</small></span>
+              <span class="switch-label"><span data-i18n="prefs.haptics">Haptics</span> <small data-i18n="prefs.haptics.hint">touch feedback</small></span>
               <input type="checkbox" class="switch-input" id="pref-haptics-on" checked>
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <div class="seg-field">
-              <span class="switch-label">Haptics strength</span>
-              <div class="seg-control" role="group" aria-label="Haptics strength">
-                <button type="button" class="seg-btn" id="pref-haptics-light" data-pref-group="haptics_strength" data-value="0" aria-pressed="false">LIGHT</button>
-                <button type="button" class="seg-btn is-active" id="pref-haptics-standard" data-pref-group="haptics_strength" data-value="1" aria-pressed="true">STANDARD</button>
+              <span class="switch-label" data-i18n="prefs.haptics_strength">Haptics strength</span>
+              <div class="seg-control" role="group" aria-label="Haptics strength" data-i18n-aria="prefs.aria.haptics_strength">
+                <button type="button" class="seg-btn" id="pref-haptics-light" data-pref-group="haptics_strength" data-value="0" aria-pressed="false" data-i18n="prefs.haptics.light">LIGHT</button>
+                <button type="button" class="seg-btn is-active" id="pref-haptics-standard" data-pref-group="haptics_strength" data-value="1" aria-pressed="true" data-i18n="prefs.haptics.standard">STANDARD</button>
               </div>
             </div>
           </fieldset>
 
           <fieldset class="prefs-group">
-            <legend>FOCUS &amp; SYSTEM</legend>
+            <legend data-i18n="prefs.group.focus">FOCUS &amp; SYSTEM</legend>
             <label class="switch-row" for="pref-dnd">
-              <span class="switch-label">DND <small>quiet hours</small></span>
+              <span class="switch-label"><span data-i18n="prefs.dnd">DND</span> <small data-i18n="prefs.dnd.hint">quiet hours</small></span>
               <input type="checkbox" class="switch-input" id="pref-dnd" checked>
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <label class="switch-row" for="pref-face-dnd">
-              <span class="switch-label">Face-down DND <small>auto quiet</small></span>
+              <span class="switch-label"><span data-i18n="prefs.face_dnd">Face-down DND</span> <small data-i18n="prefs.face_dnd.hint">auto quiet</small></span>
               <input type="checkbox" class="switch-input" id="pref-face-dnd" checked>
               <span class="switch-ui" aria-hidden="true"></span>
             </label>
             <div class="seg-field">
-              <span class="switch-label">Default window <small>applied at boot / reset</small></span>
-              <div class="seg-control" role="group" aria-label="Default window">
+              <span class="switch-label"><span data-i18n="prefs.default_window">Default window</span> <small data-i18n="prefs.default_window.hint">applied at boot / reset</small></span>
+              <div class="seg-control" role="group" aria-label="Default window" data-i18n-aria="prefs.aria.default_window">
                 <button type="button" class="seg-btn is-active" id="pref-default-5h" data-pref-group="default_lens" data-value="0" aria-pressed="true">5H</button>
                 <button type="button" class="seg-btn" id="pref-default-wk" data-pref-group="default_lens" data-value="1" aria-pressed="false">WK</button>
                 <button type="button" class="seg-btn" id="pref-default-30d" data-pref-group="default_lens" data-value="2" aria-pressed="false">30D</button>
@@ -439,21 +439,21 @@
             </div>
           </fieldset>
 
-          <p class="hint prefs-note" id="prefs-note">Preview updates live for brightness, large type, language, accent, 30D and motion; Apply sends the 24-byte AVC1 block (0x2001/2) to Mosaico. AOD and adaptive chime are saved preferences only; power/battery states remain UI demos.</p>
+          <p class="hint prefs-note" id="prefs-note" data-i18n="prefs.note">Preview updates live for brightness, large type, language, accent, 30D and motion; Apply sends the 24-byte AVC1 block (0x2001/2) to Mosaico. AOD and adaptive chime are saved preferences only; power/battery states remain UI demos.</p>
 
           <div class="preset-row">
-            <span class="meta-key">PRESETS</span>
+            <span class="meta-key" data-i18n="prefs.presets">PRESETS</span>
             <div class="btn-row">
-              <button type="button" class="btn btn-small" id="btn-preset-focus">Focus</button>
-              <button type="button" class="btn btn-small" id="btn-preset-showcase">Showcase</button>
-              <button type="button" class="btn btn-small" id="btn-preset-night">Night</button>
+              <button type="button" class="btn btn-small" id="btn-preset-focus" data-i18n="prefs.preset.focus">Focus</button>
+              <button type="button" class="btn btn-small" id="btn-preset-showcase" data-i18n="prefs.preset.showcase">Showcase</button>
+              <button type="button" class="btn btn-small" id="btn-preset-night" data-i18n="prefs.preset.night">Night</button>
             </div>
           </div>
 
           <div class="prefs-actions">
-            <button type="button" class="btn btn-primary" id="btn-apply-prefs">Apply</button>
-            <button type="button" class="btn" id="btn-reload-prefs">Reload</button>
-            <button type="button" class="btn btn-ghost" id="btn-reset-defaults">Reset defaults</button>
+            <button type="button" class="btn btn-primary" id="btn-apply-prefs" data-i18n="prefs.apply">Apply</button>
+            <button type="button" class="btn" id="btn-reload-prefs" data-i18n="prefs.reload">Reload</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-defaults" data-i18n="prefs.reset_defaults">Reset defaults</button>
           </div>
         </form>
       </section>

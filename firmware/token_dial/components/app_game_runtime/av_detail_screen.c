@@ -85,6 +85,7 @@
 #include "av_detail_screen.h"
 #include "av_draw.h"
 #include "av_font.h"
+#include "av_motion.h"
 #include "av_theme.h"
 #include "av_ui_state.h"
 
@@ -859,21 +860,17 @@ static void dt_build_brand(const av_ui_state_t *ui, const av_game_view_t *view,
 /* ------------------------------------------------------------------------- */
 /* Shared chrome: top bar, tab strip, footer, hit tests                      */
 /* ------------------------------------------------------------------------- */
-/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
- * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
- * at full alpha. Demo keeps the static sync-cyan dot. */
+/* v2.5 LIVE dot breathing: shared smoothstep breath over the unified 2 s
+ * (60-tick) period, mapped 200..255. The LIVE text stays opaque; reduced
+ * motion freezes the dot at full alpha. Demo keeps the static dot. */
 static unsigned dt_live_dot_alpha(uint32_t tick, bool reduce_motion)
 {
     if (reduce_motion) {
         return (unsigned)DT_LIVE_DOT_ALPHA_MAX;
     }
-    uint32_t ph = tick % (uint32_t)DT_LIVE_BREATH_TICKS;
-    unsigned half = (unsigned)DT_LIVE_BREATH_HALF;
-    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
-                                       : (unsigned)(ph - (uint32_t)half);
-    unsigned span = (unsigned)(DT_LIVE_DOT_ALPHA_MAX - DT_LIVE_DOT_ALPHA_MIN);
-    return (unsigned)DT_LIVE_DOT_ALPHA_MIN +
-           (span * p + half / 2u) / half;
+    return (unsigned)av_motion_breath_span(
+        tick, (uint32_t)DT_LIVE_DOT_ALPHA_MIN,
+        (uint32_t)DT_LIVE_DOT_ALPHA_MAX);
 }
 
 static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,

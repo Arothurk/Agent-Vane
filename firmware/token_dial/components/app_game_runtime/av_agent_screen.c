@@ -51,6 +51,7 @@
 #include "av_agent.h"
 #include "av_draw.h"
 #include "av_font.h"
+#include "av_motion.h"
 #include "av_theme.h"
 
 #define AS_MIDDOT "\xC2\xB7" /* U+00B7, baked fixed symbol */
@@ -162,20 +163,17 @@ static int as_row_y(int row)
     return AS_CARD_Y0 + row * (AS_CARD_H + AS_CARD_GAP);
 }
 
-/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
- * (2 s @30 Hz); reduced motion freezes at full alpha. DEMO dot is static. */
+/* v2.5 LIVE dot breathing: shared smoothstep breath over the unified 2 s
+ * (60-tick) period, mapped 200..255; reduced motion freezes at full alpha.
+ * DEMO dot stays static. */
 static unsigned as_live_dot_alpha(uint32_t tick, bool reduce_motion)
 {
     if (reduce_motion) {
         return (unsigned)AS_LIVE_DOT_ALPHA_MAX;
     }
-    uint32_t ph = tick % (uint32_t)AS_LIVE_BREATH_TICKS;
-    unsigned half = (unsigned)AS_LIVE_BREATH_HALF;
-    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
-                                       : (unsigned)(ph - (uint32_t)half);
-    unsigned span = (unsigned)(AS_LIVE_DOT_ALPHA_MAX - AS_LIVE_DOT_ALPHA_MIN);
-    return (unsigned)AS_LIVE_DOT_ALPHA_MIN +
-           (span * p + half / 2u) / half;
+    return (unsigned)av_motion_breath_span(
+        tick, (uint32_t)AS_LIVE_DOT_ALPHA_MIN,
+        (uint32_t)AS_LIVE_DOT_ALPHA_MAX);
 }
 
 /* ------------------------------------------------------------------------- */

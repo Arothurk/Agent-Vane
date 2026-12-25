@@ -1,0 +1,148 @@
+{
+  "queried_at": "2026-12-25T22:35:45+0800",
+  "health": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "now": "2026-12-25T14:35:45Z",
+    "ok": true,
+    "project": "projects/token_dial",
+    "version": "2.5",
+    "workspace": "D:\\Mosaico\\agent_vane_ws"
+  },
+  "device": {
+    "app_version": "2.5.0",
+    "boot_id": "10157568914982245620",
+    "crash_count": 0,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "firmware_mode": "normal",
+    "ok": true,
+    "online": true
+  },
+  "service": {
+    "interval": null,
+    "log_tail": [
+      "2026-12-25T14:31:10Z source=opencode seq=1798209070 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:31:41Z source=opencode seq=1798209101 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:31:46Z source=opencode seq=1798209106 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:31:51Z source=opencode seq=1798209111 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:03Z source=opencode seq=1798209123 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:08Z source=opencode seq=1798209128 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:13Z source=opencode seq=1798209133 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:20Z source=opencode seq=1798209140 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:26Z source=opencode seq=1798209146 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:31Z source=opencode seq=1798209151 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:35Z source=opencode seq=1798209155 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:41Z source=opencode seq=1798209161 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:47Z source=opencode seq=1798209167 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:52Z source=opencode seq=1798209172 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:32:57Z source=opencode seq=1798209177 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:03Z source=opencode seq=1798209183 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:09Z source=opencode seq=1798209189 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:32Z source=opencode seq=1798209212 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:36Z source=opencode seq=1798209216 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:41Z source=opencode seq=1798209221 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:49Z source=opencode seq=1798209229 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:54Z source=opencode seq=1798209234 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:33:59Z source=opencode seq=1798209239 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:04Z source=opencode seq=1798209244 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:09Z source=opencode seq=1798209249 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:14Z source=opencode seq=1798209254 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:18Z source=opencode seq=1798209258 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:26Z source=opencode seq=1798209266 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:31Z source=opencode seq=1798209271 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:54Z source=opencode seq=1798209294 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:34:59Z source=opencode seq=1798209299 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:03Z source=opencode seq=1798209303 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:12Z source=opencode seq=1798209312 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:17Z source=opencode seq=1798209317 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:22Z source=opencode seq=1798209322 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:27Z source=opencode seq=1798209327 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:31Z source=opencode seq=1798209331 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:36Z source=opencode seq=1798209336 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:41Z source=opencode seq=1798209341 provider=opencode state=normal hero=96 week=13 sent=ok",
+      "2026-12-25T14:35:46Z source=opencode seq=1798209346 provider=opencode state=normal hero=96 week=13 sent=ok"
+    ],
+    "managed_by_webui": false,
+    "ok": true,
+    "pid": 32380,
+    "running": true,
+    "source": null
+  },
+  "prefs": {
+    "ok": true,
+    "prefs": {
+      "accent_name": "SIGNAL",
+      "accent_theme": 0,
+      "adaptive_chime": false,
+      "aod_enabled": false,
+      "brightness": 100,
+      "default_lens": 0,
+      "dnd": true,
+      "face_dnd": true,
+      "haptics_on": true,
+      "haptics_strength": 1,
+      "lang": 1,
+      "large_type": false,
+      "reduce_motion": false,
+      "show_30d": true,
+      "sound_on": false,
+      "sound_tone": 1,
+      "sound_volume": 35
+    }
+  },
+  "hold_absent": true,
+  "push_service_log_tail": [
+    "2026-12-25T14:35:17Z source=opencode seq=1798209317 provider=opencode state=normal hero=96 week=13 sent=ok",
+    "2026-12-25T14:35:22Z source=opencode seq=1798209322 provider=opencode state=normal hero=96 week=13 sent=ok",
+    "2026-12-25T14:35:27Z source=opencode seq=1798209327 provider=opencode state=normal hero=96 week=13 sent=ok",
+    "2026-12-25T14:35:31Z source=opencode seq=1798209331 provider=opencode state=normal hero=96 week=13 sent=ok",
+    "2026-12-25T14:35:36Z source=opencode seq=1798209336 provider=opencode state=normal hero=96 week=13 sent=ok",
+    "2026-12-25T14:35:41Z source=opencode seq=1798209341 provider=opencode state=normal hero=96 week=13 sent=ok"
+  ],
+  "host_supervisor": {
+    "ok": true,
+    "pid": 38320,
+    "updated_at": "2026-12-25T22:35:44+0800",
+    "port": 8791,
+    "children": {
+      "webui": {
+        "alive": true,
+        "pid": 48232,
+        "restarts": 0,
+        "last_exit_code": null,
+        "last_started_at": "2026-12-25T22:21:43+0800"
+      },
+      "push_service": {
+        "alive": true,
+        "pid": 32380,
+        "restarts": 5,
+        "last_exit_code": 1,
+        "last_started_at": "2026-12-25T22:34:54+0800"
+      }
+    }
+  },
+  "bundle": {
+    "size": 1564833,
+    "sha256": "8304304743a6bc8e78b01d1883b862bc26569996e64c48f8bd18f5dd42027b7c"
+  },
+  "install": {
+    "ok": true,
+    "status": "succeeded",
+    "operation_id": "93e0857f-8a40-4809-abd8-374fcfc598af",
+    "result": {
+      "boot_id": 15451536547026892814,
+      "previous_boot_id": 7828518493355811634,
+      "healthy": true,
+      "validated": true,
+      "bytes": 2656096,
+      "manifest_sha256": "38d251aba063c218cdfb1ca7008def1dbf77193309c5505db0e251e71f2633ed"
+    }
+  },
+  "target_application": {
+    "chip_id": 32,
+    "elf_sha256": "73960327c62db986184dbca45e6eb3d661bc696fe016c0dd33b8b15dc5931a1f",
+    "project_name": "token_dial",
+    "sha256": "b9ce6a3f9861d1700c576d63b46f5952f27fd38ed04d0faa4f280fed47ea200c",
+    "size": 2652000,
+    "version": "2.5.0"
+  }
+}

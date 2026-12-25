@@ -1,0 +1,39 @@
+{
+  "checked_with": "OpenCode in-app browser, http://127.0.0.1:8791/ (reload, WebUI 2.5 / device 2.5.0)",
+  "device_language_field": 1,
+  "zh_loaded": {
+    "health": "v2.5 · device 4553502d49524953010030eda0f4609e · projects/token_dial · local",
+    "htmlLang": "zh-CN",
+    "title": "自定义设置",
+    "status": "已读取设备偏好（AVC1 · 0x2001/3）。",
+    "current": "设备：强调色 SIGNAL · 30D 开 · 默认 5H · 亮度 100% · 音量 35% · 设备语言 中文",
+    "legends": ["显示", "声音与触感", "专注与系统"],
+    "largeType": "大号字体 | 仅 MAIN 主数字",
+    "tone": ["接力", "柔和"],
+    "strength": ["轻", "标准"],
+    "presets": ["专注", "展示", "夜间"],
+    "actions": ["应用", "重新读取", "恢复默认"],
+    "ariaBrightDec": "降低亮度",
+    "note": "亮度、大号字体、语言、强调色、30D 与动效在预览中即时更新；应用会通过 0x2001/2 向 Mosaico 发送 24 字节 AVC1。AOD 与自适应提示音仅保存偏好；电源 / 电池状态仍为 UI 演示。"
+  },
+  "draft_en_click_without_apply": {
+    "htmlLang": "en",
+    "title": "Custom settings",
+    "action": "Apply",
+    "status": "Unsaved changes — preview updated; press Apply to send."
+  },
+  "draft_zh_click_without_apply": {
+    "htmlLang": "zh-CN",
+    "title": "自定义设置",
+    "status": "未应用更改 — 预览已更新；点击“应用”发送。"
+  },
+  "reload_restores_device_language": "已读取设备偏好（AVC1 · 0x2001/3）。",
+  "screenshots": [
+    "design/polish-v2.5/webui_zh_settings.png",
+    "design/polish-v2.5/webui_local_console.png"
+  ],
+  "device_ui_language_screenshots": [
+    "evidence/firmware/v2.5/device/lang_hub_zh.png",
+    "evidence/firmware/v2.5/device/lang_system_zh.png"
+  ]
+}

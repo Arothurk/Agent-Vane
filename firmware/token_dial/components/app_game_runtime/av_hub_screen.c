@@ -68,6 +68,7 @@
 #include "av_draw.h"
 #include "av_font.h"
 #include "av_hub_screen.h"
+#include "av_motion.h"
 #include "av_theme.h"
 
 /* ------------------------------------------------------------------------- */
@@ -114,13 +115,13 @@ enum {
     HS_PAGE_TRACK = 1,
     HS_PAGE_RESERVE = 80, /* page count width + gap on the title row */
 
-    /* Shared selection bar + restrained ~2.4 s breathing (72 ticks @30 Hz). */
+    /* Shared selection bar + restrained 2 s breathing (60 ticks @30 Hz). */
     HS_BAR_INSET = 12, /* card x + 12 */
     HS_BAR_W = 4,
     HS_BAR_RADIUS = 2,
     HS_HALO_RADIUS = 17,
-    HS_BREATH_TICKS = 72,
-    HS_BREATH_HALF = 36,
+    HS_BREATH_TICKS = 60,
+    HS_BREATH_HALF = 30,
 
     /* Hub 2 x 3 tile grid. */
     HS_HUB_X0 = 28,
@@ -447,21 +448,17 @@ static av_font_face_t hs_value_face(const char *value, int *track_out)
 /* ------------------------------------------------------------------------- */
 /* Shared chrome                                                             */
 /* ------------------------------------------------------------------------- */
-/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
- * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
- * at full alpha. Demo keeps the static sync-cyan dot. */
+/* v2.5 LIVE dot breathing: shared smoothstep breath over the unified 2 s
+ * (60-tick) period, mapped 200..255. The LIVE text stays opaque; reduced
+ * motion freezes the dot at full alpha. Demo keeps the static sync-cyan dot. */
 static unsigned hs_live_dot_alpha(uint32_t tick, bool reduce_motion)
 {
     if (reduce_motion) {
         return (unsigned)HS_LIVE_DOT_ALPHA_MAX;
     }
-    uint32_t ph = tick % (uint32_t)HS_LIVE_BREATH_TICKS;
-    unsigned half = (unsigned)HS_LIVE_BREATH_HALF;
-    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
-                                       : (unsigned)(ph - (uint32_t)half);
-    unsigned span = (unsigned)(HS_LIVE_DOT_ALPHA_MAX - HS_LIVE_DOT_ALPHA_MIN);
-    return (unsigned)HS_LIVE_DOT_ALPHA_MIN +
-           (span * p + half / 2u) / half;
+    return (unsigned)av_motion_breath_span(
+        tick, (uint32_t)HS_LIVE_DOT_ALPHA_MIN,
+        (uint32_t)HS_LIVE_DOT_ALPHA_MAX);
 }
 
 static void hs_draw_top_bar(bool live, bool stale, uint32_t tick, bool reduce_motion)
@@ -590,15 +587,18 @@ static void hs_draw_subpage_title(av_ui_lang_t lang, const char *title)
 static void hs_breath_alphas(bool reduce_motion, uint32_t tick,
                              Color *stroke, Color *bar, Color *glow)
 {
-    unsigned p = (unsigned)HS_BREATH_HALF; /* static peak when motion is reduced */
+    unsigned s = 255u, b = 255u, g = 52u; /* static peak when motion is reduced */
     if (!reduce_motion) {
-        uint32_t ph = tick % (uint32_t)HS_BREATH_TICKS;
-        p = (ph < (uint32_t)HS_BREATH_HALF) ? (unsigned)ph
-                                            : (unsigned)(HS_BREATH_TICKS - ph);
+        /* v2.5: one shared 2 s smooth breath for selected-card stroke, bar
+         * and halo, matching the LIVE dot rhythm instead of its old 2.4 s
+         * linear triangle. */
+        s = (unsigned)av_motion_breath_span(tick, 224u, 255u);
+        b = (unsigned)av_motion_breath_span(tick, 196u, 255u);
+        g = (unsigned)av_motion_breath_span(tick, 26u, 52u);
     }
-    stroke->a = (unsigned char)(224u + (31u * p + 17u) / 36u);
-    bar->a = (unsigned char)(196u + (59u * p + 17u) / 36u);
-    glow->a = (unsigned char)(26u + (26u * p + 17u) / 36u);
+    stroke->a = (unsigned char)s;
+    bar->a = (unsigned char)b;
+    glow->a = (unsigned char)g;
 }
 
 static void hs_draw_card_shell(float x, float y, float w, float h, float radius,

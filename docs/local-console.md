@@ -93,6 +93,7 @@ python -m av_bridge.webui [--port 8765] [--host 127.0.0.1]
   - 分段：Tone `RELAY / SOFT`、Haptics strength `LIGHT / STANDARD`、Accent `SIGNAL / CYAN / AMBER / VIOLET / CORAL`、Default window `5H / WK / 30D`。
   - 预设 `Focus / Showcase / Night` 与 `Reset defaults` 只填入表单（不自动下发，需按 `Apply`）；`Apply` 发送全量字段到 `POST /api/prefs`，`Reload` 重新读取设备当前值。
   - 表单**不会**被 4 s 轮询覆盖；只有初始加载、`Reload`、`Apply` 成功/预设/重置时更新。显示最近一次成功/失败与错误码，以及当前设备值摘要（accent / 30D / 默认窗口 / 亮度 / 音量 / 语言）。
+  - 语言字段选 `中文` 时（草稿阶段即生效，Apply 后保持），设置面板自身的标题/分组/字段提示/按钮/预设/状态行/摘要/aria-label 全部立即切换为中文，`<html lang>` 变为 `zh-CN` 并使用本地 CJK 字体栈；切回 `EN` 立即恢复英文；`Reload` 恢复设备当前语言。设备端设置界面同样由 `lang` 驱动中文。
   - accent 选择会立即更新本地预览的主题 CSS 变量；Apply 成功后以设备接受值为准。
 - **活动日志**：记录初始化、刷新、截图、远程控制、Agents 刷新/打断/Prompt 发送、服务启停、偏好 Apply/Reload 的成功/失败（仅固定消息/错误码与截断后的会话标题，不含凭证、prompt 原文；使用 `textContent` 渲染，无 `innerHTML`/`eval`）。
 - **轮询**：每 4 s 拉取 `/api/agents`、`/api/snapshot` 与 `/api/service`；页面隐藏时降频到 15 s，重新可见立即刷新 agents/snapshot/service；每秒仅本地刷新倒计时/年龄显示，不发请求。Agents 列表重绘不影响 Prompt 输入框的值/焦点；设备状态 `/api/device` 只在初始与手动点击时读取（避免频繁启动 CLI）。

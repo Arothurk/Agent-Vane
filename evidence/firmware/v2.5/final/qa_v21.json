@@ -1,0 +1,638 @@
+{
+  "tool": "token_dial/tools/qa_v21.py",
+  "version": "2.5",
+  "started_at": "2026-12-25T22:34:13+0800",
+  "finished_at": "2026-12-25T22:35:09+0800",
+  "ok": true,
+  "checks_total": 8,
+  "checks_passed": 8,
+  "failed_checks": [],
+  "webui_version": "2.5",
+  "app_version_before": "2.5.0",
+  "device_before": {
+    "app_version": "2.5.0",
+    "boot_id": "14918481281025922248",
+    "crash_count": 0,
+    "online": true
+  },
+  "device_after": {
+    "app_version": "2.5.0",
+    "boot_id": "10157568914982245620",
+    "crash_count": 0,
+    "online": true
+  },
+  "snapshot_before": {
+    "left": {
+      "5H": 96,
+      "WK": 13,
+      "30D": 45
+    },
+    "observed_at": "2026-12-25T14:34:19Z",
+    "sequence": 14992
+  },
+  "snapshot_after": {
+    "left": {
+      "5H": 96,
+      "WK": 13,
+      "30D": 45
+    },
+    "observed_at": "2026-12-25T14:35:04Z",
+    "sequence": 14997
+  },
+  "checks": {
+    "webui_health_2_5": {
+      "ok": true,
+      "detail": {
+        "version": "2.5"
+      }
+    },
+    "device_app_2_5_online": {
+      "ok": true,
+      "detail": {
+        "app_version": "2.5.0",
+        "boot_id": "14918481281025922248",
+        "crash_count": 0,
+        "online": true
+      }
+    },
+    "start_state_main_lens0": {
+      "ok": true,
+      "detail": {
+        "attempts": 1,
+        "verify": {
+          "topbar": "live",
+          "lens_dots": {
+            "count": 3,
+            "dots": [
+              {
+                "x0": 228,
+                "x1": 235,
+                "cx": 231.5,
+                "peak": 255,
+                "accent_class": "signal",
+                "accent_counts": {
+                  "signal": 16,
+                  "cyan": 0,
+                  "amber": 0,
+                  "violet": 0,
+                  "coral": 0
+                }
+              },
+              {
+                "x0": 238,
+                "x1": 241,
+                "cx": 239.5,
+                "peak": 107,
+                "accent_class": null,
+                "accent_counts": {
+                  "signal": 0,
+                  "cyan": 0,
+                  "amber": 0,
+                  "violet": 0,
+                  "coral": 0
+                }
+              },
+              {
+                "x0": 246,
+                "x1": 249,
+                "cx": 247.5,
+                "peak": 107,
+                "accent_class": null,
+                "accent_counts": {
+                  "signal": 0,
+                  "cyan": 0,
+                  "amber": 0,
+                  "violet": 0,
+                  "coral": 0
+                }
+              }
+            ],
+            "active_index": 0,
+            "active_class": "signal"
+          },
+          "chevron_px": 0,
+          "safety_within": true
+        },
+        "topbar": "live"
+      }
+    },
+    "live_before_reboot": {
+      "ok": true,
+      "detail": {
+        "topbar": "live",
+        "colors": {
+          "green": 88,
+          "cyan": 0,
+          "caution": 0
+        },
+        "left": {
+          "5H": 96,
+          "WK": 13,
+          "30D": 45
+        },
+        "observed_at": "2026-12-25T14:34:19Z",
+        "ring": 97.7,
+        "lens_dots": {
+          "count": 3,
+          "dots": [
+            {
+              "x0": 228,
+              "x1": 235,
+              "cx": 231.5,
+              "peak": 255,
+              "accent_class": "signal",
+              "accent_counts": {
+                "signal": 16,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 238,
+              "x1": 241,
+              "cx": 239.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 246,
+              "x1": 249,
+              "cx": 247.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            }
+          ],
+          "active_index": 0,
+          "active_class": "signal"
+        }
+      }
+    },
+    "official_restart_command_ok": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "ok": true,
+        "stdout_tail": "rue, \"app_version\": \"2.5.0\", \"boot_id\": 10157568914982245620, \"boot_id_text\": \"10157568914982245620\", \"delay_ms\": 250, \"previous_boot_id\": 14918481281025922248, \"previous_boot_id_text\": \"14918481281025922248\", \"reconnected\": true}, \"started_ns\": 1798209279516458200, \"status\": \"succeeded\"}, \"previous_boot_id\": 14918481281025922248, \"restart\": {\"accepted\": true, \"app_version\": \"2.5.0\", \"boot_id\": 10157568914982245620, \"delay_ms\": 250, \"previous_boot_id\": 14918481281025922248, \"reconnected\": true}}",
+        "stderr_tail": "",
+        "result": {
+          "boot_id": 10157568914982245620,
+          "command": "restart",
+          "device": {
+            "app_version": "2.5.0",
+            "auth_mode": 0,
+            "board_id": "esp-mosaico",
+            "boot_id": 10157568914982245620,
+            "boot_id_text": "10157568914982245620",
+            "busy_reasons": [],
+            "capabilities": 466783,
+            "capability_names": [
+              "log",
+              "events",
+              "status",
+              "time_sync",
+              "screen",
+              "crash",
+              "rpc",
+              "jobs",
+              "image",
+              "audio",
+              "mirror",
+              "system_inventory",
+              "restart",
+              "input"
+            ],
+            "chip_target": "esp32s31",
+            "clock_offset_us": 35917767578.5,
+            "clock_uncertainty_us": 0.0,
+            "crash_count": 0,
+            "crash_failed_app_address": 0,
+            "crash_failed_boot_id": 0,
+            "crash_failed_boot_id_text": "0",
+            "crash_failed_firmware_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "crash_limit": 3,
+            "crash_loop_triggered": false,
+            "crash_origin_reset_reason": 0,
+            "crash_recovery_pending": false,
+            "crash_state_error": 0,
+            "device_id": "4553502d49524953010030eda0f4609e",
+            "endpoint": "usb:location=win-0000.0014.0000.002.000.000.000.000.000:1.0",
+            "firmware_mode": "normal",
+            "firmware_sha256": "73960327c62db986184dbca45e6eb3d661bc696fe016c0dd33b8b15dc5931a1f",
+            "free_internal": 269439,
+            "free_spiram": 11384216,
+            "hardware_mac": "30:ed:a0:f4:60:9e",
+            "health_timeout_ms": 45000,
+            "idf_version": "7b9cc1ac",
+            "internal_heap_used_bytes": 6036,
+            "internal_total_bytes": 8813,
+            "invalid_frames": 0,
+            "layout_id": "mosaico-retained-test-2m-v2",
+            "lifecycle_state": 2,
+            "link_count": 2,
+            "link_role": "control",
+            "log_dropped_bytes": 0,
+            "max_payload": 4000,
+            "min_free_internal": 237324,
+            "min_free_spiram": 11384216,
+            "mode": "develop",
+            "ota_project_name_match_required": false,
+            "owner_session_id": "95cda276-336f-4c2c-b6fc-296b9a2863c2",
+            "present": true,
+            "product_contract": "esp-mosaico/v2",
+            "project_name": "token_dial",
+            "queue": {
+              "device_id": "4553502d49524953010030eda0f4609e",
+              "queued": [],
+              "running": []
+            },
+            "recovery_abi": 2,
+            "required_features": 0,
+            "reset_reason": 3,
+            "rx_frames": 4,
+            "session_id": 1485757586,
+            "stale": false,
+            "state": "idle",
+            "static_internal_bytes": 2777,
+            "task_stack_free_min_bytes": 1740,
+            "total_internal": 442963,
+            "total_spiram": 14225060,
+            "transport": 1,
+            "tx_frames": 91,
+            "uptime_us": 1437111,
+            "worker_active_max_us": 26484
+          },
+          "device_id": "4553502d49524953010030eda0f4609e",
+          "gateway_profile": null,
+          "gateway_started": false,
+          "log": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\20261225T143437Z-restart\\raw.log",
+          "ok": true,
+          "operation": {
+            "action": "device.restart",
+            "actor_name": "Unauthenticated local client",
+            "actor_type": "local",
+            "created_ns": 1798209279511385000,
+            "device_id": "4553502d49524953010030eda0f4609e",
+            "error": null,
+            "finished_ns": 1798209281692047100,
+            "operation_id": "ce9f4e56-a0e7-4b14-b3a9-2ac9aedb35ae",
+            "params": {
+              "delay_ms": 250
+            },
+            "progress": null,
+            "queue_position": 0,
+            "request_fingerprint": "sha256:v1:322bd623eb073881d9e7498afa6367bbdec81421fd6abfd00f9f01bb7d8d383a",
+            "result": {
+              "accepted": true,
+              "app_version": "2.5.0",
+              "boot_id": 10157568914982245620,
+              "boot_id_text": "10157568914982245620",
+              "delay_ms": 250,
+              "previous_boot_id": 14918481281025922248,
+              "previous_boot_id_text": "14918481281025922248",
+              "reconnected": true
+            },
+            "started_ns": 1798209279516458200,
+            "status": "succeeded"
+          },
+          "previous_boot_id": 14918481281025922248,
+          "restart": {
+            "accepted": true,
+            "app_version": "2.5.0",
+            "boot_id": 10157568914982245620,
+            "delay_ms": 250,
+            "previous_boot_id": 14918481281025922248,
+            "reconnected": true
+          }
+        }
+      }
+    },
+    "device_rebooted_new_boot_id": {
+      "ok": true,
+      "detail": {
+        "boot_before": "14918481281025922248",
+        "boot_after": "10157568914982245620",
+        "app_version": "2.5.0",
+        "crash_count": 0
+      }
+    },
+    "reboot_shows_stale_not_demo_from_nvs": {
+      "ok": true,
+      "detail": {
+        "colors": {
+          "green": 0,
+          "cyan": 0,
+          "caution": 88
+        },
+        "hero_ink": 4511,
+        "topbar_mode": "unknown",
+        "last_live_left": 96,
+        "lens_dots": {
+          "count": 3,
+          "dots": [
+            {
+              "x0": 228,
+              "x1": 235,
+              "cx": 231.5,
+              "peak": 255,
+              "accent_class": "signal",
+              "accent_counts": {
+                "signal": 16,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 238,
+              "x1": 241,
+              "cx": 239.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 246,
+              "x1": 249,
+              "cx": 247.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            }
+          ],
+          "active_index": 0,
+          "active_class": "signal"
+        }
+      }
+    },
+    "live_recovers_after_reboot_stale": {
+      "ok": true,
+      "detail": {
+        "colors": {
+          "green": 88,
+          "cyan": 0,
+          "caution": 0
+        },
+        "topbar": "live",
+        "ring": 97.7,
+        "expected_lens": "5H",
+        "expected_left": 96.0,
+        "lens_dots": {
+          "count": 3,
+          "dots": [
+            {
+              "x0": 228,
+              "x1": 235,
+              "cx": 231.5,
+              "peak": 255,
+              "accent_class": "signal",
+              "accent_counts": {
+                "signal": 16,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 238,
+              "x1": 241,
+              "cx": 239.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 246,
+              "x1": 249,
+              "cx": 247.5,
+              "peak": 107,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            }
+          ],
+          "active_index": 0,
+          "active_class": "signal"
+        },
+        "chevron_px": 0,
+        "attempts": 1
+      }
+    }
+  },
+  "frames": {
+    "v21_start_state.png": {
+      "file": "v21_start_state.png",
+      "sha256": "8fd2d8f3f25278cf",
+      "topbar_mode": "live",
+      "ring_sweep_pct": 97.7,
+      "provider_bw": 139,
+      "week_segments": 2,
+      "chevron_px": 0,
+      "safety_within": true,
+      "cap_accent": {
+        "signal": 357,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "selected_tab_green": -1,
+      "content_accent": {
+        "signal": 413,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "agents_state": "rows",
+      "agents_rows_inked": 4,
+      "agents_stop_present": true,
+      "agents_selected_guess": 3,
+      "pulse_all_region_ok": true,
+      "pulse_cards_ok": true,
+      "pulse_lower_ok": true,
+      "pulse_tab_selected": 1,
+      "pulse_tab_method": "fill_capsule",
+      "ai_pill_ink": 270
+    },
+    "v21_live_before_reboot.png": {
+      "file": "v21_live_before_reboot.png",
+      "sha256": "3bc541852300641f",
+      "topbar_mode": "live",
+      "ring_sweep_pct": 97.7,
+      "provider_bw": 139,
+      "week_segments": 2,
+      "chevron_px": 0,
+      "safety_within": true,
+      "cap_accent": {
+        "signal": 347,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "selected_tab_green": -1,
+      "content_accent": {
+        "signal": 403,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "agents_state": "rows",
+      "agents_rows_inked": 4,
+      "agents_stop_present": true,
+      "agents_selected_guess": 3,
+      "pulse_all_region_ok": true,
+      "pulse_cards_ok": true,
+      "pulse_lower_ok": true,
+      "pulse_tab_selected": 1,
+      "pulse_tab_method": "fill_capsule",
+      "ai_pill_ink": 270
+    },
+    "v21_stale_after_reboot.png": {
+      "file": "v21_stale_after_reboot.png",
+      "sha256": "3da1a20dff5c4091",
+      "topbar_mode": "unknown",
+      "ring_sweep_pct": 3.3,
+      "provider_bw": 139,
+      "week_segments": 2,
+      "chevron_px": 0,
+      "safety_within": true,
+      "cap_accent": {
+        "signal": 0,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "selected_tab_green": -1,
+      "content_accent": {
+        "signal": 16,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "agents_state": "rows",
+      "agents_rows_inked": 3,
+      "agents_stop_present": true,
+      "agents_selected_guess": -1,
+      "pulse_all_region_ok": true,
+      "pulse_cards_ok": true,
+      "pulse_lower_ok": true,
+      "pulse_tab_selected": -1,
+      "pulse_tab_method": "none",
+      "ai_pill_ink": 148
+    },
+    "v21_live_after_reboot.png": {
+      "file": "v21_live_after_reboot.png",
+      "sha256": "c74261d165b92387",
+      "topbar_mode": "live",
+      "ring_sweep_pct": 97.7,
+      "provider_bw": 139,
+      "week_segments": 2,
+      "chevron_px": 0,
+      "safety_within": true,
+      "cap_accent": {
+        "signal": 347,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "lens_dots": {
+        "count": 3,
+        "active_index": 0,
+        "active_class": "signal"
+      },
+      "selected_tab_accent": -1,
+      "selected_tab_accent_class": null,
+      "selected_tab_green": -1,
+      "content_accent": {
+        "signal": 403,
+        "cyan": 0,
+        "amber": 0,
+        "violet": 0,
+        "coral": 0
+      },
+      "agents_state": "rows",
+      "agents_rows_inked": 4,
+      "agents_stop_present": true,
+      "agents_selected_guess": 3,
+      "pulse_all_region_ok": true,
+      "pulse_cards_ok": true,
+      "pulse_lower_ok": true,
+      "pulse_tab_selected": 1,
+      "pulse_tab_method": "fill_capsule",
+      "ai_pill_ink": 270
+    }
+  },
+  "notes": [
+    "Start state is reset to MAIN lens 0 via official RPC ACTION 0x2001/4.",
+    "Push service is held during the reboot so the device must restore STALE from its own NVS.",
+    "After release, LIVE recovery matches the active lens (default_lens may change lens after boot).",
+    "No OpenCode prompt/interrupt/STOP was sent."
+  ]
+}

@@ -63,6 +63,7 @@
 #include "../app_game/include/app_game.h"
 #include "av_draw.h"
 #include "av_font.h"
+#include "av_motion.h"
 #include "av_main_screen.h"
 #include "av_theme.h"
 
@@ -1293,21 +1294,17 @@ static void draw_battery_glyph(const ms_ui_t *U, float right_x, float center_y, 
     av_text_draw(AV_FACE_MONO, pct_px, 0, pct_text, tx, ty, col);
 }
 
-/* LIVE dot breathing: triangle wave 255 -> 200 -> 255 over 60 ticks
- * (2 s @30 Hz). The LIVE text stays opaque; reduced motion freezes the dot
- * at full alpha. Demo keeps the static sync-cyan dot. */
+/* v2.5 LIVE dot breathing: shared smoothstep breath over the unified 2 s
+ * (60-tick) instrument period, mapped 200..255. The LIVE text stays opaque;
+ * reduced motion freezes the dot at full alpha. Demo keeps the static dot. */
 static unsigned live_dot_alpha(uint32_t tick, bool reduce_motion)
 {
     if (reduce_motion) {
         return (unsigned)MS_LIVE_DOT_ALPHA_MAX;
     }
-    uint32_t ph = tick % (uint32_t)MS_LIVE_BREATH_TICKS;
-    unsigned half = (unsigned)MS_LIVE_BREATH_HALF;
-    unsigned p = (ph < (uint32_t)half) ? (unsigned)((uint32_t)half - ph)
-                                       : (unsigned)(ph - (uint32_t)half);
-    unsigned span = (unsigned)(MS_LIVE_DOT_ALPHA_MAX - MS_LIVE_DOT_ALPHA_MIN);
-    return (unsigned)MS_LIVE_DOT_ALPHA_MIN +
-           (span * p + half / 2u) / half;
+    return (unsigned)av_motion_breath_span(
+        tick, (uint32_t)MS_LIVE_DOT_ALPHA_MIN,
+        (uint32_t)MS_LIVE_DOT_ALPHA_MAX);
 }
 
 static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
@@ -1453,19 +1450,38 @@ static Color cap_glow_color(ms_state_t state, const ms_style_t *style)
     return c;
 }
 
+/* v2.5: brief LED flare while the 8-tick arc sweep settles; zero at rest or
+ * under reduce_motion so the idle breath remains the only motion. */
+static unsigned anim_cap_flare(uint32_t tick)
+{
+    if (!s_anim.animating) {
+        return 0u;
+    }
+    uint32_t dt = tick - s_anim.start_tick;
+    if (dt >= (uint32_t)MS_ARC_STEPS) {
+        return 0u;
+    }
+    uint32_t t_q8 = (dt * 256u + (uint32_t)MS_ARC_STEPS / 2u) /
+                    (uint32_t)MS_ARC_STEPS;
+    uint32_t remain = 256u - av_motion_ease_out_cubic_q8(t_q8);
+    return (unsigned)((remain * remain * 24u + 32768u) / 65536u);
+}
+
 static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base)
 {
-    if (U->reduce_motion) {
-        return base;
+    uint32_t a = base;
+    if (!U->reduce_motion) {
+        /* Shared 2 s smooth breath around the base value (+/-12), plus the
+         * short sweep flare when the main arc is animating. */
+        const uint32_t lo = base > 12u ? base - 12u : 0u;
+        a = av_motion_breath_span(tick, lo, base + 12u);
+        a += anim_cap_flare(tick);
     }
-    float phase = (float)(tick % 72u) / 72.0f;
-    float wave = sinf(phase * MS_TWO_PI);
-    int a = (int)base + (int)(wave * 12.0f);
-    if (a < 48) {
-        a = 48;
+    if (a < 48u) {
+        a = 48u;
     }
-    if (a > 104) {
-        a = 104;
+    if (a > 128u) {
+        a = 128u;
     }
     return (unsigned)a;
 }

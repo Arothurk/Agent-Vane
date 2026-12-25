@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "2.4")
+        self.assertEqual(data["version"], "2.5")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))
@@ -1146,6 +1146,42 @@ class StaticAndRoutingTests(WebUIServerTestBase):
             "Unsaved changes",
         ):
             self.assertIn(needle, js, needle)
+
+    def test_custom_settings_panel_localizes_with_language(self) -> None:
+        status, _headers, raw = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        html = raw.decode("utf-8")
+        for needle in (
+            'data-i18n="prefs.title"',
+            'data-i18n="prefs.lang"',
+            'data-i18n="prefs.note"',
+            'data-i18n="prefs.apply"',
+            'data-i18n-aria="prefs.aria.brightness_dec"',
+        ):
+            self.assertIn(needle, html, needle)
+
+        status, _headers, js_raw = self.request("GET", "/app.js")
+        self.assertEqual(status, 200)
+        js = js_raw.decode("utf-8")
+        for needle in (
+            "const PANEL_ZH",
+            "applyPanelLanguage",
+            "panelText",
+            "document.documentElement.lang",
+            "自定义设置",
+            "未应用更改",
+            "已读取设备偏好",
+        ):
+            self.assertIn(needle, js, needle)
+        for unsafe in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(unsafe, js, unsafe)
+
+        status, _headers, css_raw = self.request("GET", "/style.css")
+        self.assertEqual(status, 200)
+        css = css_raw.decode("utf-8")
+        self.assertIn('html[lang="zh-CN"] #prefs-panel', css)
+        self.assertIn("font-family: var(--font-cjk)", css)
+        self.assertNotIn("@import", css)
 
 
 class SnapshotApiTests(WebUIServerTestBase):

@@ -39,8 +39,16 @@ WebUI 2.5（`http://127.0.0.1:8791`）
 - **`build/verify_firmware-final.log` / `build/verify/`**：**9/9 PASS**；model_test 338 checks；host_sim 120 帧 exit 0；gesture replay `tap=4270293c874e`、`swipe_right=c9199f333693`、`swipe_left=4e0b09647a2e`（动效改动后的新回放帧哈希）。
 - **`build/verify_v06_contracts-final.log` / `build/contracts/`**：`--strict --skip-ui-assets` **22/22 PASS**。
 - **`build/verify_ui_assets-final.log` / `build/ui_assets/`**：exit 0，`PASS_WITH_WARNINGS`，**errors=0 warnings=5**。
-- **`build/bridge-tests-final.log`**：**315 tests OK**（含新增设置面板中文化测试）。
+- **`build/bridge-tests-final.log`**：**316 tests OK**（含设置面板中文化与设计可视化页测试）。
 - 自检：`qa_v20.py --self-test` 24/24；`qa_v21.py --self-test` 10/10。
+
+## 设计可视化页（侧边栏展示 addendum）
+
+- `/design`（`bridge/webui/design.html` / `design.css` / `design.js`）：480×480 Canvas 交互模拟 ZERO SWEEP 启动动画与 NIGHT DIAL 待机画面。
+- 入口：`http://127.0.0.1:8791/design` 或控制台导航 `Design lab`。
+- 侧边栏浏览器实测无 console error；截图 8 张：`design/design-study/{boot_zero_sweep,boot_handoff_live,boot_static_plate,standby_full_live,standby_night_dnd,standby_stale,standby_lite_aod,standby_sleep}.png`。
+- 新增 `test_design_study_page_and_assets_are_local_and_csp_safe`；Bridge 全量 **316 tests OK**。
+- 说明：`../../../docs/design-visualization.md`；仅概念模拟，未改固件/设备。
 
 ## 设计研究（子智能体，不改生产代码）
 

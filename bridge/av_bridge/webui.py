@@ -2218,6 +2218,10 @@ _STATIC_ROUTES: dict[str, tuple[str, str]] = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "application/javascript; charset=utf-8"),
+    "/design": ("design.html", "text/html; charset=utf-8"),
+    "/design.html": ("design.html", "text/html; charset=utf-8"),
+    "/design.css": ("design.css", "text/css; charset=utf-8"),
+    "/design.js": ("design.js", "application/javascript; charset=utf-8"),
 }
 _GET_API_PATHS = frozenset(
     {

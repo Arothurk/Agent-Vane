@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>TOKEN DIAL // DESIGN STUDY</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body class="lab">
+  <a class="skip-link" href="#design-main">跳到设计展示</a>
+
+  <header class="lab-top">
+    <div class="lab-brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow">TOKEN DIAL // DESIGN STUDY</p>
+        <h1>启动动画 &amp; 待机画面</h1>
+      </div>
+    </div>
+    <a class="lab-back" href="/">← LOCAL CONSOLE</a>
+  </header>
+
+  <main id="design-main" class="lab-main">
+    <section class="lab-intro" aria-label="设计模拟说明">
+      <p>基于 <code>docs/research-boot-animation.md</code> 与 <code>docs/research-standby-screen.md</code> 的概念可视化。此页为 <strong>480 × 480 设计模拟</strong>，不是实机遥测；两项均尚未写入固件。</p>
+      <div class="intro-pills" aria-label="模拟约束">
+        <span>CONCEPT SIMULATION</span>
+        <span>NO TELEMETRY</span>
+        <span>NOT IMPLEMENTED</span>
+      </div>
+    </section>
+
+    <div class="lab-tabs" role="tablist" aria-label="设计概念">
+      <button type="button" role="tab" id="tab-boot" class="lab-tab is-active" aria-controls="panel-boot" aria-selected="true" data-tab="boot">
+        <span class="tab-num">01</span>
+        <span class="tab-copy"><strong>启动动画</strong><small>ZERO SWEEP / 归零扫针</small></span>
+      </button>
+      <button type="button" role="tab" id="tab-standby" class="lab-tab" aria-controls="panel-standby" aria-selected="false" data-tab="standby">
+        <span class="tab-num">02</span>
+        <span class="tab-copy"><strong>待机画面</strong><small>NIGHT DIAL / 夜航罗盘</small></span>
+      </button>
+    </div>
+
+    <div class="accent-bar">
+      <span class="bar-label">ACCENT / 主题 <small>仅影响探针 / 端帽</small></span>
+      <div class="swatches" id="theme-swatches" role="group" aria-label="强调色主题">
+        <button type="button" class="swatch is-active" data-theme="0" aria-pressed="true"><span class="swatch-dot" aria-hidden="true"></span><span>SIGNAL</span></button>
+        <button type="button" class="swatch" data-theme="1" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>CYAN</span></button>
+        <button type="button" class="swatch" data-theme="2" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>AMBER</span></button>
+        <button type="button" class="swatch" data-theme="3" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>VIOLET</span></button>
+        <button type="button" class="swatch" data-theme="4" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>CORAL</span></button>
+      </div>
+    </div>
+
+    <section class="lab-panel is-active" id="panel-boot" role="tabpanel" aria-labelledby="tab-boot">
+      <div class="lab-grid">
+        <div class="stage-column">
+          <div class="device-wrap">
+            <div class="device-screen" id="boot-device">
+              <canvas id="boot-canvas" width="960" height="960" aria-label="启动动画 480×480 概念模拟"></canvas>
+            </div>
+            <div class="device-meta">
+              <span id="boot-badge">CONCEPT A · ZERO SWEEP</span>
+              <span id="boot-tick-readout">p=0 · 0 ms</span>
+            </div>
+          </div>
+
+          <div class="transport" role="group" aria-label="启动动画控制">
+            <button type="button" id="boot-play" class="ctl-btn ctl-primary">暂停</button>
+            <button type="button" id="boot-replay" class="ctl-btn">重播</button>
+            <button type="button" id="boot-skip" class="ctl-btn">跳过 → MAIN</button>
+            <label class="mini-check"><input type="checkbox" id="boot-loop" checked><span>循环</span></label>
+            <label class="mini-check"><input type="checkbox" id="boot-reduce"><span>Reduce motion → 静态铭牌</span></label>
+          </div>
+
+          <div class="scrub-wrap">
+            <div class="scrub-head">
+              <label for="boot-slider">时间轴 <small>TICKS @30Hz</small></label>
+              <output id="boot-slider-out" for="boot-slider">p=0 / 30 tick</output>
+            </div>
+            <input type="range" id="boot-slider" min="0" max="34" step="1" value="0">
+            <p class="phase-status" id="boot-phase" role="status">p=0 · 基帧</p>
+          </div>
+
+          <p class="stage-note">首帧后唤醒序列：30 tick / 1000 ms，交接后再用 4 tick / 133 ms 黑纱落定。点击画布或“跳过”立即进入 MAIN（模拟任意触摸跳过）。全程无声、无振动；不显示百分比 / provider / 状态，直到交接。</p>
+        </div>
+
+        <aside class="info-column" aria-label="启动动画说明">
+          <article class="info-card">
+            <p class="eyebrow">BOOT ANIMATION / 启动</p>
+            <h2>ZERO SWEEP <span>归零扫针</span></h2>
+            <p>让主表盘自己醒来：轨道描出 → 刻度擦亮 → 中心铭牌 → 主题色探针从满量程端（60°）逆时针扫回零位（120°）→ 交接真实 MAIN。</p>
+          </article>
+
+          <article class="info-card">
+            <h3>交接状态 <small>handoff matrix</small></h3>
+            <div class="seg-row" id="boot-handoff" role="group" aria-label="交接状态">
+              <button type="button" class="seg-btn is-active" data-handoff="live" aria-pressed="true">LIVE</button>
+              <button type="button" class="seg-btn" data-handoff="stale" aria-pressed="false">STALE</button>
+              <button type="button" class="seg-btn" data-handoff="demo" aria-pressed="false">DEMO</button>
+            </div>
+            <p class="micro" id="boot-handoff-note">LIVE：交接后顶栏点亮 ● LIVE 与真实读数；启动期间不提前显示任何数据。</p>
+          </article>
+
+          <article class="info-card">
+            <h3>分镜 <small id="boot-duration-label">30 tick / 1000 ms</small></h3>
+            <ol class="phase-list" id="boot-phases">
+              <li data-phase="track"><span>00–09</span><b>轨道描出</b><em>ease-out 300°</em></li>
+              <li data-phase="ticks"><span>02–12</span><b>刻度擦亮</b><em>沿角度 wipe</em></li>
+              <li data-phase="plate"><span>05–12</span><b>铭牌进入</b><em>淡入 + 6px 上移</em></li>
+              <li data-phase="probe"><span>08–26</span><b>探针就位 → 归零扫针</b><em>ease-in-out</em></li>
+              <li data-phase="settle"><span>26–30</span><b>归零收束</b><em>尾迹/探针淡出</em></li>
+              <li data-phase="handoff"><span>30–34</span><b>交接 MAIN</b><em>4 tick 黑纱</em></li>
+            </ol>
+          </article>
+
+          <article class="info-card">
+            <h3>设计边界 <small>from research</small></h3>
+            <ul class="bullets">
+              <li>不显示假百分比 / provider / LIVE 状态 / “loading” 字样。</li>
+              <li>任意触摸或 AI 键可跳过并吞掉该次输入；本页用“跳过”/点击画布模拟。</li>
+              <li>Reduce motion 使用 <b>STATIC PLATE</b>：400 ms 后硬切 MAIN，无 fade。</li>
+              <li>几何复用主表盘：圆心 240,230 · R150 · 20px · 300° 开口；不新增素材。</li>
+            </ul>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="lab-panel" id="panel-standby" role="tabpanel" aria-labelledby="tab-standby" hidden>
+      <div class="lab-grid">
+        <div class="stage-column">
+          <div class="device-wrap">
+            <div class="device-screen" id="standby-device">
+              <canvas id="standby-canvas" width="960" height="960" aria-label="待机画面 480×480 概念模拟"></canvas>
+            </div>
+            <div class="device-meta">
+              <span id="standby-badge">NIGHT DIAL · FULL / DIM</span>
+              <span id="standby-brightness">0x51 · 30%</span>
+            </div>
+          </div>
+
+          <div class="standby-controls">
+            <div class="control-row">
+              <span class="ctl-label">模式</span>
+              <div class="seg-row" id="standby-mode" role="group" aria-label="待机模式">
+                <button type="button" class="seg-btn is-active" data-mode="full" aria-pressed="true">FULL · DIM</button>
+                <button type="button" class="seg-btn" data-mode="lite" aria-pressed="false">LITE · AOD</button>
+                <button type="button" class="seg-btn" data-mode="sleep" aria-pressed="false">SLEEP</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <span class="ctl-label">状态</span>
+              <div class="seg-row" id="standby-status" role="group" aria-label="待机状态">
+                <button type="button" class="seg-btn is-active" data-status="live" aria-pressed="true">LIVE</button>
+                <button type="button" class="seg-btn" data-status="stale" aria-pressed="false">STALE</button>
+                <button type="button" class="seg-btn" data-status="demo" aria-pressed="false">DEMO</button>
+                <button type="button" class="seg-btn" data-status="unpaired" aria-pressed="false">UNPAIRED</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="standby-fields">
+            <div class="field-row">
+              <div class="scrub-head">
+                <label for="standby-time">本地时间 <small>AVL1 observed_second_of_day</small></label>
+                <output id="standby-time-out" for="standby-time">20:25</output>
+              </div>
+              <input type="range" id="standby-time" min="0" max="1439" step="1" value="1225">
+              <div class="quick-times">
+                <button type="button" class="chip-btn" data-time="1225">20:25 日间</button>
+                <button type="button" class="chip-btn" data-time="1380">23:00 夜间</button>
+                <button type="button" class="chip-btn" data-time="510">08:30 日间</button>
+              </div>
+            </div>
+
+            <div class="field-row inline">
+              <label class="mini-check"><input type="checkbox" id="standby-dnd" checked><span>DND 静音时段（22:00–08:00）</span></label>
+              <label class="mini-check"><input type="checkbox" id="standby-show30" checked><span>30D 窗口</span></label>
+            </div>
+
+            <div class="field-row inline">
+              <label class="mini-check field-select" for="standby-stale-age">
+                <span class="ctl-label">STALE 年龄</span>
+                <select id="standby-stale-age">
+                  <option value="45">45 s（宽限，时钟可见）</option>
+                  <option value="720" selected>12 min（隐藏时钟）</option>
+                  <option value="2100">35 min（自动回退 SLEEP）</option>
+                </select>
+              </label>
+              <button type="button" id="standby-shift" class="ctl-btn">像素移位 +2px · <span id="shift-label">phase 0</span></button>
+            </div>
+          </div>
+
+          <p class="stage-note">待机零常驻动画：无呼吸、无光晕、无秒针、无 fade；只在分钟 / 状态 / 10 分钟移位 / 亮度切换时出 1 帧。DND 夜间门控参考已实装 v2.4 行为。`0x39` 硬件 AOD 未验证；本页为软件 FULL / LITE / SLEEP 概念模拟，亮度用轻微 CSS 示意（标签为真实 0x51 目标值）。</p>
+        </div>
+
+        <aside class="info-column" aria-label="待机画面说明">
+          <article class="info-card">
+            <p class="eyebrow">STANDBY / 待机</p>
+            <h2>NIGHT DIAL <span>夜航罗盘</span></h2>
+            <p>延续主屏的 300° 开环罗盘：环内读本地时刻与主窗口余量（68%），环下读 WK / 30D 与 RESET；纯黑稀疏像素。</p>
+          </article>
+
+          <article class="info-card">
+            <h3>状态与诚实性</h3>
+            <ul class="bullets">
+              <li><b>LIVE</b>：实心弧 + 主题色 6px 端帽；顶栏 signal 点；时钟来自 AVL1 本地时间。</li>
+              <li><b>STALE</b>：珠链环、数值加 `~`、dim_bone；≤120s 宽限期时钟仍可见，之后隐藏时钟；超过 30 min 自动回退 SLEEP。</li>
+              <li><b>DEMO</b>：仅手动预览；sync 顶边斜纹 + DEMO 章，无时钟、无 LIVE 环。</li>
+              <li><b>UNPAIRED</b>：sync 虚线环 + UNPAIRED / NO DATA。</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h3>FULL / LITE / SLEEP</h3>
+            <ul class="bullets">
+              <li><b>FULL · DIM</b>：实时钟 + 余量 + 次窗口 + RESET；0x51 30%（夜间 20%）。</li>
+              <li><b>LITE · AOD</b>：省去 WK/30D 与 RESET；5px 环；0x51 20%（夜间 15%）。</li>
+              <li><b>SLEEP</b>：纯黑、零提交；无任何声音 / 触觉 / 补播。</li>
+              <li>像素移位：每 10 分钟整点跳 +2px（四相位）；上方按钮可手动循环查看。</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h3>后续实现缺口 <small>before firmware</small></h3>
+            <ul class="bullets">
+              <li>当前没有自动 idle 定时器；AI 键在待机中不负责唤醒，且可能误入 AGENTS / 录音。</li>
+              <li>进入待机需立即停音 / 停触觉；待机时 fade / voice overlay 仍可能绘制；AOD 误把 DEMO 当正常状态。</li>
+              <li>真实 CO5300 AOD / 局部刷新 / `0x39` 行为待硬件验证；FULL / LITE / SLEEP 可先走已验证的 0x51 亮度与停止提交。</li>
+            </ul>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="lab-footer">
+      <p>CONCEPT SIMULATION ONLY · 依据 <code>docs/research-boot-animation.md</code> 与 <code>docs/research-standby-screen.md</code> · 未修改固件 · 页面离线运行，无外部资源。</p>
+    </footer>
+  </main>
+
+  <script src="design.js"></script>
+</body>
+</html>

@@ -1183,6 +1183,64 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertIn("font-family: var(--font-cjk)", css)
         self.assertNotIn("@import", css)
 
+    def test_design_study_page_and_assets_are_local_and_csp_safe(self) -> None:
+        status, headers, raw = self.request("GET", "/design")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers["content-type"])
+        self.assertIn("no-store", headers["cache-control"])
+        self.assertIn("content-security-policy", headers)
+        html = raw.decode("utf-8")
+        for needle in (
+            "TOKEN DIAL // DESIGN STUDY",
+            'id="boot-canvas"',
+            'id="standby-canvas"',
+            "ZERO SWEEP",
+            "NIGHT DIAL",
+            "CONCEPT SIMULATION",
+            "CONCEPT A",
+            "FULL · DIM",
+            "LITE · AOD",
+            "SLEEP",
+        ):
+            self.assertIn(needle, html, needle)
+        self.assertIn('href="design.css"', html)
+        self.assertIn('src="design.js"', html)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("http://", html)
+        self.assertNotIn("https://", html)
+
+        status, headers, raw = self.request("GET", "/design.css")
+        self.assertEqual(status, 200)
+        self.assertIn("text/css", headers["content-type"])
+        self.assertIn("content-security-policy", headers)
+        css = raw.decode("utf-8")
+        for needle in (".lab-tabs", ".device-screen", ".phase-list", ".swatch"):
+            self.assertIn(needle, css, needle)
+        self.assertNotIn("@import", css)
+        self.assertNotIn("http://", css)
+        self.assertNotIn("https://", css)
+
+        status, headers, raw = self.request("GET", "/design.js")
+        self.assertEqual(status, 200)
+        self.assertIn("application/javascript", headers["content-type"])
+        self.assertIn("content-security-policy", headers)
+        js = raw.decode("utf-8")
+        for needle in (
+            "ZERO SWEEP",
+            "NIGHT DIAL",
+            "drawBootPlate",
+            "drawProbe",
+            "renderStandby",
+            "SHIFT_PHASES",
+            "LIVE",
+            "UNPAIRED",
+            "requestAnimationFrame",
+        ):
+            self.assertIn(needle, js, needle)
+        for unsafe in ("innerHTML", "outerHTML", "insertAdjacentHTML",
+                       "document.write", "eval(", "http://", "https://"):
+            self.assertNotIn(unsafe, js, unsafe)
+
 
 class SnapshotApiTests(WebUIServerTestBase):
     def test_snapshot_success_trimmed_and_safe(self) -> None:

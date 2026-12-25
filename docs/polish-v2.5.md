@@ -62,7 +62,7 @@ v2.4 的动画由各屏各自的三角波/正弦波拼成：LIVE 圆点 2 s 三�
   - 摘要行、状态行（加载/未应用更改/应用成功失败/读取失败）、预设/默认值动作与相关活动日志、aria-label 全部按当前语言输出中文或英文；摘要显示“设备：强调色 SIGNAL · 30D 开 · 默认 5H · 亮度 100% · 音量 35% · 设备语言 中文”。
   - 中文状态文案示例：`已读取设备偏好（AVC1 · 0x2001/3）。`、`未应用更改 — 预览已更新；点击“应用”发送。`、`已应用 — 设备已接受强调色 CYAN。`。
 - `bridge/webui/style.css`：`html[lang="zh-CN"] #prefs-panel` 使用本地 CJK 字体栈（`--font-cjk`），中文副提示 10 px、正文 11 px，压缩 letter-spacing；无外部字体请求。
-- 版本同步 WebUI `2.5`；桥接单测新增 `test_custom_settings_panel_localizes_with_language`（**315 tests OK**）。
+- 版本同步 WebUI `2.5`；桥接单测新增 `test_custom_settings_panel_localizes_with_language`（**316 tests OK**）。
 - 浏览器实测（OpenCode 内置浏览器，reload 后）：
   - 设备 `lang=1` 加载后：`html.lang=zh-CN`，标题“自定义设置”，legend“显示/声音与触感/专注与系统”，tone“接力/柔和”，strength“轻/标准”，按钮“应用/重新读取/恢复默认”，aria“降低亮度”，note 中文，状态“已读取设备偏好…”。
   - 点击 EN 分段：面板立即切回 `Custom settings` / `Apply` / `Device: accent ...` / 英文状态；点击中文立即恢复；全过程未调用 Apply 修改设备偏好。
@@ -104,16 +104,28 @@ v2.4 的动画由各屏各自的三角波/正弦波拼成：LIVE 圆点 2 s 三�
   - `verify_firmware.py`：**9/9 PASS**（model_test 338 checks；host_sim 120 帧；gesture replay `tap=4270293c874e`、`swipe_right=c9199f333693`、`swipe_left=4e0b09647a2e`；`build/verify/`）。
   - `verify_v06_contracts.py --strict --skip-ui-assets`：**22/22 PASS**（`build/verify_v06_contracts-final.log` + `build/contracts/`）。
   - `verify_ui_assets.py`：exit 0，`PASS_WITH_WARNINGS`，**errors=0 warnings=5**（`build/verify_ui_assets-final.log` + `build/ui_assets/`）。
-  - Bridge：`python -X utf8 -m unittest discover -s tests` → **315 tests OK**（新增设置面板本地化测试；`build/bridge-tests-final.log`）。
+  - Bridge：`python -X utf8 -m unittest discover -s tests` → **316 tests OK**（新增设置面板本地化测试；`build/bridge-tests-final.log`）。
   - `qa_v20.py --self-test` 24/24；`qa_v21.py --self-test` 10/10。
 - **WebUI 2.5 浏览器实测**（`device/webui_language_check.json`）：reload 后 `html.lang=zh-CN`，设置面板标题/legend/tone/strength/presets/actions/aria/note/status 全中文；未 Apply 点击 EN → 面板立即英文并显示 `Unsaved changes…`，点回中文 → 立即中文并显示“未应用更改…”；全程不改设备偏好；随后 Reload 恢复“已读取设备偏好…”。截图 `design/polish-v2.5/webui_zh_settings.png`、`webui_local_console.png`。
 - **最终真机状态**（`evidence/firmware/v2.5/final/device-status-final.json`）：`app_version=2.5.0`，boot `10157568914982245620`，`crash_count=0`，online=true；WebUI health version 2.5；service running；`supervisor.hold` 不存在；push 日志最新 `sent=ok`；偏好保持用户原值（brightness 100、SIGNAL、30D on、5H、sound off / SOFT / 35%、haptics on / STANDARD、lang 中文、dnd true、face_dnd true）。
 - **说明**：当前本地时间已进入 22:00–08:00，用户偏好 `dnd=true`，因此设备现在会按已实装的门控静音触觉/提示音（不是故障）；白天或关闭 DND 即恢复。
 
+
+## 4.1 设计可视化页（侧边栏展示 addendum）
+
+按用户要求把启动动画 / 待机画面研究通过侧边栏可视化展示：新增本地控制台页面 `/design`（`docs/design-visualization.md`），提供 480×480 Canvas 交互模拟。
+
+- **01 启动动画**：逐 tick 模拟 ZERO SWEEP（轨道描出 / 刻度擦亮 / 铭牌 / 探针 60°→120° 归零扫针 / 收束 / MAIN 黑纱交接），支持暂停/重播/跳过/循环/时间轴 scrub、Reduce motion 静态铭牌、5 档 accent、LIVE/STALE/DEMO 交接切换；启动期间不显示百分比/状态。
+- **02 待机画面**：NIGHT DIAL 的 FULL / LITE / SLEEP，LIVE / STALE（45s / 12m / 35m 自动 SLEEP）/ DEMO / UNPAIRED，时间滑条（20:25 日间 / 23:00 夜间 DND glyph + 夜间亮度）、30D 开关、像素移位四相位与真实 0x51 亮度目标值标签（页面 CSS 亮度仅为示意）。
+- **实现**：`bridge/webui/design.html` / `design.css` / `design.js`，`webui.py` 新增 `/design` 等静态路由（沿用 self-only CSP），`index.html` 导航增加 `Design lab`；无外部资源 / 无 inline 脚本 / 无 `innerHTML` / `eval`。新增 `test_design_study_page_and_assets_are_local_and_csp_safe`；Bridge **316 tests OK**。
+- **侧边栏实测**：OpenCode 浏览器 tab 打开 `http://127.0.0.1:8791/design`，无 console error；Boot/Standby 控件交互验证通过；8 张 1530×1271 截图在 `design/design-study/`（`boot_zero_sweep.png`、`boot_handoff_live.png`、`boot_static_plate.png`、`standby_full_live.png`、`standby_night_dnd.png`、`standby_stale.png`、`standby_lite_aod.png`、`standby_sleep.png`）。
+- **诚实边界**：页面顶部明确标注 CONCEPT SIMULATION / NO TELEMETRY / NOT IMPLEMENTED；内置数值为研究报告示例，不代表设备遥测；未修改固件/设备/NVS/协议；WebUI 版本保持 2.5（设计可视化 addendum）。
+
 ## 5. 证据索引
 
 - 文档：`docs/polish-v2.5.md`（本文）；v2.4：`docs/polish-v2.4.md`；v2.3：`docs/polish-v2.3.md`
 - 研究：`docs/research-boot-animation.md`、`docs/research-standby-screen.md`
+- 设计可视化页：`docs/design-visualization.md`、`/design`、`bridge/webui/design.{html,css,js}`、`design/design-study/`（8 张侧边栏截图）
 - 证据索引：`evidence/firmware/v2.5/README.md`
 - 发布记录：`evidence/release/v2.5-motion-settings-research.json`
 - 构建/安装：`evidence/firmware/v2.5/build/iris-build-v2.5-final.log`、`build/token_dial-system-update.irisfw`、`install-final.json`

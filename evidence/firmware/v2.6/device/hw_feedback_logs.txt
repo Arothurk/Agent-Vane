@@ -1,0 +1,74 @@
+=== boot / latest relevant lines retained ===
+I (35396) av_hw: brightness=20 applied
+I (47288) co5300_spi: set brightness to 15% (hardware value: 38)
+I (47291) av_hw: brightness=15 applied
+I (58989) co5300_spi: set brightness to 20% (hardware value: 51)
+I (58995) av_hw: brightness=20 applied
+I (70288) co5300_spi: set brightness to 30% (hardware value: 76)
+I (70291) av_hw: brightness=30 applied
+I (82190) co5300_spi: set brightness to 0% (hardware value: 0)
+I (82196) av_hw: brightness=0 applied
+I (97489) co5300_spi: set brightness to 100% (hardware value: 255)
+I (97494) av_hw: brightness=100 applied
+I (107221) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (109760) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (114621) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (117149) co5300_spi: set brightness to 20% (hardware value: 51)
+I (117152) av_hw: brightness=20 applied
+I (119656) co5300_spi: set brightness to 30% (hardware value: 76)
+I (119662) av_hw: brightness=30 applied
+I (146156) co5300_spi: set brightness to 0% (hardware value: 0)
+I (146162) av_hw: brightness=0 applied
+I (149154) co5300_spi: set brightness to 100% (hardware value: 255)
+I (149160) av_hw: brightness=100 applied
+I (152154) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (154654) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (214733) co5300_spi: set brightness to 30% (hardware value: 76)
+I (214735) av_hw: brightness=30 applied
+I (236889) co5300_spi: set brightness to 100% (hardware value: 255)
+I (236895) av_hw: brightness=100 applied
+I (268957) co5300_spi: set brightness to 70% (hardware value: 178)
+I (268959) av_hw: brightness=70 applied
+=== haptics_strength_standard_to_light ===
+I (297823) av_hw: haptic pulse strength=52 ms=80 ticks=3
+=== haptics_strength_light_to_standard ===
+I (310190) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== haptics_toggle_off ===
+(no new matching log lines)
+=== haptics_strength_while_off ===
+(no new matching log lines)
+=== haptics_toggle_on_preview_light ===
+I (338089) av_hw: haptic pulse strength=52 ms=80 ticks=3
+=== haptics_strength_light_to_standard_again ===
+I (346423) av_hw: haptic pulse strength=80 ms=80 ticks=3
+=== sound_toggle_on_soft_35 ===
+I (366423) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (366424) av_audio: service=ready
+I (366611) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (366614) mosaico_audio: Non-silent PCM submitted to ES8311
+I (366633) av_audio: tone=soft vol=35 frames=2688
+I (366859) av_audio: tone=stopped
+=== sound_tone_soft_to_relay ===
+I (380957) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (381114) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (381119) mosaico_audio: Non-silent PCM submitted to ES8311
+I (381158) av_audio: tone=relay vol=35 frames=2304
+I (381353) av_audio: tone=stopped
+=== sound_volume_plus_35_to_40 ===
+I (395223) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (395381) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+I (395386) mosaico_audio: Non-silent PCM submitted to ES8311
+I (395422) av_audio: tone=relay vol=40 frames=2304
+I (395619) av_audio: tone=stopped
+=== sound_toggle_off ===
+I (403390) av_hw: haptic pulse strength=30 ms=30 ticks=1
+=== sound_tone_while_off ===
+I (411856) av_hw: haptic pulse strength=30 ms=30 ticks=1
+=== display_brightness_plus_70_to_80 ===
+I (435590) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (435592) co5300_spi: set brightness to 80% (hardware value: 204)
+I (435598) av_hw: brightness=80 applied
+=== display_brightness_minus_80_to_70 ===
+I (448189) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (448194) co5300_spi: set brightness to 70% (hardware value: 178)
+I (448197) av_hw: brightness=70 applied

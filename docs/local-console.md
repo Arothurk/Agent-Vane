@@ -106,7 +106,7 @@ python -m av_bridge.webui [--port 8765] [--host 127.0.0.1]
 
 | 方法 | 路径 | 说明 | 成功 / 失败 |
 | --- | --- | --- | --- |
-| GET | `/` `/style.css` `/app.js` `/design` `/design.css` `/design.js` | 静态白名单文件；`/design` 为 v2.5 设计可视化页（启动动画 / 待机画面研究概念模拟，见 `docs/design-visualization.md`）；`/favicon.ico` 204。路径遍历/未知路径 404。 | 200（204/404/405） |
+| GET | `/` `/style.css` `/app.js` `/design` `/design.css` `/design.js` | 静态白名单文件；`/design` 为设计可视化页（启动动画 / 待机画面设计模拟；两项已在固件 v2.6 实装，仍为离线概念模拟，见 `docs/design-visualization.md`）；`/favicon.ico` 204。路径遍历/未知路径 404。 | 200（204/404/405） |
 | GET | `/api/health` | `{ok, version:"0.9", device_id, workspace, project, now}` | 200 |
 | GET | `/api/snapshot` | 读取 `<out>/snapshot_opencode.json`（其次 `bridge/out`），只返回白名单裁剪字段：`snapshot:{provider,agent_label,state,source,raw_source,master_window_id,observed_at,sequence,windows:[{id,role,label,used_pct,left_pct,resets_at}],pace,ledger?}` 与 `age_seconds` | 200；缺失/损坏 503 `snapshot_missing` |
 | GET | `/api/device` | 调 `mosaico.py iris device-status --project ... [--device-id] --json`（15 s 超时），返回 `{ok:true, app_version,boot_id,crash_count,firmware_mode,device_id,online}` | 200；不可用 503 `device_unavailable` + `detail` |

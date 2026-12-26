@@ -1,0 +1,270 @@
+{
+  "repo": "Arothurk/Agent-Vane",
+  "repo_url": "https://github.com/Arothurk/Agent-Vane",
+  "branch": "main",
+  "release": "Token Dial v2.6 (ZERO SWEEP boot wake animation + NIGHT DIAL standby suite: FULL/LITE/SLEEP, auto idle, honest clock/STALE, 0x51 brightness policy, AI-key wake-only, frame gating)",
+  "recorded_at": "2026-12-26T14:27:58+0800",
+  "previous_release": "v2.5",
+  "device": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "chip_target": "esp32s31",
+    "app_version": "2.6.0",
+    "boot_id_after_install": "6619294014440398376",
+    "previous_boot_id": "12892907472418291575",
+    "boot_id_after_device_tests": "9574722799223026291",
+    "boot_id_after_qa_v21_restart": "14919280185361410216",
+    "crash_count": 0,
+    "bundle_sha256": "0d8afa25818dd6c0243ccafc4ee0be47ce894d8e6151224b4cb0378f06f762c7",
+    "bundle_size_bytes": 1572158,
+    "app_sha256": "4dcfd81758709ceba599c465fd8eb96971e88d85b2b5fffdbb145f4aae76c0aa",
+    "app_size_bytes": 2663136,
+    "elf_sha256": "c6da36ace2a52851c91a654ad545dbc219ac57804921e330de9d8781d0c0587a",
+    "firmware_mode": "normal"
+  },
+  "changes": [
+    "New av_boot.c/.h: ZERO SWEEP post-first-present boot wake (30 ticks/1000 ms at 30 Hz, 4-tick alpha-100 fade handoff; reduce_motion 12 ticks/400 ms static plate hard cut). Reuses MAIN geometry/ticks/track layers and accent cap; no view data/status/digits/provider/time/NVS/audio/haptics/brightness; first render is p=0 base frame; handoff shows real STALE/LIVE/DEMO without DEMO flash; touch skip swallows press+release; AI key wake-only skips/consumes; voice/IMU sleep/reset cancel; boot window silent on device.",
+    "New av_standby_model.h pure integer model: clock extrapolation from AVL1 observed_second_of_day + age_seconds with midnight wrap, 120 s stale clock grace, 30 min TTL, [22:00,08:00) night only with dnd + valid clock, brightness f(power,night,user), 10-minute four-phase 2 px pixel shift + tick fallback, 60 s/300 s idle auto-state rules, stale minute buckets.",
+    "Rewrote av_power_view.c/.h into NIGHT DIAL: pure black, 300-degree ring at (240,236) R96 w6 FULL / w5 LITE, clock 64 px + value 32 px, WK/30D + RESET rows in FULL, DND vector glyph, LIVE arc + accent/state cap, STALE 4 px ash bead ring + ~values + age + extrapolated grey clock <=120 s then centered percent, UNPAIRED sync dashed ring + NO DATA, manual DEMO hatch bar + DEMO/SAMPLE without live ring/clock; two-level frame keys and effective brightness target; no new hex/font/asset/dependency.",
+    "Runtime v2.6: RAM-only boot/standby state; power_transition/runtime_power_wake centralizes instant standby entry (av_audio_stop + av_hw_haptic_stop, clear fade/swipe, cancel boot), instant wake restoring previous screen with no fade/audio/haptic; idle 60 s -> DIM (or SLEEP when data not usable), +240 s -> LITE only when aod_enabled else SLEEP; face-down >=0.8 s -> SLEEP latch wins over any state; <=1 frame/min standby gating with 60 s numeric coalescing and SLEEP zero submissions after one black entry frame; standby skips voice overlay/fade/page cache; ACTIVE 10 Hz + PSRAM cache unchanged; unified extrapolated quiet-hours clock; state_json adds boot/power/screen/standby_auto/brightness debug fields.",
+    "av_voice.c/.h: av_voice_set_button_wake_only() emits one TAP on AI-key press edge under boot/standby, suppresses long-press recording and release duplicate; next press after release works normally. Runtime consumes TAP for boot skip / standby wake (wake-only, no AGENTS/navigation/recording).",
+    "Brightness: every effective 0x51 write (DIM min(user,30)/night 20; LITE 20/night 15; SLEEP 0; ACTIVE user) goes through port_flush(250) -> record applied -> av_hw_brightness_set, with 30-tick retry on flush failure; temporary standby levels never touch NVS; wake restores ui.brightness (device logs brightness 20/15/30/0/100 applied).",
+    "Version 2.6.0: workspace + snapshot version.txt, CMakeLists, sdkconfig.defaults, av_about_view.c; WebUI CONSOLE_VERSION=2.6 and test_webui health expectation; qa_v21 version gate/check keys webui_health_2_6/device_app_2_6_online; /design page status updated to FW v2.6 IMPLEMENTED while remaining an offline concept simulation; docs/design-visualization.md updated.",
+    "New host verification tooling: verify_firmware model tests expanded to 460 checks and gesture replay delayed past boot handoff; verify_boot_standby.py (23 official host-sim runs, 20 checks) + verify_standby_frames.py/standby_harness.c (14 real-runtime host harness scenarios, 15 checks)."
+  ],
+  "verification": {
+    "build": "Official mosaico.py game build --project projects/token_dial --target iris: full reconfigure after removing generated sdkconfig for version 2.6.0, then final incremental build exit 0; firmware 2.54 MiB; final build warnings=1 (existing component/CMake validation warning, no C errors). Bundle 1,572,158 B sha256 0d8afa25818dd6c0243ccafc4ee0be47ce894d8e6151224b4cb0378f06f762c7; target app 2,663,136 B sha256 4dcfd81758709ceba599c465fd8eb96971e88d85b2b5fffdbb145f4aae76c0aa; ELF 17,021,260 B sha256 c6da36ace2a52851c91a654ad545dbc219ac57804921e330de9d8781d0c0587a.",
+    "install": "Official mosaico.py iris system-update --bundle .../v2.6/build/token_dial-system-update.irisfw --device-id 4553502d49524953010030eda0f4609e: iris system-update succeeded, validation healthy; prior boot 12892907472418291575 -> new app 2.6.0 boot 6619294014440398376 online crash_count=0. Resident supervisor children were restarted; WebUI health version 2.6 and push service running. Install log evidence/firmware/v2.6/install-v26.json.",
+    "boot_standby_device": {
+      "summary": "24/24 checks ok=True",
+      "boot_normal_tick_30": {
+        "starts": [
+          "I (1366) av_boot: start tick=0 mode=normal"
+        ],
+        "handoffs": [
+          "I (2369) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff"
+        ]
+      },
+      "boot_window_silent": {
+        "window_lines": 0,
+        "forbidden": [],
+        "sample": []
+      },
+      "boot_reduce_motion_tick_12": {
+        "prefs_resp": "00",
+        "starts": [
+          "I (1316) av_boot: start tick=0 mode=reduce_motion"
+        ],
+        "handoffs": [
+          "I (1738) av_boot: handoff tick=12 elapsed=12 mode=reduce_motion reason=handoff"
+        ],
+        "window": []
+      },
+      "manual_lite_day": [
+        "I (35388) av_standby: enter mode=lite auto=0 tick=895",
+        "I (35396) av_hw: brightness=20 applied",
+        "I (35409) av_standby: frame mode=lite tick=896"
+      ],
+      "manual_lite_night": {
+        "brightness_logs": [
+          "I (47291) av_hw: brightness=15 applied"
+        ],
+        "dnd_ink": 97,
+        "signal": 59
+      },
+      "manual_full_night": {
+        "ink": 9469,
+        "lite_ink": 7710,
+        "dnd_ink": 97,
+        "logs": [
+          "I (58987) av_standby: enter mode=full auto=0 tick=1603",
+          "I (58995) av_hw: brightness=20 applied",
+          "I (59010) av_standby: frame mode=full tick=1604"
+        ]
+      },
+      "manual_full_day": {
+        "ink": 9336,
+        "dnd_ink": 4,
+        "logs": [
+          "I (70291) av_hw: brightness=30 applied"
+        ]
+      },
+      "manual_sleep": {
+        "ink": 0,
+        "frames": 1,
+        "logs": [
+          "I (82188) av_standby: enter mode=sleep auto=0 tick=2299",
+          "I (82196) av_hw: brightness=0 applied",
+          "I (82206) av_standby: frame mode=sleep tick=2300"
+        ]
+      },
+      "sleep_zero_frames": {
+        "frames_before": 1,
+        "frames_after": 1
+      },
+      "ai_tap_wakes_sleep": {
+        "bad": [],
+        "ink": 117433,
+        "logs": [
+          "I (97488) av_standby: wake tick=2759",
+          "I (97494) av_hw: brightness=100 applied"
+        ]
+      },
+      "manual_full_stale": {
+        "ink": 9362,
+        "signal": 0,
+        "cyan": 0
+      },
+      "auto_idle_60s_dim": {
+        "ink": 9442,
+        "logs": [
+          "I (214721) av_standby: enter mode=full auto=1 tick=6272",
+          "I (214735) av_hw: brightness=30 applied",
+          "I (214752) av_standby: frame mode=full tick=6272",
+          "I (220935) av_standby: frame mode=full tick=6458"
+        ]
+      },
+      "auto_dim_touch_wake": {
+        "ink": 34856,
+        "logs": [
+          "I (236888) av_standby: wake tick=6936",
+          "I (236895) av_hw: brightness=100 applied"
+        ]
+      },
+      "restored_orig_prefs": {
+        "resp": "00",
+        "readback": {
+          "accent_theme": 0,
+          "adaptive_chime": false,
+          "aod_enabled": false,
+          "brightness": 100,
+          "default_lens": 0,
+          "dnd": true,
+          "face_dnd": true,
+          "haptics_on": true,
+          "haptics_strength": 1,
+          "lang": 1,
+          "large_type": false,
+          "reduce_motion": false,
+          "show_30d": true,
+          "sound_on": false,
+          "sound_tone": 1,
+          "sound_volume": 35
+        }
+      }
+    },
+    "verify_firmware": "9/9 PASS; model_test 460 checks; host_sim: PASS: exit 0, 480x480 frame rendered from D:\\Mosaico\\token_dial\\firmware\\token_dial after 120 headless frames; frame copied to D:\\Mosaico\\agent_vane_ws\\evidence; gestures: 3 replay scenarios rendered distinct 480x480 frames after 44 headless frames (post-boot input adapter exercised; baseline differs): tap=e77a29e78d20; swipe_right=2f95b89dd6cb; swipe_left=1eebcb608198",
+    "host_boot_standby": "20/20 PASS across 23 official host-sim runs",
+    "host_standby_frames": "15/15 PASS across 15 injected-packet runtime scenarios (live full/lite day/night, stale 45/130 s, unpaired, auto DIM/LITE/SLEEP, AI boot skip/wake, frame gating, static plate, 5 accents)",
+    "contracts": "verify_v06_contracts.py --strict --skip-ui-assets: {\"status\": \"pass\", \"ok\": true, \"strict_ok\": true, \"exit_code\": 0, \"passed\": 22, \"failed\": 0, \"pending\": 0, \"total\": 22, \"by_category\": {\"live_contract\": {\"PASS\": 11, \"FAIL\": 0, \"PENDING\": 0, \"total\": 11}, \"runtime\": {\"PASS\": 3, \"FAIL\": 0, \"PENDING\": 0, \"total\": 3}, \"build_manifest\": {\"PASS\": 2, \"FAIL\": 0, \"PENDING\": 0, \"total\": 2}, \"ui_topbar\": {\"PASS\": 1, \"FAIL\": 0, \"PENDING\": 0, \"total\": 1}, \"integration_entries\": {\"PASS\": 5, \"FAIL\": 0, \"PENDING\": 0, \"total\": 5}}}",
+    "ui_assets": "verify_ui_assets.py: {\"status\": \"pass_with_warnings\", \"exit_code\": 0, \"errors\": 0, \"warnings\": 5, \"infos\": 0}",
+    "bridge_tests": "python -X utf8 -m unittest discover -s tests -> 316 tests OK",
+    "qa_selftests": "qa_v20.py --self-test 24/24 PASS; qa_v21.py --self-test 10/10 PASS",
+    "qa_v20": {
+      "ok": true,
+      "checks_passed": 20,
+      "checks_total": 20,
+      "failed_checks": [],
+      "started_at": "2026-12-26T14:22:13+0800",
+      "finished_at": "2026-12-26T14:24:51+0800",
+      "webui_version": "2.6",
+      "app_version": "2.6.0",
+      "device_before": {
+        "app_version": "2.6.0",
+        "boot_id": "9574722799223026291",
+        "crash_count": 0,
+        "online": true,
+        "firmware_mode": "normal"
+      },
+      "device_after": null
+    },
+    "qa_v21": {
+      "ok": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "started_at": "2026-12-26T14:24:52+0800",
+      "finished_at": "2026-12-26T14:25:46+0800",
+      "webui_version": "2.6",
+      "app_version": "2.6.0",
+      "device_before": {
+        "app_version": "2.6.0",
+        "boot_id": "9574722799223026291",
+        "crash_count": 0,
+        "online": true
+      },
+      "device_after": {
+        "app_version": "2.6.0",
+        "boot_id": "14919280185361410216",
+        "crash_count": 0,
+        "online": true
+      }
+    },
+    "hw_feedback": "21/21 PASS (restores orig prefs)",
+    "dnd_sound": "10/10 checks True (23:00 silent, dnd off allows, 16:00 LIGHT/STANDARD/SOFT allow, push resumed sent=ok); see dnd_sound_test.log",
+    "brightness_stress": "ok 120 err None elapsed 6.13 orig_brightness 100 | restore_ok True brightness_after 100 prefs_match True",
+    "final_device_status": {
+      "health": {
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "now": "2026-12-26T06:25:48Z",
+        "ok": true,
+        "project": "projects/token_dial",
+        "version": "2.6",
+        "workspace": "D:\\Mosaico\\agent_vane_ws"
+      },
+      "device": {
+        "app_version": "2.6.0",
+        "boot_id": "14919280185361410216",
+        "crash_count": 0,
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "firmware_mode": "normal",
+        "ok": true,
+        "online": true
+      },
+      "service_running": true,
+      "supervisor_hold_present": false,
+      "push_log_tail_is_sent_ok": true,
+      "prefs": {
+        "accent_name": "SIGNAL",
+        "accent_theme": 0,
+        "adaptive_chime": false,
+        "aod_enabled": false,
+        "brightness": 100,
+        "default_lens": 0,
+        "dnd": true,
+        "face_dnd": true,
+        "haptics_on": true,
+        "haptics_strength": 1,
+        "lang": 1,
+        "large_type": false,
+        "reduce_motion": false,
+        "show_30d": true,
+        "sound_on": false,
+        "sound_tone": 1,
+        "sound_volume": 35
+      }
+    },
+    "limitations": "Real CO5300 AOD (0x39)/partial refresh/0x28+0x10 display off/MCU sleep remain unverified and un-implemented (software FULL/LITE/SLEEP + 0x51 only). SLEEP uses 0x51=0% + one black frame + zero submissions; power/current equivalence to panel blanking is not claimed. Auto 300 s LITE/SLEEP, STALE >30 min fallback, face-down sleep and AI physical long-hold paths are covered by pure model + Host harness; device test covered boot normal/reduce-motion logs, manual FULL/LITE/SLEEP live day/night + STALE 18 s + AI TAP wake + 60 s auto DIM + touch wake/brightness restore. Physical AI key press, real acoustic ASR, BQ27220 battery/charging, Vibe timeout, 8h burn-in and power meter measurements remain future work. No NVS layout/protocol changes."
+  },
+  "evidence": {
+    "bundle": "evidence/firmware/v2.6/build/token_dial-system-update.irisfw",
+    "build_log": "evidence/firmware/v2.6/build/iris-build-v2.6.log",
+    "install_log": "evidence/firmware/v2.6/install-v26.json",
+    "docs": "docs/polish-v2.6.md",
+    "evidence_index": "evidence/firmware/v2.6/README.md",
+    "host_verify": "evidence/firmware/v2.6/build/verify/",
+    "host_boot": "evidence/firmware/v2.6/build/host_boot/",
+    "host_standby": "evidence/firmware/v2.6/build/host_standby/",
+    "contracts": "evidence/firmware/v2.6/build/contracts/",
+    "ui_assets": "evidence/firmware/v2.6/build/ui_assets/",
+    "device_dir": "evidence/firmware/v2.6/device/",
+    "device_check": "evidence/firmware/v2.6/device/boot_standby_device_check.json",
+    "device_script": "evidence/firmware/v2.6/device/verify_boot_standby_device.py",
+    "final_dir": "evidence/firmware/v2.6/final/",
+    "final_status": "evidence/firmware/v2.6/final/device-status-final.json",
+    "design": "design/polish-v2.6/",
+    "research": [
+      "docs/research-boot-animation.md",
+      "docs/research-standby-screen.md"
+    ]
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "checks": {
+    "webui_online_version_2_6": {
+      "ok": true,
+      "detail": {
+        "device_id": "4553502d49524953010030eda0f4609e",
+        "now": "2026-12-26T06:13:13Z",
+        "ok": true,
+        "project": "projects/token_dial",
+        "version": "2.6",
+        "workspace": "D:\\Mosaico\\agent_vane_ws"
+      }
+    },
+    "device_app_2_6_online": {
+      "ok": true,
+      "detail": {
+        "app_version": "2.6.0",
+        "boot_id": "13063473050734248433",
+        "crash_count": 0,
+        "online": true
+      }
+    },
+    "official_restart_normal_ok": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "ok": true,
+        "stdout_tail": "rue, \"app_version\": \"2.6.0\", \"boot_id\": 16252589439492543409, \"boot_id_text\": \"16252589439492543409\", \"delay_ms\": 250, \"previous_boot_id\": 13063473050734248433, \"previous_boot_id_text\": \"13063473050734248433\", \"reconnected\": true}, \"started_ns\": 1798265599842269700, \"status\": \"succeeded\"}, \"previous_boot_id\": 13063473050734248433, \"restart\": {\"accepted\": true, \"app_version\": \"2.6.0\", \"boot_id\": 16252589439492543409, \"delay_ms\": 250, \"previous_boot_id\": 13063473050734248433, \"reconnected\": true}}",
+        "stderr_tail": "",
+        "result": {
+          "boot_id": 16252589439492543409,
+          "command": "restart",
+          "device": {
+            "app_version": "2.6.0",
+            "auth_mode": 0,
+            "board_id": "esp-mosaico",
+            "boot_id": 16252589439492543409,
+            "boot_id_text": "16252589439492543409",
+            "busy_reasons": [
+              {
+                "kind": "operation",
+                "operation_id": "3a0a7072-63a6-4922-90a3-104c8acb70eb"
+              }
+            ],
+            "capabilities": 466783,
+            "capability_names": [
+              "log",
+              "events",
+              "status",
+              "time_sync",
+              "screen",
+              "crash",
+              "rpc",
+              "jobs",
+              "image",
+              "audio",
+              "mirror",
+              "system_inventory",
+              "restart",
+              "input"
+            ],
+            "chip_target": "esp32s31",
+            "clock_offset_us": 3390095203.0,
+            "clock_uncertainty_us": 0.0,
+            "crash_count": 0,
+            "crash_failed_app_address": 0,
+            "crash_failed_boot_id": 0,
+            "crash_failed_boot_id_text": "0",
+            "crash_failed_firmware_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "crash_limit": 3,
+            "crash_loop_triggered": false,
+            "crash_origin_reset_reason": 0,
+            "crash_recovery_pending": false,
+            "crash_state_error": 0,
+            "device_id": "4553502d49524953010030eda0f4609e",
+            "endpoint": "usb:location=win-0000.0014.0000.002.000.000.000.000.000:1.0",
+            "firmware_mode": "normal",
+            "firmware_sha256": "c6da36ace2a52851c91a654ad545dbc219ac57804921e330de9d8781d0c0587a",
+            "free_internal": 265235,
+            "free_spiram": 11368720,
+            "hardware_mac": "30:ed:a0:f4:60:9e",
+            "health_timeout_ms": 45000,
+            "idf_version": "7b9cc1ac",
+            "internal_heap_used_bytes": 10240,
+            "internal_total_bytes": 13017,
+            "invalid_frames": 0,
+            "layout_id": "mosaico-retained-test-2m-v2",
+            "lifecycle_state": 2,
+            "link_count": 2,
+            "link_role": "control",
+            "log_dropped_bytes": 0,
+            "max_payload": 4000,
+            "min_free_internal": 233116,
+            "min_free_spiram": 11368720,
+            "mode": "develop",
+            "ota_project_name_match_required": false,
+            "owner_session_id": "7b13d1a7-2195-42b6-aaec-d96aeffc1c61",
+            "present": false,
+            "product_contract": "esp-mosaico/v2",
+            "project_name": "token_dial",
+            "queue": {
+              "device_id": "4553502d49524953010030eda0f4609e",
+              "queued": [],
+              "running": [
+                "3a0a7072-63a6-4922-90a3-104c8acb70eb"
+              ]
+            },
+            "recovery_abi": 2,
+            "required_features": 0,
+            "reset_reason": 3,
+            "rx_frames": 5,
+            "session_id": 127477973,
+            "stale": false,
+            "state": "busy",
+            "static_internal_bytes": 2777,
+            "task_stack_free_min_bytes": 1740,
+            "total_internal": 442963,
+            "total_spiram": 14213924,
+            "transport": 1,
+            "tx_frames": 95,
+            "uptime_us": 2793333,
+            "worker_active_max_us": 19680
+          },
+          "device_id": "4553502d49524953010030eda0f4609e",
+          "gateway_profile": null,
+          "gateway_started": false,
+          "log": "D:\\Mosaico\\agent_vane_ws\\.codex-runs\\mosaico\\20261226T061317Z-restart\\raw.log",
+          "ok": true,
+          "operation": {
+            "action": "device.restart",
+            "actor_name": "Unauthenticated local client",
+            "actor_type": "local",
+            "created_ns": 1798265599838281600,
+            "device_id": "4553502d49524953010030eda0f4609e",
+            "error": null,
+            "finished_ns": 1798265602114289500,
+            "operation_id": "e3f7eab7-48d3-488f-b842-5f4f85bbdeb9",
+            "params": {
+              "delay_ms": 250
+            },
+            "progress": null,
+            "queue_position": 0,
+            "request_fingerprint": "sha256:v1:322bd623eb073881d9e7498afa6367bbdec81421fd6abfd00f9f01bb7d8d383a",
+            "result": {
+              "accepted": true,
+              "app_version": "2.6.0",
+              "boot_id": 16252589439492543409,
+              "boot_id_text": "16252589439492543409",
+              "delay_ms": 250,
+              "previous_boot_id": 13063473050734248433,
+              "previous_boot_id_text": "13063473050734248433",
+              "reconnected": true
+            },
+            "started_ns": 1798265599842269700,
+            "status": "succeeded"
+          },
+          "previous_boot_id": 13063473050734248433,
+          "restart": {
+            "accepted": true,
+            "app_version": "2.6.0",
+            "boot_id": 16252589439492543409,
+            "delay_ms": 250,
+            "previous_boot_id": 13063473050734248433,
+            "reconnected": true
+          }
+        }
+      }
+    },
+    "boot_normal_tick_30_logs": {
+      "ok": true,
+      "detail": {
+        "starts": [
+          "I (1366) av_boot: start tick=0 mode=normal"
+        ],
+        "handoffs": [
+          "I (2369) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff"
+        ]
+      }
+    },
+    "boot_window_silent_no_brightness_haptic_audio": {
+      "ok": true,
+      "detail": {
+        "window_lines": 0,
+        "forbidden": [],
+        "sample": []
+      }
+    },
+    "boot_handoff_screen_is_main": {
+      "ok": true,
+      "detail": {
+        "topbar_mode": "live",
+        "chevron_px": 0
+      }
+    },
+    "boot_reduce_motion_tick_12_logs": {
+      "ok": true,
+      "detail": {
+        "prefs_resp": "00",
+        "starts": [
+          "I (1316) av_boot: start tick=0 mode=reduce_motion"
+        ],
+        "handoffs": [
+          "I (1738) av_boot: handoff tick=12 elapsed=12 mode=reduce_motion reason=handoff"
+        ],
+        "window": []
+      }
+    },
+    "test_prefs_applied": {
+      "ok": true,
+      "detail": "00"
+    },
+    "inject_live_day_packet": {
+      "ok": true,
+      "detail": "00"
+    },
+    "manual_lite_day_enter_brightness_20": {
+      "ok": true,
+      "detail": [
+        "I (35388) av_standby: enter mode=lite auto=0 tick=895",
+        "I (35396) av_hw: brightness=20 applied",
+        "I (35409) av_standby: frame mode=lite tick=896"
+      ]
+    },
+    "manual_lite_day_frame": {
+      "ok": true,
+      "detail": {
+        "ink": 7710,
+        "signal": 59,
+        "dnd_ink": 4
+      }
+    },
+    "inject_live_night_packet": {
+      "ok": true,
+      "detail": "00"
+    },
+    "manual_lite_night_glyph_brightness_15": {
+      "ok": true,
+      "detail": {
+        "brightness_logs": [
+          "I (47291) av_hw: brightness=15 applied"
+        ],
+        "dnd_ink": 97,
+        "signal": 59
+      }
+    },
+    "manual_full_night_glyph_brightness_20": {
+      "ok": true,
+      "detail": {
+        "ink": 9469,
+        "lite_ink": 7710,
+        "dnd_ink": 97,
+        "logs": [
+          "I (58987) av_standby: enter mode=full auto=0 tick=1603",
+          "I (58995) av_hw: brightness=20 applied",
+          "I (59010) av_standby: frame mode=full tick=1604"
+        ]
+      }
+    },
+    "manual_full_day_brightness_30_no_glyph": {
+      "ok": true,
+      "detail": {
+        "ink": 9336,
+        "dnd_ink": 4,
+        "logs": [
+          "I (70291) av_hw: brightness=30 applied"
+        ]
+      }
+    },
+    "manual_sleep_black_brightness_0_one_frame": {
+      "ok": true,
+      "detail": {
+        "ink": 0,
+        "frames": 1,
+        "logs": [
+          "I (82188) av_standby: enter mode=sleep auto=0 tick=2299",
+          "I (82196) av_hw: brightness=0 applied",
+          "I (82206) av_standby: frame mode=sleep tick=2300"
+        ]
+      }
+    },
+    "sleep_zero_additional_frames_while_data_arrives": {
+      "ok": true,
+      "detail": {
+        "frames_before": 1,
+        "frames_after": 1
+      }
+    },
+    "ai_tap_wakes_sleep_consumed_silent_brightness_restored": {
+      "ok": true,
+      "detail": {
+        "bad": [],
+        "ink": 117433,
+        "logs": [
+          "I (97488) av_standby: wake tick=2759",
+          "I (97494) av_hw: brightness=100 applied"
+        ]
+      }
+    },
+    "manual_full_stale_after_timeout": {
+      "ok": true,
+      "detail": {
+        "ink": 9362,
+        "signal": 0,
+        "cyan": 0
+      }
+    },
+    "auto_idle_60s_enters_dim": {
+      "ok": true,
+      "detail": {
+        "ink": 9442,
+        "logs": [
+          "I (214721) av_standby: enter mode=full auto=1 tick=6272",
+          "I (214735) av_hw: brightness=30 applied",
+          "I (214752) av_standby: frame mode=full tick=6272",
+          "I (220935) av_standby: frame mode=full tick=6458"
+        ]
+      }
+    },
+    "auto_dim_touch_wakes_active_restores_brightness": {
+      "ok": true,
+      "detail": {
+        "ink": 34856,
+        "logs": [
+          "I (236888) av_standby: wake tick=6936",
+          "I (236895) av_hw: brightness=100 applied"
+        ]
+      }
+    },
+    "restored_orig_prefs": {
+      "ok": true,
+      "detail": {
+        "resp": "00",
+        "readback": {
+          "accent_theme": 0,
+          "adaptive_chime": false,
+          "aod_enabled": false,
+          "brightness": 100,
+          "default_lens": 0,
+          "dnd": true,
+          "face_dnd": true,
+          "haptics_on": true,
+          "haptics_strength": 1,
+          "lang": 1,
+          "large_type": false,
+          "reduce_motion": false,
+          "show_30d": true,
+          "sound_on": false,
+          "sound_tone": 1,
+          "sound_volume": 35
+        }
+      }
+    },
+    "device_end_online_crash0": {
+      "ok": true,
+      "detail": {
+        "app_version": "2.6.0",
+        "boot_id": "9574722799223026291",
+        "crash_count": 0,
+        "online": true
+      }
+    },
+    "push_service_resumed": {
+      "ok": true,
+      "detail": "ource=opencode seq=1798265865 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:17:50Z source=opencode seq=1798265870 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:17:55Z source=opencode seq=1798265875 provider=opencode state=normal hero=96 week=10 sent=ok"
+    }
+  },
+  "orig_prefs": {
+    "accent_theme": 0,
+    "adaptive_chime": false,
+    "aod_enabled": false,
+    "brightness": 100,
+    "default_lens": 0,
+    "dnd": true,
+    "face_dnd": true,
+    "haptics_on": true,
+    "haptics_strength": 1,
+    "lang": 1,
+    "large_type": false,
+    "reduce_motion": false,
+    "show_30d": true,
+    "sound_on": false,
+    "sound_tone": 1,
+    "sound_volume": 35
+  },
+  "boot_normal": {
+    "boot_before": "13063473050734248433",
+    "boot_after": "16252589439492543409",
+    "starts": [
+      "I (1366) av_boot: start tick=0 mode=normal"
+    ],
+    "handoffs": [
+      "I (2369) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff"
+    ],
+    "window": []
+  },
+  "boot_reduce_motion": {
+    "starts": [
+      "I (1316) av_boot: start tick=0 mode=reduce_motion"
+    ],
+    "handoffs": [
+      "I (1738) av_boot: handoff tick=12 elapsed=12 mode=reduce_motion reason=handoff"
+    ]
+  },
+  "sequence_base": 1798265656,
+  "auto_dim_wait_s": 66.0,
+  "device_end": {
+    "app_version": "2.6.0",
+    "boot_id": "9574722799223026291",
+    "crash_count": 0,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "firmware_mode": "normal",
+    "ok": true,
+    "online": true
+  },
+  "push_log_tail": "2026-12-26T06:13:51Z source=opencode seq=1798265631 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:17:45Z source=opencode seq=1798265865 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:17:50Z source=opencode seq=1798265870 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:17:55Z source=opencode seq=1798265875 provider=opencode state=normal hero=96 week=10 sent=ok",
+  "ok": true,
+  "passed": 24,
+  "total": 24
+}

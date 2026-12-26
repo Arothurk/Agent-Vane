@@ -1,0 +1,200 @@
+I (26278) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (35388) av_standby: enter mode=lite auto=0 tick=895
+I (35390) co5300_spi: set brightness to 20% (hardware value: 51)
+I (35396) av_hw: brightness=20 applied
+I (35409) av_standby: frame mode=lite tick=896
+I (47288) co5300_spi: set brightness to 15% (hardware value: 38)
+I (47291) av_hw: brightness=15 applied
+I (47305) av_standby: frame mode=lite tick=1253
+I (58987) av_standby: enter mode=full auto=0 tick=1603
+I (58989) co5300_spi: set brightness to 20% (hardware value: 51)
+I (58995) av_hw: brightness=20 applied
+I (59010) av_standby: frame mode=full tick=1604
+I (70288) co5300_spi: set brightness to 30% (hardware value: 76)
+I (70291) av_hw: brightness=30 applied
+I (70306) av_standby: frame mode=full tick=1943
+I (82188) av_standby: enter mode=sleep auto=0 tick=2299
+I (82190) co5300_spi: set brightness to 0% (hardware value: 0)
+I (82196) av_hw: brightness=0 applied
+I (82206) av_standby: frame mode=sleep tick=2300
+I (97488) av_standby: wake tick=2759
+I (97489) co5300_spi: set brightness to 100% (hardware value: 255)
+I (97494) av_hw: brightness=100 applied
+I (107221) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (109760) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (114621) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (117123) av_standby: enter mode=lite auto=0 tick=3345
+I (117149) co5300_spi: set brightness to 20% (hardware value: 51)
+I (117152) av_hw: brightness=20 applied
+I (117169) av_standby: frame mode=lite tick=3347
+I (119654) av_standby: enter mode=full auto=0 tick=3422
+I (119656) co5300_spi: set brightness to 30% (hardware value: 76)
+I (119662) av_hw: brightness=30 applied
+I (119679) av_standby: frame mode=full tick=3423
+I (120599) av_standby: frame mode=full tick=3451
+I (146154) av_standby: enter mode=sleep auto=0 tick=4217
+I (146156) co5300_spi: set brightness to 0% (hardware value: 0)
+I (146162) av_hw: brightness=0 applied
+I (146172) av_standby: frame mode=sleep tick=4218
+I (149154) av_standby: wake tick=4307
+I (149154) co5300_spi: set brightness to 100% (hardware value: 255)
+I (149160) av_hw: brightness=100 applied
+I (152154) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (154654) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (214721) av_standby: enter mode=full auto=1 tick=6272
+I (214733) co5300_spi: set brightness to 30% (hardware value: 76)
+I (214735) av_hw: brightness=30 applied
+I (214752) av_standby: frame mode=full tick=6272
+I (220935) av_standby: frame mode=full tick=6458
+I (236888) av_standby: wake tick=6936
+I (236889) co5300_spi: set brightness to 100% (hardware value: 255)
+I (236895) av_hw: brightness=100 applied
+I (268957) co5300_spi: set brightness to 70% (hardware value: 178)
+I (268959) av_hw: brightness=70 applied
+I (287660) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (297823) av_hw: haptic pulse strength=52 ms=80 ticks=3
+I (310190) av_hw: haptic pulse strength=80 ms=80 ticks=3
+I (338089) av_hw: haptic pulse strength=52 ms=80 ticks=3
+I (346423) av_hw: haptic pulse strength=80 ms=80 ticks=3
+I (352088) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (355088) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (366423) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (380957) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (395223) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (403390) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (411856) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (422854) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (425692) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (435590) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (435592) co5300_spi: set brightness to 80% (hardware value: 204)
+I (435598) av_hw: brightness=80 applied
+I (448189) av_hw: haptic pulse strength=30 ms=30 ticks=1
+I (448194) co5300_spi: set brightness to 70% (hardware value: 178)
+I (448197) av_hw: brightness=70 applied
+I (453488) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (456526) av_hw: haptic pulse strength=60 ms=40 ticks=2
+I (462524) co5300_spi: set brightness to 100% (hardware value: 255)
+I (462526) av_hw: brightness=100 applied
+I (479490) av_hw: haptic pulse strength=80 ms=80 ticks=3
+I (485508) av_hw: haptic pulse strength=52 ms=80 ticks=3
+I (486089) av_hw: haptic pulse strength=80 ms=80 ticks=3
+I (506680) co5300_spi: set brightness to 80% (hardware value: 204)
+I (506683) av_hw: brightness=80 applied
+I (506765) co5300_spi: set brightness to 60% (hardware value: 153)
+I (506767) av_hw: brightness=60 applied
+I (506891) co5300_spi: set brightness to 80% (hardware value: 204)
+I (506893) av_hw: brightness=80 applied
+I (506990) co5300_spi: set brightness to 60% (hardware value: 153)
+I (506992) av_hw: brightness=60 applied
+I (507174) co5300_spi: set brightness to 80% (hardware value: 204)
+I (507177) av_hw: brightness=80 applied
+I (507290) co5300_spi: set brightness to 60% (hardware value: 153)
+I (507292) av_hw: brightness=60 applied
+I (507374) co5300_spi: set brightness to 80% (hardware value: 204)
+I (507377) av_hw: brightness=80 applied
+I (507491) co5300_spi: set brightness to 60% (hardware value: 153)
+I (507493) av_hw: brightness=60 applied
+I (507655) co5300_spi: set brightness to 80% (hardware value: 204)
+I (507658) av_hw: brightness=80 applied
+I (507890) co5300_spi: set brightness to 60% (hardware value: 153)
+I (507892) av_hw: brightness=60 applied
+I (507974) co5300_spi: set brightness to 80% (hardware value: 204)
+I (507977) av_hw: brightness=80 applied
+I (508059) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508061) av_hw: brightness=60 applied
+I (508073) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508079) av_hw: brightness=80 applied
+I (508091) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508096) av_hw: brightness=60 applied
+I (508178) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508181) av_hw: brightness=80 applied
+I (508263) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508265) av_hw: brightness=60 applied
+I (508277) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508283) av_hw: brightness=80 applied
+I (508346) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508349) av_hw: brightness=60 applied
+I (508496) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508499) av_hw: brightness=80 applied
+I (508511) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508516) av_hw: brightness=60 applied
+I (508657) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508660) av_hw: brightness=80 applied
+I (508874) co5300_spi: set brightness to 60% (hardware value: 153)
+I (508877) av_hw: brightness=60 applied
+I (508958) co5300_spi: set brightness to 80% (hardware value: 204)
+I (508961) av_hw: brightness=80 applied
+I (509043) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509045) av_hw: brightness=60 applied
+I (509057) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509063) av_hw: brightness=80 applied
+I (509100) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509103) av_hw: brightness=60 applied
+I (509185) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509187) av_hw: brightness=80 applied
+I (509199) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509205) av_hw: brightness=60 applied
+I (509217) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509222) av_hw: brightness=80 applied
+I (509304) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509307) av_hw: brightness=60 applied
+I (509319) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509325) av_hw: brightness=80 applied
+I (509362) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509365) av_hw: brightness=60 applied
+I (509446) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509449) av_hw: brightness=80 applied
+I (509461) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509466) av_hw: brightness=60 applied
+I (509559) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509562) av_hw: brightness=80 applied
+I (509643) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509646) av_hw: brightness=60 applied
+I (509728) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509731) av_hw: brightness=80 applied
+I (509743) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509749) av_hw: brightness=60 applied
+I (509760) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509766) av_hw: brightness=80 applied
+I (509848) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509851) av_hw: brightness=60 applied
+I (509862) co5300_spi: set brightness to 80% (hardware value: 204)
+I (509868) av_hw: brightness=80 applied
+I (509991) co5300_spi: set brightness to 60% (hardware value: 153)
+I (509993) av_hw: brightness=60 applied
+I (510088) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510091) av_hw: brightness=80 applied
+I (510173) co5300_spi: set brightness to 60% (hardware value: 153)
+I (510176) av_hw: brightness=60 applied
+I (510257) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510260) av_hw: brightness=80 applied
+I (510272) co5300_spi: set brightness to 60% (hardware value: 153)
+I (510278) av_hw: brightness=60 applied
+I (510431) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510434) av_hw: brightness=80 applied
+I (510446) co5300_spi: set brightness to 60% (hardware value: 153)
+I (510451) av_hw: brightness=60 applied
+I (510491) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510493) av_hw: brightness=80 applied
+I (510639) co5300_spi: set brightness to 60% (hardware value: 153)
+I (510641) av_hw: brightness=60 applied
+I (510653) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510659) av_hw: brightness=80 applied
+I (510857) co5300_spi: set brightness to 60% (hardware value: 153)
+I (510860) av_hw: brightness=60 applied
+I (510957) co5300_spi: set brightness to 80% (hardware value: 204)
+I (510959) av_hw: brightness=80 applied
+I (511041) co5300_spi: set brightness to 60% (hardware value: 153)
+I (511044) av_hw: brightness=60 applied
+I (511126) co5300_spi: set brightness to 80% (hardware value: 204)
+I (511129) av_hw: brightness=80 applied
+I (511210) co5300_spi: set brightness to 60% (hardware value: 153)
+I (511213) av_hw: brightness=60 applied
+I (511457) co5300_spi: set brightness to 80% (hardware value: 204)
+I (511460) av_hw: brightness=80 applied
+I (511657) co5300_spi: set brightness to 60% (hardware value: 153)
+I (511659) av_hw: brightness=60 applied
+I (511741) co5300_spi: set brightness to 80% (hardware value: 204)
+I (511744) av_hw: brightness=80 applied
+I (511826) co5300_spi: set brightness to 100% (hardware value: 255)
+I (511829) av_hw: brightness=100 applied

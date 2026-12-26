@@ -1,0 +1,477 @@
+{
+  "schema": "token-dial-standby-frames/v1",
+  "ok": true,
+  "passed": 15,
+  "total": 15,
+  "scenarios": [
+    "live_full",
+    "live_lite",
+    "live_full_night",
+    "live_lite_night",
+    "stale_45",
+    "stale_130",
+    "unpaired_full",
+    "auto_dim_live",
+    "auto_lite_live",
+    "auto_sleep_no_aod",
+    "ai_boot_skip",
+    "ai_wake_lite",
+    "ai_wake_sleep",
+    "gating",
+    "boot_plate"
+  ],
+  "states": {
+    "live_full": {
+      "phase": "running",
+      "tick": 49,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 30,
+      "state_hash": "035a1e98"
+    },
+    "live_lite": {
+      "phase": "running",
+      "tick": 45,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 1,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 20,
+      "state_hash": "0321c094"
+    },
+    "live_full_night": {
+      "phase": "running",
+      "tick": 49,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 20,
+      "state_hash": "035a1e98"
+    },
+    "live_lite_night": {
+      "phase": "running",
+      "tick": 45,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 1,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 15,
+      "state_hash": "0321c094"
+    },
+    "stale_45": {
+      "phase": "running",
+      "tick": 1398,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 30,
+      "state_hash": "4d9bf95d"
+    },
+    "stale_130": {
+      "phase": "running",
+      "tick": 3948,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 30,
+      "state_hash": "d9fa1853"
+    },
+    "unpaired_full": {
+      "phase": "running",
+      "tick": 49,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 30,
+      "state_hash": "035a1e98"
+    },
+    "auto_dim_live": {
+      "phase": "running",
+      "tick": 1830,
+      "pointer_x": 0,
+      "pointer_y": 0,
+      "pointer_down": false,
+      "boot": false,
+      "power": 2,
+      "screen": 0,
+      "standby_auto": true,
+      "brightness": 30,
+      "state_hash": "64bc0426"
+    },
+    "auto_lite_live": {
+      "phase": "running",
+      "tick": 9046,
+      "pointer_x": 128,
+      "pointer_y": 298,
+      "pointer_down": false,
+      "boot": false,
+      "power": 1,
+      "screen": 3,
+      "standby_auto": true,
+      "brightness": 20,
+      "state_hash": "f2311680"
+    },
+    "auto_sleep_no_aod": {
+      "phase": "running",
+      "tick": 9032,
+      "pointer_x": 0,
+      "pointer_y": 0,
+      "pointer_down": false,
+      "boot": false,
+      "power": 3,
+      "screen": 0,
+      "standby_auto": true,
+      "brightness": 0,
+      "state_hash": "f12d3f48"
+    },
+    "ai_boot_skip_early": {
+      "phase": "running",
+      "tick": 4,
+      "pointer_x": 0,
+      "pointer_y": 0,
+      "pointer_down": false,
+      "boot": false,
+      "power": 0,
+      "screen": 0,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "00385e04"
+    },
+    "ai_boot_skip_final": {
+      "phase": "running",
+      "tick": 46,
+      "pointer_x": 0,
+      "pointer_y": 0,
+      "pointer_down": false,
+      "boot": false,
+      "power": 0,
+      "screen": 5,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "0288392e"
+    },
+    "ai_wake_early": {
+      "phase": "running",
+      "tick": 56,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 0,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "03bcc31f"
+    },
+    "ai_wake_lite": {
+      "phase": "running",
+      "tick": 82,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 0,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "052b2639"
+    },
+    "ai_wake_sleep": {
+      "phase": "running",
+      "tick": 90,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 0,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "059be241"
+    },
+    "gating": {
+      "phase": "running",
+      "tick": 56,
+      "pointer_x": 360,
+      "pointer_y": 271,
+      "pointer_down": false,
+      "boot": false,
+      "power": 3,
+      "screen": 3,
+      "standby_auto": false,
+      "brightness": 0,
+      "state_hash": "03bcc31f"
+    },
+    "boot_plate": {
+      "phase": "running",
+      "tick": 0,
+      "pointer_x": 0,
+      "pointer_y": 0,
+      "pointer_down": false,
+      "boot": true,
+      "power": 0,
+      "screen": 0,
+      "standby_auto": false,
+      "brightness": 60,
+      "state_hash": "00000000"
+    }
+  },
+  "checks": [
+    {
+      "id": "harness_runs_clean",
+      "ok": true,
+      "detail": "15 scenarios exit 0"
+    },
+    {
+      "id": "live_full_state",
+      "ok": true,
+      "detail": {
+        "state": {
+          "phase": "running",
+          "tick": 49,
+          "pointer_x": 360,
+          "pointer_y": 271,
+          "pointer_down": false,
+          "boot": false,
+          "power": 2,
+          "screen": 3,
+          "standby_auto": false,
+          "brightness": 30,
+          "state_hash": "035a1e98"
+        },
+        "ink": 9396
+      }
+    },
+    {
+      "id": "live_lite_state",
+      "ok": true,
+      "detail": {
+        "state": {
+          "phase": "running",
+          "tick": 45,
+          "pointer_x": 360,
+          "pointer_y": 271,
+          "pointer_down": false,
+          "boot": false,
+          "power": 1,
+          "screen": 3,
+          "standby_auto": false,
+          "brightness": 20,
+          "state_hash": "0321c094"
+        },
+        "ink": 7745,
+        "full_ink": 9396
+      }
+    },
+    {
+      "id": "live_night_brightness_and_dnd_glyph",
+      "ok": true,
+      "detail": {
+        "full": 20,
+        "lite": 15,
+        "glyph_ink": [
+          0,
+          93
+        ]
+      }
+    },
+    {
+      "id": "live_frames_distinct",
+      "ok": true,
+      "detail": "full/lite day/night frames all distinct"
+    },
+    {
+      "id": "stale_45_and_130_distinct",
+      "ok": true,
+      "detail": {
+        "ink45": 9446,
+        "ink130": 7110
+      }
+    },
+    {
+      "id": "unpaired_full_shows_sync_marker",
+      "ok": true,
+      "detail": {
+        "cyan_pixels": 1605,
+        "ink": 5594
+      }
+    },
+    {
+      "id": "auto_dim_live_enters_full",
+      "ok": true,
+      "detail": {
+        "phase": "running",
+        "tick": 1830,
+        "pointer_x": 0,
+        "pointer_y": 0,
+        "pointer_down": false,
+        "boot": false,
+        "power": 2,
+        "screen": 0,
+        "standby_auto": true,
+        "brightness": 30,
+        "state_hash": "64bc0426"
+      }
+    },
+    {
+      "id": "auto_lite_live_enters_lite_with_aod_enabled",
+      "ok": true,
+      "detail": {
+        "tick": 9046,
+        "power": 1,
+        "standby_auto": true,
+        "brightness": 20
+      }
+    },
+    {
+      "id": "auto_sleep_no_aod_black_zero_brightness",
+      "ok": true,
+      "detail": {
+        "tick": 9032,
+        "power": 3,
+        "standby_auto": true,
+        "brightness": 0
+      }
+    },
+    {
+      "id": "ai_key_skips_boot_swallow_and_hold",
+      "ok": true,
+      "detail": {
+        "early": {
+          "tick": 4,
+          "boot": false,
+          "screen": 0
+        },
+        "final": {
+          "tick": 46,
+          "screen": 5
+        },
+        "harness_checks": [
+          "ai_boot_hold_no_recording",
+          "ai_boot_release_then_press_enters_agents"
+        ]
+      }
+    },
+    {
+      "id": "ai_key_wakes_standby_consumed_no_recording",
+      "ok": true,
+      "detail": {
+        "lite": {
+          "phase": "running",
+          "tick": 82,
+          "pointer_x": 360,
+          "pointer_y": 271,
+          "pointer_down": false,
+          "boot": false,
+          "power": 0,
+          "screen": 3,
+          "standby_auto": false,
+          "brightness": 60,
+          "state_hash": "052b2639"
+        },
+        "sleep": {
+          "phase": "running",
+          "tick": 90,
+          "pointer_x": 360,
+          "pointer_y": 271,
+          "pointer_down": false,
+          "boot": false,
+          "power": 0,
+          "screen": 3,
+          "standby_auto": false,
+          "brightness": 60,
+          "state_hash": "059be241"
+        }
+      }
+    },
+    {
+      "id": "frame_gating_and_sleep_zero_submissions",
+      "ok": true,
+      "detail": {
+        "checks": [
+          "gating_first_standby_draws",
+          "gating_duplicate_skipped",
+          "gating_numeric_deferred",
+          "gating_minute_boundary_draws",
+          "gating_sleep_entry_black",
+          "gating_sleep_zero_frames",
+          "gating_sleep_ignores_data"
+        ],
+        "state": {
+          "phase": "running",
+          "tick": 56,
+          "pointer_x": 360,
+          "pointer_y": 271,
+          "pointer_down": false,
+          "boot": false,
+          "power": 3,
+          "screen": 3,
+          "standby_auto": false,
+          "brightness": 0,
+          "state_hash": "03bcc31f"
+        }
+      }
+    },
+    {
+      "id": "boot_reduce_motion_static_plate",
+      "ok": true,
+      "detail": {
+        "ink": 21637,
+        "identical_p0_p11": true
+      }
+    },
+    {
+      "id": "boot_five_accents_use_theme_color",
+      "ok": true,
+      "detail": [
+        {
+          "theme": 0,
+          "matched": 259
+        },
+        {
+          "theme": 1,
+          "matched": 254
+        },
+        {
+          "theme": 2,
+          "matched": 259
+        },
+        {
+          "theme": 3,
+          "matched": 254
+        },
+        {
+          "theme": 4,
+          "matched": 261
+        }
+      ]
+    }
+  ]
+}

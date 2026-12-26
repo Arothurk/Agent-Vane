@@ -1,0 +1,211 @@
+{
+  "schema": "token-dial-boot-standby-host/v1",
+  "ok": true,
+  "passed": 20,
+  "total": 20,
+  "host_sim_runs": 23,
+  "checks": [
+    {
+      "id": "boot_active_before_handoff",
+      "ok": true,
+      "detail": {
+        "0": [
+          true,
+          0
+        ],
+        "12": [
+          true,
+          0
+        ],
+        "29": [
+          true,
+          0
+        ]
+      }
+    },
+    {
+      "id": "boot_handoff_tick_30",
+      "ok": true,
+      "detail": {
+        "tick30": 30,
+        "boot30": false,
+        "boot34": false
+      }
+    },
+    {
+      "id": "boot_p0_base_frame_only_topbar",
+      "ok": true,
+      "detail": {
+        "nonblack": 741,
+        "below70": 0
+      }
+    },
+    {
+      "id": "boot_safe_area_and_no_status_corner",
+      "ok": true,
+      "detail": "boot frames keep [24,456]x[20,460] and top-right status corner empty"
+    },
+    {
+      "id": "boot_track_trace_and_ticks",
+      "ok": true,
+      "detail": {
+        "ink": {
+          "0": 741,
+          "4": 15026,
+          "8": 22588,
+          "12": 22612,
+          "29": 22252
+        }
+      }
+    },
+    {
+      "id": "boot_nameplate_enters_and_fades",
+      "ok": true,
+      "detail": {
+        "center_ink": {
+          "0": 0,
+          "4": 0,
+          "8": 2894,
+          "12": 2918,
+          "20": 2918,
+          "29": 2868
+        }
+      }
+    },
+    {
+      "id": "boot_probe_accent_only_mid_sequence",
+      "ok": true,
+      "detail": {
+        "accent_pixels": {
+          "0": 0,
+          "4": 0,
+          "8": 297,
+          "12": 578,
+          "16": 576,
+          "24": 575,
+          "29": 507
+        }
+      }
+    },
+    {
+      "id": "boot_frames_all_distinct",
+      "ok": true,
+      "detail": {
+        "0": "6c6054147cb2",
+        "8": "dd354e2e9fd6",
+        "16": "8b0c567e7bf2",
+        "24": "ba3a94cdf6d0",
+        "29": "f8e99cc497da"
+      }
+    },
+    {
+      "id": "handoff_renders_main",
+      "ok": true,
+      "detail": {
+        "ink34": 38948,
+        "boot34": false
+      }
+    },
+    {
+      "id": "boot_touch_skip_enters_main_and_swallows",
+      "ok": true,
+      "detail": {
+        "boot": false,
+        "screen": 0,
+        "pointer": [
+          0,
+          false
+        ],
+        "ink": 38855
+      }
+    },
+    {
+      "id": "boot_skip_release_does_not_leak_and_next_tap_works",
+      "ok": true,
+      "detail": {
+        "screen": 1,
+        "pointer_x": 240
+      }
+    },
+    {
+      "id": "boot_reset_skips_without_replay",
+      "ok": true,
+      "detail": {
+        "boot": false,
+        "screen": 0,
+        "ink": 39495
+      }
+    },
+    {
+      "id": "standby_manual_aod_demo_marker",
+      "ok": true,
+      "detail": {
+        "power": 1,
+        "auto": false,
+        "ink": 6288,
+        "cyan": 1424
+      }
+    },
+    {
+      "id": "standby_manual_dim_brighter_than_aod",
+      "ok": true,
+      "detail": {
+        "power": 2,
+        "ink_dim": 6842,
+        "ink_aod": 6288
+      }
+    },
+    {
+      "id": "standby_manual_sleep_black",
+      "ok": true,
+      "detail": {
+        "power": 3,
+        "ink": 0
+      }
+    },
+    {
+      "id": "standby_manual_sleep_tap_wakes_to_previous_screen",
+      "ok": true,
+      "detail": {
+        "power": 0,
+        "screen": 3,
+        "ink": 117783
+      }
+    },
+    {
+      "id": "face_down_enters_sleep",
+      "ok": true,
+      "detail": {
+        "power": 3,
+        "ink": 0
+      }
+    },
+    {
+      "id": "face_down_touch_wake_swallows_tap",
+      "ok": true,
+      "detail": {
+        "power": 0,
+        "screen": 0,
+        "ink": 39476
+      }
+    },
+    {
+      "id": "idle_60s_boundary_demo_goes_sleep",
+      "ok": true,
+      "detail": {
+        "tick1828": 0,
+        "tick1829": 3,
+        "auto": true,
+        "ink": 0
+      }
+    },
+    {
+      "id": "idle_touch_resets_countdown",
+      "ok": true,
+      "detail": {
+        "power": 0,
+        "screen": 1
+      }
+    }
+  ]
+}

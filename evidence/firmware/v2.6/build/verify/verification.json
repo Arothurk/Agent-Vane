@@ -1,0 +1,332 @@
+{
+  "tool": "token_dial/tools/verify_firmware.py",
+  "version": "1.0",
+  "generated_at": "2026-12-26T13:57:02+08:00",
+  "quick": false,
+  "ok": true,
+  "project": "D:\\Mosaico\\token_dial\\firmware\\token_dial",
+  "out": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify",
+  "wait": {
+    "requested_seconds": 0.0,
+    "retry_interval": 3.0,
+    "attempts": 1,
+    "ready": true,
+    "elapsed_seconds": 0.01,
+    "last_reason": "contract sources present"
+  },
+  "environment": {
+    "platform": "win32",
+    "python": "3.12.13",
+    "python_executable": "D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.exe",
+    "idf_path": "D:\\Mosaico\\esp-idf",
+    "idf_tools_path": "D:\\Mosaico\\esp-idf-tools",
+    "idf_python_scripts_present": true,
+    "workspace": "D:\\Mosaico\\agent_vane_ws",
+    "cc_env": "D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd"
+  },
+  "compiler": {
+    "found": {
+      "kind": "gnu",
+      "name": "CC",
+      "path": "D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd"
+    },
+    "attempts": [
+      {
+        "name": "CC",
+        "value": "D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd",
+        "resolved": "D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd"
+      },
+      {
+        "name": "cc",
+        "resolved": "D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.CMD"
+      },
+      {
+        "name": "gcc",
+        "resolved": null
+      },
+      {
+        "name": "clang",
+        "resolved": null
+      },
+      {
+        "name": "cl",
+        "resolved": null
+      }
+    ],
+    "extra_probed": [
+      "C:\\msys64\\ucrt64\\bin\\gcc.exe",
+      "C:\\msys64\\mingw64\\bin\\gcc.exe",
+      "C:\\msys64\\usr\\bin\\gcc.exe",
+      "C:\\MinGW\\bin\\gcc.exe",
+      "C:\\TDM-GCC-64\\bin\\gcc.exe",
+      "C:\\Program Files\\LLVM\\bin\\clang.exe",
+      "C:\\LLVM\\bin\\clang.exe",
+      "D:\\msys64\\ucrt64\\bin\\gcc.exe",
+      "D:\\msys64\\mingw64\\bin\\gcc.exe"
+    ],
+    "extra_found": []
+  },
+  "checks": [
+    {
+      "id": "impl_brief",
+      "category": "static",
+      "status": "pass",
+      "ok": true,
+      "detail": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\IMPLEMENTATION.md (10038 bytes)"
+    },
+    {
+      "id": "header_contract",
+      "category": "static",
+      "status": "pass",
+      "ok": true,
+      "detail": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\components\\app_game\\include\\app_game.h: base API missing=none; v0.2 contract missing=none",
+      "base_missing": [],
+      "contract_missing": []
+    },
+    {
+      "id": "model_source",
+      "category": "static",
+      "status": "pass",
+      "ok": true,
+      "detail": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\components\\app_game\\app_game.c: TODO=0; missing contract functions=none; leftover template comments=['Add touch-driven game logic here', 'Add fixed-step game logic here']",
+      "todo": 0,
+      "template_comments": [
+        "Add touch-driven game logic here",
+        "Add fixed-step game logic here"
+      ],
+      "missing_symbols": []
+    },
+    {
+      "id": "runtime_contract",
+      "category": "static",
+      "status": "pass",
+      "ok": true,
+      "detail": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\components\\app_game_runtime\\app_game_runtime.c: TODO=0; missing model refs=none; draw calls=['DrawCurrentScreen', 'DrawRectangle']; DEMO literal=True; LIVE literal=False; leftover template comments=none",
+      "todo": 0,
+      "template_comments": [],
+      "missing_refs": [],
+      "draw_calls": [
+        "DrawCurrentScreen",
+        "DrawRectangle"
+      ],
+      "has_demo_literal": true,
+      "has_live_literal": false
+    },
+    {
+      "id": "game_sim_manifest",
+      "category": "static",
+      "status": "pass",
+      "ok": true,
+      "detail": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\game.sim.json: schema=raylib-lite-game-sim/v1; sources=['main/game_entry.c', 'components/app_game/app_game.c', 'components/app_game_runtime/app_game_runtime.c', 'components/app_game_runtime/av_draw.c', 'components/app_game_runtime/av_font.c', 'components/app_game_runtime/av_font_data_cjk.c', 'components/app_game_runtime/av_font_data_display.c', 'components/app_game_runtime/av_font_data_display_bold.c', 'components/app_game_runtime/av_font_data_mono.c', 'components/app_game_runtime/av_main_screen.c', 'components/app_game_runtime/av_detail_screen.c', 'components/app_game_runtime/av_hub_screen.c', 'components/app_game_runtime/av_about_view.c', 'components/app_game_runtime/av_power_view.c', 'components/app_game_runtime/av_boot.c', 'components/app_game_runtime/av_prefs.c', 'components/app_game_runtime/av_secondary.c', 'components/app_game_runtime/av_ui_state.c', 'components/app_game_runtime/av_live.c', 'components/app_game_runtime/av_remote.c', 'components/app_game_runtime/av_hw.c', 'components/app_game_runtime/av_agent.c', 'components/app_game_runtime/av_agent_screen.c', 'components/app_game_runtime/av_voice.c', 'components/app_game_runtime/av_audio.c']; problems=none"
+    },
+    {
+      "id": "model_test",
+      "category": "model",
+      "status": "pass",
+      "ok": true,
+      "detail": "MODEL_TEST_PASS (460 checks)",
+      "source": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\model_test.c",
+      "executable": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\model_test.exe",
+      "log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\model_test.log",
+      "compile_exit_code": 0,
+      "run_exit_code": 0
+    },
+    {
+      "id": "host_sim",
+      "category": "host_sim",
+      "status": "pass",
+      "ok": true,
+      "detail": "PASS: exit 0, 480x480 frame rendered from D:\\Mosaico\\token_dial\\firmware\\token_dial after 120 headless frames; frame copied to D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_frame.png (37716 bytes); game_id=token_dial",
+      "command": [
+        "D:\\Environments\\uv-python\\cpython-3.12.13-windows-x86_64-none\\python.EXE",
+        "mosaico.py",
+        "game",
+        "sim",
+        "--project",
+        "D:\\Mosaico\\token_dial\\firmware\\token_dial",
+        "--headless",
+        "--frames",
+        "120",
+        "--state-output",
+        "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_state.json"
+      ],
+      "cwd": "D:\\Mosaico\\agent_vane_ws",
+      "exit_code": 0,
+      "elapsed_seconds": 3.89,
+      "log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim.log",
+      "state_output": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_state.json",
+      "frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_frame.png",
+      "parsed": {
+        "phase": "running",
+        "tick": 120,
+        "pointer_x": 0,
+        "pointer_y": 0,
+        "pointer_down": false,
+        "boot": false,
+        "power": 0,
+        "screen": 0,
+        "standby_auto": false,
+        "brightness": 60,
+        "state_hash": "069b0478",
+        "frames": 120,
+        "abi": 1,
+        "game_id": "token_dial",
+        "title": "token_dial",
+        "width": 480,
+        "height": 480,
+        "tick_hz": 30,
+        "max_pointers": 1,
+        "host_render_ms": 1.1507,
+        "host_render_mean_ms": 1.1507,
+        "host_encode_ms": 33.3639,
+        "raster": {
+          "opaque_copy_calls": 0,
+          "opaque_copy_pixels": 0,
+          "opaque_scale_calls": 0,
+          "opaque_scale_pixels": 0,
+          "binary_alpha_calls": 0,
+          "binary_alpha_pixels": 0,
+          "binary_copy_calls": 0,
+          "binary_copy_pixels": 0,
+          "binary_scale_calls": 0,
+          "binary_scale_pixels": 0,
+          "tile_row_calls": 0,
+          "tile_row_pixels": 0,
+          "alpha_calls": 0,
+          "alpha_pixels": 0,
+          "rotated_calls": 0,
+          "rotated_pixels": 0,
+          "frame_lookup_hits": 0,
+          "frame_lookup_misses": 0,
+          "column_calls": 0,
+          "column_pixels": 0,
+          "span_calls": 0,
+          "span_pixels": 0,
+          "sky_us": 0,
+          "floor_us": 0,
+          "wall_us": 0,
+          "enemy_us": 0,
+          "hud_us": 0,
+          "triangle_calls": 0,
+          "triangle_pixels": 0,
+          "triangle_direct_pixels": 0,
+          "triangle_mirror_pixels": 0,
+          "quad_calls": 0,
+          "quad_pixels": 0,
+          "primitive_pixels": 66604,
+          "primitive_runs": 26264,
+          "clear_pixels": 230400,
+          "rgb_const_v_pixels": 0,
+          "rgb_vary_v_pixels": 0,
+          "indexed_const_v_pixels": 0,
+          "indexed_vary_v_pixels": 0,
+          "indexed_magnify_pixels": 0,
+          "indexed_minify_pixels": 0,
+          "triangle_setup_us": 0,
+          "triangle_raster_us": 0,
+          "fb_runs": 26744,
+          "fb_pixels": 297004
+        },
+        "frame": "D:\\Mosaico\\token_dial\\firmware\\token_dial\\build-host\\frame.png"
+      }
+    },
+    {
+      "id": "host_sim_gestures",
+      "category": "host_sim",
+      "status": "pass",
+      "ok": true,
+      "detail": "3 replay scenarios rendered distinct 480x480 frames after 44 headless frames (post-boot input adapter exercised; baseline differs): tap=e77a29e78d20; swipe_right=2f95b89dd6cb; swipe_left=1eebcb608198",
+      "results": [
+        {
+          "scenario": "tap",
+          "ok": true,
+          "exit_code": 0,
+          "frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_tap_frame.png",
+          "sha256": "e77a29e78d200d81876e7ffc77fd574a8b6477b2d4764055d347b282665501a4",
+          "bytes": 26089
+        },
+        {
+          "scenario": "swipe_right",
+          "ok": true,
+          "exit_code": 0,
+          "frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_right_frame.png",
+          "sha256": "2f95b89dd6cb252497f2821961e407a4800ab36c720fa934ec8b676da082b1a5",
+          "bytes": 31505
+        },
+        {
+          "scenario": "swipe_left",
+          "ok": true,
+          "exit_code": 0,
+          "frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_left_frame.png",
+          "sha256": "1eebcb608198ac3bf1fd43de5186ba6f0b62b7affcc5e01104e7dffbbc4d5ee3",
+          "bytes": 31667
+        }
+      ]
+    },
+    {
+      "id": "build_artifact",
+      "category": "artifact",
+      "status": "pass",
+      "ok": true,
+      "detail": "found 1 .irisfw artifact(s) (checksummed only, never sent to device): evidence/firmware/build/token_dial-system-update.irisfw size=468395 sha256=5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4",
+      "artifacts": [
+        {
+          "path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\build\\token_dial-system-update.irisfw",
+          "relative_path": "evidence/firmware/build/token_dial-system-update.irisfw",
+          "size": 468395,
+          "mtime": "2026-12-21T22:51:13+08:00",
+          "sha256": "5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 9,
+    "fail": 0,
+    "pending": 0,
+    "blocked": 0,
+    "total": 9
+  },
+  "pending": [],
+  "failures": [],
+  "artifacts": {
+    "model_test_source": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\model_test.c",
+    "model_test_log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\model_test.log",
+    "host_sim_log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim.log",
+    "host_sim_state": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_state.json",
+    "host_sim_frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\host_sim_frame.png",
+    "host_sim_frame_sha256": "3d2869f1768d7e2fbd2355b88e2ad51acef5a77e0580adaf58f48cc9db96a960",
+    "host_sim_frame_size": 37716,
+    "replay_tap_scenario": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_tap.json",
+    "replay_tap_log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_tap.log",
+    "replay_tap_frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_tap_frame.png",
+    "replay_tap_state": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_tap_state.json",
+    "replay_tap_sha256": "e77a29e78d200d81876e7ffc77fd574a8b6477b2d4764055d347b282665501a4",
+    "replay_swipe_right_scenario": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_right.json",
+    "replay_swipe_right_log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_right.log",
+    "replay_swipe_right_frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_right_frame.png",
+    "replay_swipe_right_state": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_right_state.json",
+    "replay_swipe_right_sha256": "2f95b89dd6cb252497f2821961e407a4800ab36c720fa934ec8b676da082b1a5",
+    "replay_swipe_left_scenario": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_left.json",
+    "replay_swipe_left_log": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_left.log",
+    "replay_swipe_left_frame": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_left_frame.png",
+    "replay_swipe_left_state": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\replay_swipe_left_state.json",
+    "replay_swipe_left_sha256": "1eebcb608198ac3bf1fd43de5186ba6f0b62b7affcc5e01104e7dffbbc4d5ee3",
+    "irisfw": [
+      {
+        "path": "D:\\Mosaico\\token_dial\\evidence\\firmware\\build\\token_dial-system-update.irisfw",
+        "relative_path": "evidence/firmware/build/token_dial-system-update.irisfw",
+        "size": 468395,
+        "mtime": "2026-12-21T22:51:13+08:00",
+        "sha256": "5d913e58c8d66d2619d5ab42e7f8f2966f3a24dd6f263169cccc5a21b00554d4"
+      }
+    ],
+    "verification_json": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\verification.json",
+    "summary_md": "D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\\summary.md"
+  },
+  "device_operations": {
+    "performed": false,
+    "note": "QA verifier performs no COM7/COM8, esptool, flashing, or iris system-update; .irisfw is checksummed only."
+  },
+  "rerun": "$env:CC='D:\\Mosaico\\agent_vane_ws\\.tools\\host-cc\\bin\\cc.cmd'; python \"D:\\Mosaico\\token_dial\\tools\\verify_firmware.py\" --project \"D:\\Mosaico\\token_dial\\firmware\\token_dial\" --out \"D:\\Mosaico\\agent_vane_ws\\evidence\\v26-final\\verify\""
+}

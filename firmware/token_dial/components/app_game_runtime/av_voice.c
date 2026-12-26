@@ -142,6 +142,7 @@ static uint8_t s_btn_debounce;
 static uint16_t s_press_ticks;
 static bool s_press_long;
 static bool s_press_ignored;
+static bool s_btn_wake_only;
 
 static bool s_test_audio_fail;
 
@@ -725,10 +726,22 @@ static void voice_button_tick(void)
 
     if (pressed_edge) {
         s_press_ticks = (uint16_t)VOICE_DEBOUNCE_TICKS;
-        s_press_long = false;
-        VOICE_LOCK();
-        s_press_ignored = s_clip_ready;
-        VOICE_UNLOCK();
+        if (s_btn_wake_only) {
+            /* Wake/skip press: consume the whole press at the edge, never
+             * start recording or queue anything on release. */
+            s_press_long = true;
+            s_press_ignored = true;
+            if (!s_clip_ready) {
+                VOICE_LOCK();
+                voice_queue_event_locked(AV_VOICE_EVT_TAP);
+                VOICE_UNLOCK();
+            }
+        } else {
+            s_press_long = false;
+            VOICE_LOCK();
+            s_press_ignored = s_clip_ready;
+            VOICE_UNLOCK();
+        }
     } else if (s_btn_stable && raw) {
         if (s_press_ticks < 0xFFFFu) {
             s_press_ticks++;
@@ -764,6 +777,11 @@ static void voice_button_tick(void)
 /* ------------------------------------------------------------------------- */
 /* Public tick / getters                                                     */
 /* ------------------------------------------------------------------------- */
+void av_voice_set_button_wake_only(bool wake_only)
+{
+    s_btn_wake_only = wake_only;
+}
+
 av_voice_event_t av_voice_tick(void)
 {
     voice_button_tick();
@@ -1400,6 +1418,7 @@ static void voice_reset_software(void)
     s_press_ticks = 0u;
     s_press_long = false;
     s_press_ignored = false;
+    s_btn_wake_only = false;
     s_test_audio_fail = false;
 
 #if defined(ESP_PLATFORM)

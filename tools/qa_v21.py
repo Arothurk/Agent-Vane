@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token Dial v2.5 reboot-persistence QA (real device).
+"""Token Dial v2.6 reboot-persistence QA (real device).
 
 Purpose: prove that after the device has seen real LIVE data once, a device
 reboot while the host push service is offline restores the last real AVL1
@@ -28,8 +28,8 @@ if str(TOOLS_DIR) not in sys.path:
 import qa_v20 as q20  # noqa: E402
 
 TOOL_NAME = "token_dial/tools/qa_v21.py"
-VERSION = "2.5"
-DEFAULT_OUT = q20.TOKEN_DIAL_ROOT / "evidence" / "firmware" / "v2.5" / "final"
+VERSION = "2.6"
+DEFAULT_OUT = q20.TOKEN_DIAL_ROOT / "evidence" / "firmware" / "v2.6" / "final"
 DEFAULT_WORKSPACE = Path(r"D:\Mosaico\agent_vane_ws")
 DEFAULT_PROJECT = "projects/token_dial"
 DEFAULT_DEVICE_ID = "4553502d49524953010030eda0f4609e"
@@ -129,11 +129,11 @@ def main(argv: list[str] | None = None) -> int:
         device_before = q20.http_json(ctx.base, "/api/device")
         webui_version = health.get("version")
         app_version = device_before.get("app_version")
-        ctx.check("webui_health_2_5",
-                  health.get("ok") is True and q20.version_matches(webui_version, "2.5"),
+        ctx.check("webui_health_2_6",
+                  health.get("ok") is True and q20.version_matches(webui_version, "2.6"),
                   {"version": webui_version})
-        ctx.check("device_app_2_5_online",
-                  q20.version_matches(app_version, "2.5")
+        ctx.check("device_app_2_6_online",
+                  q20.version_matches(app_version, "2.6")
                   and device_before.get("online") is True
                   and int(device_before.get("crash_count") or 0) == 0,
                   {k: device_before.get(k) for k in ("app_version", "boot_id", "crash_count", "online")})
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         boot_after = str(device_after.get("boot_id"))
         ctx.check("device_rebooted_new_boot_id",
                   device_after.get("online") is True and boot_after != boot_before
-                  and q20.version_matches(device_after.get("app_version"), "2.5")
+                  and q20.version_matches(device_after.get("app_version"), "2.6")
                   and int(device_after.get("crash_count") or 0) == 0,
                   {"boot_before": boot_before, "boot_after": boot_after,
                    "app_version": device_after.get("app_version"),
@@ -231,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         write_json(ctx.out / "qa_v21.json", result)
         lines = [
-            f"# Token Dial v2.5 Reboot-Persistence QA — WebUI {webui_version} / app {app_version}",
+            f"# Token Dial v2.6 Reboot-Persistence QA — WebUI {webui_version} / app {app_version}",
             "",
             f"- Time: {started} → {result['finished_at']}",
             f"- Result: **{'PASS' if result['ok'] else 'FAIL'}** ({result['checks_passed']}/{result['checks_total']})",
@@ -245,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         for name, item in ctx.checks.items():
             lines.append(f"- [{'x' if item['ok'] else ' '}] `{name}`")
         (ctx.out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"v2.5 reboot QA finished (WebUI {webui_version}, app {app_version}): "
+        print(f"v2.6 reboot QA finished (WebUI {webui_version}, app {app_version}): "
               f"ok={result['ok']} checks={result['checks_passed']}/{result['checks_total']} failed={failed}",
               flush=True)
         return 0 if result["ok"] else 1
@@ -270,11 +270,11 @@ def self_test() -> int:
         print(f"[{'OK' if cond else 'FAIL'}] {name}" + (f" — {detail}" if (not cond and detail != "") else ""))
 
     # ---- Version gate -----------------------------------------------------
-    ck("v2.5 gate accepts 2.5 and 2.5.x, rejects 2.4/None",
-       q20.version_matches("2.5", "2.5") and q20.version_matches("2.5.0", "2.5")
-       and q20.version_matches("2.5.1", "2.5")
-       and not q20.version_matches("2.4.0", "2.5")
-       and not q20.version_matches(None, "2.5"))
+    ck("v2.6 gate accepts 2.6 and 2.6.x, rejects 2.5/None",
+       q20.version_matches("2.6", "2.6") and q20.version_matches("2.6.0", "2.6")
+       and q20.version_matches("2.6.1", "2.6")
+       and not q20.version_matches("2.5.0", "2.6")
+       and not q20.version_matches(None, "2.6"))
 
     # ---- STALE-after-reboot predicate ------------------------------------
     good = {"green": 0, "cyan": 0, "caution": 40}

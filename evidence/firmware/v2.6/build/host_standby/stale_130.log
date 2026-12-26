@@ -1,0 +1,6 @@
+exit: 0
+--- stdout ---
+STATE stale_130 {"phase":"running","tick":3948,"pointer_x":360,"pointer_y":271,"pointer_down":false,"boot":false,"power":2,"screen":3,"standby_auto":false,"brightness":30,"state_hash":"d9fa1853"}
+
+--- stderr ---
+

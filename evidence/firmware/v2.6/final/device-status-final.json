@@ -1,0 +1,159 @@
+{
+  "exit_codes": {
+    "verify_hw_feedback": 0,
+    "test_dnd_sound": 0,
+    "stress_brightness": 0,
+    "qa_v20": 0,
+    "qa_v21": 0
+  },
+  "health": {
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "now": "2026-12-26T06:25:48Z",
+    "ok": true,
+    "project": "projects/token_dial",
+    "version": "2.6",
+    "workspace": "D:\\Mosaico\\agent_vane_ws"
+  },
+  "device": {
+    "app_version": "2.6.0",
+    "boot_id": "14919280185361410216",
+    "crash_count": 0,
+    "device_id": "4553502d49524953010030eda0f4609e",
+    "firmware_mode": "normal",
+    "ok": true,
+    "online": true
+  },
+  "service": {
+    "interval": null,
+    "log_tail": [
+      "2026-12-26T06:20:41Z source=opencode seq=1798266041 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:20:46Z source=opencode seq=1798266046 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:20:51Z source=opencode seq=1798266051 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:20:56Z source=opencode seq=1798266056 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:04Z source=opencode seq=1798266064 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:09Z source=opencode seq=1798266069 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:13Z source=opencode seq=1798266073 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:22Z source=opencode seq=1798266082 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:48Z source=opencode seq=1798266108 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:53Z source=opencode seq=1798266113 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:21:58Z source=opencode seq=1798266118 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:03Z source=opencode seq=1798266123 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:08Z source=opencode seq=1798266128 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:13Z source=opencode seq=1798266133 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:18Z source=opencode seq=1798266138 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:27Z source=opencode seq=1798266147 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:32Z source=opencode seq=1798266152 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:39Z source=opencode seq=1798266159 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:46Z source=opencode seq=1798266166 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:22:54Z source=opencode seq=1798266174 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:23:01Z source=opencode seq=1798266181 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:23:08Z source=opencode seq=1798266188 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:23:16Z source=opencode seq=1798266196 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:23:23Z source=opencode seq=1798266203 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:23:55Z source=opencode seq=1798266235 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:00Z source=opencode seq=1798266240 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:05Z source=opencode seq=1798266245 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:17Z source=opencode seq=1798266257 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:22Z source=opencode seq=1798266262 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:27Z source=opencode seq=1798266267 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:33Z source=opencode seq=1798266273 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:38Z source=opencode seq=1798266278 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:43Z source=opencode seq=1798266283 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:53Z source=opencode seq=1798266293 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:24:58Z source=opencode seq=1798266298 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:25:05Z source=opencode seq=1798266305 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:25:10Z source=opencode seq=1798266310 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:25:32Z source=opencode seq=1798266332 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:25:37Z source=opencode seq=1798266337 provider=opencode state=normal hero=96 week=10 sent=ok",
+      "2026-12-26T06:25:41Z source=opencode seq=1798266341 provider=opencode state=normal hero=96 week=10 sent=ok"
+    ],
+    "managed_by_webui": false,
+    "ok": true,
+    "pid": 44276,
+    "running": true,
+    "source": null
+  },
+  "prefs": {
+    "ok": true,
+    "prefs": {
+      "accent_name": "SIGNAL",
+      "accent_theme": 0,
+      "adaptive_chime": false,
+      "aod_enabled": false,
+      "brightness": 100,
+      "default_lens": 0,
+      "dnd": true,
+      "face_dnd": true,
+      "haptics_on": true,
+      "haptics_strength": 1,
+      "lang": 1,
+      "large_type": false,
+      "reduce_motion": false,
+      "show_30d": true,
+      "sound_on": false,
+      "sound_tone": 1,
+      "sound_volume": 35
+    }
+  },
+  "snapshot": {
+    "age_seconds": 2,
+    "ok": true,
+    "snapshot": {
+      "agent_label": "OPENCODE",
+      "ledger": {
+        "cost_usd_est": 0.0,
+        "estimated": true,
+        "period": "five_hour",
+        "tokens": 0
+      },
+      "master_window_id": "five_hour",
+      "observed_at": "2026-12-26T06:25:50Z",
+      "pace": {
+        "burn_pp_per_h": 0.0,
+        "eta_minutes": null,
+        "gap_pp": -18.07,
+        "reliable": false,
+        "status": "cruise"
+      },
+      "provider": "opencode",
+      "raw_source": "opencode_go.usage",
+      "sequence": 16085,
+      "source": "official",
+      "state": "normal",
+      "windows": [
+        {
+          "id": "five_hour",
+          "label": "5H",
+          "left_pct": 96,
+          "resets_at": "2026-12-26T10:19:38Z",
+          "role": "primary",
+          "used_pct": 4
+        },
+        {
+          "id": "seven_day",
+          "label": "WK",
+          "left_pct": 10,
+          "resets_at": "2026-12-28T00:00:00Z",
+          "role": "weekly",
+          "used_pct": 90
+        },
+        {
+          "id": "extra_monthly",
+          "label": "30D",
+          "left_pct": 44,
+          "resets_at": "2027-01-17T15:20:24Z",
+          "role": "extra",
+          "used_pct": 56
+        }
+      ]
+    }
+  },
+  "push_log_tail": "2026-12-26T06:25:05Z source=opencode seq=1798266305 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:25:10Z source=opencode seq=1798266310 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:25:32Z source=opencode seq=1798266332 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:25:37Z source=opencode seq=1798266337 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:25:41Z source=opencode seq=1798266341 provider=opencode state=normal hero=96 week=10 sent=ok\r\n2026-12-26T06:25:50Z source=opencode seq=1798266350 provider=opencode state=normal hero=96 week=10 sent=ok",
+  "supervisor_hold_present": false,
+  "push_log_tail_is_sent_ok": true,
+  "boot_standby_device_check.json_exists": true,
+  "hw_feedback_check.json_exists": true,
+  "dnd_sound_test.log_exists": false,
+  "qa_v20.json_exists": true,
+  "qa_v21.json_exists": true
+}

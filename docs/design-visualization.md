@@ -1,7 +1,7 @@
-# Token Dial 设计可视化页（侧边栏展示）— v2.5 addendum
+# Token Dial 设计可视化页（侧边栏展示）— v2.5 页面 · v2.6 已实装注记
 
-> 目的：把 `docs/research-boot-animation.md` 与 `docs/research-standby-screen.md` 里的两项设计研究做成可在 OpenCode 侧边栏浏览器直接观看的 480×480 可视化交互页。
-> 性质：**概念模拟（Concept Simulation），不是固件功能，也不是实机遥测**。未修改固件、协议、NVS 或设备状态。
+> 目的：把 `docs/research-boot-animation.md` 与 `docs/research-standby-screen.md` 里的两项设计通过 480×480 交互页在 OpenCode 侧边栏直接观看。
+> 性质：**设计模拟（Concept Simulation），不是实机遥测**。两项已在固件 **v2.6** 实装（ZERO SWEEP 启动唤醒 + NIGHT DIAL 待机画面，见 `docs/polish-v2.6.md` 与 `evidence/firmware/v2.6/`）；此页保留为设计分镜/状态规则的可视化对照，不连接设备、不读写偏好。
 
 ## 打开方式
 
@@ -20,7 +20,7 @@
   - `Reduce motion` 切换为 **STATIC PLATE**（400 ms 静态铭牌，12 tick 硬切 MAIN，无 fade）。
 - 控件：暂停/播放、重播、跳过 → MAIN（点击画布同样模拟触摸跳过）、循环、Reduce motion、时间轴手动 scrub、主题色 5 档。
 - 交接状态切换：`LIVE` / `STALE` / `DEMO`，模拟交接后 MAIN 的诚实状态与 `~` 读数 / 虚线环 / DEMO 标记；启动动画期间绝不显示百分比/provider/状态。
-- 右侧分镜高亮当前阶段；页面明确标注 **CONCEPT SIMULATION / NO TELEMETRY / NOT IMPLEMENTED**。
+- 右侧分镜高亮当前阶段；页面标注 **CONCEPT SIMULATION / NO TELEMETRY / FW v2.6 IMPLEMENTED**。
 
 ### 02 待机画面 — NIGHT DIAL / 夜航罗盘
 
@@ -31,11 +31,11 @@
 - 状态切换：`LIVE`、`STALE`（45 s 宽限时钟可见 / 12 min 隐藏时钟 / 35 min 自动回退 SLEEP）、`DEMO`（sync 顶边斜纹 + DEMO 章 + SAMPLE 64%，无 LIVE 环/时钟）、`UNPAIRED`（sync 虚线环 + NO DATA）。
 - 控件：本地时间滑条（20:25 日间 / 23:00 夜间 / 08:30 日间快捷按钮）、DND 静音时段（22:00–08:00 显示喇叭斜线 glyph 与夜间亮度档）、30D 窗口显隐、STALE 年龄、每 10 分钟 2px 像素移位四相位手动循环。
 - 亮度标签按报告显示真实目标 `0x51 30/20/15/0%`；Canvas 仅用轻微 CSS brightness 示意调光，页内明确说明不是光度测量。
-- 右侧列出状态诚实性规则、FULL/LITE/SLEEP 差异与后续实现缺口（无自动 idle timer、AI 键唤醒/消费、待机降噪、AOD 能力等）。
+- 右侧列出状态诚实性规则、FULL/LITE/SLEEP 差异与 v2.6 已补齐的实现项（自动 idle、AI 键唤醒/消费、待机静音与停输出、帧门控、`0x51` 亮度）；硬件 AOD 仍标未接入。
 
 ### 共享主题
 
-- 顶部 ACCENT 5 档（SIGNAL / CYAN / AMBER / VIOLET / CORAL）只改变探针/端帽颜色；语义状态色固定（signal/caution/critical/over/sync）；`<html>` 主题变量驱动页面强调色。
+- 顶部 ACCENT 5 档（SIGNAL / CYAN / AMBER / VIOLET / CORAL）只改变探针/端帽颜色；语义状态色固定（signal/caution/over/sync 等）；`<html>` 主题变量驱动页面强调色。
 
 ## 实现与安全约束
 
@@ -43,13 +43,13 @@
   - `bridge/webui/design.html`
   - `bridge/webui/design.css`
   - `bridge/webui/design.js`
-- `bridge/av_bridge/webui.py` 新增静态路由 `/design`、`/design.html`、`/design.css`、`/design.js`（沿用 `_CSP_POLICY`：`default-src 'self'; style-src 'self'; script-src 'self'` 等）。
+- `bridge/av_bridge/webui.py` 静态路由 `/design`、`/design.html`、`/design.css`、`/design.js`（沿用 `_CSP_POLICY`：`default-src 'self'; style-src 'self'; script-src 'self'` 等）。
 - `bridge/webui/index.html` 顶部 `.section-nav` 增加 `Design lab` 链接（`/design`）。
 - 无 CDN、无外部字体/图片/脚本、无 `innerHTML`/`eval`、无 inline script/style；Canvas 全部本地绘制；不发起网络请求、不读写设备 API。
-- `bridge/tests/test_webui.py` 新增 `test_design_study_page_and_assets_are_local_and_csp_safe`：验证 `/design` 及 CSS/JS 200、CSP/no-store、HTML/JS 关键内容、无外部资源和 unsafe API。全量 Bridge 测试：**316 tests OK**（2026-12-25）。
-- WebUI 版本保持 `2.5`（本页为设计可视化 addendum，不改固件/不触发版本门禁；设备仍运行 2.5.0）。
+- `bridge/tests/test_webui.py` 的 `test_design_study_page_and_assets_are_local_and_csp_safe`：验证 `/design` 及 CSS/JS 200、CSP/no-store、HTML/JS 关键内容、无外部资源和 unsafe API。全量 Bridge 测试：**316 tests OK**（2026-12-26）。
+- WebUI 版本随 v2.6 更新为 `2.6`（`CONSOLE_VERSION="2.6"`）；页面状态文案在 2026-12-26 已由 `NOT IMPLEMENTED` 更新为 `FW v2.6 IMPLEMENTED` 并指向 `docs/polish-v2.6.md`。
 
-## 浏览器侧边栏实测
+## 浏览器侧边栏实测（v2.5 页面构建时）
 
 在 OpenCode 侧边栏浏览器打开 `http://127.0.0.1:8791/design`（tab in sidebar）：
 
@@ -60,7 +60,7 @@
 
 ## 边界
 
-- 这是设计交互原型，不是设备实际行为；启动动画/待机画面尚未写入固件。
-- 待机硬件 AOD（`0x39`）/局部刷新能力仍待验证；页面用 FULL / LITE / SLEEP 软件策略与验证过的 `0x51` 亮度值做设计映射。
-- 设备端 20:xx 的实际上报数据未接入此页；页面数值（68%、41%、52%、20:25 等）均为研究文档示例值。
+- 本页是设计交互模拟，不是设备遥测；启动动画与待机画面已在固件 v2.6 实装，设备行为/亮度/日志以 `docs/polish-v2.6.md` 与 `evidence/firmware/v2.6/` 为准。
+- 待机硬件 AOD（`0x39`）/局部刷新能力未验证/未接入；固件 v2.6 与页面一致使用 FULL / LITE / SLEEP 软件策略与已验证的 `0x51` 亮度（FULL 30%/夜间 20%，LITE 20%/夜间 15%，SLEEP 0%）。
+- 页面数值（68%、41%、52%、20:25 等）仍为研究文档示例值，不代表设备遥测。
 - 未改 `homing/`、`desk_clock/`、`esp-mosaico-claw/`、`submodule/esp-mosaico-utils/`、NVS/协议；未改主用户 OpenCode 会话。

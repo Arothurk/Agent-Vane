@@ -155,6 +155,8 @@ MODEL_TEST_C = r"""/* Token Dial model contract test.
 #include <string.h>
 
 #include "app_game.h"
+#include "av_boot.h"
+#include "av_standby_model.h"
 
 static int g_checks;
 static int g_failures;
@@ -274,10 +276,151 @@ static void check_opencode_cycle(app_game_handle_t game)
     CHECK_STR(v.reset_clock, "23:31");
 }
 
+/* v2.6 pure model contract: boot timing + standby clock/brightness/idle rules. */
+static bool near_f(float actual, float expected)
+{
+    float d = actual - expected;
+    if (d < 0.0f) {
+        d = -d;
+    }
+    return d <= 0.02f;
+}
+
+static void check_boot_standby_model(void)
+{
+    printf("BOOT_STANDBY_MODEL\n");
+    /* Boot wake sequence timing / curves. */
+    CHECK(av_boot_duration_ticks(false) == 30u);
+    CHECK(av_boot_duration_ticks(true) == 12u);
+    CHECK(near_f(av_boot_track_sweep_deg(0), 0.0f));
+    CHECK(near_f(av_boot_track_sweep_deg(9), 300.0f));
+    CHECK(near_f(av_boot_track_sweep_deg(20), 300.0f));
+    CHECK(av_boot_track_sweep_deg(5) < av_boot_track_sweep_deg(9));
+    CHECK(near_f(av_boot_tick_wipe_deg(0), 0.0f));
+    CHECK(near_f(av_boot_tick_wipe_deg(2), 0.0f));
+    CHECK(near_f(av_boot_tick_wipe_deg(12), 300.0f));
+    CHECK(near_f(av_boot_probe_angle_deg(0), 420.0f));
+    CHECK(near_f(av_boot_probe_angle_deg(8), 420.0f));
+    CHECK(near_f(av_boot_probe_angle_deg(17), 270.0f));
+    CHECK(near_f(av_boot_probe_angle_deg(26), 120.0f));
+    CHECK(near_f(av_boot_probe_angle_deg(30), 120.0f));
+    for (uint32_t p = 8; p < 26; ++p) {
+        CHECK(av_boot_probe_angle_deg(p + 1) <= av_boot_probe_angle_deg(p) + 0.001f);
+    }
+    CHECK(near_f(av_boot_trail_deg(6), 0.0f));
+    CHECK(near_f(av_boot_trail_deg(8), 0.0f));
+    CHECK(near_f(av_boot_trail_deg(12), 18.0f));
+    CHECK(near_f(av_boot_trail_deg(26), 18.0f));
+    CHECK(near_f(av_boot_trail_deg(30), 0.0f));
+    CHECK(av_boot_probe_alpha(6) == 0u);
+    CHECK(av_boot_probe_alpha(8) == 255u);
+    CHECK(av_boot_probe_alpha(20) == 255u);
+    CHECK(av_boot_probe_alpha(27) == 255u);
+    CHECK(av_boot_probe_alpha(28) == 170u);
+    CHECK(av_boot_probe_alpha(29) == 85u);
+    CHECK(av_boot_probe_alpha(30) == 0u);
+    CHECK(av_boot_name_alpha(5, false) == 0u);
+    CHECK(av_boot_name_alpha(10, false) == 255u);
+    CHECK(av_boot_name_alpha(7, true) == 0u);
+    CHECK(av_boot_name_alpha(12, true) == 255u);
+    CHECK(av_boot_name_alpha(28, false) == 170u);
+    CHECK(av_boot_name_dy(5) == 6);
+    CHECK(av_boot_name_dy(10) == 0);
+    CHECK(av_boot_name_dy(14) == 0);
+
+    /* Standby clock extrapolation + midnight wrap + legacy unknown. */
+    CHECK(av_standby_sod_after(86399, 1) == 0);
+    CHECK(av_standby_sod_after(86390, 20) == 10);
+    CHECK(av_standby_sod_after(73552, 0) == 73552);
+    CHECK(av_standby_sod_after(-1, 25) == -1);
+    CHECK(av_standby_sod_after(100, -5) == 100);
+    CHECK(av_standby_sod_after(86400, 0) == -1);
+    CHECK(av_standby_clock_visible(false, 500, 100));
+    CHECK(av_standby_clock_visible(true, 120, 100));
+    CHECK(!av_standby_clock_visible(true, 121, 100));
+    CHECK(!av_standby_clock_visible(false, 0, -1));
+    CHECK(av_standby_night_active(true, true, 22 * 3600));
+    CHECK(av_standby_night_active(true, true, 7 * 3600 + 3599));
+    CHECK(!av_standby_night_active(true, true, 21 * 3600 + 3599));
+    CHECK(!av_standby_night_active(true, true, 8 * 3600));
+    CHECK(!av_standby_night_active(false, true, 23 * 3600));
+    CHECK(!av_standby_night_active(true, false, 23 * 3600));
+    CHECK(!av_standby_night_active(true, true, -1));
+    CHECK(av_standby_night_active(true, true, 0));
+
+    /* Standby brightness f(power, night, user). */
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_ACTIVE, 100, false) == 100);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_ACTIVE, 75, true) == 75);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_DIM, 100, false) == 30);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_DIM, 100, true) == 20);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_DIM, 25, false) == 25);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_DIM, 25, true) == 20);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_AOD, 100, false) == 20);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_AOD, 100, true) == 15);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_SLEEP, 100, false) == 0);
+    CHECK(av_standby_brightness_pct(AV_STANDBY_POWER_SLEEP, 20, true) == 0);
+
+    /* Pixel shift: 10-minute four-phase integer offsets. */
+    int ox = -1, oy = -1;
+    av_standby_shift_offset(0, &ox, &oy);
+    CHECK(ox == 0 && oy == 0);
+    av_standby_shift_offset(1, &ox, &oy);
+    CHECK(ox == 2 && oy == 0);
+    av_standby_shift_offset(2, &ox, &oy);
+    CHECK(ox == 2 && oy == 2);
+    av_standby_shift_offset(3, &ox, &oy);
+    CHECK(ox == 0 && oy == 2);
+    av_standby_shift_offset(4, &ox, &oy);
+    CHECK(ox == 0 && oy == 0);
+    CHECK(av_standby_shift_phase(true, 0, 999999) == 0);
+    CHECK(av_standby_shift_phase(true, 599, 0) == 0);
+    CHECK(av_standby_shift_phase(true, 600, 0) == 1);
+    CHECK(av_standby_shift_phase(true, 1200, 0) == 2);
+    CHECK(av_standby_shift_phase(true, 1800, 0) == 3);
+    CHECK(av_standby_shift_phase(true, 2400, 0) == 0);
+    CHECK(av_standby_shift_phase(false, 100, 17999) == 0);
+    CHECK(av_standby_shift_phase(false, 100, 18000) == 1);
+    CHECK(av_standby_shift_phase(false, 100, 54000) == 3);
+    CHECK(av_standby_shift_phase(false, 100, 72000) == 0);
+
+    /* Data honesty + stale age label buckets. */
+    CHECK(av_standby_data_usable(false, false, 68, false, 0));
+    CHECK(av_standby_data_usable(true, false, 68, false, 0) == false);
+    CHECK(av_standby_data_usable(false, true, 68, false, 0) == false);
+    CHECK(av_standby_data_usable(false, false, -1, false, 0) == false);
+    CHECK(av_standby_data_usable(false, false, 68, true, 1800));
+    CHECK(!av_standby_data_usable(false, false, 68, true, 1801));
+    CHECK(av_standby_stale_minutes(0) == 0);
+    CHECK(av_standby_stale_minutes(59) == 0);
+    CHECK(av_standby_stale_minutes(60) == 1);
+    CHECK(av_standby_stale_minutes(719) == 11);
+    CHECK(av_standby_lens(0, true, true) == 0);
+    CHECK(av_standby_lens(1, true, false) == 1);
+    CHECK(av_standby_lens(2, true, true) == 2);
+    CHECK(av_standby_lens(2, false, true) == 0);
+    CHECK(av_standby_lens(2, true, false) == 0);
+
+    /* Auto standby state machine: 60 s -> DIM, 300 s -> LITE/SLEEP. */
+    CHECK(av_standby_auto_target(0, false, true, true, false, false, 1799) == 0);
+    CHECK(av_standby_auto_target(0, false, true, true, false, false, 1800) == 2);
+    CHECK(av_standby_auto_target(0, false, true, false, false, false, 1800) == 3);
+    CHECK(av_standby_auto_target(0, false, true, true, true, false, 99999) == 0);
+    CHECK(av_standby_auto_target(0, false, true, true, false, true, 99999) == 0);
+    CHECK(av_standby_auto_target(2, true, true, true, false, false, 8999) == 2);
+    CHECK(av_standby_auto_target(2, true, true, true, false, false, 9000) == 1);
+    CHECK(av_standby_auto_target(2, true, false, true, false, false, 9000) == 3);
+    CHECK(av_standby_auto_target(2, false, true, true, false, false, 99999) == 2);
+    CHECK(av_standby_auto_target(1, true, true, true, false, false, 99999) == 1);
+    CHECK(av_standby_auto_target(1, true, true, false, false, false, 99999) == 3);
+    CHECK(av_standby_auto_target(2, true, true, false, false, false, 2000) == 3);
+}
+
 int main(void)
 {
     app_game_handle_t game = NULL;
     const app_game_config_t config = {480, 480};
+
+    check_boot_standby_model();
 
     /* --- NULL safety --- */
     av_game_next_phase(NULL);
@@ -753,6 +896,7 @@ def run_model_test(project: Path, out: Path, model_ready: bool, model_reason: st
             compiler_probe=compiler_info,
         )
     include_dir = project / "components" / "app_game" / "include"
+    runtime_include_dir = project / "components" / "app_game_runtime"
     app_game_c = project / "components" / "app_game" / "app_game.c"
     exe = out / ("model_test.exe" if os.name == "nt" else "model_test")
     log_lines: list[str] = []
@@ -764,12 +908,13 @@ def run_model_test(project: Path, out: Path, model_ready: bool, model_reason: st
         compile_cmd = [
             compiler["path"], "/nologo", "/W3", "/WX", "/std:c11",
             f"/Fe:{exe}", f"/Fo{obj_dir}\\",
-            f"/I{include_dir}", str(test_c), str(app_game_c),
+            f"/I{include_dir}", f"/I{runtime_include_dir}", str(test_c), str(app_game_c),
         ]
     else:
         compile_cmd = [
             compiler["path"], "-std=c11", "-Wall", "-Wextra", "-Werror", "-O1",
-            "-I", str(include_dir), str(test_c), str(app_game_c), "-o", str(exe),
+            "-I", str(include_dir), "-I", str(runtime_include_dir),
+            str(test_c), str(app_game_c), "-o", str(exe),
         ]
     log_lines.append(f"compiler: {compiler['path']} (kind={compiler['kind']})")
     log_lines.append(f"compile command: {compile_cmd}")
@@ -844,22 +989,23 @@ def run_model_test(project: Path, out: Path, model_ready: bool, model_reason: st
     )
 
 
+GESTURE_REPLAY_START_FRAME = 34  # after v2.6 boot handoff (30 ticks + fade)
 GESTURE_SCENARIOS: dict[str, list[dict[str, Any]]] = {
     "tap": [
-        {"frame": 0, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
-        {"frame": 1, "type": "pointer", "track": 0, "x": 241, "y": 240, "pressed": False},
+        {"frame": GESTURE_REPLAY_START_FRAME, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 1, "type": "pointer", "track": 0, "x": 241, "y": 240, "pressed": False},
     ],
     "swipe_right": [
-        {"frame": 0, "type": "pointer", "track": 0, "x": 120, "y": 240, "pressed": True},
-        {"frame": 1, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
-        {"frame": 2, "type": "pointer", "track": 0, "x": 360, "y": 240, "pressed": True},
-        {"frame": 3, "type": "pointer", "track": 0, "x": 360, "y": 241, "pressed": False},
+        {"frame": GESTURE_REPLAY_START_FRAME, "type": "pointer", "track": 0, "x": 120, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 1, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 2, "type": "pointer", "track": 0, "x": 360, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 3, "type": "pointer", "track": 0, "x": 360, "y": 241, "pressed": False},
     ],
     "swipe_left": [
-        {"frame": 0, "type": "pointer", "track": 0, "x": 360, "y": 240, "pressed": True},
-        {"frame": 1, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
-        {"frame": 2, "type": "pointer", "track": 0, "x": 120, "y": 240, "pressed": True},
-        {"frame": 3, "type": "pointer", "track": 0, "x": 119, "y": 241, "pressed": False},
+        {"frame": GESTURE_REPLAY_START_FRAME, "type": "pointer", "track": 0, "x": 360, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 1, "type": "pointer", "track": 0, "x": 240, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 2, "type": "pointer", "track": 0, "x": 120, "y": 240, "pressed": True},
+        {"frame": GESTURE_REPLAY_START_FRAME + 3, "type": "pointer", "track": 0, "x": 119, "y": 241, "pressed": False},
     ],
 }
 
@@ -1093,9 +1239,10 @@ def run_host_sim_gestures(project: Path, out: Path, quick: bool, baseline_check:
         copy_source = workspace / rel_project / "build-host" / "frame.png"
         if copy_source.exists():
             copy_source.unlink()
+        gesture_frames = str(GESTURE_REPLAY_START_FRAME + 10)
         cmd = [
             python_exe, "mosaico.py", "game", "sim",
-            "--project", rel_project, "--headless", "--frames", "8",
+            "--project", rel_project, "--headless", "--frames", gesture_frames,
             "--scenario", str(scenario_path),
             "--state-output", str(state_path),
         ]
@@ -1178,8 +1325,8 @@ def run_host_sim_gestures(project: Path, out: Path, quick: bool, baseline_check:
             results=results,
         ), artifacts
     detail = (
-        "3 replay scenarios rendered distinct 480x480 frames after 8 headless frames "
-        "(input adapter exercised; baseline differs): "
+        f"3 replay scenarios rendered distinct 480x480 frames after {GESTURE_REPLAY_START_FRAME + 10} "
+        f"headless frames (post-boot input adapter exercised; baseline differs): "
         + "; ".join(f"{name}={hashes[name][:12]}" for name in GESTURE_SCENARIOS if name in hashes)
     )
     return make_check(

@@ -89,7 +89,7 @@ except Exception:  # pragma: no cover - fallback when run as a script
         OpenCodeSessions = None  # type: ignore[assignment]
         OpenCodeAgentsError = None  # type: ignore[assignment]
 
-CONSOLE_VERSION = "2.5"
+CONSOLE_VERSION = "2.6"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR

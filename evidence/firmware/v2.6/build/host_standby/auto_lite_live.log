@@ -1,0 +1,6 @@
+exit: 0
+--- stdout ---
+STATE auto_lite_live {"phase":"running","tick":9046,"pointer_x":128,"pointer_y":298,"pointer_down":false,"boot":false,"power":1,"screen":3,"standby_auto":true,"brightness":20,"state_hash":"f2311680"}
+
+--- stderr ---
+

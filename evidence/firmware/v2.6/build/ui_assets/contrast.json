@@ -1,0 +1,2788 @@
+{
+  "schema": "token-dial/ui-assets-contrast/v1",
+  "generated_at": "2026-12-26T13:57:02+08:00",
+  "standard": "WCAG 2.1 relative luminance / contrast ratio",
+  "thresholds": {
+    "normal_text": 4.5,
+    "large_text_or_non_text": 3.0,
+    "notes": "Normal-size text requires >=4.5:1; large text (>=24px regular or >=18.66px bold) and non-text UI graphics require >=3.0:1. The verifier applies 4.5:1 to all requested text/status token pairs and also records passes_non_text_3_0. ERROR exit status is triggered only by text pairs with severity_if_fail=error that fall below 4.5:1."
+  },
+  "formula": {
+    "channel_linear": "c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4 (c=channel/255)",
+    "luminance": "L = 0.2126*R_lin + 0.7152*G_lin + 0.0722*B_lin",
+    "contrast_ratio": "(L_lighter + 0.05) / (L_darker + 0.05)"
+  },
+  "theme_file": "components/app_game_runtime/av_theme.h",
+  "theme_colors": {
+    "AV_COL_VOID": {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "hex": "#000000",
+      "alpha": 255,
+      "luminance": 0.0
+    },
+    "AV_COL_CARBON": {
+      "rgb": [
+        20,
+        23,
+        26
+      ],
+      "rgba": [
+        20,
+        23,
+        26,
+        255
+      ],
+      "hex": "#14171A",
+      "alpha": 255,
+      "luminance": 0.008360960870594854
+    },
+    "AV_COL_BONE": {
+      "rgb": [
+        240,
+        238,
+        228
+      ],
+      "rgba": [
+        240,
+        238,
+        228,
+        255
+      ],
+      "hex": "#F0EEE4",
+      "alpha": 255,
+      "luminance": 0.8527577270346343
+    },
+    "AV_COL_ASH": {
+      "rgb": [
+        138,
+        143,
+        152
+      ],
+      "rgba": [
+        138,
+        143,
+        152,
+        255
+      ],
+      "hex": "#8A8F98",
+      "alpha": 255,
+      "luminance": 0.2731519339460477
+    },
+    "AV_COL_TRACK": {
+      "rgb": [
+        42,
+        46,
+        53
+      ],
+      "rgba": [
+        42,
+        46,
+        53,
+        255
+      ],
+      "hex": "#2A2E35",
+      "alpha": 255,
+      "luminance": 0.027032722283709107
+    },
+    "AV_COL_SIGNAL": {
+      "rgb": [
+        199,
+        255,
+        58
+      ],
+      "rgba": [
+        199,
+        255,
+        58,
+        255
+      ],
+      "hex": "#C7FF3A",
+      "alpha": 255,
+      "luminance": 0.8396760225910544
+    },
+    "AV_COL_CAUTION": {
+      "rgb": [
+        255,
+        196,
+        0
+      ],
+      "rgba": [
+        255,
+        196,
+        0,
+        255
+      ],
+      "hex": "#FFC400",
+      "alpha": 255,
+      "luminance": 0.6073985543613825
+    },
+    "AV_COL_CRITICAL": {
+      "rgb": [
+        255,
+        106,
+        0
+      ],
+      "rgba": [
+        255,
+        106,
+        0,
+        255
+      ],
+      "hex": "#FF6A00",
+      "alpha": 255,
+      "luminance": 0.31568068235768293
+    },
+    "AV_COL_OVER": {
+      "rgb": [
+        255,
+        46,
+        76
+      ],
+      "rgba": [
+        255,
+        46,
+        76,
+        255
+      ],
+      "hex": "#FF2E4C",
+      "alpha": 255,
+      "luminance": 0.2373579293195297
+    },
+    "AV_COL_SYNC": {
+      "rgb": [
+        77,
+        232,
+        255
+      ],
+      "rgba": [
+        77,
+        232,
+        255,
+        255
+      ],
+      "hex": "#4DE8FF",
+      "alpha": 255,
+      "luminance": 0.6651100593226685
+    },
+    "AV_COL_DIM_BONE": {
+      "rgb": [
+        132,
+        131,
+        125
+      ],
+      "rgba": [
+        132,
+        131,
+        125,
+        255
+      ],
+      "hex": "#84837D",
+      "alpha": 255,
+      "luminance": 0.22618801181807985
+    },
+    "AV_COL_WEEK_DIM": {
+      "rgb": [
+        126,
+        132,
+        142
+      ],
+      "rgba": [
+        126,
+        132,
+        142,
+        255
+      ],
+      "hex": "#7E848E",
+      "alpha": 255,
+      "luminance": 0.22891142180863921
+    },
+    "AV_COL_TICK_MINOR": {
+      "rgb": [
+        69,
+        76,
+        86
+      ],
+      "rgba": [
+        69,
+        76,
+        86,
+        255
+      ],
+      "hex": "#454C56",
+      "alpha": 255,
+      "luminance": 0.07105977395897409
+    },
+    "AV_COL_TICK_MAJOR": {
+      "rgb": [
+        107,
+        115,
+        125
+      ],
+      "rgba": [
+        107,
+        115,
+        125,
+        255
+      ],
+      "hex": "#6B737D",
+      "alpha": 255,
+      "luminance": 0.1686793568688843
+    },
+    "AV_COL_TICK_WARN": {
+      "rgb": [
+        122,
+        100,
+        32
+      ],
+      "rgba": [
+        122,
+        100,
+        32,
+        255
+      ],
+      "hex": "#7A6420",
+      "alpha": 255,
+      "luminance": 0.13356202530709194
+    },
+    "AV_COL_TICK_CRIT": {
+      "rgb": [
+        184,
+        80,
+        0
+      ],
+      "rgba": [
+        184,
+        80,
+        0,
+        255
+      ],
+      "hex": "#B85000",
+      "alpha": 255,
+      "luminance": 0.1592766864161435
+    },
+    "AV_COL_TICK_OVER_MINOR": {
+      "rgb": [
+        60,
+        26,
+        33
+      ],
+      "rgba": [
+        60,
+        26,
+        33,
+        255
+      ],
+      "hex": "#3C1A21",
+      "alpha": 255,
+      "luminance": 0.0180925312245181
+    },
+    "AV_COL_TICK_OVER_MAJOR": {
+      "rgb": [
+        122,
+        30,
+        43
+      ],
+      "rgba": [
+        122,
+        30,
+        43,
+        255
+      ],
+      "hex": "#7A1E2B",
+      "alpha": 255,
+      "luminance": 0.05240539654578319
+    },
+    "AV_COL_TICK_DIM_MINOR": {
+      "rgb": [
+        36,
+        41,
+        48
+      ],
+      "rgba": [
+        36,
+        41,
+        48,
+        255
+      ],
+      "hex": "#242930",
+      "alpha": 255,
+      "luminance": 0.021743445374870905
+    },
+    "AV_COL_TICK_DIM_MAJOR": {
+      "rgb": [
+        52,
+        58,
+        66
+      ],
+      "rgba": [
+        52,
+        58,
+        66,
+        255
+      ],
+      "hex": "#343A42",
+      "alpha": 255,
+      "luminance": 0.04149523976267325
+    },
+    "AV_COL_DIVIDER": {
+      "rgb": [
+        39,
+        43,
+        50
+      ],
+      "rgba": [
+        39,
+        43,
+        50,
+        255
+      ],
+      "hex": "#272B32",
+      "alpha": 255,
+      "luminance": 0.023893780820886334
+    },
+    "AV_COL_CARD": {
+      "rgb": [
+        15,
+        17,
+        20
+      ],
+      "rgba": [
+        15,
+        17,
+        20,
+        255
+      ],
+      "hex": "#0F1114",
+      "alpha": 255,
+      "luminance": 0.005529625015145835
+    },
+    "AV_COL_SURFACE_TOP": {
+      "rgb": [
+        23,
+        27,
+        32
+      ],
+      "rgba": [
+        23,
+        27,
+        32,
+        255
+      ],
+      "hex": "#171B20",
+      "alpha": 255,
+      "luminance": 0.01070308824747981
+    },
+    "AV_COL_SURFACE_BOT": {
+      "rgb": [
+        12,
+        15,
+        20
+      ],
+      "rgba": [
+        12,
+        15,
+        20,
+        255
+      ],
+      "hex": "#0C0F14",
+      "alpha": 255,
+      "luminance": 0.004703171202005201
+    },
+    "AV_COL_SURFACE_SEL_TOP": {
+      "rgb": [
+        28,
+        34,
+        39
+      ],
+      "rgba": [
+        28,
+        34,
+        39,
+        255
+      ],
+      "hex": "#1C2227",
+      "alpha": 255,
+      "luminance": 0.015374146592916341
+    },
+    "AV_COL_SURFACE_SEL_BOT": {
+      "rgb": [
+        14,
+        16,
+        19
+      ],
+      "rgba": [
+        14,
+        16,
+        19,
+        255
+      ],
+      "hex": "#0E1013",
+      "alpha": 255,
+      "luminance": 0.0051096142778911625
+    },
+    "AV_COL_CHIP_TOP": {
+      "rgb": [
+        27,
+        31,
+        37
+      ],
+      "rgba": [
+        27,
+        31,
+        37,
+        255
+      ],
+      "hex": "#1B1F25",
+      "alpha": 255,
+      "luminance": 0.013465561674469998
+    },
+    "AV_COL_CHIP_BOT": {
+      "rgb": [
+        11,
+        13,
+        16
+      ],
+      "rgba": [
+        11,
+        13,
+        16,
+        255
+      ],
+      "hex": "#0B0D10",
+      "alpha": 255,
+      "luminance": 0.003964056620942351
+    },
+    "AV_COL_CONTROL_TOP": {
+      "rgb": [
+        34,
+        39,
+        46
+      ],
+      "rgba": [
+        34,
+        39,
+        46,
+        255
+      ],
+      "hex": "#22272E",
+      "alpha": 255,
+      "luminance": 0.019883760643966353
+    },
+    "AV_COL_CONTROL_BOT": {
+      "rgb": [
+        24,
+        28,
+        34
+      ],
+      "rgba": [
+        24,
+        28,
+        34,
+        255
+      ],
+      "hex": "#181C22",
+      "alpha": 255,
+      "luminance": 0.01140191101363476
+    },
+    "AV_COL_HAIRLINE_BASE": {
+      "rgb": [
+        150,
+        164,
+        184
+      ],
+      "rgba": [
+        150,
+        164,
+        184,
+        255
+      ],
+      "hex": "#96A4B8",
+      "alpha": 255,
+      "luminance": 0.36495640926624895
+    },
+    "AV_COL_WELL_TOP": {
+      "rgb": [
+        40,
+        45,
+        52
+      ],
+      "rgba": [
+        40,
+        45,
+        52,
+        255
+      ],
+      "hex": "#282D34",
+      "alpha": 255,
+      "luminance": 0.025758217556721853
+    },
+    "AV_COL_WELL_BOT": {
+      "rgb": [
+        28,
+        32,
+        38
+      ],
+      "rgba": [
+        28,
+        32,
+        38,
+        255
+      ],
+      "hex": "#1C2026",
+      "alpha": 255,
+      "luminance": 0.014198406726229696
+    },
+    "AV_COL_BEVEL_LIGHT": {
+      "rgb": [
+        48,
+        53,
+        61
+      ],
+      "rgba": [
+        48,
+        53,
+        61,
+        255
+      ],
+      "hex": "#30353D",
+      "alpha": 255,
+      "luminance": 0.03511506263361544
+    },
+    "AV_COL_BEVEL_DEEP": {
+      "rgb": [
+        20,
+        23,
+        27
+      ],
+      "rgba": [
+        20,
+        23,
+        27,
+        255
+      ],
+      "hex": "#14171B",
+      "alpha": 255,
+      "luminance": 0.00840646643512424
+    },
+    "AV_COL_SHEEN": {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "alpha": 255,
+      "luminance": 1.0
+    },
+    "AV_COL_STROKE_SOFT": {
+      "rgb": [
+        60,
+        66,
+        76
+      ],
+      "rgba": [
+        60,
+        66,
+        76,
+        255
+      ],
+      "hex": "#3C424C",
+      "alpha": 255,
+      "luminance": 0.05378890838329271
+    }
+  },
+  "missing_theme_tokens": [],
+  "pairs": [
+    {
+      "id": "AV_COL_BONE_on_AV_COL_VOID",
+      "fg": "AV_COL_BONE",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        240,
+        238,
+        228
+      ],
+      "fg_hex": "#F0EEE4",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 18.0552,
+      "ratio_rounded": 18.06,
+      "category": "body_text",
+      "usage": "Primary/body text and large numbers",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Primary text token; normal-size body threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:269",
+        "components/app_game_runtime/av_about_view.c:272",
+        "components/app_game_runtime/av_about_view.c:285",
+        "components/app_game_runtime/av_about_view.c:290",
+        "components/app_game_runtime/av_about_view.c:314",
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
+      ]
+    },
+    {
+      "id": "AV_COL_BONE_on_AV_COL_CARBON",
+      "fg": "AV_COL_BONE",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        240,
+        238,
+        228
+      ],
+      "fg_hex": "#F0EEE4",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 15.4685,
+      "ratio_rounded": 15.47,
+      "category": "body_text",
+      "usage": "Primary/body text and large numbers",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Primary text token; normal-size body threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:269",
+        "components/app_game_runtime/av_about_view.c:272",
+        "components/app_game_runtime/av_about_view.c:285",
+        "components/app_game_runtime/av_about_view.c:290",
+        "components/app_game_runtime/av_about_view.c:314",
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
+      ]
+    },
+    {
+      "id": "AV_COL_BONE_on_AV_COL_CARD",
+      "fg": "AV_COL_BONE",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        240,
+        238,
+        228
+      ],
+      "fg_hex": "#F0EEE4",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 16.2572,
+      "ratio_rounded": 16.26,
+      "category": "body_text",
+      "usage": "Primary/body text and large numbers",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Primary text token; normal-size body threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:269",
+        "components/app_game_runtime/av_about_view.c:272",
+        "components/app_game_runtime/av_about_view.c:285",
+        "components/app_game_runtime/av_about_view.c:290",
+        "components/app_game_runtime/av_about_view.c:314",
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
+      ]
+    },
+    {
+      "id": "AV_COL_BONE_on_AV_COL_TRACK",
+      "fg": "AV_COL_BONE",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        240,
+        238,
+        228
+      ],
+      "fg_hex": "#F0EEE4",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 11.7191,
+      "ratio_rounded": 11.72,
+      "category": "body_text",
+      "usage": "Primary/body text and large numbers",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Primary text token; normal-size body threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:269",
+        "components/app_game_runtime/av_about_view.c:272",
+        "components/app_game_runtime/av_about_view.c:285",
+        "components/app_game_runtime/av_about_view.c:290",
+        "components/app_game_runtime/av_about_view.c:314",
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
+      ]
+    },
+    {
+      "id": "AV_COL_ASH_on_AV_COL_VOID",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 6.463,
+      "ratio_rounded": 6.46,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Auxiliary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_ASH_on_AV_COL_CARBON",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 5.5371,
+      "ratio_rounded": 5.54,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Auxiliary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_ASH_on_AV_COL_CARD",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 5.8195,
+      "ratio_rounded": 5.82,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Auxiliary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_ASH_on_AV_COL_TRACK",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 4.195,
+      "ratio_rounded": 4.19,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.",
+      "fix": "Do not draw ASH text on TRACK (4.19:1 < 4.5:1); darken the track surface, or use AV_COL_BONE (11.72:1 on TRACK). If TRACK is only a bar/ruler fill, no text fix is needed.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_VOID",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 5.5238,
+      "ratio_rounded": 5.52,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Dimmed secondary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_CARBON",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 4.7324,
+      "ratio_rounded": 4.73,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Dimmed secondary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_CARD",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 4.9737,
+      "ratio_rounded": 4.97,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Dimmed secondary text token; normal-size text threshold 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_TRACK",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.5853,
+      "ratio_rounded": 3.59,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.",
+      "fix": "TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_VOID",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 5.5782,
+      "ratio_rounded": 5.58,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Actual normal-size small text usage exists (HUB unselected row index and '//' separators in av_hub_screen.c / av_secondary.c); WCAG AA normal text requires 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_CARBON",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 4.7791,
+      "ratio_rounded": 4.78,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Actual normal-size small text usage exists (HUB unselected row index and '//' separators in av_hub_screen.c / av_secondary.c); WCAG AA normal text requires 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_CARD",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 5.0227,
+      "ratio_rounded": 5.02,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Actual normal-size small text usage exists (HUB unselected row index and '//' separators in av_hub_screen.c / av_secondary.c); WCAG AA normal text requires 4.5:1.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_TRACK",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.6207,
+      "ratio_rounded": 3.62,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; fails even the 3.0:1 non-text graphic threshold.",
+      "fix": "WEEK_DIM on TRACK is 2.32:1, below even the 3.0:1 non-text graphic threshold. Brighten WEEK_DIM for bar fills, or use AV_COL_ASH / AV_COL_BONE and darken TRACK.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    {
+      "id": "AV_COL_SIGNAL_on_AV_COL_VOID",
+      "fg": "AV_COL_SIGNAL",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        199,
+        255,
+        58
+      ],
+      "fg_hex": "#C7FF3A",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 17.7935,
+      "ratio_rounded": 17.79,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_hub_screen.c:469",
+        "components/app_game_runtime/av_main_screen.c:48",
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:538",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:1320",
+        "components/app_game_runtime/av_main_screen.c:2353"
+      ]
+    },
+    {
+      "id": "AV_COL_SIGNAL_on_AV_COL_CARBON",
+      "fg": "AV_COL_SIGNAL",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        199,
+        255,
+        58
+      ],
+      "fg_hex": "#C7FF3A",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 15.2444,
+      "ratio_rounded": 15.24,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_hub_screen.c:469",
+        "components/app_game_runtime/av_main_screen.c:48",
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:538",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:1320",
+        "components/app_game_runtime/av_main_screen.c:2353"
+      ]
+    },
+    {
+      "id": "AV_COL_SIGNAL_on_AV_COL_CARD",
+      "fg": "AV_COL_SIGNAL",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        199,
+        255,
+        58
+      ],
+      "fg_hex": "#C7FF3A",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 16.0216,
+      "ratio_rounded": 16.02,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_hub_screen.c:469",
+        "components/app_game_runtime/av_main_screen.c:48",
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:538",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:1320",
+        "components/app_game_runtime/av_main_screen.c:2353"
+      ]
+    },
+    {
+      "id": "AV_COL_CAUTION_on_AV_COL_VOID",
+      "fg": "AV_COL_CAUTION",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        255,
+        196,
+        0
+      ],
+      "fg_hex": "#FFC400",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 13.148,
+      "ratio_rounded": 13.15,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:459",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:465",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:515",
+        "components/app_game_runtime/av_detail_screen.c:530",
+        "components/app_game_runtime/av_detail_screen.c:537"
+      ]
+    },
+    {
+      "id": "AV_COL_CAUTION_on_AV_COL_CARBON",
+      "fg": "AV_COL_CAUTION",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        255,
+        196,
+        0
+      ],
+      "fg_hex": "#FFC400",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 11.2644,
+      "ratio_rounded": 11.26,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:459",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:465",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:515",
+        "components/app_game_runtime/av_detail_screen.c:530",
+        "components/app_game_runtime/av_detail_screen.c:537"
+      ]
+    },
+    {
+      "id": "AV_COL_CAUTION_on_AV_COL_CARD",
+      "fg": "AV_COL_CAUTION",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        255,
+        196,
+        0
+      ],
+      "fg_hex": "#FFC400",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 11.8387,
+      "ratio_rounded": 11.84,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:459",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:465",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:515",
+        "components/app_game_runtime/av_detail_screen.c:530",
+        "components/app_game_runtime/av_detail_screen.c:537"
+      ]
+    },
+    {
+      "id": "AV_COL_CRITICAL_on_AV_COL_VOID",
+      "fg": "AV_COL_CRITICAL",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        255,
+        106,
+        0
+      ],
+      "fg_hex": "#FF6A00",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 7.3136,
+      "ratio_rounded": 7.31,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:471",
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:512",
+        "components/app_game_runtime/av_detail_screen.c:534",
+        "components/app_game_runtime/av_detail_screen.c:1855",
+        "components/app_game_runtime/av_detail_screen.c:1856",
+        "components/app_game_runtime/av_main_screen.c:493",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498"
+      ]
+    },
+    {
+      "id": "AV_COL_CRITICAL_on_AV_COL_CARBON",
+      "fg": "AV_COL_CRITICAL",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        255,
+        106,
+        0
+      ],
+      "fg_hex": "#FF6A00",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 6.2658,
+      "ratio_rounded": 6.27,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:471",
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:512",
+        "components/app_game_runtime/av_detail_screen.c:534",
+        "components/app_game_runtime/av_detail_screen.c:1855",
+        "components/app_game_runtime/av_detail_screen.c:1856",
+        "components/app_game_runtime/av_main_screen.c:493",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498"
+      ]
+    },
+    {
+      "id": "AV_COL_CRITICAL_on_AV_COL_CARD",
+      "fg": "AV_COL_CRITICAL",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        255,
+        106,
+        0
+      ],
+      "fg_hex": "#FF6A00",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 6.5853,
+      "ratio_rounded": 6.59,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:471",
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:512",
+        "components/app_game_runtime/av_detail_screen.c:534",
+        "components/app_game_runtime/av_detail_screen.c:1855",
+        "components/app_game_runtime/av_detail_screen.c:1856",
+        "components/app_game_runtime/av_main_screen.c:493",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498"
+      ]
+    },
+    {
+      "id": "AV_COL_OVER_on_AV_COL_VOID",
+      "fg": "AV_COL_OVER",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "fg_hex": "#FF2E4C",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 5.7472,
+      "ratio_rounded": 5.75,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232"
+      ]
+    },
+    {
+      "id": "AV_COL_OVER_on_AV_COL_CARBON",
+      "fg": "AV_COL_OVER",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "fg_hex": "#FF2E4C",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 4.9238,
+      "ratio_rounded": 4.92,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232"
+      ]
+    },
+    {
+      "id": "AV_COL_OVER_on_AV_COL_CARD",
+      "fg": "AV_COL_OVER",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "fg_hex": "#FF2E4C",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 5.1749,
+      "ratio_rounded": 5.17,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232"
+      ]
+    },
+    {
+      "id": "AV_COL_SYNC_on_AV_COL_VOID",
+      "fg": "AV_COL_SYNC",
+      "bg": "AV_COL_VOID",
+      "fg_rgb": [
+        77,
+        232,
+        255
+      ],
+      "fg_hex": "#4DE8FF",
+      "bg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "bg_hex": "#000000",
+      "ratio": 14.3022,
+      "ratio_rounded": 14.3,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_detail_screen.c:1769",
+        "components/app_game_runtime/av_detail_screen.c:1971",
+        "components/app_game_runtime/av_detail_screen.c:1980",
+        "components/app_game_runtime/av_detail_screen.c:1989",
+        "components/app_game_runtime/av_hub_screen.c:469"
+      ]
+    },
+    {
+      "id": "AV_COL_SYNC_on_AV_COL_CARBON",
+      "fg": "AV_COL_SYNC",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        77,
+        232,
+        255
+      ],
+      "fg_hex": "#4DE8FF",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 12.2532,
+      "ratio_rounded": 12.25,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_detail_screen.c:1769",
+        "components/app_game_runtime/av_detail_screen.c:1971",
+        "components/app_game_runtime/av_detail_screen.c:1980",
+        "components/app_game_runtime/av_detail_screen.c:1989",
+        "components/app_game_runtime/av_hub_screen.c:469"
+      ]
+    },
+    {
+      "id": "AV_COL_SYNC_on_AV_COL_CARD",
+      "fg": "AV_COL_SYNC",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        77,
+        232,
+        255
+      ],
+      "fg_hex": "#4DE8FF",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 12.878,
+      "ratio_rounded": 12.88,
+      "category": "status_text_or_graphic",
+      "usage": "Status text (labels/chips/ETA/percent) and status graphics (arc, cap, ring, ticks)",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Status token is used for both text and non-text graphics; 4.5:1 text threshold applied.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_detail_screen.c:1769",
+        "components/app_game_runtime/av_detail_screen.c:1971",
+        "components/app_game_runtime/av_detail_screen.c:1980",
+        "components/app_game_runtime/av_detail_screen.c:1989",
+        "components/app_game_runtime/av_hub_screen.c:469"
+      ]
+    },
+    {
+      "id": "AV_COL_VOID_on_AV_COL_CAUTION",
+      "fg": "AV_COL_VOID",
+      "bg": "AV_COL_CAUTION",
+      "fg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "fg_hex": "#000000",
+      "bg_rgb": [
+        255,
+        196,
+        0
+      ],
+      "bg_hex": "#FFC400",
+      "ratio": 13.148,
+      "ratio_rounded": 13.15,
+      "category": "inverse_text_on_fill",
+      "usage": "Black text on filled status badge / selected tab pill",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Filled badge/pill text; tested at 4.5:1 (also exceeds 3.0:1 large-text threshold).",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/app_game_runtime.c:1821",
+        "components/app_game_runtime/app_game_runtime.c:2032",
+        "components/app_game_runtime/av_about_view.c:51",
+        "components/app_game_runtime/av_about_view.c:550",
+        "components/app_game_runtime/av_agent_screen.c:6",
+        "components/app_game_runtime/av_agent_screen.c:455",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:473"
+      ]
+    },
+    {
+      "id": "AV_COL_VOID_on_AV_COL_CRITICAL",
+      "fg": "AV_COL_VOID",
+      "bg": "AV_COL_CRITICAL",
+      "fg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "fg_hex": "#000000",
+      "bg_rgb": [
+        255,
+        106,
+        0
+      ],
+      "bg_hex": "#FF6A00",
+      "ratio": 7.3136,
+      "ratio_rounded": 7.31,
+      "category": "inverse_text_on_fill",
+      "usage": "Black text on filled status badge / selected tab pill",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Filled badge/pill text; tested at 4.5:1 (also exceeds 3.0:1 large-text threshold).",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/app_game_runtime.c:1821",
+        "components/app_game_runtime/app_game_runtime.c:2032",
+        "components/app_game_runtime/av_about_view.c:51",
+        "components/app_game_runtime/av_about_view.c:550",
+        "components/app_game_runtime/av_agent_screen.c:6",
+        "components/app_game_runtime/av_agent_screen.c:455",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:473"
+      ]
+    },
+    {
+      "id": "AV_COL_VOID_on_AV_COL_OVER",
+      "fg": "AV_COL_VOID",
+      "bg": "AV_COL_OVER",
+      "fg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "fg_hex": "#000000",
+      "bg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "bg_hex": "#FF2E4C",
+      "ratio": 5.7472,
+      "ratio_rounded": 5.75,
+      "category": "inverse_text_on_fill",
+      "usage": "Black text on filled status badge / selected tab pill",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Filled badge/pill text; tested at 4.5:1 (also exceeds 3.0:1 large-text threshold).",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/app_game_runtime.c:1821",
+        "components/app_game_runtime/app_game_runtime.c:2032",
+        "components/app_game_runtime/av_about_view.c:51",
+        "components/app_game_runtime/av_about_view.c:550",
+        "components/app_game_runtime/av_agent_screen.c:6",
+        "components/app_game_runtime/av_agent_screen.c:455",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:473"
+      ]
+    },
+    {
+      "id": "AV_COL_VOID_on_AV_COL_SIGNAL",
+      "fg": "AV_COL_VOID",
+      "bg": "AV_COL_SIGNAL",
+      "fg_rgb": [
+        0,
+        0,
+        0
+      ],
+      "fg_hex": "#000000",
+      "bg_rgb": [
+        199,
+        255,
+        58
+      ],
+      "bg_hex": "#C7FF3A",
+      "ratio": 17.7935,
+      "ratio_rounded": 17.79,
+      "category": "inverse_text_on_fill",
+      "usage": "Black text on filled status badge / selected tab pill",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Filled badge/pill text; tested at 4.5:1 (also exceeds 3.0:1 large-text threshold).",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/app_game_runtime.c:1821",
+        "components/app_game_runtime/app_game_runtime.c:2032",
+        "components/app_game_runtime/av_about_view.c:51",
+        "components/app_game_runtime/av_about_view.c:550",
+        "components/app_game_runtime/av_agent_screen.c:6",
+        "components/app_game_runtime/av_agent_screen.c:455",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:473"
+      ]
+    },
+    {
+      "id": "AV_COL_OVER_on_AV_COL_CARBON",
+      "fg": "AV_COL_OVER",
+      "bg": "AV_COL_CARBON",
+      "fg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "fg_hex": "#FF2E4C",
+      "bg_rgb": [
+        20,
+        23,
+        26
+      ],
+      "bg_hex": "#14171A",
+      "ratio": 4.9238,
+      "ratio_rounded": 4.92,
+      "category": "low_battery_text",
+      "usage": "Low-battery pill text (OVER) over dark surfaces",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Low-battery pill text pairing requested explicitly; actual pill gradient is checked in supplementary pairs.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232"
+      ]
+    },
+    {
+      "id": "AV_COL_OVER_on_AV_COL_CARD",
+      "fg": "AV_COL_OVER",
+      "bg": "AV_COL_CARD",
+      "fg_rgb": [
+        255,
+        46,
+        76
+      ],
+      "fg_hex": "#FF2E4C",
+      "bg_rgb": [
+        15,
+        17,
+        20
+      ],
+      "bg_hex": "#0F1114",
+      "ratio": 5.1749,
+      "ratio_rounded": 5.17,
+      "category": "low_battery_text",
+      "usage": "Low-battery pill text (OVER) over dark surfaces",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": true,
+      "severity": "pass",
+      "notes": "Low-battery pill text pairing requested explicitly; actual pill gradient is checked in supplementary pairs.",
+      "fix": "",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232"
+      ]
+    }
+  ],
+  "violations": [
+    {
+      "id": "AV_COL_ASH_on_AV_COL_TRACK",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 4.195,
+      "ratio_rounded": 4.19,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.",
+      "fix": "Do not draw ASH text on TRACK (4.19:1 < 4.5:1); darken the track surface, or use AV_COL_BONE (11.72:1 on TRACK). If TRACK is only a bar/ruler fill, no text fix is needed.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_TRACK",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.5853,
+      "ratio_rounded": 3.59,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.",
+      "fix": "TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_TRACK",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.6207,
+      "ratio_rounded": 3.62,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; fails even the 3.0:1 non-text graphic threshold.",
+      "fix": "WEEK_DIM on TRACK is 2.32:1, below even the 3.0:1 non-text graphic threshold. Brighten WEEK_DIM for bar fills, or use AV_COL_ASH / AV_COL_BONE and darken TRACK.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    {
+      "id": "AV_COL_ASH_on_AV_COL_TRACK",
+      "fg": "AV_COL_ASH",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        138,
+        143,
+        152
+      ],
+      "fg_hex": "#8A8F98",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 4.195,
+      "ratio_rounded": 4.19,
+      "category": "aux_text",
+      "usage": "Secondary/auxiliary labels, hints, axes, unit text",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.",
+      "fix": "Do not draw ASH text on TRACK (4.19:1 < 4.5:1); darken the track surface, or use AV_COL_BONE (11.72:1 on TRACK). If TRACK is only a bar/ruler fill, no text fix is needed.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491"
+      ]
+    },
+    {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_TRACK",
+      "fg": "AV_COL_DIM_BONE",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        132,
+        131,
+        125
+      ],
+      "fg_hex": "#84837D",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.5853,
+      "ratio_rounded": 3.59,
+      "category": "dim_text",
+      "usage": "Dimmed/stale/unselected secondary text and AOD dim digit",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.",
+      "fix": "TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598"
+      ]
+    },
+    {
+      "id": "AV_COL_WEEK_DIM_on_AV_COL_TRACK",
+      "fg": "AV_COL_WEEK_DIM",
+      "bg": "AV_COL_TRACK",
+      "fg_rgb": [
+        126,
+        132,
+        142
+      ],
+      "fg_hex": "#7E848E",
+      "bg_rgb": [
+        42,
+        46,
+        53
+      ],
+      "bg_hex": "#2A2E35",
+      "ratio": 3.6207,
+      "ratio_rounded": 3.62,
+      "category": "dim_text_plus_graphic",
+      "usage": "Unselected HUB row index (01..06) and '//' separators (small text), plus week/bar graphic fill in stale/over states",
+      "threshold": 4.5,
+      "threshold_kind": "normal_text",
+      "passes_threshold": false,
+      "severity": "warn",
+      "notes": "TRACK is a non-text bar/ruler surface; fails even the 3.0:1 non-text graphic threshold.",
+      "fix": "WEEK_DIM on TRACK is 2.32:1, below even the 3.0:1 non-text graphic threshold. Brighten WEEK_DIM for bar fills, or use AV_COL_ASH / AV_COL_BONE and darken TRACK.",
+      "non_text_threshold": 3.0,
+      "passes_non_text_3_0": true,
+      "fg_usage_sites": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    }
+  ],
+  "missing_pairs": [],
+  "supplementary_pairs": [
+    {
+      "id": "AV_COL_OVER_on_low_battery_pill_top_gradient",
+      "fg": "AV_COL_OVER",
+      "bg_description": "actual low-battery pill top gradient",
+      "bg_rgb": [
+        32,
+        14,
+        18
+      ],
+      "bg_hex": "#200E12",
+      "ratio": 5.0727,
+      "ratio_rounded": 5.07,
+      "threshold": 4.5,
+      "passes_threshold": true,
+      "severity": "pass",
+      "source": "components/app_game_runtime/av_main_screen.c:2210",
+      "notes": "Source uses hardcoded pill gradient colors instead of av_theme tokens; computed against actual v0.4 gradient endpoints."
+    },
+    {
+      "id": "AV_COL_OVER_on_low_battery_pill_bottom_gradient",
+      "fg": "AV_COL_OVER",
+      "bg_description": "actual low-battery pill bottom gradient",
+      "bg_rgb": [
+        12,
+        8,
+        9
+      ],
+      "bg_hex": "#0C0809",
+      "ratio": 5.4511,
+      "ratio_rounded": 5.45,
+      "threshold": 4.5,
+      "passes_threshold": true,
+      "severity": "pass",
+      "source": "components/app_game_runtime/av_main_screen.c:2211",
+      "notes": "Source uses hardcoded pill gradient colors instead of av_theme tokens; computed against actual v0.4 gradient endpoints."
+    }
+  ],
+  "token_usage": {
+    "AV_COL_VOID": {
+      "count": 42,
+      "sites_sample": [
+        "components/app_game_runtime/app_game_runtime.c:1821",
+        "components/app_game_runtime/app_game_runtime.c:2032",
+        "components/app_game_runtime/av_about_view.c:51",
+        "components/app_game_runtime/av_about_view.c:550",
+        "components/app_game_runtime/av_agent_screen.c:6",
+        "components/app_game_runtime/av_agent_screen.c:455",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:473",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:1008",
+        "components/app_game_runtime/av_detail_screen.c:1011",
+        "components/app_game_runtime/av_detail_screen.c:1549",
+        "components/app_game_runtime/av_detail_screen.c:1564",
+        "components/app_game_runtime/av_detail_screen.c:2058",
+        "components/app_game_runtime/av_detail_screen.c:2249",
+        "components/app_game_runtime/av_detail_screen.c:2305",
+        "components/app_game_runtime/av_hub_screen.c:60",
+        "components/app_game_runtime/av_hub_screen.c:756",
+        "components/app_game_runtime/av_hub_screen.c:1108",
+        "components/app_game_runtime/av_hub_screen.c:1109"
+      ]
+    },
+    "AV_COL_CARBON": {
+      "count": 14,
+      "sites_sample": [
+        "components/app_game_runtime/av_agent_screen.c:15",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:474",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:529",
+        "components/app_game_runtime/av_main_screen.c:540",
+        "components/app_game_runtime/av_secondary.c:220",
+        "components/app_game_runtime/av_secondary.c:253",
+        "components/app_game_runtime/av_secondary.c:261",
+        "components/app_game_runtime/av_secondary.c:270",
+        "components/app_game_runtime/av_voice.c:1355"
+      ]
+    },
+    "AV_COL_BONE": {
+      "count": 133,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:269",
+        "components/app_game_runtime/av_about_view.c:272",
+        "components/app_game_runtime/av_about_view.c:285",
+        "components/app_game_runtime/av_about_view.c:290",
+        "components/app_game_runtime/av_about_view.c:314",
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187",
+        "components/app_game_runtime/av_agent_screen.c:190",
+        "components/app_game_runtime/av_agent_screen.c:194",
+        "components/app_game_runtime/av_agent_screen.c:201",
+        "components/app_game_runtime/av_agent_screen.c:287",
+        "components/app_game_runtime/av_agent_screen.c:351",
+        "components/app_game_runtime/av_agent_screen.c:383",
+        "components/app_game_runtime/av_agent_screen.c:416",
+        "components/app_game_runtime/av_agent_screen.c:432",
+        "components/app_game_runtime/av_agent_screen.c:491",
+        "components/app_game_runtime/av_agent_screen.c:539",
+        "components/app_game_runtime/av_boot.c:41",
+        "components/app_game_runtime/av_boot.c:246"
+      ]
+    },
+    "AV_COL_ASH": {
+      "count": 179,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
+        "components/app_game_runtime/av_about_view.c:407",
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:423",
+        "components/app_game_runtime/av_agent_screen.c:438",
+        "components/app_game_runtime/av_agent_screen.c:491",
+        "components/app_game_runtime/av_agent_screen.c:494",
+        "components/app_game_runtime/av_agent_screen.c:497",
+        "components/app_game_runtime/av_boot.c:284",
+        "components/app_game_runtime/av_boot.c:315",
+        "components/app_game_runtime/av_boot.c:316",
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:486",
+        "components/app_game_runtime/av_detail_screen.c:490",
+        "components/app_game_runtime/av_detail_screen.c:508",
+        "components/app_game_runtime/av_detail_screen.c:524",
+        "components/app_game_runtime/av_detail_screen.c:1014"
+      ]
+    },
+    "AV_COL_TRACK": {
+      "count": 15,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:367",
+        "components/app_game_runtime/av_agent_screen.c:250",
+        "components/app_game_runtime/av_agent_screen.c:256",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_detail_screen.c:973",
+        "components/app_game_runtime/av_detail_screen.c:1139",
+        "components/app_game_runtime/av_hub_screen.c:635",
+        "components/app_game_runtime/av_hub_screen.c:643",
+        "components/app_game_runtime/av_hub_screen.c:784",
+        "components/app_game_runtime/av_main_screen.c:1497",
+        "components/app_game_runtime/av_main_screen.c:1506",
+        "components/app_game_runtime/av_power_view.c:445",
+        "components/app_game_runtime/av_secondary.c:534",
+        "components/app_game_runtime/av_secondary.c:696"
+      ]
+    },
+    "AV_COL_SIGNAL": {
+      "count": 21,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_hub_screen.c:469",
+        "components/app_game_runtime/av_main_screen.c:48",
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:538",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:1320",
+        "components/app_game_runtime/av_main_screen.c:2353",
+        "components/app_game_runtime/av_power_view.c:371",
+        "components/app_game_runtime/av_power_view.c:380",
+        "components/app_game_runtime/av_secondary.c:269",
+        "components/app_game_runtime/av_secondary.c:270",
+        "components/app_game_runtime/av_secondary.c:271",
+        "components/app_game_runtime/av_secondary.c:272",
+        "components/app_game_runtime/av_secondary.c:673",
+        "components/app_game_runtime/av_secondary.c:675",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    "AV_COL_CAUTION": {
+      "count": 45,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:459",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:465",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:515",
+        "components/app_game_runtime/av_detail_screen.c:530",
+        "components/app_game_runtime/av_detail_screen.c:537",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1756",
+        "components/app_game_runtime/av_detail_screen.c:1761",
+        "components/app_game_runtime/av_detail_screen.c:1768",
+        "components/app_game_runtime/av_detail_screen.c:1851",
+        "components/app_game_runtime/av_detail_screen.c:1852",
+        "components/app_game_runtime/av_detail_screen.c:2096",
+        "components/app_game_runtime/av_detail_screen.c:2120",
+        "components/app_game_runtime/av_detail_screen.c:2212",
+        "components/app_game_runtime/av_detail_screen.c:2232",
+        "components/app_game_runtime/av_detail_screen.c:2251",
+        "components/app_game_runtime/av_detail_screen.c:2260"
+      ]
+    },
+    "AV_COL_CRITICAL": {
+      "count": 18,
+      "sites_sample": [
+        "components/app_game_runtime/av_detail_screen.c:471",
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:512",
+        "components/app_game_runtime/av_detail_screen.c:534",
+        "components/app_game_runtime/av_detail_screen.c:1855",
+        "components/app_game_runtime/av_detail_screen.c:1856",
+        "components/app_game_runtime/av_main_screen.c:493",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:1439",
+        "components/app_game_runtime/av_power_view.c:282",
+        "components/app_game_runtime/av_power_view.c:465",
+        "components/app_game_runtime/av_secondary.c:235",
+        "components/app_game_runtime/av_secondary.c:236",
+        "components/app_game_runtime/av_secondary.c:238"
+      ]
+    },
+    "AV_COL_OVER": {
+      "count": 26,
+      "sites_sample": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_detail_screen.c:477",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:527",
+        "components/app_game_runtime/av_detail_screen.c:1859",
+        "components/app_game_runtime/av_detail_screen.c:1860",
+        "components/app_game_runtime/av_main_screen.c:505",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:1232",
+        "components/app_game_runtime/av_main_screen.c:2212",
+        "components/app_game_runtime/av_main_screen.c:2249",
+        "components/app_game_runtime/av_main_screen.c:2253",
+        "components/app_game_runtime/av_main_screen.c:2257",
+        "components/app_game_runtime/av_main_screen.c:2286",
+        "components/app_game_runtime/av_power_view.c:284",
+        "components/app_game_runtime/av_secondary.c:243",
+        "components/app_game_runtime/av_secondary.c:244",
+        "components/app_game_runtime/av_secondary.c:246",
+        "components/app_game_runtime/av_secondary.c:448",
+        "components/app_game_runtime/av_secondary.c:454",
+        "components/app_game_runtime/av_secondary.c:599"
+      ]
+    },
+    "AV_COL_SYNC": {
+      "count": 31,
+      "sites_sample": [
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:887",
+        "components/app_game_runtime/av_detail_screen.c:1762",
+        "components/app_game_runtime/av_detail_screen.c:1769",
+        "components/app_game_runtime/av_detail_screen.c:1971",
+        "components/app_game_runtime/av_detail_screen.c:1980",
+        "components/app_game_runtime/av_detail_screen.c:1989",
+        "components/app_game_runtime/av_hub_screen.c:469",
+        "components/app_game_runtime/av_main_screen.c:527",
+        "components/app_game_runtime/av_main_screen.c:529",
+        "components/app_game_runtime/av_main_screen.c:1320",
+        "components/app_game_runtime/av_main_screen.c:1863",
+        "components/app_game_runtime/av_main_screen.c:1864",
+        "components/app_game_runtime/av_power_view.c:397",
+        "components/app_game_runtime/av_power_view.c:399",
+        "components/app_game_runtime/av_power_view.c:406",
+        "components/app_game_runtime/av_power_view.c:408",
+        "components/app_game_runtime/av_power_view.c:472",
+        "components/app_game_runtime/av_power_view.c:566",
+        "components/app_game_runtime/av_power_view.c:617"
+      ]
+    },
+    "AV_COL_DIM_BONE": {
+      "count": 17,
+      "sites_sample": [
+        "components/app_game_runtime/av_detail_screen.c:484",
+        "components/app_game_runtime/av_detail_screen.c:1635",
+        "components/app_game_runtime/av_detail_screen.c:1691",
+        "components/app_game_runtime/av_detail_screen.c:1864",
+        "components/app_game_runtime/av_detail_screen.c:1896",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:517",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_power_view.c:491",
+        "components/app_game_runtime/av_power_view.c:579",
+        "components/app_game_runtime/av_power_view.c:598",
+        "components/app_game_runtime/av_secondary.c:246",
+        "components/app_game_runtime/av_secondary.c:252",
+        "components/app_game_runtime/av_secondary.c:254",
+        "components/app_game_runtime/av_secondary.c:621",
+        "components/app_game_runtime/av_secondary.c:706"
+      ]
+    },
+    "AV_COL_WEEK_DIM": {
+      "count": 6,
+      "sites_sample": [
+        "components/app_game_runtime/av_main_screen.c:511",
+        "components/app_game_runtime/av_main_screen.c:522",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
+      ]
+    },
+    "AV_COL_CARD": {
+      "count": 4,
+      "sites_sample": [
+        "components/app_game_runtime/av_agent_screen.c:15",
+        "components/app_game_runtime/av_secondary.c:512",
+        "components/app_game_runtime/av_secondary.c:688",
+        "components/app_game_runtime/av_voice.c:1355"
+      ]
+    }
+  },
+  "summary": {
+    "pairs_total": 37,
+    "pairs_passing_threshold": 34,
+    "pairs_low_error": 0,
+    "pairs_low_warn": 3,
+    "pairs_below_non_text_3_0": 0,
+    "min_text_pair": {
+      "id": "AV_COL_DIM_BONE_on_AV_COL_TRACK",
+      "ratio": 3.59,
+      "severity": "warn"
+    }
+  }
+}

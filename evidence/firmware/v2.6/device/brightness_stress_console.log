@@ -1,0 +1,2 @@
+ok 120 err None elapsed 6.13 orig_brightness 100
+restore_ok True brightness_after 100 prefs_match True

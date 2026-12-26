@@ -1,0 +1,32 @@
+orig prefs: {"accent_theme": 0, "adaptive_chime": false, "aod_enabled": false, "brightness": 100, "default_lens": 0, "dnd": true, "face_dnd": true, "haptics_on": true, "haptics_strength": 1, "lang": 1, "large_type": false, "reduce_motion": false, "show_30d": true, "sound_on": false, "sound_tone": 1, "sound_volume": 35}
+held; state_seq 1798266082 now 1798266085 base_seq 1798266090
+quiet packet resp: 00
+quiet set haptics LIGHT: 00
+quiet set sound relay: 00
+quiet new haptic pulses: 0 audio events: 0
+quiet set dnd off + haptics STANDARD: 00
+quiet dnd=off haptic pulses: ['I (479490) av_hw: haptic pulse strength=80 ms=80 ticks=3']
+day packet resp: 00
+day set haptics LIGHT: 00
+day set haptics STANDARD: 00
+day set sound soft 55: 00
+day haptic pulses:
+  H I (485508) av_hw: haptic pulse strength=52 ms=80 ticks=3
+  H I (486089) av_hw: haptic pulse strength=80 ms=80 ticks=3
+day audio lines:
+  A I (486876) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16
+  A I (486879) mosaico_audio: Non-silent PCM submitted to ES8311
+  A I (486898) av_audio: tone=soft vol=55 frames=2688
+  A I (487124) av_audio: tone=stopped
+restore prefs: 00 checks: {'quiet_packet_accepted': True, 'quiet_rejected_prefs': True, 'quiet_suppressed_haptics': True, 'quiet_suppressed_sound': True, 'quiet_dnd_off_allows_haptics': True, 'day_packet_accepted': True, 'day_lights_scaled': True, 'day_standard_full': True, 'day_soft_audio': True}
+sequence state advanced to 1798266092
+push log tail:
+2026-12-26T06:21:22Z source=opencode seq=1798266082 provider=opencode state=normal hero=96 week=10 sent=ok
+
+2026-12-26T06:21:48Z source=opencode seq=1798266108 provider=opencode state=normal hero=96 week=10 sent=ok
+
+2026-12-26T06:21:53Z source=opencode seq=1798266113 provider=opencode state=normal hero=96 week=10 sent=ok
+
+2026-12-26T06:21:58Z source=opencode seq=1798266118 provider=opencode state=normal hero=96 week=10 sent=ok
+checks: {"day_lights_scaled": true, "day_packet_accepted": true, "day_soft_audio": true, "day_standard_full": true, "push_resumed_ok": true, "quiet_dnd_off_allows_haptics": true, "quiet_packet_accepted": true, "quiet_rejected_prefs": true, "quiet_suppressed_haptics": true, "quiet_suppressed_sound": true}
+ok True

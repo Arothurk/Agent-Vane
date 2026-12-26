@@ -1,0 +1,34 @@
+PASS test_start_prefs_applied {"resp": "00"}
+shot hw_start_main.png: 480x480 20727B 4.89s top=live ring=97.7 dots={'count': 3, 'dots': [{'x0': 228, 'x1': 235, 'cx': 231.5, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 16, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 107, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 246, 'x1': 249, 'cx': 247.5, 'peak': 107, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS start_main_lens0 {"attempts": 1, "topbar": "live"}
+PASS boot_haptic_ready_ledc ["I (1341) av_hw: haptic=ready (ledc ch=1)", "I (1291) av_hw: haptic=ready (ledc ch=1)"]
+PASS start_brightness_70_applied ["I (236895) av_hw: brightness=100 applied", "I (268959) av_hw: brightness=70 applied"]
+shot hw_hub.png: 480x480 22953B 4.53s top=live ring=0.3 dots={'count': 2, 'dots': [{'x0': 215, 'x1': 216, 'cx': 215.5, 'peak': 49, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 261, 'x1': 265, 'cx': 263.0, 'peak': 156, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': -1, 'active_class': None}
+shot hw_haptics_standard.png: 480x480 12575B 5.0s top=live ring=2.3 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS strength_light_preview_52pct_80ms ["I (297823) av_hw: haptic pulse strength=52 ms=80 ticks=3"]
+shot hw_haptics_light.png: 480x480 12542B 4.83s top=live ring=2.3 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS strength_standard_preview_80pct_80ms ["I (310190) av_hw: haptic pulse strength=80 ms=80 ticks=3"]
+PASS haptics_off_suppresses_pulse []
+PASS haptics_off_strength_adjust_suppresses_pulse []
+shot hw_haptics_off_light.png: 480x480 12515B 5.11s top=live ring=2.3 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS haptics_on_previews_light_52 ["I (338089) av_hw: haptic pulse strength=52 ms=80 ticks=3"]
+PASS strength_standard_preview_again ["I (346423) av_hw: haptic pulse strength=80 ms=80 ticks=3"]
+shot hw_sound_off_start.png: 480x480 15809B 5.44s top=live ring=6.3 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS sound_on_soft_preview ["I (366423) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (366424) av_audio: service=ready", "I (366611) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16", "I (366614) mosaico_audio: Non-silent PCM submitt
+shot hw_sound_on_soft.png: 480x480 15729B 5.87s top=live ring=6.3 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS sound_tone_relay_preview ["I (380957) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (381114) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16", "I (381119) mosaico_audio: Non-silent PCM submitted to ES8311", "I (381158) av_audio: t
+shot hw_sound_relay.png: 480x480 16071B 5.32s top=live ring=5.0 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS sound_volume_plus_relay_40 ["I (395223) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (395381) mosaico_audio: ES8311 playback started: 24 kHz, mono, S16", "I (395386) mosaico_audio: Non-silent PCM submitted to ES8311", "I (395422) av_audio: t
+PASS sound_off_toggle_no_tone ["I (403390) av_hw: haptic pulse strength=30 ms=30 ticks=1"]
+PASS sound_off_suppresses_tone ["I (411856) av_hw: haptic pulse strength=30 ms=30 ticks=1"]
+shot hw_sound_off.png: 480x480 15921B 5.51s top=live ring=5.7 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+shot hw_display_before.png: 480x480 21143B 4.8s top=live ring=4.7 dots={'count': 1, 'dots': [{'x0': 262, 'x1': 265, 'cx': 263.5, 'peak': 49, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': -1, 'active_class': None}
+PASS brightness_plus_applied_80 ["I (435590) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (435592) co5300_spi: set brightness to 80% (hardware value: 204)", "I (435598) av_hw: brightness=80 applied"]
+PASS panel_brightness_command_80 ["I (435590) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (435592) co5300_spi: set brightness to 80% (hardware value: 204)", "I (435598) av_hw: brightness=80 applied"]
+shot hw_display_brightness_80.png: 480x480 21203B 4.88s top=live ring=5.0 dots={'count': 1, 'dots': [{'x0': 262, 'x1': 265, 'cx': 263.5, 'peak': 49, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': -1, 'active_class': None}
+PASS brightness_minus_applied_70 ["I (448189) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (448194) co5300_spi: set brightness to 70% (hardware value: 178)", "I (448197) av_hw: brightness=70 applied"]
+PASS panel_brightness_command_70 ["I (448189) av_hw: haptic pulse strength=30 ms=30 ticks=1", "I (448194) co5300_spi: set brightness to 70% (hardware value: 178)", "I (448197) av_hw: brightness=70 applied"]
+shot hw_end_main.png: 480x480 20882B 5.08s top=live ring=97.7 dots={'count': 3, 'dots': [{'x0': 228, 'x1': 235, 'cx': 231.5, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 16, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 107, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 246, 'x1': 249, 'cx': 247.5, 'peak': 107, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS returned_to_main {"topbar": "live", "chevron_px": 0}
+PASS restored_orig_prefs {"resp": "00", "readback": {"accent_theme": 0, "adaptive_chime": false, "aod_enabled": false, "brightness": 100, "default_lens": 0, "dnd": true, "face_dnd": true, "haptics_on": true, "haptics_strength": 1, "lang": 1, "la
+HW_FEEDBACK_CHECK ok=True checks=21/21

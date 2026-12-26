@@ -82,6 +82,12 @@ void av_voice_shutdown(void);
 /* Advance the 30 Hz voice state machine; returns at most one event per call. */
 av_voice_event_t av_voice_tick(void);
 
+/* v2.6 standby/boot gate: while enabled a debounced AI-key press edge emits
+ * one TAP immediately to wake/skip, never starts long-press recording, and
+ * the following release is swallowed; the next press after release behaves
+ * normally once the gate is cleared. */
+void av_voice_set_button_wake_only(bool wake_only);
+
 /* Thread-safe state snapshots. */
 bool av_voice_recording(void);
 bool av_voice_clip_ready(void);

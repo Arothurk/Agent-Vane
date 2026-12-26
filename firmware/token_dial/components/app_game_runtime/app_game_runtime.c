@@ -32,6 +32,8 @@
 #include "av_audio.h"
 #include "av_hw.h"
 #include "av_motion.h"
+#include "av_boot.h"
+#include "av_standby_model.h"
 #include "av_main_screen.h"
 #include "av_detail_screen.h"
 #include "av_hub_screen.h"
@@ -110,6 +112,9 @@ enum {
     LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
     FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
     FADE_ALPHA_MAX = 150,    /* first-frame black overlay alpha */
+    BOOT_SKIP_FADE_TICKS = 2,
+    BOOT_SKIP_FADE_ALPHA = 72,
+    STANDBY_VALUE_HOLD_TICKS = 1800, /* 60 s numeric-only coalescing window */
     SWIPE_SETTLE_TICKS = 5,  /* ~167 ms swipe release settle at 30 Hz */
     FACE_DOWN_TICKS = 24,    /* ~0.8 s face-down debounce at 30 Hz */
     FACE_UP_TICKS = 9,       /* ~0.3 s face-up wake debounce at 30 Hz */
@@ -206,6 +211,23 @@ typedef struct {
      * and can deadlock the SPI panel IO. */
     int32_t applied_brightness;
     uint32_t brightness_retry_tick;
+
+    /* v2.6 ZERO SWEEP boot wake sequence (RAM only, never persisted). */
+    bool boot_active;
+    uint32_t boot_start_tick;
+    bool pointer_swallowed;    /* consume current press+release (boot/standby) */
+    uint8_t boot_fade_left;
+    uint8_t boot_fade_total;
+    uint8_t boot_fade_max;
+
+    /* v2.6 NIGHT DIAL automatic standby + frame gate (RAM only). */
+    bool standby_auto;         /* entered by idle timer, not manual preview */
+    uint32_t last_input_tick;  /* touch / AI valid interaction; not snapshots */
+    uint32_t standby_imm_key;
+    uint32_t standby_val_key;
+    uint32_t standby_frame_tick;
+    bool standby_frame_valid;
+    av_ui_power_t standby_frame_power;
 
     /* v2.1 horizontal swipe release settle (fixed-tick, deterministic).
      * swipe_settle_offset* values track the pre-swipe page's x offset; a
@@ -430,6 +452,102 @@ static bool lens_30d_available(host_state_t *state);
 static void clamp_lens_if_unavailable(host_state_t *state);
 static void transition_sync(host_state_t *state);
 
+#if defined(ESP_PLATFORM)
+static const char *power_log_name(av_ui_power_t power)
+{
+    switch (power) {
+    case AV_POWER_AOD:
+        return "lite";
+    case AV_POWER_DIM:
+        return "full";
+    case AV_POWER_SLEEP:
+        return "sleep";
+    case AV_POWER_ACTIVE:
+    default:
+        return "active";
+    }
+}
+#endif
+
+/* End the boot wake sequence. Natural handoff uses a short 4-tick fade
+ * (alpha 100); touch/AI skip uses a lighter 2-tick fade; cancel is instant.
+ * reduce_motion never fades (400 ms static plate hard-cut). */
+static void boot_finish(host_state_t *state, uint8_t fade_ticks,
+                        uint8_t fade_alpha, const char *reason)
+{
+    if (!state->boot_active) {
+        return;
+    }
+    const uint32_t elapsed = state->clock_ticks - state->boot_start_tick;
+    state->boot_active = false;
+    if (state->ui.reduce_motion || state->ui.power != AV_POWER_ACTIVE) {
+        fade_ticks = 0;
+        fade_alpha = 0;
+    }
+    state->boot_fade_left = fade_ticks;
+    state->boot_fade_total = fade_ticks;
+    state->boot_fade_max = fade_alpha;
+    state->fade_ticks = 0;
+    state->render_dirty = true;
+#if defined(ESP_PLATFORM)
+    ESP_LOGI("av_boot", "handoff tick=%lu elapsed=%lu mode=%s reason=%s",
+             (unsigned long)elapsed, (unsigned long)elapsed,
+             state->ui.reduce_motion ? "reduce_motion" : "normal",
+             reason ? reason : "handoff");
+#else
+    (void)elapsed;
+    (void)reason;
+#endif
+}
+
+/* Central power-state transition: enters standby silently (audio + haptics
+ * stopped, fade/cache invalidated) or wakes back to ACTIVE. */
+static void power_transition(host_state_t *state, av_ui_power_t prev,
+                             av_ui_power_t next, bool auto_standby)
+{
+    if (next != AV_POWER_ACTIVE && state->boot_active) {
+        boot_finish(state, 0, 0, "cancel");
+    }
+    state->ui.power = next;
+    state->standby_frame_valid = false;
+    state->render_dirty = true;
+    state->fade_ticks = 0;
+    state->boot_fade_left = 0;
+    state->boot_fade_total = 0;
+    if (next != AV_POWER_ACTIVE) {
+        state->standby_auto = auto_standby;
+        state->pointer_swallowed = false;
+        if (state->swipe_settling) {
+            state->swipe_settling = false;
+            state->swipe_settle_commit = false;
+        }
+        av_audio_stop();
+        av_hw_haptic_stop();
+#if defined(ESP_PLATFORM)
+        ESP_LOGI("av_standby", "enter mode=%s auto=%u tick=%lu",
+                 power_log_name(next), auto_standby ? 1u : 0u,
+                 (unsigned long)state->clock_ticks);
+#endif
+    } else {
+        state->standby_auto = false;
+        if (prev != next) {
+            state->last_input_tick = state->clock_ticks;
+#if defined(ESP_PLATFORM)
+            ESP_LOGI("av_standby", "wake tick=%lu",
+                     (unsigned long)state->clock_ticks);
+#endif
+        }
+    }
+}
+
+static void runtime_power_wake(host_state_t *state)
+{
+    if (state->ui.power == AV_POWER_ACTIVE) {
+        return;
+    }
+    power_transition(state, state->ui.power, AV_POWER_ACTIVE, false);
+}
+
 static void face_down_reset(host_state_t *state)
 {
     state->face_down_active = false;
@@ -443,17 +561,35 @@ static void face_tracking_clear(host_state_t *state)
     state->face_up_since_tick = 0;
 }
 
-/* v2.4 output gating: DND quiet hours [22:00, 08:00) derived from the local
- * time-of-day metadata in the displayed live/demo view; screen preview states
- * other than ACTIVE are silent too. Unknown time (-1) does not mute. */
+/* v2.4 output gating + v2.6 unified clock: quiet hours [22:00, 08:00) use the
+ * same extrapolated local time-of-day as the standby clock. Unknown time (-1)
+ * does not mute. */
 static int current_observed_second_of_day(const host_state_t *state)
 {
     av_game_view_t view;
     if (av_live_get_last_view(&view, state->clock_ticks)) {
-        return view.observed_second_of_day;
+        return av_standby_sod_after(view.observed_second_of_day,
+                                    view.age_seconds);
     }
     view = av_game_view(state->game);
-    return view.observed_second_of_day;
+    return av_standby_sod_after(view.observed_second_of_day, view.age_seconds);
+}
+
+/* True only with real, non-demo, non-unpaired data within the 30 min stale
+ * limit (automatic standby never shows sample or expired values). */
+static bool standby_data_usable_now(const host_state_t *state)
+{
+    av_game_view_t view;
+    if (!av_live_get_last_view(&view, state->clock_ticks)) {
+        return false;
+    }
+    const bool stale =
+        view.phase == AV_PHASE_STALE || view.phase == AV_PHASE_OFFLINE;
+    const bool unpaired =
+        view.phase == AV_PHASE_UNPAIRED || view.hero_left_pct < 0;
+    const bool demo = view.demo || view.phase == AV_PHASE_DEMO;
+    return av_standby_data_usable(demo, unpaired, view.hero_left_pct, stale,
+                                  view.age_seconds);
 }
 
 static bool quiet_hours_active(const host_state_t *state)
@@ -583,6 +719,7 @@ static bool adjust_setting(host_state_t *state, int direction)
     if (!ui_state_equal(&before, &state->ui)) {
         if (before.power != state->ui.power) {
             face_down_reset(state);
+            power_transition(state, before.power, state->ui.power, false);
         }
         av_prefs_save(&state->ui);
         haptic_setting_adjust(state);
@@ -727,7 +864,7 @@ static void cycle_main_lens(host_state_t *state, int dir)
 static void about_handle_back(host_state_t *state)
 {
     if (state->ui.power != AV_POWER_ACTIVE) {
-        (void)av_ui_power_wake(&state->ui);
+        runtime_power_wake(state);
         return;
     }
     state->ui.screen = AV_UI_SUBPAGE;
@@ -974,7 +1111,7 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
     if (state->face_sleep_latched) {
         state->face_sleep_latched = false;
         face_tracking_clear(state);
-        (void)av_ui_power_wake(&state->ui);
+        runtime_power_wake(state);
         state->gesture_fired = true;
         state->pointer_down = false;
         return;
@@ -1010,9 +1147,8 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             if (adx >= SWIPE_MIN_PX && adx * 5 > ady * 6) {
                 (void)adjust_setting(state, dx > 0 ? 1 : -1);
             } else {
-                (void)av_ui_power_wake(&state->ui);
+                runtime_power_wake(state);
                 face_down_reset(state);
-                haptic_tap(state);
             }
             state->gesture_fired = true;
         }
@@ -1087,6 +1223,14 @@ static void transition_sync(host_state_t *state)
  * changes; reduce_motion turns the transition off completely. */
 static void transition_note(host_state_t *state)
 {
+    /* v2.6: entering standby, switching standby modes and waking back to
+     * ACTIVE are instant; no transition veil covers the standby family. */
+    if (state->ui.power != AV_POWER_ACTIVE ||
+        state->last_power != AV_POWER_ACTIVE) {
+        transition_sync(state);
+        state->fade_ticks = 0;
+        return;
+    }
     bool changed = state->ui.screen != state->last_screen ||
                    state->ui.tab != state->last_tab ||
                    state->ui.subpage != state->last_subpage ||
@@ -1116,8 +1260,21 @@ static void reset_session_state(host_state_t *state)
     state->face_sleep_latched = false;
     gesture_clear(state);
     av_main_screen_reset();
-    /* Boot/reset always snaps without a fade. */
+    /* Boot/reset always snaps without a fade; reset never replays boot. */
     state->fade_ticks = 0;
+    state->boot_active = false;
+    state->boot_start_tick = 0;
+    state->pointer_swallowed = false;
+    state->boot_fade_left = 0;
+    state->boot_fade_total = 0;
+    state->boot_fade_max = 0;
+    state->standby_auto = false;
+    state->last_input_tick = state->clock_ticks;
+    state->standby_frame_valid = false;
+    state->standby_frame_power = AV_POWER_ACTIVE;
+    state->standby_imm_key = 0;
+    state->standby_val_key = 0;
+    state->standby_frame_tick = 0;
     state->render_dirty = true;
 #if defined(ESP_PLATFORM)
     perf_state_reset(state);
@@ -2016,7 +2173,7 @@ static void imu_handle(host_state_t *state, float z)
                        (uint32_t)FACE_UP_TICKS) {
                 state->face_sleep_latched = false;
                 face_tracking_clear(state);
-                (void)av_ui_power_wake(&state->ui);
+                runtime_power_wake(state);
             }
         } else {
             state->face_up_active = false;
@@ -2028,7 +2185,7 @@ static void imu_handle(host_state_t *state, float z)
     state->face_up_active = false;
     state->face_up_since_tick = 0;
 
-    if (!state->ui.face_dnd || state->ui.power != AV_POWER_ACTIVE) {
+    if (!state->ui.face_dnd) {
         face_down_reset(state);
         return;
     }
@@ -2039,8 +2196,10 @@ static void imu_handle(host_state_t *state, float z)
             state->face_down_since_tick = state->clock_ticks;
         } else if ((state->clock_ticks - state->face_down_since_tick) >=
                    (uint32_t)FACE_DOWN_TICKS) {
-            state->ui.power = AV_POWER_SLEEP;
+            /* v2.6: face-down wins over any state (manual preview included)
+             * and latches SLEEP so only face-up or touch wake resumes. */
             state->face_sleep_latched = true;
+            power_transition(state, state->ui.power, AV_POWER_SLEEP, false);
             face_down_reset(state);
         }
     } else if (z > AV_IMU_FACE_DOWN_RELEASE_Z) {
@@ -2083,6 +2242,20 @@ static int initialize(void *value, const char *asset_root)
              (unsigned)((size_t)AV_PAGE_CACHE_SLOTS * (size_t)GAME_WIDTH *
                         (size_t)GAME_HEIGHT * sizeof(uint16_t)));
 #endif
+    /* v2.6: boot wake sequence starts at tick 0; the Engine's first render()
+     * right after initialize() is p=0. No init work moved into boot. */
+    state->boot_active = true;
+    state->boot_start_tick = state->clock_ticks;
+    state->boot_fade_left = 0;
+    state->boot_fade_total = 0;
+    state->boot_fade_max = 0;
+    state->pointer_swallowed = false;
+    state->last_input_tick = state->clock_ticks;
+#if defined(ESP_PLATFORM)
+    ESP_LOGI("av_boot", "start tick=%lu mode=%s",
+             (unsigned long)state->clock_ticks,
+             state->ui.reduce_motion ? "reduce_motion" : "normal");
+#endif
     return 0;
 }
 
@@ -2114,27 +2287,58 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
         int32_t x = clamp_coord(event->x, GAME_WIDTH);
         int32_t y = clamp_coord(event->y, GAME_HEIGHT);
         bool pressed = event->pressed;
+        /* Swallowed press+release: boot skip or automatic-standby wake must
+         * never become a MAIN tap/swipe/long-press. */
+        if (state->pointer_swallowed) {
+            if (!pressed) {
+                state->pointer_swallowed = false;
+            }
+            return;
+        }
+        if (state->boot_active && state->ui.power != AV_POWER_ACTIVE) {
+            boot_finish(state, 0, 0, "cancel");
+        }
+        if (state->boot_active) {
+            if (pressed) {
+                boot_finish(state, (uint8_t)BOOT_SKIP_FADE_TICKS,
+                            (uint8_t)BOOT_SKIP_FADE_ALPHA, "skip_touch");
+                state->pointer_swallowed = true;
+                state->last_input_tick = state->clock_ticks;
+            }
+            return;
+        }
+        if (pressed && state->ui.power != AV_POWER_ACTIVE &&
+            state->standby_auto) {
+            /* Auto standby: any touch wakes and is consumed; the wake frame
+             * restores the previous page without a tap or swipe. */
+            runtime_power_wake(state);
+            state->face_sleep_latched = false;
+            face_tracking_clear(state);
+            state->last_input_tick = state->clock_ticks;
+            state->pointer_swallowed = true;
+            return;
+        }
         app_game_set_pointer(state->game, x, y, pressed);
         if (pressed) {
             if (!state->pointer_down) {
                 gesture_begin(state, x, y);
+                state->last_input_tick = state->clock_ticks;
                 /* A face-down induced sleep wakes on any pointer press and
                  * swallows the gesture so it cannot leak to the active UI. */
                 if (state->face_sleep_latched) {
                     state->face_sleep_latched = false;
                     face_tracking_clear(state);
-                    (void)av_ui_power_wake(&state->ui);
+                    runtime_power_wake(state);
                     state->gesture_fired = true;
                 } else if (state->ui.power != AV_POWER_ACTIVE) {
-                    /* Any pointer press while a power preview is shown wakes
-                     * to ACTIVE and is swallowed, except on the SYSTEM
-                     * power-mode row where release handling allows cycling
-                     * previews or waking. */
+                    /* Manual power preview: any pointer press wakes to ACTIVE
+                     * and is swallowed, except on the SYSTEM power-mode row
+                     * where release handling allows cycling previews/waking. */
                     bool power_row = state->ui.screen == AV_UI_SUBPAGE &&
                                      state->ui.subpage == AV_SUB_SYSTEM &&
                                      state->ui.sub_row == 2;
                     if (!power_row) {
-                        (void)av_ui_power_wake(&state->ui);
+                        runtime_power_wake(state);
                         face_down_reset(state);
                         state->gesture_fired = true;
                     }
@@ -2217,42 +2421,66 @@ static void update(void *value)
             before_remote.sound_volume != state->ui.sound_volume ||
             before_remote.sound_tone != state->ui.sound_tone ||
             before_remote.adaptive_chime != state->ui.adaptive_chime;
-        if (haptics_changed) {
-            haptic_preview_selected(state);
-        }
-        if (sound_changed) {
-            sound_play_feedback(state);
-        }
-    }
-    if (state->ui.brightness != state->applied_brightness &&
-            state->clock_ticks >= state->brightness_retry_tick) {
-        /* Wait for the async presenter/display worker to finish any queued
-         * SPI color transfer before sending the CO5300 brightness command.
-         * Calling panel IO from the main loop while a frame is in flight can
-         * deadlock the shared SPI panel IO (observed as a frozen main loop at
-         * 'Device handle display_lcd found'). */
-        if (raylib_lite_raylib_port_flush(250u) == RAYLIB_LITE_OK) {
-            state->applied_brightness = state->ui.brightness;
-            (void)av_hw_brightness_set((uint8_t)state->applied_brightness);
-        } else {
-            state->brightness_retry_tick = state->clock_ticks + 30u;
+        if (!state->boot_active && state->ui.power == AV_POWER_ACTIVE) {
+            if (haptics_changed) {
+                haptic_preview_selected(state);
+            }
+            if (sound_changed) {
+                sound_play_feedback(state);
+            }
         }
     }
     if (remote_bits & AV_REMOTE_TICK_ACTION_APPLIED) {
         clamp_lens_if_unavailable(state);
         state->face_sleep_latched = false;
         face_tracking_clear(state);
+        runtime_power_wake(state);
+        state->last_input_tick = state->clock_ticks;
+    }
+
+    /* v2.6 ZERO SWEEP timing: natural handoff at 30 ticks (12 reduce_motion).
+     * Boot frames stay at full 30 Hz; NVS live snapshot loads at tick 1. */
+    if (state->boot_active) {
+        const uint32_t elapsed = state->clock_ticks - state->boot_start_tick;
         if (state->ui.power != AV_POWER_ACTIVE) {
-            (void)av_ui_power_wake(&state->ui);
+            boot_finish(state, 0, 0, "cancel");
+        } else if (elapsed >=
+                   av_boot_duration_ticks(state->ui.reduce_motion)) {
+            boot_finish(state, (uint8_t)AV_BOOT_FADE_TICKS,
+                        (uint8_t)AV_BOOT_FADE_ALPHA, "handoff");
+        } else {
+            state->render_dirty = true;
         }
+    }
+    if (state->boot_active) {
+        state->last_input_tick = state->clock_ticks;
     }
 
     /* v1.0 voice/AI-key events: TAP toggles/enters AGENTS and cycles selection
-     * there; record events are owned by av_voice's overlay. */
+     * there; record events are owned by av_voice's overlay. v2.6: during boot
+     * or standby the AI key only skips/wakes and is consumed (wake-only means
+     * a long hold never starts recording there). */
+    av_voice_set_button_wake_only(state->boot_active ||
+                                  state->ui.power != AV_POWER_ACTIVE);
     av_voice_event_t voice_event = av_voice_tick();
     state->last_voice_event = voice_event;
     if (voice_event != AV_VOICE_EVT_NONE) {
         state->render_dirty = true;
+        state->last_input_tick = state->clock_ticks;
+        if (state->boot_active) {
+            if (voice_event == AV_VOICE_EVT_TAP) {
+                boot_finish(state, (uint8_t)BOOT_SKIP_FADE_TICKS,
+                            (uint8_t)BOOT_SKIP_FADE_ALPHA, "skip_ai");
+                voice_event = AV_VOICE_EVT_NONE; /* swallow skip TAP */
+            } else {
+                boot_finish(state, 0, 0, "cancel");
+            }
+        } else if (state->ui.power != AV_POWER_ACTIVE &&
+                   voice_event == AV_VOICE_EVT_TAP) {
+            runtime_power_wake(state);
+            state->last_input_tick = state->clock_ticks;
+            voice_event = AV_VOICE_EVT_NONE; /* wake only, consume TAP */
+        }
     }
     switch (voice_event) {
     case AV_VOICE_EVT_TAP:
@@ -2273,6 +2501,9 @@ static void update(void *value)
         break;
     }
     if (av_voice_recording() || av_voice_clip_ready()) {
+        if (state->boot_active) {
+            boot_finish(state, 0, 0, "cancel");
+        }
         av_audio_stop();
     } else {
         av_audio_tick(state->clock_ticks);
@@ -2293,10 +2524,53 @@ static void update(void *value)
         state->render_dirty = true;
     }
 
+    /* v2.6 NIGHT DIAL automatic idle:
+     * 60 s idle -> FULL (or SLEEP when data is not honestly usable);
+     * +240 s -> LITE when aod_enabled, else SLEEP. Manual previews never
+     * auto-change. Real playback/gestures pause the countdown. */
+    const bool busy = state->pointer_down || state->swipe_settling ||
+                      av_voice_recording() || av_voice_clip_ready();
+    if (!state->boot_active && busy) {
+        state->last_input_tick = state->clock_ticks;
+    }
+    if (!state->boot_active &&
+        (state->ui.power == AV_POWER_ACTIVE || state->standby_auto)) {
+        const uint32_t idle_ticks = state->clock_ticks - state->last_input_tick;
+        const bool usable = standby_data_usable_now(state);
+        const int target = av_standby_auto_target(
+            (int)state->ui.power, state->standby_auto, state->ui.aod_enabled,
+            usable, state->boot_active, busy, idle_ticks);
+        if (target != (int)state->ui.power) {
+            power_transition(state, state->ui.power, (av_ui_power_t)target,
+                             true);
+        }
+    }
+
+    /* v2.6 effective CO5300 0x51 brightness = f(power, night, user). Every
+     * write drains the async presenter first (flush 250 ms) and retries after
+     * 30 ticks on failure; temporary standby dimming never writes prefs. */
+    if (!state->boot_active &&
+        state->clock_ticks >= state->brightness_retry_tick) {
+        av_game_view_t bright_view;
+        if (!av_live_get_last_view(&bright_view, state->clock_ticks)) {
+            bright_view = av_game_view(state->game);
+        }
+        const int target =
+            av_power_brightness_target(&state->ui, &bright_view);
+        if (target != state->applied_brightness) {
+            if (raylib_lite_raylib_port_flush(250u) == RAYLIB_LITE_OK) {
+                state->applied_brightness = target;
+                (void)av_hw_brightness_set((uint8_t)target);
+            } else {
+                state->brightness_retry_tick = state->clock_ticks + 30u;
+            }
+        }
+    }
+
     /* Long press fires once at the threshold while the finger stays inside the
      * tap slop; gesture_fired blocks the release handler afterwards. */
     if (state->pointer_down && !state->gesture_fired && !state->moved_far &&
-        state->ui.power == AV_POWER_ACTIVE &&
+        state->ui.power == AV_POWER_ACTIVE && !state->boot_active &&
         state->clock_ticks - state->press_tick >= LONG_PRESS_TICKS) {
         state->gesture_fired = true;
         state->render_dirty = true;
@@ -2311,6 +2585,110 @@ static int render(void *value)
     if (!state || !state->game) {
         return -1;
     }
+    /* v2.6: defensive boot completion/cancel if update did not run first. */
+    if (state->boot_active &&
+        (state->ui.power != AV_POWER_ACTIVE || av_voice_recording() ||
+         av_voice_clip_ready())) {
+        boot_finish(state, 0, 0, "cancel");
+    }
+    if (state->boot_active) {
+        const uint32_t elapsed = state->clock_ticks - state->boot_start_tick;
+        if (elapsed >= av_boot_duration_ticks(state->ui.reduce_motion)) {
+            boot_finish(state, (uint8_t)AV_BOOT_FADE_TICKS,
+                        (uint8_t)AV_BOOT_FADE_ALPHA, "handoff");
+        }
+    }
+    /* v2.6 ZERO SWEEP boot frames: 30 Hz, no view data, no cache, no voice
+     * overlay, no transition veil; p=0 is the Engine's first render. */
+    if (state->boot_active) {
+#if defined(ESP_PLATFORM)
+        const int64_t boot_perf_t0 = esp_timer_get_time();
+#endif
+        BeginDrawing();
+        if (!raylib_lite_raylib_frame_available()) {
+            EndDrawing();
+            return 0;
+        }
+        av_boot_draw(&state->ui,
+                     state->clock_ticks - state->boot_start_tick);
+        EndDrawing();
+#if defined(ESP_PLATFORM)
+        uint32_t boot_us = 0u;
+        const int64_t boot_elapsed = esp_timer_get_time() - boot_perf_t0;
+        if (boot_elapsed > 0) {
+            boot_us = (uint32_t)boot_elapsed;
+        }
+        perf_note_frame(state, false, false, false, boot_us);
+#endif
+        state->render_dirty = false;
+        return 0;
+    }
+    /* v2.6 NIGHT DIAL standby: submit only on entry/state/minute/shift/event
+     * changes; SLEEP presents one black frame then zero frames. No voice
+     * overlay, no fade and no page-cache traffic while power != ACTIVE. */
+    if (state->ui.power != AV_POWER_ACTIVE) {
+        /* SLEEP is a one-black-frame state; after that present nothing,
+         * regardless of incoming data or clock ticks. */
+        if (state->ui.power == AV_POWER_SLEEP &&
+            state->standby_frame_valid &&
+            state->standby_frame_power == AV_POWER_SLEEP) {
+            return 0;
+        }
+        av_game_view_t standby_view;
+        resolve_view(state, &standby_view);
+        uint32_t imm_key = 0u;
+        uint32_t val_key = 0u;
+        av_power_frame_keys(&state->ui, &standby_view, state->clock_ticks,
+                            &imm_key, &val_key);
+        bool draw = !state->standby_frame_valid ||
+                    state->standby_frame_power != state->ui.power;
+        if (!draw && state->ui.power != AV_POWER_SLEEP) {
+            if (imm_key != state->standby_imm_key) {
+                draw = true;
+            } else if (val_key != state->standby_val_key &&
+                       (uint32_t)(state->clock_ticks -
+                                  state->standby_frame_tick) >=
+                           (uint32_t)STANDBY_VALUE_HOLD_TICKS) {
+                draw = true;
+            }
+        }
+        if (!draw) {
+            return 0;
+        }
+#if defined(ESP_PLATFORM)
+        const int64_t standby_perf_t0 = esp_timer_get_time();
+#endif
+        BeginDrawing();
+        if (!raylib_lite_raylib_frame_available()) {
+            EndDrawing();
+            return 0;
+        }
+        av_power_draw(&state->ui, &standby_view, state->clock_ticks);
+        EndDrawing();
+#if defined(ESP_PLATFORM)
+        uint32_t standby_us = 0u;
+        const int64_t standby_elapsed =
+            esp_timer_get_time() - standby_perf_t0;
+        if (standby_elapsed > 0) {
+            standby_us = (uint32_t)standby_elapsed;
+        }
+        perf_note_frame(state, false, false, false, standby_us);
+        ESP_LOGI("av_standby", "frame mode=%s tick=%lu",
+                 power_log_name(state->ui.power),
+                 (unsigned long)state->clock_ticks);
+#endif
+        state->standby_imm_key = imm_key;
+        state->standby_val_key = val_key;
+        state->standby_frame_tick = state->clock_ticks;
+        state->standby_frame_valid = true;
+        state->standby_frame_power = state->ui.power;
+        state->render_dirty = false;
+        return 0;
+    }
+
+    /* ACTIVE: invalidate the standby gate so the next standby entry draws. */
+    state->standby_frame_valid = false;
+
     /* v2.0 frame budget: full 30 Hz redraws while touching/dragging, fading,
      * or recording/uploading voice. Idle screens (clock dot and subtle glow
      * only) redraw at 10 Hz and normally just blit the active page cache; the
@@ -2321,6 +2699,7 @@ static int render(void *value)
      * and cached page blits remain untouched the rest of the time. */
     const bool full_rate = state->render_dirty || state->pointer_down ||
                            state->swipe_settling || state->fade_ticks > 0u ||
+                           state->boot_fade_left > 0u ||
                            av_voice_recording() || av_voice_clip_ready() ||
                            av_main_screen_animating();
     if (!full_rate &&
@@ -2437,6 +2816,26 @@ static int render(void *value)
         }
         state->fade_ticks--;
     }
+    if (state->boot_fade_left > 0) {
+        /* v2.6 boot handoff veil: 4 ticks, alpha 100 -> 0 (ease-out); skipped
+         * entirely under reduce_motion (hard cut). */
+        const uint32_t total = state->boot_fade_total > 0
+                                   ? (uint32_t)state->boot_fade_total
+                                   : 1u;
+        const uint32_t elapsed_f =
+            total > (uint32_t)state->boot_fade_left
+                ? total - (uint32_t)state->boot_fade_left
+                : 0u;
+        const uint32_t remain_q8 =
+            av_motion_fade_remaining_q8(elapsed_f, total);
+        const unsigned alpha =
+            ((uint32_t)state->boot_fade_max * remain_q8 + 128u) / 256u;
+        if (alpha > 0u) {
+            DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
+                          (Color){ 0, 0, 0, alpha });
+        }
+        state->boot_fade_left--;
+    }
     EndDrawing();
 #if defined(ESP_PLATFORM)
     uint32_t perf_us = 0u;
@@ -2472,13 +2871,20 @@ static int state_json(const void *value, char *output, size_t capacity)
     if (!output || !capacity) {
         return -1;
     }
-    const app_game_snapshot_t state = app_game_read(((const host_state_t *)value)->game);
+    const host_state_t *hs = (const host_state_t *)value;
+    const app_game_snapshot_t state = app_game_read(hs->game);
     int size = snprintf(output, capacity,
                         "{\"phase\":\"%s\",\"tick\":%lu,\"pointer_x\":%ld,\"pointer_y\":%ld,"
-                        "\"pointer_down\":%s,\"state_hash\":\"%08lx\"}",
+                        "\"pointer_down\":%s,\"boot\":%s,\"power\":%d,\"screen\":%d,"
+                        "\"standby_auto\":%s,\"brightness\":%d,\"state_hash\":\"%08lx\"}",
                         state.paused ? "paused" : "running", (unsigned long)state.tick,
                         (long)state.pointer_x, (long)state.pointer_y,
-                        state.pointer_down ? "true" : "false", (unsigned long)state_hash(value));
+                        state.pointer_down ? "true" : "false",
+                        hs->boot_active ? "true" : "false",
+                        (int)hs->ui.power, (int)hs->ui.screen,
+                        hs->standby_auto ? "true" : "false",
+                        (int)hs->applied_brightness,
+                        (unsigned long)state_hash(value));
     return size < 0 || (size_t)size >= capacity ? -1 : size;
 }
 

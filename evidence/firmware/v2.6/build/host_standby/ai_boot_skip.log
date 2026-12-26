@@ -1,0 +1,9 @@
+exit: 0
+--- stdout ---
+STATE ai_boot_skip_early {"phase":"running","tick":4,"pointer_x":0,"pointer_y":0,"pointer_down":false,"boot":false,"power":0,"screen":0,"standby_auto":false,"brightness":60,"state_hash":"00385e04"}
+CHECK ai_boot_hold_no_recording PASS held 30+ ticks
+STATE ai_boot_skip_final {"phase":"running","tick":46,"pointer_x":0,"pointer_y":0,"pointer_down":false,"boot":false,"power":0,"screen":5,"standby_auto":false,"brightness":60,"state_hash":"0288392e"}
+CHECK ai_boot_release_then_press_enters_agents PASS not recording
+
+--- stderr ---
+

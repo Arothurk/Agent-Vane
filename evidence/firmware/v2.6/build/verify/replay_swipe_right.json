@@ -1,0 +1,36 @@
+{
+  "events": [
+    {
+      "frame": 34,
+      "type": "pointer",
+      "track": 0,
+      "x": 120,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 35,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 36,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 37,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 241,
+      "pressed": false
+    }
+  ]
+}

@@ -72,6 +72,7 @@ try:  # package import (python -m av_bridge.push_service / tests)
         PacketValueError,
         load_live_snapshot,
         pack_snapshot,
+        reconcile_device,
         send_rpc,
         unpack_packet,
     )
@@ -91,6 +92,7 @@ except ImportError:  # pragma: no cover - direct script execution fallback
         PacketValueError,
         load_live_snapshot,
         pack_snapshot,
+        reconcile_device,
         send_rpc,
         unpack_packet,
     )
@@ -103,7 +105,9 @@ DEFAULT_SOURCE = "opencode"
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
 _ORIGINAL_PACK_SNAPSHOT = pack_snapshot
 _ORIGINAL_SEND_RPC = send_rpc
+_ORIGINAL_RECONCILE_DEVICE = reconcile_device
 _ORIGINAL_LOAD_LIVE_SNAPSHOT = load_live_snapshot
+RECONCILE_COOLDOWN_S = 30.0
 DEFAULT_INTERVAL_S = 4.0
 DEFAULT_RPC_TIMEOUT_S = 12.0
 DEFAULT_COLLECT_TIMEOUT_S = 6.0
@@ -445,6 +449,7 @@ class PushService:
         self._last_sequence: int | None = None
         self.raw_rpc = bool(raw_rpc)
         self._raw_gateway: Any = None
+        self._last_reconcile_unix: int | None = None
 
     # -- collection ---------------------------------------------------------
 
@@ -830,6 +835,50 @@ class PushService:
             return {"ok": True, "response": list(raw)}
         return {"ok": False, "error": "rpc_rejected", "response": list(raw)}
 
+    def _reconcile_stale_ownership(self) -> bool:
+        """Release a dead Gateway session's claim after an HTTP 409 failure.
+
+        ``iris status`` is checked first so a live owner is never contested;
+        only an orphaned claim (``owner_alive=False``) is reconciled through
+        the official CLI. Attempts are throttled to one per cooldown.
+        """
+        gateway = self._raw_gateway
+        if gateway is None:
+            return False
+        now = _now_unix()
+        last = self._last_reconcile_unix
+        if last is not None and 0 <= now - last < RECONCILE_COOLDOWN_S:
+            return False
+        self._last_reconcile_unix = now
+        try:
+            orphaned = bool(gateway.has_orphaned_claim())
+        except Exception:
+            return False
+        if not orphaned:
+            return False
+        reconciler = _hook(
+            reconcile_device,
+            _ORIGINAL_RECONCILE_DEVICE,
+            push_device,
+            "reconcile_device",
+        )
+        try:
+            result = reconciler(
+                workspace=self.workspace,
+                project=self.project,
+                device_id=self.device_id,
+                python=self.python,
+            )
+        except Exception:
+            return False
+        if not (isinstance(result, Mapping) and result.get("ok")):
+            return False
+        try:
+            gateway.reset()
+        except Exception:
+            pass
+        return True
+
     def run_tick(self, tick: int = 1) -> dict[str, Any]:
         now = _now_unix()
         record = self._base_record(tick, now)
@@ -924,6 +973,10 @@ class PushService:
         record["sent"] = ok
         record["status"] = status
         record["error"] = error if not ok else None
+        if not ok and error in ("http_409", "rpc_failed"):
+            # A dead Gateway owner blocks every RPC with 409; clear the
+            # orphaned claim so the next tick can send again.
+            self._reconcile_stale_ownership()
         return record
 
     # -- Agent Deck worker lifecycle ---------------------------------------

@@ -615,7 +615,9 @@ class OpenCodeSessions:
             "close_fds": True,
         }
         if sys.platform == "win32":
-            kwargs["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+            # CREATE_NO_WINDOW (not DETACHED_PROCESS): a detached console app
+            # gets a visible Windows Terminal window on Windows 11.
+            kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(
                 subprocess, "CREATE_NEW_PROCESS_GROUP", 0
             )
         else:

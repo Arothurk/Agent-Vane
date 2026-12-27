@@ -3,6 +3,8 @@
 > 范围：本地 Host Bridge daemon（`av_bridge`）与归一化快照读取/服务；协议字段与算法见 `../docs/bridge-protocol-v2.md`，冲突裁定见 `../docs/DECISIONS.md`（D10/D11/D12）。
 >
 > **v2.0 Live Console（2026-12-23）**：新增 `av_bridge.host_supervisor` 常驻管理 WebUI（默认 8791）与 `push_service`（子进程退出指数退避重启；`bridge/out/supervisor.hold` 可暂停 push_service）；`scripts/register_startup.ps1` 在当前用户 Startup 目录生成隐藏 `TokenDialHost.vbs` 实现登录自启。Supervisor 强制子进程用隐藏控制台 `python.exe` + `CREATE_NO_WINDOW` 并自动隐藏 ESP-Iris Gateway 的 `esp-mosaico\runtimes\esp-iris` 控制台窗口，避免桌面反复弹终端。`AgentWorker` 启动先读取设备 `last_sync_seq` 再做 AGS1 同步（不再 seq=1 撞设备旧 seq），首轮 poll 对设备保留的 pending clip 立即处理（旧 interrupt 仍基线跳过）。WebUI `/api/health` 版本 `2.0`；`CONSOLE_VERSION` 同步。测试 `tests/test_host_supervisor.py` + `tests/test_opencode_agents.py`（pending clip 启动）。
+>
+> **2026-12-27 弹终端修复**：Gateway 启动由 `DETACHED_PROCESS` 改为 `CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW`（`esp-mosaico-utils/mosaico-tools/tools/mosaico_cli/session_runtime.py`），OpenCode prompt CLI 回退同样改用 `CREATE_NO_WINDOW`，Windows 11 默认终端下不再为后台 Gateway 弹出 Windows Terminal 窗口。`push_service` 在 `http_409`/`rpc_failed` 时检查 `iris status`，若本设备存在 `owner_alive=false` 的陈旧声明（上次关机/崩溃遗留）则自动调用官方 `mosaico.py iris reconcile`（`push_device.reconcile_device`，`CREATE_NO_WINDOW`，冷却 30 s）并在下一轮恢复推送；活 owner 不抢设备。实现见 `GatewayRawRpc.has_orphaned_claim`、`PushService._reconcile_stale_ownership`。测试 `test_push_service.py`、`test_push_device.py`、`test_opencode_agents.py` 与 `mosaico-tools/tests/test_project_sessions.py`。
 
 ## 1. 架构
 
@@ -234,6 +236,7 @@ $p.Id | Set-Content "$outDir\push_service.pid"
 
 - 可选自启动：Windows「任务计划程序」新建“登录时”任务，程序填实际 `python.exe`，参数填 `-m av_bridge.push_service --source opencode --interval 4 --project projects/token_dial --workspace D:\Mosaico\agent_vane_ws --device-id <id>`，起始于 `D:\Mosaico\token_dial\bridge`（不强制安装）。停止后台服务后等 >15 s 设备回 `● DEMO`；`Get-Process`/`Stop-Process` 仅操作自己记录的 PID。
 - 真实 OpenCode 采集凭证仍只留 Host（默认 `~/.local/share/opencode/auth.json` 或 `OPENCODE_API_KEY`，见 §3.6）；`opencode_live` 失败（如 `missing_credentials`/`unauthorized`/`rate_limited`/`timeout`）时服务只记录固定错误码、不泄露凭证/原始响应、不推送假数据。合入真实凭证后以 `--source opencode` 常驻即可持续 `● LIVE`；无凭证时可用 `--once --allow-sample` 自测链路（日志明确 `sample=true`，不冒充真实）。
+- **陈旧归属自愈（2026-12-27）**：`--raw-rpc` 发送失败且错误码为 `http_409` / `rpc_failed` 时，`push_service` 调用 `GatewayRawRpc.has_orphaned_claim()`（读 `iris status --json`）；仅当本设备存在 `state=owned` 且 `owner_alive=false` 的声明（异常关机/被杀 Gateway 遗留）时，才经 `push_device.reconcile_device()` 执行官方 `mosaico.py iris reconcile --device-id ... --project ... --json`（Windows `CREATE_NO_WINDOW`，30 s 超时，30 s 冷却），成功后清空缓存的 Gateway URL，下一轮自动恢复；有活 owner 时不调用。`reconcile` 会启动/复用 Gateway，因此 Gateway 启动必须无窗口（见顶部修复说明）。
 
 ### 3.8 本机 Web 控制台（`av_bridge.webui`，Token Dial v0.9）
 

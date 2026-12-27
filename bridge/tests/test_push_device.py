@@ -34,9 +34,11 @@ if str(BRIDGE_DIR) not in sys.path:
 from av_bridge import push_device  # noqa: E402
 from av_bridge.push_device import (  # noqa: E402
     LoadedSnapshot,
+    build_reconcile_command,
     build_rpc_command,
     load_live_snapshot,
     pack_snapshot,
+    reconcile_device,
     send_rpc,
     unpack_packet,
 )
@@ -1291,6 +1293,56 @@ class SendAndLoopTests(unittest.TestCase):
         argv = run_mock.call_args.args[0]
         self.assertEqual(argv[argv.index("--device-id") + 1], "d1")
         self.assertEqual(argv[argv.index("--payload-hex") + 1], "ab" * 64)
+
+    def test_build_reconcile_command_and_reconcile_device(self):
+        cmd = build_reconcile_command(
+            workspace=self.tmp,
+            project="projects/token_dial",
+            device_id="dev-1",
+            python="py",
+        )
+        self.assertEqual(
+            cmd[:5],
+            ["py", str(self.tmp / "mosaico.py"), "iris", "reconcile", "--project"],
+        )
+        self.assertEqual(cmd[cmd.index("--project") + 1], "projects/token_dial")
+        self.assertEqual(cmd[cmd.index("--device-id") + 1], "dev-1")
+        self.assertIn("--json", cmd)
+        self.assertNotIn("--device-id", build_reconcile_command(workspace=self.tmp))
+
+        ok_proc = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"reconciled": "device:dev-1"}\n', stderr=""
+        )
+        with mock.patch.object(
+            push_device.subprocess, "run", return_value=ok_proc
+        ) as run_mock:
+            result = reconcile_device(workspace=self.tmp, device_id="dev-1")
+        self.assertEqual(result, {"ok": True, "error": None})
+        argv = run_mock.call_args.args[0]
+        self.assertIn("reconcile", argv)
+        kwargs = run_mock.call_args.kwargs
+        self.assertEqual(kwargs["timeout"], push_device.DEFAULT_RECONCILE_TIMEOUT_S)
+        if os.name == "nt":
+            self.assertTrue(kwargs["creationflags"] & subprocess.CREATE_NO_WINDOW)
+
+        with mock.patch.object(
+            push_device.subprocess,
+            "run",
+            side_effect=subprocess.TimeoutExpired(["mosaico.py"], 30),
+        ):
+            result = reconcile_device(workspace=self.tmp)
+        self.assertEqual(result, {"ok": False, "error": "timeout"})
+        with mock.patch.object(
+            push_device.subprocess, "run", side_effect=OSError("no python")
+        ):
+            result = reconcile_device(workspace=self.tmp)
+        self.assertEqual(result, {"ok": False, "error": "spawn_failed"})
+        failed = subprocess.CompletedProcess(
+            args=[], returncode=4, stdout="", stderr='{"ok": false}'
+        )
+        with mock.patch.object(push_device.subprocess, "run", return_value=failed):
+            result = reconcile_device(workspace=self.tmp)
+        self.assertEqual(result, {"ok": False, "error": "reconcile_failed"})
 
     def test_package_lazy_exports(self):
         import av_bridge

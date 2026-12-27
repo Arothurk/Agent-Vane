@@ -18,6 +18,7 @@ import math
 import os
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -389,6 +390,31 @@ class OpenCodeSessionsTests(unittest.TestCase):
             default_cmd[:3], ["opencode-cli", "run", "--session"]
         )
         self.assertIn("--format", default_cmd)
+
+    def test_prompt_cli_default_spawn_is_windowless(self):
+        sessions = OpenCodeSessions(state_file=_state_file(self.tmp))
+        sessions._find_cli = lambda: "opencode-cli"
+        captured = {}
+
+        def fake_popen(command, **kwargs):
+            captured["command"] = command
+            captured.update(kwargs)
+            return object()
+
+        with mock.patch.object(
+            opencode_agents.subprocess, "Popen", side_effect=fake_popen
+        ):
+            self.assertTrue(sessions._run_default_prompt_cli("ses_9", "hi"))
+        self.assertEqual(
+            captured["command"][:3], ["opencode-cli", "run", "--session"]
+        )
+        self.assertIs(captured["stdin"], subprocess.DEVNULL)
+        if sys.platform == "win32":
+            flags = captured["creationflags"]
+            self.assertTrue(flags & subprocess.CREATE_NO_WINDOW)
+            self.assertFalse(flags & getattr(subprocess, "DETACHED_PROCESS", 0))
+        else:
+            self.assertTrue(captured["start_new_session"])
 
     def test_messages_extracts_text_and_tools_only(self):
         payload = {
@@ -1394,6 +1420,30 @@ class GatewayRawRpcTests(unittest.TestCase):
             gateway_raw_rpc._validate_base_url("http://127.0.0.1:1234/"),
             "http://127.0.0.1:1234",
         )
+
+    def test_has_orphaned_claim_reads_status_claims(self):
+        status = {
+            "running": True,
+            "reachable": True,
+            "session": {"url": "http://127.0.0.1:1234"},
+            "claims": [
+                {"device_id": "dev1", "state": "owned", "owner_alive": False},
+                {"device_id": "dev2", "state": "owned", "owner_alive": True},
+                {"device_id": "dev3", "state": "accepting", "owner_alive": False},
+            ],
+        }
+        rpc = GatewayRawRpc(device_id="dev1", status_runner=lambda: status)
+        self.addCleanup(rpc.close)
+        self.assertTrue(rpc.has_orphaned_claim())
+        for device_id in ("dev2", "dev3", None):
+            other = GatewayRawRpc(device_id=device_id, status_runner=lambda: status)
+            self.addCleanup(other.close)
+            self.assertFalse(other.has_orphaned_claim())
+        broken = GatewayRawRpc(
+            device_id="dev1", status_runner=lambda: {"running": False}
+        )
+        self.addCleanup(broken.close)
+        self.assertFalse(broken.has_orphaned_claim())
 
     def test_stale_keepalive_retries_cached_target_then_rediscovers(self):
         self.gw = _MockGateway(

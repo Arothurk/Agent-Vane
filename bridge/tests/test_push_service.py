@@ -1498,6 +1498,61 @@ class RawRpcSendTests(ServiceTestBase):
         self.assertFalse(record["ok"])
         self.assertEqual(record["error"], "network_error")
 
+    def test_raw_rpc_409_reconciles_orphaned_claim_then_next_tick_sends(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.side_effect = [RawRpcError("http_409"), b"\x00"]
+        gateway.has_orphaned_claim.return_value = True
+        svc = self.make_service(file=snap_file, raw_rpc=True, device_id="dev-1")
+        with mock.patch.object(push_service, "GatewayRawRpc", return_value=gateway), \
+                mock.patch.object(push_service, "send_rpc", side_effect=AssertionError("cli")), \
+                mock.patch.object(push_service, "reconcile_device", return_value={"ok": True}) as reconcile, \
+                mock.patch.object(push_service, "_now_unix", return_value=1000):
+            first = svc.run_tick(1)
+            second = svc.run_tick(2)
+        self.assertFalse(first["ok"])
+        self.assertEqual(first["error"], "http_409")
+        reconcile.assert_called_once_with(
+            workspace=self.ws,
+            project=push_service.DEFAULT_PROJECT,
+            device_id="dev-1",
+            python=None,
+        )
+        gateway.has_orphaned_claim.assert_called_once()
+        self.assertTrue(second["ok"])
+        self.assertTrue(second["sent"])
+        self.assertEqual(gateway.call.call_count, 2)
+
+    def test_raw_rpc_409_without_orphaned_claim_skips_reconcile(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.side_effect = RawRpcError("http_409")
+        gateway.has_orphaned_claim.return_value = False
+        svc = self.make_service(file=snap_file, raw_rpc=True, device_id="dev-1")
+        with mock.patch.object(push_service, "GatewayRawRpc", return_value=gateway), \
+                mock.patch.object(push_service, "send_rpc", side_effect=AssertionError("cli")), \
+                mock.patch.object(push_service, "reconcile_device") as reconcile, \
+                mock.patch.object(push_service, "_now_unix", return_value=1000):
+            record = svc.run_tick(1)
+        self.assertFalse(record["ok"])
+        self.assertEqual(record["error"], "http_409")
+        reconcile.assert_not_called()
+
+    def test_raw_rpc_cli_fallback_rpc_failed_reconciles_orphaned_claim(self):
+        snap_file = self.write_claude()
+        gateway = mock.MagicMock()
+        gateway.call.side_effect = RawRpcError("network_error")
+        gateway.has_orphaned_claim.return_value = True
+        svc = self.make_service(file=snap_file, raw_rpc=True, device_id="dev-1")
+        with mock.patch.object(push_service, "GatewayRawRpc", return_value=gateway), \
+                mock.patch.object(push_service, "send_rpc", return_value=_fail_send("rpc_failed")), \
+                mock.patch.object(push_service, "reconcile_device", return_value={"ok": True}) as reconcile, \
+                mock.patch.object(push_service, "_now_unix", return_value=1000):
+            record = svc.run_tick(1)
+        self.assertFalse(record["ok"])
+        self.assertEqual(record["error"], "rpc_failed")
+        reconcile.assert_called_once()
+
     def test_agent_worker_shares_gateway_client_with_push_service(self):
         snap_file = self.write_claude()
         for index, raw_rpc in enumerate((True, False)):

@@ -80,6 +80,7 @@ MAX_RESET_HOURS = 0xFFFF
 DEFAULT_PROJECT = "projects/token_dial"
 DEFAULT_INTERVAL_S = 2.0
 DEFAULT_RPC_TIMEOUT_S = 20.0
+DEFAULT_RECONCILE_TIMEOUT_S = 30.0
 
 SERVICE_ID = "0x2001"
 METHOD_ID = "1"
@@ -960,6 +961,74 @@ def send_rpc(
         "response": response,
         "detail": None,
     }
+
+
+def build_reconcile_command(
+    *,
+    workspace: str | os.PathLike[str] | None = None,
+    project: str = DEFAULT_PROJECT,
+    device_id: str | None = None,
+    python: str | None = None,
+) -> list[str]:
+    """Build the argv for ``mosaico.py iris reconcile`` (clear a dead claim)."""
+    ws = _workspace_path(workspace)
+    command = [
+        python or sys.executable,
+        str(ws / "mosaico.py"),
+        "iris",
+        "reconcile",
+        "--project",
+        project,
+        "--json",
+    ]
+    if device_id:
+        command.extend(("--device-id", str(device_id)))
+    return command
+
+
+def reconcile_device(
+    *,
+    workspace: str | os.PathLike[str] | None = None,
+    project: str = DEFAULT_PROJECT,
+    device_id: str | None = None,
+    python: str | None = None,
+    timeout: float = DEFAULT_RECONCILE_TIMEOUT_S,
+) -> dict[str, Any]:
+    """Explicitly clear a dead Gateway session's device claim.
+
+    An abrupt host shutdown (or killed Gateway) leaves the device claimed by
+    a session that no longer exists. Every later RPC is then rejected with
+    HTTP 409 until the official ``iris reconcile`` command releases it. This
+    wrapper never raises for subprocess failures; check ``result["ok"]``. The
+    CLI child is spawned without a console window on Windows.
+    """
+    command = build_reconcile_command(
+        workspace=workspace,
+        project=project,
+        device_id=device_id,
+        python=python,
+    )
+    kwargs: dict[str, Any] = {
+        "cwd": str(_workspace_path(workspace)),
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "timeout": timeout,
+        "check": False,
+    }
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    wait_quiet_window(quiet_lock_path(), timeout=5.0)
+    try:
+        proc = subprocess.run(command, **kwargs)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "timeout"}
+    except (OSError, subprocess.SubprocessError):
+        return {"ok": False, "error": "spawn_failed"}
+    if proc.returncode != 0:
+        return {"ok": False, "error": "reconcile_failed"}
+    return {"ok": True, "error": None}
 
 
 # ---------------------------------------------------------------------------

@@ -389,6 +389,29 @@ class GatewayRawRpc:
             raw = self._run_status_cli()
         return _parse_status_output(raw)
 
+    def has_orphaned_claim(self) -> bool:
+        """True when ``iris status`` shows our device owned by a dead session.
+
+        After an ungraceful host/Gateway shutdown the device claim stays in the
+        shared project registry with ``owner_alive=False``. The official CLI
+        refuses RPC in that state (HTTP 409) until an explicit reconcile.
+        Raises ``RawRpcError`` when status cannot be read.
+        """
+        device_id = self.device_id
+        if not isinstance(device_id, str) or not device_id:
+            return False
+        status = self._query_status()
+        claims = status.get("claims") if isinstance(status, Mapping) else None
+        if not isinstance(claims, list):
+            return False
+        return any(
+            isinstance(claim, Mapping)
+            and claim.get("device_id") == device_id
+            and claim.get("state") == "owned"
+            and claim.get("owner_alive") is False
+            for claim in claims
+        )
+
     def _discover(self) -> tuple[str, str]:
         env = self._env()
         env_url = env.get(GATEWAY_URL_ENV) if isinstance(env, Mapping) else None

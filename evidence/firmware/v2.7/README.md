@@ -48,6 +48,6 @@ dnd true / face_dnd true / aod_enabled false / show_30d true / default_lens 0 / 
 
 - `release-shots/`：v2.7 真机重截（`v27_main_live_5h.png`、`v27_detail_pulse.png`、`v27_hub.png`、`v27_system.png`、`v27_about.png`、`v27_main_restored.png`）。
 - `../release/media/`：最终发布素材（16:9/1:1 封面 + 8 张真机截图；`media-manifest.json` 记录来源与 SHA-256）。
-- `../release/token-dial-v2.7.0-release.zip`：官方 `project package` 产物，**2,013,863 B**，SHA-256 `399e4300f7c6242527a637239516d84e990b955b12b5ca095dded5dca3320183`，22 个文件；`project validate` 通过（`../release/validation.json`）。
+- `../release/token-dial-v2.7.0-release.zip`：官方 `project package` 产物，**2,014,845 B**，SHA-256 `8c97883045323a6a7da7f2363989c3957a1a28de613b02f020452e2d31e67f3e`，27 个文件（含 5 个本地 SVG 徽章 `docs/assets/badges/`）；`project validate` 通过（`../release/validation.json`）。
 - `../release/device/{zh-CN,en}/`：prebuilt `display.json` + MIFF/1 `title.mif`/`body.mif` + 64×64 `icon.png`（因主机缺少 libraqm/FreeType 绑定，使用自生成 prebuilt 模式，已通过官方校验）。
 - 网站发布页人工草稿已创建：`id=1072`、`public_id=VxC8ELVvND57`、`status=draft`（详见 `docs/release-v2.7.md`）；两项授权/审核规则勾选与最终提交审核留给用户。

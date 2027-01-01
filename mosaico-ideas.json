@@ -40,7 +40,13 @@
       "release/media/07_about.png",
       "release/media/08_system.png"
     ],
-    "resources": [],
+    "resources": [
+      "docs/assets/badges/firmware-v2.7.0.svg",
+      "docs/assets/badges/platform-esp32-s31.svg",
+      "docs/assets/badges/license-apache-2.0.svg",
+      "docs/assets/badges/verified-v2.7.svg",
+      "docs/assets/badges/display-480x480.svg"
+    ],
     "attachments": [
       "release/SHA256SUMS.txt"
     ]

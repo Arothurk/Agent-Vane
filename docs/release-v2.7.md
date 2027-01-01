@@ -12,8 +12,8 @@
 - ✅ 设备展示资源：`release/device/zh-CN` 与 `release/device/en`（prebuilt `display.json` + MIFF/1 字体子集 + 64×64 RGBA icon）。说明：官方 `generate` 模式需要 `freetype-py` + 主机 `libraqm`，本机不可用；改用协议支持的 `prebuilt` 模式，经 Pillow FreeType 生成并已通过官方 `validate_display` 校验。
 - ✅ 作者配置：根 `mosaico-ideas.json`（`project.category_id=30 效率工具`、tags、GitHub external_link、9 张 covers、1 个 attachments、zh-CN/en device presentation）。
 - ✅ 官方 Agent release ZIP：`release/token-dial-v2.7.0-release.zip`
-  - **2,013,863 B**，SHA-256 `399e4300f7c6242527a637239516d84e990b955b12b5ca095dded5dca3320183`
-  - 22 个文件；`mosaico.py project validate` → `{"ok": true, "status": "valid", "version": "2.7.0", "files": 22}`（`release/validation.json`）
+  - **2,014,845 B**，SHA-256 `8c97883045323a6a7da7f2363989c3957a1a28de613b02f020452e2d31e67f3e`
+  - 27 个文件（新增 `docs/assets/badges/` 5 个本地 SVG 徽章并在 README 引用；`website.resources` 已声明）；`mosaico.py project validate` → `{"ok": true, "status": "valid", "version": "2.7.0", "files": 27}`（`release/validation.json`）
   - 注意：本机标准 Python 缺少 `cryptography`；打包时通过独立 shim 目录（`agent_vane_ws/evidence/py-shim`）提供 `cryptography`（不修改系统 Python/仓库）。
   - 官方 CLI `project package` 要求 `--project` 是 ESP-IDF 项目目录；因此使用 staging 容器目录（`agent_vane_ws/evidence/v27-release-authoring`，含最小 CMakeLists + 复制后的发布文件），源文件与配置均来自 `D:\Mosaico\token_dial`。
 

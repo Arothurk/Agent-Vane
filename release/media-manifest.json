@@ -17,8 +17,8 @@
     {
       "path": "media/02_detail_pulse.png",
       "source": "evidence/firmware/v2.7/release-shots/v27_detail_pulse.png",
-      "bytes": 21866,
-      "sha256": "aa68c6e7c2061167aa7256b78f0084b587d26f923dceb05f8d518c099fd132c4",
+      "bytes": 21802,
+      "sha256": "60b5500c68d88fbc49f17dea1c189940b22ed7fff1bcc9ec269c52ec9ea7009c",
       "size": [
         480,
         480
@@ -95,8 +95,8 @@
   "covers": [
     {
       "path": "media/00_cover_16x9.png",
-      "bytes": 256337,
-      "sha256": "519955c2542a6e2173f437d2c1ddcaa7644380867c43f7f16fe1ca2b14df707f",
+      "bytes": 258386,
+      "sha256": "54fa9d9ae8219f9c23c008c0d22e22d6eb1aab5f2558e6b3db0fb51d4cc4747c",
       "size": [
         1920,
         1080
@@ -105,8 +105,8 @@
     },
     {
       "path": "media/00_cover_1x1.png",
-      "bytes": 386693,
-      "sha256": "b4dbac7366f9bdc3462fb689d6648faa0e410743537f33ce2eeca8edfc92322a",
+      "bytes": 391064,
+      "sha256": "706882bbe8b81f2c3b105743a96b01ea70cf05d4427b1c77c9c91832dc303c0c",
       "size": [
         1600,
         1600

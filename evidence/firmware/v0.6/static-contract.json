@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/v06-static-contract/v1",
-  "generated_at": "2026-12-23T00:05:54+08:00",
+  "generated_at": "2027-01-01T19:03:30+08:00",
   "tool": "verify_v06_contracts.py",
   "tool_version": "0.6.0",
   "paths": {
@@ -229,7 +229,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 23 sources exist",
+      "detail": "game.sim.json: lists av_live.c and av_hw.c; all 25 sources exist",
       "sources": [
         "main/game_entry.c",
         "components/app_game/app_game.c",
@@ -245,6 +245,7 @@
         "components/app_game_runtime/av_hub_screen.c",
         "components/app_game_runtime/av_about_view.c",
         "components/app_game_runtime/av_power_view.c",
+        "components/app_game_runtime/av_boot.c",
         "components/app_game_runtime/av_prefs.c",
         "components/app_game_runtime/av_secondary.c",
         "components/app_game_runtime/av_ui_state.c",
@@ -253,7 +254,8 @@
         "components/app_game_runtime/av_hw.c",
         "components/app_game_runtime/av_agent.c",
         "components/app_game_runtime/av_agent_screen.c",
-        "components/app_game_runtime/av_voice.c"
+        "components/app_game_runtime/av_voice.c",
+        "components/app_game_runtime/av_audio.c"
       ],
       "missing_required": [],
       "missing_source_files": []
@@ -306,7 +308,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/av_bridge/push_device.py present (41910 bytes)",
+      "detail": "bridge/av_bridge/push_device.py present (44240 bytes)",
       "path": "bridge/av_bridge/push_device.py"
     },
     {
@@ -315,7 +317,7 @@
       "status": "PASS",
       "ok": true,
       "missing": false,
-      "detail": "bridge/tests/test_push_device.py present (53942 bytes)",
+      "detail": "bridge/tests/test_push_device.py present (56268 bytes)",
       "path": "bridge/tests/test_push_device.py"
     },
     {

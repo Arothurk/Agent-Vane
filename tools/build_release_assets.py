@@ -96,7 +96,7 @@ def cover_16x9(main: Path, detail: Path, night: Path, out: Path):
 
     ring_emblem(d, 112, 112, 36, 7, ACCENT)
     d.text((168, 88), "AGENT VANE", font=font(RAJ_B, 30), fill=BONE)
-    d.text((168, 122), "RUNWAY // 余量开环", font=font(NOTO, 16, 500), fill=ASH)
+    d.text((168, 122), "DESKTOP QUOTA GAUGE // 桌面配额仪表", font=font(NOTO, 16, 500), fill=ASH)
 
     d.text((96, 232), "TOKEN DIAL", font=font(RAJ_B, 164), fill=BONE)
     d.text((102, 402), "配额罗盘", font=font(NOTO, 74, 800), fill=BONE)
@@ -107,11 +107,11 @@ def cover_16x9(main: Path, detail: Path, night: Path, out: Path):
     d.text((102, 650), "Know your runway.", font=font(RAJ_SB, 46), fill=ACCENT)
 
     d.text((102, 756), "Claude Code · Codex · OpenCode", font=font(RAJ_SB, 32), fill=BONE)
-    d.text((102, 800), "5H / WK / 30D 额度 · LIVE / STALE / DEMO 诚实状态",
+    d.text((102, 800), "5H / WK / 30D 额度 · LIVE / STALE / DEMO 状态提示",
            font=font(NOTO, 23, 500), fill=ASH)
-    d.text((102, 846), "本机 Host Bridge → ESP-Iris RPC → ESP-Mosaico 480×480 AMOLED",
+    d.text((102, 846), "Host Bridge 通过 USB 发送数据 · ESP-Mosaico 480×480 AMOLED",
            font=font(NOTO, 21, 400), fill=ASH)
-    d.text((102, 884), "凭证只留主机 · 固件离线运行 · 本机 Web 控制台",
+    d.text((102, 884), "API 密钥只留电脑 · 固件离线运行 · 本机 Web 控制台",
            font=font(NOTO, 21, 400), fill=ASH)
 
     d.line([(96, 974), (1824, 974)], fill=TRACK, width=1)
@@ -128,10 +128,10 @@ def cover_16x9(main: Path, detail: Path, night: Path, out: Path):
     d.text((1588, 412), "DETAIL · PULSE（真机）", font=font(NOTO, 16, 500), fill=ASH)
 
     paste_round(im, night, 1584, 500, 270)
-    d.text((1588, 782), "NIGHT DIAL · 夜间 DND（真机）", font=font(NOTO, 16, 500), fill=ASH)
+    d.text((1588, 782), "NIGHT DIAL · 夜间免打扰（真机）", font=font(NOTO, 16, 500), fill=ASH)
 
     d.line([(1036, 842), (1854, 842)], fill=TRACK, width=1)
-    d.text((1036, 858), "真实设备截图 · 480×480 AMOLED · 无外部素材/字体依赖",
+    d.text((1036, 858), "真机截图 · 480×480 AMOLED",
            font=font(NOTO, 17, 400), fill=ASH)
     im.save(out, optimize=True)
 
@@ -142,7 +142,7 @@ def cover_1x1(main: Path, detail: Path, night: Path, about: Path, out: Path):
     d = ImageDraw.Draw(im)
     ring_emblem(d, 118, 112, 34, 7, ACCENT)
     d.text((172, 86), "AGENT VANE", font=font(RAJ_B, 30), fill=BONE)
-    d.text((172, 120), "RUNWAY // 余量开环", font=font(NOTO, 16, 500), fill=ASH)
+    d.text((172, 120), "DESKTOP QUOTA GAUGE // 桌面配额仪表", font=font(NOTO, 16, 500), fill=ASH)
     d.text((96, 176), "TOKEN DIAL", font=font(RAJ_B, 122), fill=BONE)
     d.text((800, 206), "配额罗盘", font=font(NOTO, 58, 800), fill=BONE)
     d.text((100, 306), "还剩多少，一眼知道。 / Know your runway.",
@@ -152,8 +152,8 @@ def cover_1x1(main: Path, detail: Path, night: Path, about: Path, out: Path):
     tiles = [
         (main, "MAIN · 5H · LIVE"),
         (detail, "DETAIL · PULSE"),
-        (about, "ABOUT · 隐私理念"),
-        (night, "NIGHT DIAL · 夜间 DND"),
+        (about, "ABOUT · 隐私说明"),
+        (night, "NIGHT DIAL · 夜间免打扰"),
     ]
     size = 524
     gap = 28

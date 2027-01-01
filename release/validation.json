@@ -2,7 +2,7 @@
   "command": "project validate",
   "files": 27,
   "ok": true,
-  "sha256": "8c97883045323a6a7da7f2363989c3957a1a28de613b02f020452e2d31e67f3e",
+  "sha256": "310683cf92aba0f503d8d6916811ba529053ddf2444bd55d2bcc4ad9af22459b",
   "status": "valid",
   "version": "2.7.0"
 }

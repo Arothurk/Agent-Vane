@@ -957,7 +957,7 @@ def render_cjk_preview(cjk_data: dict, out_path: Path) -> list[dict]:
     tr.draw(face, 24, 0, "息屏显示", 40, 152, COL_BONE, "label-24")
 
     # 18px privacy copy (CJK + middle dot + spaces).
-    tr.draw(face, 18, 0, "仅每日聚合 · 不存提示词", 40, 188, COL_ASH, "privacy-18")
+    tr.draw(face, 18, 0, "只记录每日用量 · 不保存对话内容", 40, 188, COL_ASH, "privacy-18")
 
     # 16px mixed CJK/ASCII hint, centered.
     tr.draw_centered(face, 16, 0, "点击/横滑: 标签 · 下滑: 返回", 240, 222,

@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/ui-assets-contrast/v1",
-  "generated_at": "2026-12-23T00:06:01+08:00",
+  "generated_at": "2027-01-01T19:03:39+08:00",
   "standard": "WCAG 2.1 relative luminance / contrast ratio",
   "thresholds": {
     "normal_text": 4.5,
@@ -365,6 +365,246 @@
       "hex": "#0F1114",
       "alpha": 255,
       "luminance": 0.005529625015145835
+    },
+    "AV_COL_SURFACE_TOP": {
+      "rgb": [
+        23,
+        27,
+        32
+      ],
+      "rgba": [
+        23,
+        27,
+        32,
+        255
+      ],
+      "hex": "#171B20",
+      "alpha": 255,
+      "luminance": 0.01070308824747981
+    },
+    "AV_COL_SURFACE_BOT": {
+      "rgb": [
+        12,
+        15,
+        20
+      ],
+      "rgba": [
+        12,
+        15,
+        20,
+        255
+      ],
+      "hex": "#0C0F14",
+      "alpha": 255,
+      "luminance": 0.004703171202005201
+    },
+    "AV_COL_SURFACE_SEL_TOP": {
+      "rgb": [
+        28,
+        34,
+        39
+      ],
+      "rgba": [
+        28,
+        34,
+        39,
+        255
+      ],
+      "hex": "#1C2227",
+      "alpha": 255,
+      "luminance": 0.015374146592916341
+    },
+    "AV_COL_SURFACE_SEL_BOT": {
+      "rgb": [
+        14,
+        16,
+        19
+      ],
+      "rgba": [
+        14,
+        16,
+        19,
+        255
+      ],
+      "hex": "#0E1013",
+      "alpha": 255,
+      "luminance": 0.0051096142778911625
+    },
+    "AV_COL_CHIP_TOP": {
+      "rgb": [
+        27,
+        31,
+        37
+      ],
+      "rgba": [
+        27,
+        31,
+        37,
+        255
+      ],
+      "hex": "#1B1F25",
+      "alpha": 255,
+      "luminance": 0.013465561674469998
+    },
+    "AV_COL_CHIP_BOT": {
+      "rgb": [
+        11,
+        13,
+        16
+      ],
+      "rgba": [
+        11,
+        13,
+        16,
+        255
+      ],
+      "hex": "#0B0D10",
+      "alpha": 255,
+      "luminance": 0.003964056620942351
+    },
+    "AV_COL_CONTROL_TOP": {
+      "rgb": [
+        34,
+        39,
+        46
+      ],
+      "rgba": [
+        34,
+        39,
+        46,
+        255
+      ],
+      "hex": "#22272E",
+      "alpha": 255,
+      "luminance": 0.019883760643966353
+    },
+    "AV_COL_CONTROL_BOT": {
+      "rgb": [
+        24,
+        28,
+        34
+      ],
+      "rgba": [
+        24,
+        28,
+        34,
+        255
+      ],
+      "hex": "#181C22",
+      "alpha": 255,
+      "luminance": 0.01140191101363476
+    },
+    "AV_COL_HAIRLINE_BASE": {
+      "rgb": [
+        150,
+        164,
+        184
+      ],
+      "rgba": [
+        150,
+        164,
+        184,
+        255
+      ],
+      "hex": "#96A4B8",
+      "alpha": 255,
+      "luminance": 0.36495640926624895
+    },
+    "AV_COL_WELL_TOP": {
+      "rgb": [
+        40,
+        45,
+        52
+      ],
+      "rgba": [
+        40,
+        45,
+        52,
+        255
+      ],
+      "hex": "#282D34",
+      "alpha": 255,
+      "luminance": 0.025758217556721853
+    },
+    "AV_COL_WELL_BOT": {
+      "rgb": [
+        28,
+        32,
+        38
+      ],
+      "rgba": [
+        28,
+        32,
+        38,
+        255
+      ],
+      "hex": "#1C2026",
+      "alpha": 255,
+      "luminance": 0.014198406726229696
+    },
+    "AV_COL_BEVEL_LIGHT": {
+      "rgb": [
+        48,
+        53,
+        61
+      ],
+      "rgba": [
+        48,
+        53,
+        61,
+        255
+      ],
+      "hex": "#30353D",
+      "alpha": 255,
+      "luminance": 0.03511506263361544
+    },
+    "AV_COL_BEVEL_DEEP": {
+      "rgb": [
+        20,
+        23,
+        27
+      ],
+      "rgba": [
+        20,
+        23,
+        27,
+        255
+      ],
+      "hex": "#14171B",
+      "alpha": 255,
+      "luminance": 0.00840646643512424
+    },
+    "AV_COL_SHEEN": {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "rgba": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hex": "#FFFFFF",
+      "alpha": 255,
+      "luminance": 1.0
+    },
+    "AV_COL_STROKE_SOFT": {
+      "rgb": [
+        60,
+        66,
+        76
+      ],
+      "rgba": [
+        60,
+        66,
+        76,
+        255
+      ],
+      "hex": "#3C424C",
+      "alpha": 255,
+      "luminance": 0.05378890838329271
     }
   },
   "missing_theme_tokens": [],
@@ -402,14 +642,14 @@
         "components/app_game_runtime/av_about_view.c:272",
         "components/app_game_runtime/av_about_view.c:285",
         "components/app_game_runtime/av_about_view.c:290",
-        "components/app_game_runtime/av_about_view.c:308",
         "components/app_game_runtime/av_about_view.c:314",
-        "components/app_game_runtime/av_about_view.c:392",
-        "components/app_game_runtime/av_about_view.c:405",
-        "components/app_game_runtime/av_about_view.c:425",
-        "components/app_game_runtime/av_about_view.c:434",
-        "components/app_game_runtime/av_about_view.c:487",
-        "components/app_game_runtime/av_agent_screen.c:205"
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
       ]
     },
     {
@@ -445,14 +685,14 @@
         "components/app_game_runtime/av_about_view.c:272",
         "components/app_game_runtime/av_about_view.c:285",
         "components/app_game_runtime/av_about_view.c:290",
-        "components/app_game_runtime/av_about_view.c:308",
         "components/app_game_runtime/av_about_view.c:314",
-        "components/app_game_runtime/av_about_view.c:392",
-        "components/app_game_runtime/av_about_view.c:405",
-        "components/app_game_runtime/av_about_view.c:425",
-        "components/app_game_runtime/av_about_view.c:434",
-        "components/app_game_runtime/av_about_view.c:487",
-        "components/app_game_runtime/av_agent_screen.c:205"
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
       ]
     },
     {
@@ -488,14 +728,14 @@
         "components/app_game_runtime/av_about_view.c:272",
         "components/app_game_runtime/av_about_view.c:285",
         "components/app_game_runtime/av_about_view.c:290",
-        "components/app_game_runtime/av_about_view.c:308",
         "components/app_game_runtime/av_about_view.c:314",
-        "components/app_game_runtime/av_about_view.c:392",
-        "components/app_game_runtime/av_about_view.c:405",
-        "components/app_game_runtime/av_about_view.c:425",
-        "components/app_game_runtime/av_about_view.c:434",
-        "components/app_game_runtime/av_about_view.c:487",
-        "components/app_game_runtime/av_agent_screen.c:205"
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
       ]
     },
     {
@@ -531,14 +771,14 @@
         "components/app_game_runtime/av_about_view.c:272",
         "components/app_game_runtime/av_about_view.c:285",
         "components/app_game_runtime/av_about_view.c:290",
-        "components/app_game_runtime/av_about_view.c:308",
         "components/app_game_runtime/av_about_view.c:314",
-        "components/app_game_runtime/av_about_view.c:392",
-        "components/app_game_runtime/av_about_view.c:405",
-        "components/app_game_runtime/av_about_view.c:425",
-        "components/app_game_runtime/av_about_view.c:434",
-        "components/app_game_runtime/av_about_view.c:487",
-        "components/app_game_runtime/av_agent_screen.c:205"
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187"
       ]
     },
     {
@@ -570,18 +810,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -613,18 +853,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -656,18 +896,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -699,18 +939,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -742,18 +982,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -785,18 +1025,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -828,18 +1068,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -871,18 +1111,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -914,12 +1154,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     {
@@ -951,12 +1191,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     {
@@ -988,12 +1228,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     {
@@ -1025,12 +1265,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     {
@@ -1063,17 +1303,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_hub_screen.c:472",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_hub_screen.c:470",
         "components/app_game_runtime/av_main_screen.c:48",
-        "components/app_game_runtime/av_main_screen.c:460",
-        "components/app_game_runtime/av_main_screen.c:526",
-        "components/app_game_runtime/av_main_screen.c:529",
-        "components/app_game_runtime/av_main_screen.c:1278",
-        "components/app_game_runtime/av_main_screen.c:2190",
-        "components/app_game_runtime/av_power_view.c:209"
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:545",
+        "components/app_game_runtime/av_main_screen.c:1411",
+        "components/app_game_runtime/av_main_screen.c:2434"
       ]
     },
     {
@@ -1106,17 +1346,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_hub_screen.c:472",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_hub_screen.c:470",
         "components/app_game_runtime/av_main_screen.c:48",
-        "components/app_game_runtime/av_main_screen.c:460",
-        "components/app_game_runtime/av_main_screen.c:526",
-        "components/app_game_runtime/av_main_screen.c:529",
-        "components/app_game_runtime/av_main_screen.c:1278",
-        "components/app_game_runtime/av_main_screen.c:2190",
-        "components/app_game_runtime/av_power_view.c:209"
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:545",
+        "components/app_game_runtime/av_main_screen.c:1411",
+        "components/app_game_runtime/av_main_screen.c:2434"
       ]
     },
     {
@@ -1149,17 +1389,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_hub_screen.c:472",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_hub_screen.c:470",
         "components/app_game_runtime/av_main_screen.c:48",
-        "components/app_game_runtime/av_main_screen.c:460",
-        "components/app_game_runtime/av_main_screen.c:526",
-        "components/app_game_runtime/av_main_screen.c:529",
-        "components/app_game_runtime/av_main_screen.c:1278",
-        "components/app_game_runtime/av_main_screen.c:2190",
-        "components/app_game_runtime/av_power_view.c:209"
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:545",
+        "components/app_game_runtime/av_main_screen.c:1411",
+        "components/app_game_runtime/av_main_screen.c:2434"
       ]
     },
     {
@@ -1191,18 +1431,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:319",
-        "components/app_game_runtime/av_detail_screen.c:457",
-        "components/app_game_runtime/av_detail_screen.c:458",
-        "components/app_game_runtime/av_detail_screen.c:459",
-        "components/app_game_runtime/av_detail_screen.c:463",
-        "components/app_game_runtime/av_detail_screen.c:464",
-        "components/app_game_runtime/av_detail_screen.c:513",
-        "components/app_game_runtime/av_detail_screen.c:528",
-        "components/app_game_runtime/av_detail_screen.c:535",
-        "components/app_game_runtime/av_detail_screen.c:1793",
-        "components/app_game_runtime/av_detail_screen.c:1794",
-        "components/app_game_runtime/av_detail_screen.c:2038"
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:462",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:516",
+        "components/app_game_runtime/av_detail_screen.c:531",
+        "components/app_game_runtime/av_detail_screen.c:538"
       ]
     },
     {
@@ -1234,18 +1474,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:319",
-        "components/app_game_runtime/av_detail_screen.c:457",
-        "components/app_game_runtime/av_detail_screen.c:458",
-        "components/app_game_runtime/av_detail_screen.c:459",
-        "components/app_game_runtime/av_detail_screen.c:463",
-        "components/app_game_runtime/av_detail_screen.c:464",
-        "components/app_game_runtime/av_detail_screen.c:513",
-        "components/app_game_runtime/av_detail_screen.c:528",
-        "components/app_game_runtime/av_detail_screen.c:535",
-        "components/app_game_runtime/av_detail_screen.c:1793",
-        "components/app_game_runtime/av_detail_screen.c:1794",
-        "components/app_game_runtime/av_detail_screen.c:2038"
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:462",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:516",
+        "components/app_game_runtime/av_detail_screen.c:531",
+        "components/app_game_runtime/av_detail_screen.c:538"
       ]
     },
     {
@@ -1277,18 +1517,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:319",
-        "components/app_game_runtime/av_detail_screen.c:457",
-        "components/app_game_runtime/av_detail_screen.c:458",
-        "components/app_game_runtime/av_detail_screen.c:459",
-        "components/app_game_runtime/av_detail_screen.c:463",
-        "components/app_game_runtime/av_detail_screen.c:464",
-        "components/app_game_runtime/av_detail_screen.c:513",
-        "components/app_game_runtime/av_detail_screen.c:528",
-        "components/app_game_runtime/av_detail_screen.c:535",
-        "components/app_game_runtime/av_detail_screen.c:1793",
-        "components/app_game_runtime/av_detail_screen.c:1794",
-        "components/app_game_runtime/av_detail_screen.c:2038"
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:462",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:516",
+        "components/app_game_runtime/av_detail_screen.c:531",
+        "components/app_game_runtime/av_detail_screen.c:538"
       ]
     },
     {
@@ -1320,18 +1560,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:469",
-        "components/app_game_runtime/av_detail_screen.c:470",
-        "components/app_game_runtime/av_detail_screen.c:510",
-        "components/app_game_runtime/av_detail_screen.c:532",
-        "components/app_game_runtime/av_detail_screen.c:1797",
-        "components/app_game_runtime/av_detail_screen.c:1798",
-        "components/app_game_runtime/av_main_screen.c:481",
-        "components/app_game_runtime/av_main_screen.c:482",
-        "components/app_game_runtime/av_main_screen.c:483",
-        "components/app_game_runtime/av_main_screen.c:484",
-        "components/app_game_runtime/av_main_screen.c:485",
-        "components/app_game_runtime/av_main_screen.c:486"
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:473",
+        "components/app_game_runtime/av_detail_screen.c:513",
+        "components/app_game_runtime/av_detail_screen.c:535",
+        "components/app_game_runtime/av_detail_screen.c:1893",
+        "components/app_game_runtime/av_detail_screen.c:1894",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:499"
       ]
     },
     {
@@ -1363,18 +1603,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:469",
-        "components/app_game_runtime/av_detail_screen.c:470",
-        "components/app_game_runtime/av_detail_screen.c:510",
-        "components/app_game_runtime/av_detail_screen.c:532",
-        "components/app_game_runtime/av_detail_screen.c:1797",
-        "components/app_game_runtime/av_detail_screen.c:1798",
-        "components/app_game_runtime/av_main_screen.c:481",
-        "components/app_game_runtime/av_main_screen.c:482",
-        "components/app_game_runtime/av_main_screen.c:483",
-        "components/app_game_runtime/av_main_screen.c:484",
-        "components/app_game_runtime/av_main_screen.c:485",
-        "components/app_game_runtime/av_main_screen.c:486"
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:473",
+        "components/app_game_runtime/av_detail_screen.c:513",
+        "components/app_game_runtime/av_detail_screen.c:535",
+        "components/app_game_runtime/av_detail_screen.c:1893",
+        "components/app_game_runtime/av_detail_screen.c:1894",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:499"
       ]
     },
     {
@@ -1406,18 +1646,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:469",
-        "components/app_game_runtime/av_detail_screen.c:470",
-        "components/app_game_runtime/av_detail_screen.c:510",
-        "components/app_game_runtime/av_detail_screen.c:532",
-        "components/app_game_runtime/av_detail_screen.c:1797",
-        "components/app_game_runtime/av_detail_screen.c:1798",
-        "components/app_game_runtime/av_main_screen.c:481",
-        "components/app_game_runtime/av_main_screen.c:482",
-        "components/app_game_runtime/av_main_screen.c:483",
-        "components/app_game_runtime/av_main_screen.c:484",
-        "components/app_game_runtime/av_main_screen.c:485",
-        "components/app_game_runtime/av_main_screen.c:486"
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:473",
+        "components/app_game_runtime/av_detail_screen.c:513",
+        "components/app_game_runtime/av_detail_screen.c:535",
+        "components/app_game_runtime/av_detail_screen.c:1893",
+        "components/app_game_runtime/av_detail_screen.c:1894",
+        "components/app_game_runtime/av_main_screen.c:494",
+        "components/app_game_runtime/av_main_screen.c:495",
+        "components/app_game_runtime/av_main_screen.c:496",
+        "components/app_game_runtime/av_main_screen.c:497",
+        "components/app_game_runtime/av_main_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:499"
       ]
     },
     {
@@ -1449,18 +1689,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
-        "components/app_game_runtime/av_main_screen.c:494",
-        "components/app_game_runtime/av_main_screen.c:495",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189"
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510"
       ]
     },
     {
@@ -1492,18 +1732,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
-        "components/app_game_runtime/av_main_screen.c:494",
-        "components/app_game_runtime/av_main_screen.c:495",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189"
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510"
       ]
     },
     {
@@ -1535,18 +1775,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
-        "components/app_game_runtime/av_main_screen.c:494",
-        "components/app_game_runtime/av_main_screen.c:495",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189"
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510"
       ]
     },
     {
@@ -1579,17 +1819,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:489",
-        "components/app_game_runtime/av_detail_screen.c:490",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_detail_screen.c:1717",
-        "components/app_game_runtime/av_detail_screen.c:1913",
-        "components/app_game_runtime/av_detail_screen.c:1922",
-        "components/app_game_runtime/av_detail_screen.c:1931",
-        "components/app_game_runtime/av_hub_screen.c:472",
-        "components/app_game_runtime/av_main_screen.c:515"
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:493",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_detail_screen.c:1807",
+        "components/app_game_runtime/av_detail_screen.c:2009",
+        "components/app_game_runtime/av_detail_screen.c:2018",
+        "components/app_game_runtime/av_detail_screen.c:2027",
+        "components/app_game_runtime/av_hub_screen.c:470"
       ]
     },
     {
@@ -1622,17 +1862,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:489",
-        "components/app_game_runtime/av_detail_screen.c:490",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_detail_screen.c:1717",
-        "components/app_game_runtime/av_detail_screen.c:1913",
-        "components/app_game_runtime/av_detail_screen.c:1922",
-        "components/app_game_runtime/av_detail_screen.c:1931",
-        "components/app_game_runtime/av_hub_screen.c:472",
-        "components/app_game_runtime/av_main_screen.c:515"
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:493",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_detail_screen.c:1807",
+        "components/app_game_runtime/av_detail_screen.c:2009",
+        "components/app_game_runtime/av_detail_screen.c:2018",
+        "components/app_game_runtime/av_detail_screen.c:2027",
+        "components/app_game_runtime/av_hub_screen.c:470"
       ]
     },
     {
@@ -1665,17 +1905,17 @@
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:489",
-        "components/app_game_runtime/av_detail_screen.c:490",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_detail_screen.c:1717",
-        "components/app_game_runtime/av_detail_screen.c:1913",
-        "components/app_game_runtime/av_detail_screen.c:1922",
-        "components/app_game_runtime/av_detail_screen.c:1931",
-        "components/app_game_runtime/av_hub_screen.c:472",
-        "components/app_game_runtime/av_main_screen.c:515"
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:493",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_detail_screen.c:1807",
+        "components/app_game_runtime/av_detail_screen.c:2009",
+        "components/app_game_runtime/av_detail_screen.c:2018",
+        "components/app_game_runtime/av_detail_screen.c:2027",
+        "components/app_game_runtime/av_hub_screen.c:470"
       ]
     },
     {
@@ -1707,18 +1947,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/app_game_runtime.c:1117",
+        "components/app_game_runtime/app_game_runtime.c:1980",
+        "components/app_game_runtime/app_game_runtime.c:2204",
+        "components/app_game_runtime/app_game_runtime.c:3007",
         "components/app_game_runtime/av_about_view.c:51",
-        "components/app_game_runtime/av_about_view.c:530",
+        "components/app_game_runtime/av_about_view.c:550",
         "components/app_game_runtime/av_agent_screen.c:6",
-        "components/app_game_runtime/av_agent_screen.c:400",
-        "components/app_game_runtime/av_detail_screen.c:465",
-        "components/app_game_runtime/av_detail_screen.c:471",
-        "components/app_game_runtime/av_detail_screen.c:477",
-        "components/app_game_runtime/av_detail_screen.c:998",
-        "components/app_game_runtime/av_detail_screen.c:1524",
-        "components/app_game_runtime/av_detail_screen.c:2000",
-        "components/app_game_runtime/av_detail_screen.c:2189"
+        "components/app_game_runtime/av_agent_screen.c:499",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:468"
       ]
     },
     {
@@ -1750,18 +1990,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/app_game_runtime.c:1117",
+        "components/app_game_runtime/app_game_runtime.c:1980",
+        "components/app_game_runtime/app_game_runtime.c:2204",
+        "components/app_game_runtime/app_game_runtime.c:3007",
         "components/app_game_runtime/av_about_view.c:51",
-        "components/app_game_runtime/av_about_view.c:530",
+        "components/app_game_runtime/av_about_view.c:550",
         "components/app_game_runtime/av_agent_screen.c:6",
-        "components/app_game_runtime/av_agent_screen.c:400",
-        "components/app_game_runtime/av_detail_screen.c:465",
-        "components/app_game_runtime/av_detail_screen.c:471",
-        "components/app_game_runtime/av_detail_screen.c:477",
-        "components/app_game_runtime/av_detail_screen.c:998",
-        "components/app_game_runtime/av_detail_screen.c:1524",
-        "components/app_game_runtime/av_detail_screen.c:2000",
-        "components/app_game_runtime/av_detail_screen.c:2189"
+        "components/app_game_runtime/av_agent_screen.c:499",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:468"
       ]
     },
     {
@@ -1793,18 +2033,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/app_game_runtime.c:1117",
+        "components/app_game_runtime/app_game_runtime.c:1980",
+        "components/app_game_runtime/app_game_runtime.c:2204",
+        "components/app_game_runtime/app_game_runtime.c:3007",
         "components/app_game_runtime/av_about_view.c:51",
-        "components/app_game_runtime/av_about_view.c:530",
+        "components/app_game_runtime/av_about_view.c:550",
         "components/app_game_runtime/av_agent_screen.c:6",
-        "components/app_game_runtime/av_agent_screen.c:400",
-        "components/app_game_runtime/av_detail_screen.c:465",
-        "components/app_game_runtime/av_detail_screen.c:471",
-        "components/app_game_runtime/av_detail_screen.c:477",
-        "components/app_game_runtime/av_detail_screen.c:998",
-        "components/app_game_runtime/av_detail_screen.c:1524",
-        "components/app_game_runtime/av_detail_screen.c:2000",
-        "components/app_game_runtime/av_detail_screen.c:2189"
+        "components/app_game_runtime/av_agent_screen.c:499",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:468"
       ]
     },
     {
@@ -1836,18 +2076,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/app_game_runtime.c:1117",
+        "components/app_game_runtime/app_game_runtime.c:1980",
+        "components/app_game_runtime/app_game_runtime.c:2204",
+        "components/app_game_runtime/app_game_runtime.c:3007",
         "components/app_game_runtime/av_about_view.c:51",
-        "components/app_game_runtime/av_about_view.c:530",
+        "components/app_game_runtime/av_about_view.c:550",
         "components/app_game_runtime/av_agent_screen.c:6",
-        "components/app_game_runtime/av_agent_screen.c:400",
-        "components/app_game_runtime/av_detail_screen.c:465",
-        "components/app_game_runtime/av_detail_screen.c:471",
-        "components/app_game_runtime/av_detail_screen.c:477",
-        "components/app_game_runtime/av_detail_screen.c:998",
-        "components/app_game_runtime/av_detail_screen.c:1524",
-        "components/app_game_runtime/av_detail_screen.c:2000",
-        "components/app_game_runtime/av_detail_screen.c:2189"
+        "components/app_game_runtime/av_agent_screen.c:499",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:468"
       ]
     },
     {
@@ -1879,18 +2119,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
-        "components/app_game_runtime/av_main_screen.c:494",
-        "components/app_game_runtime/av_main_screen.c:495",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189"
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510"
       ]
     },
     {
@@ -1922,18 +2162,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
-        "components/app_game_runtime/av_main_screen.c:494",
-        "components/app_game_runtime/av_main_screen.c:495",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189"
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510"
       ]
     }
   ],
@@ -1967,18 +2207,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -2010,18 +2250,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -2053,12 +2293,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     }
   ],
@@ -2093,18 +2333,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477"
       ]
     },
     {
@@ -2136,18 +2376,18 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595"
       ]
     },
     {
@@ -2179,12 +2419,12 @@
       "non_text_threshold": 3.0,
       "passes_non_text_3_0": true,
       "fg_usage_sites": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     }
   ],
@@ -2205,7 +2445,7 @@
       "threshold": 4.5,
       "passes_threshold": true,
       "severity": "pass",
-      "source": "components/app_game_runtime/av_main_screen.c:2077",
+      "source": "components/app_game_runtime/av_main_screen.c:2291",
       "notes": "Source uses hardcoded pill gradient colors instead of av_theme tokens; computed against actual v0.4 gradient endpoints."
     },
     {
@@ -2223,324 +2463,313 @@
       "threshold": 4.5,
       "passes_threshold": true,
       "severity": "pass",
-      "source": "components/app_game_runtime/av_main_screen.c:2078",
+      "source": "components/app_game_runtime/av_main_screen.c:2292",
       "notes": "Source uses hardcoded pill gradient colors instead of av_theme tokens; computed against actual v0.4 gradient endpoints."
     }
   ],
   "token_usage": {
     "AV_COL_VOID": {
-      "count": 32,
+      "count": 43,
       "sites_sample": [
-        "components/app_game_runtime/app_game_runtime.c:1117",
+        "components/app_game_runtime/app_game_runtime.c:1980",
+        "components/app_game_runtime/app_game_runtime.c:2204",
+        "components/app_game_runtime/app_game_runtime.c:3007",
         "components/app_game_runtime/av_about_view.c:51",
-        "components/app_game_runtime/av_about_view.c:530",
+        "components/app_game_runtime/av_about_view.c:550",
         "components/app_game_runtime/av_agent_screen.c:6",
-        "components/app_game_runtime/av_agent_screen.c:400",
-        "components/app_game_runtime/av_detail_screen.c:465",
-        "components/app_game_runtime/av_detail_screen.c:471",
-        "components/app_game_runtime/av_detail_screen.c:477",
-        "components/app_game_runtime/av_detail_screen.c:998",
-        "components/app_game_runtime/av_detail_screen.c:1524",
-        "components/app_game_runtime/av_detail_screen.c:2000",
-        "components/app_game_runtime/av_detail_screen.c:2189",
-        "components/app_game_runtime/av_detail_screen.c:2215",
+        "components/app_game_runtime/av_agent_screen.c:499",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_boot.c:127",
+        "components/app_game_runtime/av_boot.c:266",
+        "components/app_game_runtime/av_detail_screen.c:468",
+        "components/app_game_runtime/av_detail_screen.c:474",
+        "components/app_game_runtime/av_detail_screen.c:480",
+        "components/app_game_runtime/av_detail_screen.c:1046",
+        "components/app_game_runtime/av_detail_screen.c:1049",
+        "components/app_game_runtime/av_detail_screen.c:1587",
+        "components/app_game_runtime/av_detail_screen.c:1602",
+        "components/app_game_runtime/av_detail_screen.c:2096",
+        "components/app_game_runtime/av_detail_screen.c:2287",
+        "components/app_game_runtime/av_detail_screen.c:2376",
         "components/app_game_runtime/av_hub_screen.c:60",
-        "components/app_game_runtime/av_hub_screen.c:750",
-        "components/app_game_runtime/av_hub_screen.c:1076",
-        "components/app_game_runtime/av_hub_screen.c:1329",
-        "components/app_game_runtime/av_main_screen.c:473",
-        "components/app_game_runtime/av_main_screen.c:484",
-        "components/app_game_runtime/av_main_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:1416",
-        "components/app_game_runtime/av_main_screen.c:2162",
-        "components/app_game_runtime/av_main_screen.c:2176",
-        "components/app_game_runtime/av_power_view.c:313"
+        "components/app_game_runtime/av_hub_screen.c:757",
+        "components/app_game_runtime/av_hub_screen.c:1109"
       ]
     },
     "AV_COL_CARBON": {
-      "count": 21,
+      "count": 14,
       "sites_sample": [
-        "components/app_game_runtime/av_about_view.c:365",
-        "components/app_game_runtime/av_about_view.c:499",
         "components/app_game_runtime/av_agent_screen.c:15",
-        "components/app_game_runtime/av_agent_screen.c:236",
-        "components/app_game_runtime/av_agent_screen.c:240",
-        "components/app_game_runtime/av_agent_screen.c:241",
-        "components/app_game_runtime/av_agent_screen.c:356",
-        "components/app_game_runtime/av_agent_screen.c:373",
-        "components/app_game_runtime/av_detail_screen.c:458",
-        "components/app_game_runtime/av_detail_screen.c:483",
-        "components/app_game_runtime/av_detail_screen.c:489",
-        "components/app_game_runtime/av_detail_screen.c:496",
-        "components/app_game_runtime/av_main_screen.c:462",
-        "components/app_game_runtime/av_main_screen.c:507",
-        "components/app_game_runtime/av_main_screen.c:517",
-        "components/app_game_runtime/av_main_screen.c:528",
-        "components/app_game_runtime/av_secondary.c:219",
-        "components/app_game_runtime/av_secondary.c:252",
-        "components/app_game_runtime/av_secondary.c:260",
-        "components/app_game_runtime/av_secondary.c:269",
-        "components/app_game_runtime/av_voice.c:1133"
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:486",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:499",
+        "components/app_game_runtime/av_main_screen.c:474",
+        "components/app_game_runtime/av_main_screen.c:520",
+        "components/app_game_runtime/av_main_screen.c:531",
+        "components/app_game_runtime/av_main_screen.c:543",
+        "components/app_game_runtime/av_secondary.c:220",
+        "components/app_game_runtime/av_secondary.c:253",
+        "components/app_game_runtime/av_secondary.c:261",
+        "components/app_game_runtime/av_secondary.c:270",
+        "components/app_game_runtime/av_voice.c:1355"
       ]
     },
     "AV_COL_BONE": {
-      "count": 119,
+      "count": 135,
       "sites_sample": [
         "components/app_game_runtime/av_about_view.c:269",
         "components/app_game_runtime/av_about_view.c:272",
         "components/app_game_runtime/av_about_view.c:285",
         "components/app_game_runtime/av_about_view.c:290",
-        "components/app_game_runtime/av_about_view.c:308",
         "components/app_game_runtime/av_about_view.c:314",
-        "components/app_game_runtime/av_about_view.c:392",
-        "components/app_game_runtime/av_about_view.c:405",
-        "components/app_game_runtime/av_about_view.c:425",
-        "components/app_game_runtime/av_about_view.c:434",
-        "components/app_game_runtime/av_about_view.c:487",
-        "components/app_game_runtime/av_agent_screen.c:205",
-        "components/app_game_runtime/av_agent_screen.c:208",
-        "components/app_game_runtime/av_agent_screen.c:212",
-        "components/app_game_runtime/av_agent_screen.c:219",
-        "components/app_game_runtime/av_agent_screen.c:292",
-        "components/app_game_runtime/av_agent_screen.c:363",
-        "components/app_game_runtime/av_agent_screen.c:379",
-        "components/app_game_runtime/av_agent_screen.c:466",
-        "components/app_game_runtime/av_detail_screen.c:457",
-        "components/app_game_runtime/av_detail_screen.c:463",
-        "components/app_game_runtime/av_detail_screen.c:469",
-        "components/app_game_runtime/av_detail_screen.c:495",
-        "components/app_game_runtime/av_detail_screen.c:891"
+        "components/app_game_runtime/av_about_view.c:320",
+        "components/app_game_runtime/av_about_view.c:406",
+        "components/app_game_runtime/av_about_view.c:419",
+        "components/app_game_runtime/av_about_view.c:439",
+        "components/app_game_runtime/av_about_view.c:448",
+        "components/app_game_runtime/av_about_view.c:510",
+        "components/app_game_runtime/av_agent_screen.c:187",
+        "components/app_game_runtime/av_agent_screen.c:190",
+        "components/app_game_runtime/av_agent_screen.c:194",
+        "components/app_game_runtime/av_agent_screen.c:201",
+        "components/app_game_runtime/av_agent_screen.c:287",
+        "components/app_game_runtime/av_agent_screen.c:351",
+        "components/app_game_runtime/av_agent_screen.c:383",
+        "components/app_game_runtime/av_agent_screen.c:420",
+        "components/app_game_runtime/av_agent_screen.c:444",
+        "components/app_game_runtime/av_agent_screen.c:465",
+        "components/app_game_runtime/av_agent_screen.c:535",
+        "components/app_game_runtime/av_agent_screen.c:583",
+        "components/app_game_runtime/av_boot.c:41"
       ]
     },
     "AV_COL_ASH": {
-      "count": 163,
+      "count": 176,
       "sites_sample": [
-        "components/app_game_runtime/av_about_view.c:321",
-        "components/app_game_runtime/av_about_view.c:329",
-        "components/app_game_runtime/av_about_view.c:333",
-        "components/app_game_runtime/av_about_view.c:393",
+        "components/app_game_runtime/av_about_view.c:327",
+        "components/app_game_runtime/av_about_view.c:335",
+        "components/app_game_runtime/av_about_view.c:339",
         "components/app_game_runtime/av_about_view.c:407",
-        "components/app_game_runtime/av_about_view.c:458",
-        "components/app_game_runtime/av_agent_screen.c:324",
-        "components/app_game_runtime/av_agent_screen.c:349",
-        "components/app_game_runtime/av_agent_screen.c:365",
-        "components/app_game_runtime/av_agent_screen.c:383",
-        "components/app_game_runtime/av_agent_screen.c:426",
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:483",
-        "components/app_game_runtime/av_detail_screen.c:484",
-        "components/app_game_runtime/av_detail_screen.c:488",
-        "components/app_game_runtime/av_detail_screen.c:506",
-        "components/app_game_runtime/av_detail_screen.c:522",
-        "components/app_game_runtime/av_detail_screen.c:1001",
-        "components/app_game_runtime/av_detail_screen.c:1042",
-        "components/app_game_runtime/av_detail_screen.c:1044",
-        "components/app_game_runtime/av_detail_screen.c:1046",
-        "components/app_game_runtime/av_detail_screen.c:1049",
-        "components/app_game_runtime/av_detail_screen.c:1052",
-        "components/app_game_runtime/av_detail_screen.c:1170"
+        "components/app_game_runtime/av_about_view.c:421",
+        "components/app_game_runtime/av_about_view.c:481",
+        "components/app_game_runtime/av_agent_screen.c:319",
+        "components/app_game_runtime/av_agent_screen.c:353",
+        "components/app_game_runtime/av_agent_screen.c:386",
+        "components/app_game_runtime/av_agent_screen.c:441",
+        "components/app_game_runtime/av_agent_screen.c:452",
+        "components/app_game_runtime/av_agent_screen.c:477",
+        "components/app_game_runtime/av_agent_screen.c:482",
+        "components/app_game_runtime/av_agent_screen.c:535",
+        "components/app_game_runtime/av_agent_screen.c:538",
+        "components/app_game_runtime/av_agent_screen.c:541",
+        "components/app_game_runtime/av_boot.c:284",
+        "components/app_game_runtime/av_boot.c:315",
+        "components/app_game_runtime/av_boot.c:316",
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:486",
+        "components/app_game_runtime/av_detail_screen.c:487",
+        "components/app_game_runtime/av_detail_screen.c:491",
+        "components/app_game_runtime/av_detail_screen.c:509"
       ]
     },
     "AV_COL_TRACK": {
-      "count": 14,
+      "count": 15,
       "sites_sample": [
-        "components/app_game_runtime/av_agent_screen.c:240",
-        "components/app_game_runtime/av_agent_screen.c:259",
-        "components/app_game_runtime/av_agent_screen.c:261",
-        "components/app_game_runtime/av_detail_screen.c:965",
-        "components/app_game_runtime/av_detail_screen.c:1124",
-        "components/app_game_runtime/av_hub_screen.c:625",
-        "components/app_game_runtime/av_hub_screen.c:627",
-        "components/app_game_runtime/av_hub_screen.c:1069",
-        "components/app_game_runtime/av_hub_screen.c:1224",
-        "components/app_game_runtime/av_main_screen.c:1402",
-        "components/app_game_runtime/av_power_view.c:201",
-        "components/app_game_runtime/av_power_view.c:202",
-        "components/app_game_runtime/av_secondary.c:533",
-        "components/app_game_runtime/av_secondary.c:697"
+        "components/app_game_runtime/av_about_view.c:367",
+        "components/app_game_runtime/av_agent_screen.c:250",
+        "components/app_game_runtime/av_agent_screen.c:256",
+        "components/app_game_runtime/av_boot.c:86",
+        "components/app_game_runtime/av_boot.c:92",
+        "components/app_game_runtime/av_detail_screen.c:1011",
+        "components/app_game_runtime/av_detail_screen.c:1177",
+        "components/app_game_runtime/av_hub_screen.c:636",
+        "components/app_game_runtime/av_hub_screen.c:644",
+        "components/app_game_runtime/av_hub_screen.c:785",
+        "components/app_game_runtime/av_main_screen.c:1598",
+        "components/app_game_runtime/av_main_screen.c:1607",
+        "components/app_game_runtime/av_power_view.c:442",
+        "components/app_game_runtime/av_secondary.c:534",
+        "components/app_game_runtime/av_secondary.c:696"
       ]
     },
     "AV_COL_SIGNAL": {
-      "count": 22,
+      "count": 21,
       "sites_sample": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_hub_screen.c:472",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_hub_screen.c:470",
         "components/app_game_runtime/av_main_screen.c:48",
-        "components/app_game_runtime/av_main_screen.c:460",
-        "components/app_game_runtime/av_main_screen.c:526",
-        "components/app_game_runtime/av_main_screen.c:529",
-        "components/app_game_runtime/av_main_screen.c:1278",
-        "components/app_game_runtime/av_main_screen.c:2190",
-        "components/app_game_runtime/av_power_view.c:209",
-        "components/app_game_runtime/av_power_view.c:280",
-        "components/app_game_runtime/av_power_view.c:282",
-        "components/app_game_runtime/av_power_view.c:347",
-        "components/app_game_runtime/av_secondary.c:268",
+        "components/app_game_runtime/av_main_screen.c:472",
+        "components/app_game_runtime/av_main_screen.c:541",
+        "components/app_game_runtime/av_main_screen.c:545",
+        "components/app_game_runtime/av_main_screen.c:1411",
+        "components/app_game_runtime/av_main_screen.c:2434",
+        "components/app_game_runtime/av_power_view.c:368",
+        "components/app_game_runtime/av_power_view.c:377",
         "components/app_game_runtime/av_secondary.c:269",
         "components/app_game_runtime/av_secondary.c:270",
         "components/app_game_runtime/av_secondary.c:271",
-        "components/app_game_runtime/av_secondary.c:674",
-        "components/app_game_runtime/av_secondary.c:676",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_secondary.c:272",
+        "components/app_game_runtime/av_secondary.c:673",
+        "components/app_game_runtime/av_secondary.c:675",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     "AV_COL_CAUTION": {
-      "count": 37,
+      "count": 45,
       "sites_sample": [
-        "components/app_game_runtime/av_agent_screen.c:319",
-        "components/app_game_runtime/av_detail_screen.c:457",
-        "components/app_game_runtime/av_detail_screen.c:458",
-        "components/app_game_runtime/av_detail_screen.c:459",
-        "components/app_game_runtime/av_detail_screen.c:463",
-        "components/app_game_runtime/av_detail_screen.c:464",
-        "components/app_game_runtime/av_detail_screen.c:513",
-        "components/app_game_runtime/av_detail_screen.c:528",
-        "components/app_game_runtime/av_detail_screen.c:535",
-        "components/app_game_runtime/av_detail_screen.c:1793",
+        "components/app_game_runtime/av_about_view.c:280",
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_agent_screen.c:314",
+        "components/app_game_runtime/av_detail_screen.c:460",
+        "components/app_game_runtime/av_detail_screen.c:461",
+        "components/app_game_runtime/av_detail_screen.c:462",
+        "components/app_game_runtime/av_detail_screen.c:466",
+        "components/app_game_runtime/av_detail_screen.c:467",
+        "components/app_game_runtime/av_detail_screen.c:516",
+        "components/app_game_runtime/av_detail_screen.c:531",
+        "components/app_game_runtime/av_detail_screen.c:538",
+        "components/app_game_runtime/av_detail_screen.c:944",
         "components/app_game_runtime/av_detail_screen.c:1794",
-        "components/app_game_runtime/av_detail_screen.c:2038",
-        "components/app_game_runtime/av_detail_screen.c:2062",
-        "components/app_game_runtime/av_detail_screen.c:2152",
-        "components/app_game_runtime/av_detail_screen.c:2172",
-        "components/app_game_runtime/av_detail_screen.c:2191",
-        "components/app_game_runtime/av_detail_screen.c:2200",
-        "components/app_game_runtime/av_main_screen.c:461",
-        "components/app_game_runtime/av_main_screen.c:462",
-        "components/app_game_runtime/av_main_screen.c:463",
-        "components/app_game_runtime/av_main_screen.c:470",
-        "components/app_game_runtime/av_main_screen.c:471",
-        "components/app_game_runtime/av_main_screen.c:472",
-        "components/app_game_runtime/av_main_screen.c:473"
+        "components/app_game_runtime/av_detail_screen.c:1799",
+        "components/app_game_runtime/av_detail_screen.c:1806",
+        "components/app_game_runtime/av_detail_screen.c:1889",
+        "components/app_game_runtime/av_detail_screen.c:1890",
+        "components/app_game_runtime/av_detail_screen.c:2134",
+        "components/app_game_runtime/av_detail_screen.c:2158",
+        "components/app_game_runtime/av_detail_screen.c:2250",
+        "components/app_game_runtime/av_detail_screen.c:2270",
+        "components/app_game_runtime/av_detail_screen.c:2289",
+        "components/app_game_runtime/av_detail_screen.c:2298"
       ]
     },
     "AV_COL_CRITICAL": {
       "count": 18,
       "sites_sample": [
-        "components/app_game_runtime/av_detail_screen.c:469",
-        "components/app_game_runtime/av_detail_screen.c:470",
-        "components/app_game_runtime/av_detail_screen.c:510",
-        "components/app_game_runtime/av_detail_screen.c:532",
-        "components/app_game_runtime/av_detail_screen.c:1797",
-        "components/app_game_runtime/av_detail_screen.c:1798",
-        "components/app_game_runtime/av_main_screen.c:481",
-        "components/app_game_runtime/av_main_screen.c:482",
-        "components/app_game_runtime/av_main_screen.c:483",
-        "components/app_game_runtime/av_main_screen.c:484",
-        "components/app_game_runtime/av_main_screen.c:485",
-        "components/app_game_runtime/av_main_screen.c:486",
-        "components/app_game_runtime/av_main_screen.c:1363",
-        "components/app_game_runtime/av_power_view.c:230",
-        "components/app_game_runtime/av_power_view.c:233",
-        "components/app_game_runtime/av_secondary.c:234",
-        "components/app_game_runtime/av_secondary.c:235",
-        "components/app_game_runtime/av_secondary.c:237"
-      ]
-    },
-    "AV_COL_OVER": {
-      "count": 29,
-      "sites_sample": [
-        "components/app_game_runtime/av_agent_screen.c:321",
-        "components/app_game_runtime/av_detail_screen.c:475",
-        "components/app_game_runtime/av_detail_screen.c:476",
-        "components/app_game_runtime/av_detail_screen.c:525",
-        "components/app_game_runtime/av_detail_screen.c:1801",
-        "components/app_game_runtime/av_detail_screen.c:1802",
-        "components/app_game_runtime/av_main_screen.c:493",
+        "components/app_game_runtime/av_detail_screen.c:472",
+        "components/app_game_runtime/av_detail_screen.c:473",
+        "components/app_game_runtime/av_detail_screen.c:513",
+        "components/app_game_runtime/av_detail_screen.c:535",
+        "components/app_game_runtime/av_detail_screen.c:1893",
+        "components/app_game_runtime/av_detail_screen.c:1894",
         "components/app_game_runtime/av_main_screen.c:494",
         "components/app_game_runtime/av_main_screen.c:495",
         "components/app_game_runtime/av_main_screen.c:496",
         "components/app_game_runtime/av_main_screen.c:497",
-        "components/app_game_runtime/av_main_screen.c:1189",
-        "components/app_game_runtime/av_main_screen.c:2079",
-        "components/app_game_runtime/av_main_screen.c:2116",
-        "components/app_game_runtime/av_main_screen.c:2120",
-        "components/app_game_runtime/av_main_screen.c:2124",
-        "components/app_game_runtime/av_main_screen.c:2153",
-        "components/app_game_runtime/av_power_view.c:241",
-        "components/app_game_runtime/av_power_view.c:242",
-        "components/app_game_runtime/av_power_view.c:243",
-        "components/app_game_runtime/av_power_view.c:244",
-        "components/app_game_runtime/av_secondary.c:242",
+        "components/app_game_runtime/av_main_screen.c:498",
+        "components/app_game_runtime/av_main_screen.c:499",
+        "components/app_game_runtime/av_main_screen.c:1505",
+        "components/app_game_runtime/av_power_view.c:282",
+        "components/app_game_runtime/av_power_view.c:462",
+        "components/app_game_runtime/av_secondary.c:235",
+        "components/app_game_runtime/av_secondary.c:236",
+        "components/app_game_runtime/av_secondary.c:238"
+      ]
+    },
+    "AV_COL_OVER": {
+      "count": 27,
+      "sites_sample": [
+        "components/app_game_runtime/av_agent_screen.c:316",
+        "components/app_game_runtime/av_agent_screen.c:395",
+        "components/app_game_runtime/av_detail_screen.c:478",
+        "components/app_game_runtime/av_detail_screen.c:479",
+        "components/app_game_runtime/av_detail_screen.c:528",
+        "components/app_game_runtime/av_detail_screen.c:1897",
+        "components/app_game_runtime/av_detail_screen.c:1898",
+        "components/app_game_runtime/av_main_screen.c:506",
+        "components/app_game_runtime/av_main_screen.c:507",
+        "components/app_game_runtime/av_main_screen.c:508",
+        "components/app_game_runtime/av_main_screen.c:509",
+        "components/app_game_runtime/av_main_screen.c:510",
+        "components/app_game_runtime/av_main_screen.c:1264",
+        "components/app_game_runtime/av_main_screen.c:2293",
+        "components/app_game_runtime/av_main_screen.c:2330",
+        "components/app_game_runtime/av_main_screen.c:2334",
+        "components/app_game_runtime/av_main_screen.c:2338",
+        "components/app_game_runtime/av_main_screen.c:2367",
+        "components/app_game_runtime/av_power_view.c:284",
         "components/app_game_runtime/av_secondary.c:243",
-        "components/app_game_runtime/av_secondary.c:245"
+        "components/app_game_runtime/av_secondary.c:244",
+        "components/app_game_runtime/av_secondary.c:246",
+        "components/app_game_runtime/av_secondary.c:448",
+        "components/app_game_runtime/av_secondary.c:454"
       ]
     },
     "AV_COL_SYNC": {
-      "count": 24,
+      "count": 31,
       "sites_sample": [
         "components/app_game_runtime/av_about_view.c:280",
-        "components/app_game_runtime/av_agent_screen.c:224",
-        "components/app_game_runtime/av_detail_screen.c:489",
-        "components/app_game_runtime/av_detail_screen.c:490",
-        "components/app_game_runtime/av_detail_screen.c:885",
-        "components/app_game_runtime/av_detail_screen.c:1714",
-        "components/app_game_runtime/av_detail_screen.c:1717",
-        "components/app_game_runtime/av_detail_screen.c:1913",
-        "components/app_game_runtime/av_detail_screen.c:1922",
-        "components/app_game_runtime/av_detail_screen.c:1931",
-        "components/app_game_runtime/av_hub_screen.c:472",
-        "components/app_game_runtime/av_main_screen.c:515",
-        "components/app_game_runtime/av_main_screen.c:517",
-        "components/app_game_runtime/av_main_screen.c:1278",
-        "components/app_game_runtime/av_main_screen.c:1733",
-        "components/app_game_runtime/av_main_screen.c:1734",
-        "components/app_game_runtime/av_power_view.c:266",
-        "components/app_game_runtime/av_power_view.c:267",
-        "components/app_game_runtime/av_secondary.c:143",
-        "components/app_game_runtime/av_secondary.c:148",
-        "components/app_game_runtime/av_secondary.c:259",
-        "components/app_game_runtime/av_secondary.c:260",
-        "components/app_game_runtime/av_secondary.c:261",
-        "components/app_game_runtime/av_secondary.c:439"
+        "components/app_game_runtime/av_agent_screen.c:206",
+        "components/app_game_runtime/av_agent_screen.c:214",
+        "components/app_game_runtime/av_detail_screen.c:492",
+        "components/app_game_runtime/av_detail_screen.c:493",
+        "components/app_game_runtime/av_detail_screen.c:944",
+        "components/app_game_runtime/av_detail_screen.c:1800",
+        "components/app_game_runtime/av_detail_screen.c:1807",
+        "components/app_game_runtime/av_detail_screen.c:2009",
+        "components/app_game_runtime/av_detail_screen.c:2018",
+        "components/app_game_runtime/av_detail_screen.c:2027",
+        "components/app_game_runtime/av_hub_screen.c:470",
+        "components/app_game_runtime/av_main_screen.c:529",
+        "components/app_game_runtime/av_main_screen.c:532",
+        "components/app_game_runtime/av_main_screen.c:1411",
+        "components/app_game_runtime/av_main_screen.c:1944",
+        "components/app_game_runtime/av_main_screen.c:1945",
+        "components/app_game_runtime/av_power_view.c:394",
+        "components/app_game_runtime/av_power_view.c:396",
+        "components/app_game_runtime/av_power_view.c:403",
+        "components/app_game_runtime/av_power_view.c:405",
+        "components/app_game_runtime/av_power_view.c:469",
+        "components/app_game_runtime/av_power_view.c:563",
+        "components/app_game_runtime/av_power_view.c:614"
       ]
     },
     "AV_COL_DIM_BONE": {
-      "count": 16,
+      "count": 17,
       "sites_sample": [
-        "components/app_game_runtime/av_detail_screen.c:482",
-        "components/app_game_runtime/av_detail_screen.c:1595",
-        "components/app_game_runtime/av_detail_screen.c:1651",
-        "components/app_game_runtime/av_detail_screen.c:1806",
-        "components/app_game_runtime/av_detail_screen.c:1838",
-        "components/app_game_runtime/av_detail_screen.c:1840",
-        "components/app_game_runtime/av_main_screen.c:505",
-        "components/app_game_runtime/av_main_screen.c:506",
-        "components/app_game_runtime/av_main_screen.c:520",
-        "components/app_game_runtime/av_power_view.c:256",
-        "components/app_game_runtime/av_power_view.c:257",
-        "components/app_game_runtime/av_secondary.c:245",
-        "components/app_game_runtime/av_secondary.c:251",
-        "components/app_game_runtime/av_secondary.c:253",
-        "components/app_game_runtime/av_secondary.c:620",
-        "components/app_game_runtime/av_secondary.c:707"
+        "components/app_game_runtime/av_detail_screen.c:485",
+        "components/app_game_runtime/av_detail_screen.c:1673",
+        "components/app_game_runtime/av_detail_screen.c:1729",
+        "components/app_game_runtime/av_detail_screen.c:1902",
+        "components/app_game_runtime/av_detail_screen.c:1934",
+        "components/app_game_runtime/av_detail_screen.c:1936",
+        "components/app_game_runtime/av_main_screen.c:518",
+        "components/app_game_runtime/av_main_screen.c:519",
+        "components/app_game_runtime/av_main_screen.c:535",
+        "components/app_game_runtime/av_power_view.c:488",
+        "components/app_game_runtime/av_power_view.c:576",
+        "components/app_game_runtime/av_power_view.c:595",
+        "components/app_game_runtime/av_secondary.c:246",
+        "components/app_game_runtime/av_secondary.c:252",
+        "components/app_game_runtime/av_secondary.c:254",
+        "components/app_game_runtime/av_secondary.c:621",
+        "components/app_game_runtime/av_secondary.c:706"
       ]
     },
     "AV_COL_WEEK_DIM": {
       "count": 6,
       "sites_sample": [
-        "components/app_game_runtime/av_main_screen.c:499",
-        "components/app_game_runtime/av_main_screen.c:510",
-        "components/app_game_runtime/av_secondary.c:254",
-        "components/app_game_runtime/av_secondary.c:371",
-        "components/app_game_runtime/av_secondary.c:666",
-        "components/app_game_runtime/av_secondary.c:704"
+        "components/app_game_runtime/av_main_screen.c:512",
+        "components/app_game_runtime/av_main_screen.c:524",
+        "components/app_game_runtime/av_secondary.c:255",
+        "components/app_game_runtime/av_secondary.c:372",
+        "components/app_game_runtime/av_secondary.c:667",
+        "components/app_game_runtime/av_secondary.c:703"
       ]
     },
     "AV_COL_CARD": {
-      "count": 9,
+      "count": 4,
       "sites_sample": [
-        "components/app_game_runtime/av_about_view.c:365",
-        "components/app_game_runtime/av_about_view.c:499",
         "components/app_game_runtime/av_agent_screen.c:15",
-        "components/app_game_runtime/av_agent_screen.c:237",
-        "components/app_game_runtime/av_agent_screen.c:241",
-        "components/app_game_runtime/av_agent_screen.c:357",
-        "components/app_game_runtime/av_secondary.c:511",
-        "components/app_game_runtime/av_secondary.c:689",
-        "components/app_game_runtime/av_voice.c:1133"
+        "components/app_game_runtime/av_secondary.c:512",
+        "components/app_game_runtime/av_secondary.c:688",
+        "components/app_game_runtime/av_voice.c:1355"
       ]
     }
   },

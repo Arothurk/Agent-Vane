@@ -55,8 +55,11 @@ Title: 交互/性能/设计打磨 · 流畅呼吸与精准触控
     privacy panel reduced to 30 px height, leaving clear separation from the pill.
   - NIGHT DIAL DND glyph enlarged to 16×16 in BONE, still inside the
     `dnd_ink` probe box.
-  - Added two CJK UI lines composed from existing glyphs (no new codepoints);
-    rebuilt the CJK subset report (0 missing glyphs).
+  - Plain-language device copy: the LOG privacy panel now reads
+    `只记录每日用量 · 不保存对话内容` (English `DAILY USAGE ONLY · NO CHAT CONTENT`),
+    PULSE labels read `消耗速度` and `预计耗尽`, the local-data note reads
+    `本机记录 · 非实时`, and the CJK subset was rebuilt with the new glyphs
+    (318 glyphs, 0 missing).
 - **Long-press haptics** differentiated from tap: 72% / 70 ms vs 60% / 40 ms.
 - **Performance instrumentation**: boot and standby now use separate frame
   accumulators and logs (`av_boot: perf frames=... avg_us=... max_us=...`,
@@ -73,10 +76,10 @@ Title: 交互/性能/设计打磨 · 流畅呼吸与精准触控
 - Host/static: `verify_v27` 17/17, `verify_firmware` 9/9 (495 model checks),
   `verify_boot_standby` 20/20, `verify_standby_frames` 15/15, contracts 22/22,
   UI assets 0 errors / 5 existing warnings, Bridge 322 tests OK.
-- Artifacts: `.irisfw` 1,574,567 B SHA-256
-  `2420E15CA64FF8A19EE2AB45C929AAF26B19EBC5DE7103172B2C11B2BA5D85B2`;
-  app bin 2,666,368 B SHA-256
-  `8387491E39BC96B1574247B7885B07C7ADFF54E2CBA2DA4CEF257F16F3250B0C`.
+- Artifacts (final copy-refined v2.7.0 build): `.irisfw` 1,567,544 B SHA-256
+  `77088E5F2FF4B2B4AD38724CFC57491AA258E2BEFFD7B7A7AF25C7BC0694FA57`;
+  app bin 2,661,328 B SHA-256
+  `B4042FC4C84B3862CC66E082227AA15F0FBA5FFB40AAAC05E3D276A413CBECF4`.
 
 ### Known limits (unchanged)
 - NIGHT DIAL is software standby; panel-level CO5300 AOD (`0x39`), partial

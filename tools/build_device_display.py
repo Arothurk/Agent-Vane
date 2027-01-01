@@ -26,11 +26,11 @@ OUT = ROOT / "release" / "device"
 PRESENTATIONS = {
     "zh-CN": {
         "name": "Token Dial · 配额罗盘",
-        "description": "桌面 AI 编程配额仪表：5H/WK/30D 剩余额度、诚实 LIVE/STALE/DEMO 状态；凭证只留主机，固件离线运行。",
+        "description": "放在桌边的 AI 编程配额小仪表：显示 Claude Code、Codex、OpenCode 还剩多少额度、何时重置。数据过期会明确提示；API 密钥只留在电脑上。",
     },
     "en": {
         "name": "Token Dial · Quota Compass",
-        "description": "Desktop AI coding quota gauge for ESP-Mosaico: 5H/WK/30D remaining quota with honest LIVE/STALE/DEMO states. Credentials stay on your host; firmware runs offline.",
+        "description": "A desk-side quota gauge for AI coding tools: shows how much Claude Code, Codex and OpenCode have left and when they reset. Stale data is labelled clearly; API keys stay on your computer.",
     },
 }
 BLOCKS = (("name", 328, 84, 28, 600), ("description", 416, 176, 20, 500))

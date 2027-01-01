@@ -32,11 +32,11 @@
  *                 week_reset_seconds + clock fallback MON 00:00), right
  *                 "ETA —" (no reliable weekly ETA, never fabricated).
  *     BURN card : x=28..452, y=330..410 (h=80). Left label
- *                 "BURN · 燃烧率" / "BURN RATE" + big "{x10/10:.1f}%/h" when
+ *                 "BURN · 消耗速度" / "BURN RATE" + big "{x10/10:.1f}%/h" when
  *                 burn_reliable && x10 > 0 else "—"; middle 8-slot sparkline
  *                 from burn_history_x10 (ASH older bars, BONE latest, accent
  *                 dot when reliable; baseline always drawn); right label
- *                 "ETA · 用尽" / "ETA" + big "~ 23m" (same ETA resolution;
+ *                 "ETA · 预计耗尽" / "ETA" + big "~ 23m" (same ETA resolution;
  *                 "—" when unavailable).
  *     source row: y=411..429 (18 px band between BURN card and back pill;
  *                 moved up from y=416..438 so it never overlaps the fixed
@@ -116,14 +116,15 @@
 #define DT_ZH_OFFICIAL    "\xE5\xAE\x98\xE6\x96\xB9" /* official (guan fang) */
 #define DT_ZH_DEMO        "\xE6\xBC\x94\xE7\xA4\xBA" /* demo (yan shi) */
 #define DT_ZH_STALE       "\xE6\x95\xB0\xE6\x8D\xAE\xE8\xBF\x87\xE6\x9C\x9F" /* data stale */
-#define DT_ZH_BURN_RATE   "\xE7\x87\x83\xE7\x83\xA7\xE7\x8E\x87" /* burn rate (ran shao lv) */
-#define DT_ZH_ETA_RUNOUT  "\xE7\x94\xA8\xE5\xB0\xBD" /* run out (yong jin) */
+#define DT_ZH_BURN_RATE   "\xE6\xB6\x88\xE8\x80\x97\xE9\x80\x9F\xE5\xBA\xA6" /* burn rate (xiao hao su du) */
+#define DT_ZH_ETA_RUNOUT  "\xE9\xA2\x84\xE8\xAE\xA1\xE8\x80\x97\xE5\xB0\xBD" /* estimated runout (yu ji hao jin) */
 #define DT_ZH_BACK        "\xE8\xBF\x94\xE5\x9B\x9E" /* back (fan hui) */
 #define DT_ZH_SWIPE       "\xE4\xB8\x8B\xE6\xBB\x91" /* swipe down (xia hua) */
 #define DT_ZH_LOG_TITLE   "\xE8\xBF\x91 7 \xE5\xA4\xA9\xE4\xBD\xBF\xE7\x94\xA8\xE5\xB3\xB0\xE5\x80\xBC" /* 7-day peak used */
 #define DT_ZH_WORST       "\xE6\x9C\x80\xE9\xAB\x98" /* worst / highest */
-#define DT_ZH_LOCAL       "\xE6\x9C\xAC\xE5\x9C\xB0\xE8\xAE\xB0\xE5\xBD\x95" /* local records */
-#define DT_ZH_PRIVACY     "\xE4\xBB\x85\xE6\xAF\x8F\xE6\x97\xA5\xE8\x81\x9A\xE5\x90\x88 " DT_MIDDOT " \xE4\xB8\x8D\xE5\xAD\x98\xE6\x8F\x90\xE7\xA4\xBA\xE8\xAF\x8D" /* daily aggregates only, no prompts */
+#define DT_ZH_LOCAL       "\xE6\x9C\xAC\xE6\x9C\xBA\xE8\xAE\xB0\xE5\xBD\x95" /* this device's records */
+#define DT_ZH_NOT_LIVE    "\xE9\x9D\x9E\xE5\xAE\x9E\xE6\x97\xB6" /* not live (fei shi shi) */
+#define DT_ZH_PRIVACY     "\xE5\x8F\xAA\xE8\xAE\xB0\xE5\xBD\x95\xE6\xAF\x8F\xE6\x97\xA5\xE7\x94\xA8\xE9\x87\x8F " DT_MIDDOT " \xE4\xB8\x8D\xE4\xBF\x9D\xE5\xAD\x98\xE5\xAF\xB9\xE8\xAF\x9D\xE5\x86\x85\xE5\xAE\xB9" /* daily usage only, no chat content */
 
 #define DT_HINT_EN "SWIPE " DT_MIDDOT " DECK"
 #define DT_ZH_HINT_DECK DT_ZH_SWIPE " " DT_MIDDOT " DECK"
@@ -1651,7 +1652,7 @@ static void dt_draw_burn_card(const av_ui_state_t *ui, const av_game_view_t *vie
 
     dt_draw_card_bg_r(x, y, w, h, DT_CARD_R, DT_CARD_TOP, DT_CARD_BOTTOM);
 
-    /* Left column: BURN · 燃烧率 + burn rate. */
+    /* Left column: BURN · 消耗速度 + burn rate. */
     if (zh) {
         av_text_draw(AV_FACE_CJK, 13, 0, "BURN " DT_MIDDOT " " DT_ZH_BURN_RATE,
                      inner_l, dt_y_top_line_center(AV_FACE_CJK, 13, label_cy),
@@ -1744,7 +1745,7 @@ static void dt_draw_burn_card(const av_ui_state_t *ui, const av_game_view_t *vie
         }
     }
 
-    /* Right column: ETA · 用尽 / ETA + big ≈ 23m / —. */
+    /* Right column: ETA · 预计耗尽 / ETA + big ≈ 23m / —. */
     if (zh) {
         av_text_draw_right(AV_FACE_CJK, 13, 0, "ETA " DT_MIDDOT " " DT_ZH_ETA_RUNOUT,
                            inner_r,
@@ -2183,7 +2184,7 @@ static void dt_draw_privacy_panel(bool zh)
                     dt_alpha(DT_HAIRLINE, 54u));
 
     const char *text = zh ? DT_ZH_PRIVACY
-                          : "DAILY AGGREGATES ONLY " DT_MIDDOT " NO PROMPTS";
+                          : "DAILY USAGE ONLY " DT_MIDDOT " NO CHAT CONTENT";
     av_font_face_t face = zh ? AV_FACE_CJK : AV_FACE_MONO;
     const int px = 13;
     int tracking = zh ? 0 : 1;
@@ -2211,7 +2212,7 @@ static void dt_draw_log(const av_ui_state_t *ui)
         av_text_draw(AV_FACE_CJK, 28, 0, DT_ZH_LOG_TITLE, DT_CARD_X,
                      dt_y_top_line_center(AV_FACE_CJK, 28, 125), AV_COL_BONE);
         if (ui->live) {
-            const char *note = DT_ZH_LOCAL " " DT_MIDDOT " " DT_NOT_LIVE_EN;
+            const char *note = DT_ZH_LOCAL " " DT_MIDDOT " " DT_ZH_NOT_LIVE;
             av_text_draw_right(AV_FACE_CJK, 13, 0, note, DT_CARD_RIGHT,
                                dt_y_top_line_center(AV_FACE_CJK, 13, 150), AV_COL_ASH);
         }

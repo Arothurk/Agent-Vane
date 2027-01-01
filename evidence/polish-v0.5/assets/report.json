@@ -7,7 +7,7 @@
     "python": "3.12.13",
     "stdout_encoding": "utf-8"
   },
-  "generated_at": "2027-01-01T19:03:39+08:00",
+  "generated_at": "2027-01-01T19:36:33+08:00",
   "paths": {
     "root": "D:\\Mosaico\\token_dial",
     "root_explicit": false,
@@ -114,7 +114,7 @@
       {
         "name": "av_detail_screen.c",
         "path": "components/app_game_runtime/av_detail_screen.c",
-        "bytes": 91395,
+        "bytes": 91422,
         "generated": false
       },
       {
@@ -150,7 +150,7 @@
       {
         "name": "av_font_data_cjk.c",
         "path": "components/app_game_runtime/av_font_data_cjk.c",
-        "bytes": 6088042,
+        "bytes": 6011654,
         "generated": true
       },
       {
@@ -216,7 +216,7 @@
       {
         "name": "av_main_screen.c",
         "path": "components/app_game_runtime/av_main_screen.c",
-        "bytes": 94667,
+        "bytes": 94682,
         "generated": false
       },
       {
@@ -445,7 +445,7 @@
         },
         {
           "file": "components/app_game_runtime/av_detail_screen.c",
-          "bytes": 91395,
+          "bytes": 91422,
           "literals": 207,
           "non_ascii_literals": 33,
           "fast_path_ascii_only": false
@@ -487,7 +487,7 @@
         },
         {
           "file": "components/app_game_runtime/av_font_data_cjk.c",
-          "bytes": 6088042,
+          "bytes": 6011654,
           "literals": 0,
           "non_ascii_literals": 0,
           "fast_path_ascii_only": true
@@ -564,7 +564,7 @@
         },
         {
           "file": "components/app_game_runtime/av_main_screen.c",
-          "bytes": 94667,
+          "bytes": 94682,
           "literals": 131,
           "non_ascii_literals": 15,
           "fast_path_ascii_only": false
@@ -888,13 +888,13 @@
           }
         ]
       },
-      "whitelist_non_ascii_count": 217,
-      "whitelist_non_ascii_chars": "·←。一上下不专中主于亮令任估低住余使保信值偏停光免关内准减凭出击分切别前剩力务动劲即反发口只周和唤回在地声备大天失奏字存完官实容对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰把择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段每注测消清源滑演点版牌状用电留眠睡码示离私窗等签算系线统置耗自航舱色节行观觉触言计认记设证识话详语说请读调败账费超轻过运近返这送适选速配醒里重量钟长间除隐非面音顶项预题额馈高默，",
-      "whitelist_effective_count": 223,
+      "whitelist_non_ascii_count": 214,
+      "whitelist_non_ascii_chars": "·←。一上下不专中主于亮令任估低住余使保信值偏停光免关内准减凭出击分切别前剩力务动即反发口只周和唤回在地声备大天失奏字存完官实容对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段注测消清源滑演点版牌状用电留眠睡码示离私窗等签算系线统置耗自航舱色节行观觉触言计认记设证识话详语说请读调败账费超轻过运近返这送适选速配醒里重量钟长间除隐非面音顶项预题额馈高默，",
+      "whitelist_effective_count": 220,
       "literals_scanned": 702,
       "non_ascii_literals": 129,
-      "used_non_ascii_unique_count": 170,
-      "used_non_ascii_chars": "·—←→≈。一下不专中主于亮令估低余使保值光免关内准减凭出击分前剩力动劲反口只周和回在声备大天字存官实容对尽屏峰巡已常应度开式弱强录待微态息情打扰把择指按据接提插效数整文新方日时显最朝期本机来柔标模横段每注消源滑演点牌状用电留眠睡码示窗等签算系统置耗自航舱色行觉触言计认记设证话详语请读调账费超轻过近返这适选速配里重量钟长非面音预额馈高默，"
+      "used_non_ascii_unique_count": 164,
+      "used_non_ascii_chars": "·—←→≈。一下不专中主于亮令估低余使保值光免关内准减凭出击分前剩力动反口只周和回在声备大天字存官实容对尽屏峰巡已常应度开式弱强待微态息情打扰择指按据接提插效数整文新方时显最朝期本机来柔标模横段注消源滑演点牌状用电留眠睡码示窗等签算系统置耗自航舱色行觉触言计认设证话详语请读调账费超轻过近返这适选速配里重量钟长非面音预额馈高默，"
     },
     "font_coverage": {
       "schema": "token-dial/ui-assets-font-coverage/v1",
@@ -913,9 +913,9 @@
           "U+25CF",
           "U+2022"
         ],
-        "strings_non_ascii": 217,
-        "additional_beyond_fixed_symbols": 215,
-        "total_unique_codepoints": 318
+        "strings_non_ascii": 214,
+        "additional_beyond_fixed_symbols": 212,
+        "total_unique_codepoints": 315
       },
       "expected_sizes": [
         12,
@@ -947,9 +947,9 @@
       ],
       "missing_sizes": [],
       "codepoint_index": {
-        "declared_count": 215,
-        "parsed_count": 215,
-        "count_symbol": 215,
+        "declared_count": 212,
+        "parsed_count": 212,
+        "count_symbol": 212,
         "matches_expected_additional": true,
         "sorted_ascending": true,
         "unique": true,
@@ -958,84 +958,84 @@
       },
       "rows_per_size": {
         "12": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "13": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "14": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "16": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "18": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "20": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "22": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "24": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "26": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "28": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "32": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         },
         "36": {
-          "declared": 318,
-          "parsed": 318,
+          "declared": 315,
+          "parsed": 315,
           "duplicate_codepoints": false
         }
       },
       "missing": [],
       "missing_count": 0,
-      "covered_count": 3816,
+      "covered_count": 3780,
       "warnings": [],
       "fonts_report_comparison": {
         "report_path": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.4\\fonts\\cjk-report.json",
         "present": true,
-        "report_generated_at": "2027-01-01T11:03:16+00:00",
+        "report_generated_at": "2027-01-01T11:26:29+00:00",
         "report_missing_count": 0,
-        "report_glyphs_per_size": 318,
-        "report_font_sha256": "de15eb55434f4fcdb5ccb01f703669bd6d2419882b6b81565c9d852ac791a688",
-        "current_font_sha256": "de15eb55434f4fcdb5ccb01f703669bd6d2419882b6b81565c9d852ac791a688",
+        "report_glyphs_per_size": 315,
+        "report_font_sha256": "ad775f136713216de809b20d2fde63e63127accda5c3cd99b54a7be87dcdb3cc",
+        "current_font_sha256": "ad775f136713216de809b20d2fde63e63127accda5c3cd99b54a7be87dcdb3cc",
         "font_matches_report": true,
-        "report_strings_sha256": "dc89fe54fdfe1c22f3c51fca912e4078ab4510af81b350c11ae61aabed09ce6d",
-        "current_strings_sha256": "dc89fe54fdfe1c22f3c51fca912e4078ab4510af81b350c11ae61aabed09ce6d",
+        "report_strings_sha256": "9116aca3e25fd529eaa3e0172f63cc52bcf8df555b474db7272b8bde84b1caf0",
+        "current_strings_sha256": "9116aca3e25fd529eaa3e0172f63cc52bcf8df555b474db7272b8bde84b1caf0",
         "strings_matches_report": true
       },
-      "expected_entries_total": 3816
+      "expected_entries_total": 3780
     },
     "contrast": {
       "summary": {

@@ -83,7 +83,7 @@ def ring_emblem(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, width: int, co
     d.ellipse([px - rad, py - rad, px + rad, py + rad], fill=color)
 
 
-def cover_16x9(main: Path, detail: Path, night: Path, out: Path):
+def cover_16x9(main: Path, hub: Path, night: Path, out: Path):
     W, H = 1920, 1080
     im = Image.new("RGB", (W, H), BG)
     grad = Image.new("RGB", (W, H), (0, 0, 0))
@@ -100,38 +100,41 @@ def cover_16x9(main: Path, detail: Path, night: Path, out: Path):
 
     d.text((96, 232), "TOKEN DIAL", font=font(RAJ_B, 164), fill=BONE)
     d.text((102, 402), "配额罗盘", font=font(NOTO, 74, 800), fill=BONE)
-    d.text((102, 500), "Q U O T A   C O M P A S S", font=font(MONO, 22), fill=ASH)
-    d.line([(102, 548), (760, 548)], fill=TRACK, width=2)
+    d.line([(102, 520), (760, 520)], fill=TRACK, width=2)
 
-    d.text((102, 592), "还剩多少，一眼知道。", font=font(NOTO, 40, 600), fill=BONE)
-    d.text((102, 650), "Know your runway.", font=font(RAJ_SB, 46), fill=ACCENT)
+    d.text((102, 560), "还剩多少，一眼知道。", font=font(NOTO, 40, 600), fill=BONE)
+    d.text((102, 622), "Know your runway.", font=font(RAJ_SB, 46), fill=ACCENT)
 
-    d.text((102, 756), "Claude Code · Codex · OpenCode", font=font(RAJ_SB, 32), fill=BONE)
-    d.text((102, 800), "5H / WK / 30D 额度 · LIVE / STALE / DEMO 状态提示",
+    d.text((102, 730), "Claude Code · Codex · OpenCode", font=font(RAJ_SB, 32), fill=BONE)
+    d.text((102, 782), "5H / WK / 30D 窗口 · LIVE / STALE / DEMO 状态提示",
            font=font(NOTO, 23, 500), fill=ASH)
-    d.text((102, 846), "Host Bridge 通过 USB 发送数据 · ESP-Mosaico 480×480 AMOLED",
-           font=font(NOTO, 21, 400), fill=ASH)
-    d.text((102, 884), "API 密钥只留电脑 · 固件离线运行 · 本机 Web 控制台",
-           font=font(NOTO, 21, 400), fill=ASH)
+    d.text((102, 830), "电脑端 Host Bridge 通过 USB 发送数据",
+           font=font(NOTO, 22, 400), fill=ASH)
+    d.text((102, 870), "API 密钥只留电脑 · 固件离线运行 · 本地 Web 控制台",
+           font=font(NOTO, 22, 400), fill=ASH)
 
     d.line([(96, 974), (1824, 974)], fill=TRACK, width=1)
     d.text((96, 998), "ESP-Mosaico · ESP32-S31 · 480×480 AMOLED",
            font=font(MONO, 18), fill=ASH)
-    d.text((96, 1030), "v2.7.0 · 2027-01-01 · 真机截图来自 v2.7.0 验证设备",
+    d.text((96, 1030), "v2.7.0 · 2027-01-01 · 真机截图 · Agent Vane / Token Dial",
            font=font(NOTO, 18, 400), fill=ASH)
 
     paste_round(im, main, 1036, 246, 520)
-    d.text((1040, 778), "MAIN · 5H · LIVE  ·  真机截图 v2.7.0",
-           font=font(NOTO, 17, 500), fill=ASH)
+    d.text((1040, 778), "主屏：剩余额度与重置倒计时",
+           font=font(NOTO, 18, 500), fill=BONE)
+    d.text((1040, 808), "5H / WK / 30D 窗口，一眼看到还剩多少",
+           font=font(NOTO, 15, 400), fill=ASH)
 
-    paste_round(im, detail, 1584, 130, 270)
-    d.text((1588, 412), "DETAIL · PULSE（真机）", font=font(NOTO, 16, 500), fill=ASH)
+    paste_round(im, hub, 1584, 130, 270)
+    d.text((1588, 412), "设置：六个常用入口",
+           font=font(NOTO, 17, 500), fill=BONE)
 
     paste_round(im, night, 1584, 500, 270)
-    d.text((1588, 782), "NIGHT DIAL · 夜间免打扰（真机）", font=font(NOTO, 16, 500), fill=ASH)
+    d.text((1588, 782), "待机：时间与剩余额度",
+           font=font(NOTO, 17, 500), fill=BONE)
 
     d.line([(1036, 842), (1854, 842)], fill=TRACK, width=1)
-    d.text((1036, 858), "真机截图 · 480×480 AMOLED",
+    d.text((1036, 858), "480×480 AMOLED 真机画面，无外部素材",
            font=font(NOTO, 17, 400), fill=ASH)
     im.save(out, optimize=True)
 
@@ -150,26 +153,25 @@ def cover_1x1(main: Path, detail: Path, night: Path, about: Path, out: Path):
     d.line([(96, 352), (1504, 352)], fill=TRACK, width=2)
 
     tiles = [
-        (main, "MAIN · 5H · LIVE"),
-        (detail, "DETAIL · PULSE"),
-        (about, "ABOUT · 隐私说明"),
+        (main, "主屏 · 剩余额度与重置时间"),
+        (detail, "详情 · 消耗速度与预计耗尽"),
+        (about, "关于 · 隐私说明与手势"),
         (night, "NIGHT DIAL · 夜间免打扰"),
     ]
-    size = 524
-    gap = 28
-    x0 = (W - (2 * size + gap)) // 2
-    y0 = 388
+    size = 456
+    gap_x = 40
+    row_gap = 76
+    x0 = (W - (2 * size + gap_x)) // 2
+    y0 = 372
     for i, (path, cap) in enumerate(tiles):
         r, c = divmod(i, 2)
-        x = x0 + c * (size + gap)
-        y = y0 + r * (size + gap)
+        x = x0 + c * (size + gap_x)
+        y = y0 + r * (size + row_gap)
         paste_round(im, path, x, y, size)
-        cf = font(NOTO, 16, 500)
+        cf = font(NOTO, 17, 500)
         bb = d.textbbox((0, 0), cap, font=cf)
         cw = bb[2] - bb[0]
-        d.rounded_rectangle([x + 10, y + size - 46, x + 10 + cw + 24, y + size - 12],
-                            radius=10, fill=BG)
-        d.text((x + 22, y + size - 41), cap, font=cf, fill=BONE)
+        d.text((x + (size - cw) // 2, y + size + 10), cap, font=cf, fill=ASH)
 
     d.line([(96, 1476), (1504, 1476)], fill=TRACK, width=1)
     d.text((96, 1496), "ESP-Mosaico · ESP32-S31 · 480×480 AMOLED · 真机截图 v2.7.0",
@@ -207,11 +209,12 @@ def main() -> int:
         })
     main_shot = OUT / "01_main_live_5h.png"
     detail = OUT / "02_detail_pulse.png"
+    hub = OUT / "03_hub.png"
     night = OUT / "05_night_dial_lite_night.png"
     about = OUT / "07_about.png"
     cover16 = OUT / "00_cover_16x9.png"
     cover11 = OUT / "00_cover_1x1.png"
-    cover_16x9(main_shot, detail, night, cover16)
+    cover_16x9(main_shot, hub, night, cover16)
     cover_1x1(main_shot, detail, night, about, cover11)
     manifest["covers"] = [
         {"path": "media/00_cover_16x9.png", "bytes": cover16.stat().st_size,

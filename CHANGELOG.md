@@ -4,7 +4,7 @@ All notable changes to Token Dial / Agent Vane are documented here.
 
 ## v2.7.0 — 2027-01-01
 
-Title: 交互/性能/设计打磨 · 流畅呼吸与精准触控
+Title: 交互、性能与设计修正
 
 ### Fixed
 - **MAIN arc animation state leak**: `s_anim.animating` could stay true forever
@@ -55,11 +55,13 @@ Title: 交互/性能/设计打磨 · 流畅呼吸与精准触控
     privacy panel reduced to 30 px height, leaving clear separation from the pill.
   - NIGHT DIAL DND glyph enlarged to 16×16 in BONE, still inside the
     `dnd_ink` probe box.
-  - Plain-language device copy: the LOG privacy panel now reads
-    `只记录每日用量 · 不保存对话内容` (English `DAILY USAGE ONLY · NO CHAT CONTENT`),
-    PULSE labels read `消耗速度` and `预计耗尽`, the local-data note reads
-    `本机记录 · 非实时`, and the CJK subset was rebuilt with the new glyphs
-    (318 glyphs, 0 missing).
+  - Plain-language and factual device copy: the LOG privacy panel now reads
+    `不保存对话内容 · 只存设置和最近读数` (English `NO CHAT CONTENT · SETTINGS + LAST READING`);
+    the LOG chart is explicitly marked `演示数据 · 非实时` / `SAMPLE DATA · NOT LIVE`
+    with a `演示数据` / `DEMO` summary because the seven-day chart is still built-in
+    sample data, not stored history; PULSE labels read `消耗速度` and `预计耗尽`;
+    the critical subtext now reads `留点余量，等重置。`; the CJK subset was rebuilt
+    (315 glyphs, 0 missing).
 - **Long-press haptics** differentiated from tap: 72% / 70 ms vs 60% / 40 ms.
 - **Performance instrumentation**: boot and standby now use separate frame
   accumulators and logs (`av_boot: perf frames=... avg_us=... max_us=...`,
@@ -76,10 +78,14 @@ Title: 交互/性能/设计打磨 · 流畅呼吸与精准触控
 - Host/static: `verify_v27` 17/17, `verify_firmware` 9/9 (495 model checks),
   `verify_boot_standby` 20/20, `verify_standby_frames` 15/15, contracts 22/22,
   UI assets 0 errors / 5 existing warnings, Bridge 322 tests OK.
-- Artifacts (final copy-refined v2.7.0 build): `.irisfw` 1,567,544 B SHA-256
-  `77088E5F2FF4B2B4AD38724CFC57491AA258E2BEFFD7B7A7AF25C7BC0694FA57`;
-  app bin 2,661,328 B SHA-256
-  `B4042FC4C84B3862CC66E082227AA15F0FBA5FFB40AAAC05E3D276A413CBECF4`.
+- Artifacts (final copy-refined v2.7.0 build): `.irisfw` 1,559,034 B SHA-256
+  `6FE3C9FEE4EA5E46320345FC0F3E4E3A3A06F888A8867E2B2628971D6EC241F2`;
+  app bin 2,649,072 B SHA-256
+  `8D27973846946A2607308A04FE5B5A64AD23B44B1C07277790161F0F7F1AE093`.
+- Copy-refined rebuild re-verified on device: app `2.7.0`, WebUI 2.7,
+  `crash_count=0`, preferences restored, updated PULSE/LOG screenshots checked;
+  host/static checks re-run (`verify_v27` 17/17, `verify_firmware` 9/9 with
+  495 checks, contracts 22/22, UI assets 0 errors / 5 existing warnings).
 
 ### Known limits (unchanged)
 - NIGHT DIAL is software standby; panel-level CO5300 AOD (`0x39`), partial

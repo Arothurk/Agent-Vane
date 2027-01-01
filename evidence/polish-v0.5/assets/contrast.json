@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/ui-assets-contrast/v1",
-  "generated_at": "2027-01-01T19:03:39+08:00",
+  "generated_at": "2027-01-01T19:36:33+08:00",
   "standard": "WCAG 2.1 relative luminance / contrast ratio",
   "thresholds": {
     "normal_text": 4.5,

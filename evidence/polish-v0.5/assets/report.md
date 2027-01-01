@@ -1,6 +1,6 @@
 # Token Dial · UI Assets & Accessibility Audit (A10 · v0.5)
 
-- 生成时间：`2027-01-01T19:03:39+08:00`
+- 生成时间：`2027-01-01T19:36:33+08:00`
 - 工具：`tools/verify_ui_assets.py` v0.5.0（Python 标准库；无 Pillow 依赖）
 - Root：`D:\Mosaico\token_dial`
 - Runtime dir：`D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game_runtime`
@@ -40,13 +40,13 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 | `components/app_game_runtime/av_audio.h` | 1299 | no |
 | `components/app_game_runtime/av_boot.c` | 10864 | no |
 | `components/app_game_runtime/av_boot.h` | 4323 | no |
-| `components/app_game_runtime/av_detail_screen.c` | 91395 | no |
+| `components/app_game_runtime/av_detail_screen.c` | 91422 | no |
 | `components/app_game_runtime/av_detail_screen.h` | 1733 | no |
 | `components/app_game_runtime/av_draw.c` | 59193 | no |
 | `components/app_game_runtime/av_draw.h` | 4283 | no |
 | `components/app_game_runtime/av_font.c` | 15810 | no |
 | `components/app_game_runtime/av_font.h` | 1361 | no |
-| `components/app_game_runtime/av_font_data_cjk.c` | 6088042 | yes |
+| `components/app_game_runtime/av_font_data_cjk.c` | 6011654 | yes |
 | `components/app_game_runtime/av_font_data_display.c` | 1432452 | yes |
 | `components/app_game_runtime/av_font_data_display_bold.c` | 2595256 | yes |
 | `components/app_game_runtime/av_font_data_mono.c` | 318988 | yes |
@@ -57,7 +57,7 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 | `components/app_game_runtime/av_hw.h` | 1047 | no |
 | `components/app_game_runtime/av_live.c` | 26452 | no |
 | `components/app_game_runtime/av_live.h` | 4944 | no |
-| `components/app_game_runtime/av_main_screen.c` | 94667 | no |
+| `components/app_game_runtime/av_main_screen.c` | 94682 | no |
 | `components/app_game_runtime/av_main_screen.h` | 2274 | no |
 | `components/app_game_runtime/av_motion.h` | 5207 | no |
 | `components/app_game_runtime/av_power_view.c` | 24314 | no |
@@ -82,8 +82,8 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 
 ## 1. CJK / 非 ASCII 白名单与 AV_FACE_CJK 字号
 
-- 白名单来源 `components/app_game_runtime/av_ui_cjk_strings.txt`：非 ASCII 唯一字符 **217** 个；固定符号 `·–—→←≈●•`（U+00B7, U+2013, U+2014, U+2192, U+2190, U+2248, U+25CF, U+2022）；白名单有效合计 223。
-- 扫描字面量 **702** 个（其中含非 ASCII 的字面量 129 个）；源码实际使用非 ASCII 唯一字符 170 个。
+- 白名单来源 `components/app_game_runtime/av_ui_cjk_strings.txt`：非 ASCII 唯一字符 **214** 个；固定符号 `·–—→←≈●•`（U+00B7, U+2013, U+2014, U+2192, U+2190, U+2248, U+25CF, U+2022）；白名单有效合计 220。
+- 扫描字面量 **702** 个（其中含非 ASCII 的字面量 129 个）；源码实际使用非 ASCII 唯一字符 164 个。
 - 表外字符违规：**0**
 - 未发现表外非 ASCII 字符。
 
@@ -100,10 +100,10 @@ CJK 字号 ladder 数组：`components/app_game_runtime/av_hub_screen.c:200` kSi
 
 ## 2. AV_FACE_CJK 字库覆盖
 
-- 字库文件 `components/app_game_runtime/av_font_data_cjk.c`；来源 `components/app_game_runtime/av_ui_cjk_strings.txt`；必需字符 = ASCII **95** + 固定符号 **8** + 字符串表非 ASCII **217** → 去重总计 **318**。
+- 字库文件 `components/app_game_runtime/av_font_data_cjk.c`；来源 `components/app_game_runtime/av_ui_cjk_strings.txt`；必需字符 = ASCII **95** + 固定符号 **8** + 字符串表非 ASCII **214** → 去重总计 **315**。
 - 字号表：期望 `[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；解析得到 `[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；缺失字号 `[]`。
-- 码点索引表：声明 `215` / 解析 `215` / count 符号 `215`；升序=True；唯一=True；与字符串表额外码点一致=True。
-- 覆盖：**3816 / 3816** 个 (字符×字号) 条目存在有效字形；缺失 **0**（应为空）。
+- 码点索引表：声明 `212` / 解析 `212` / count 符号 `212`；升序=True；唯一=True；与字符串表额外码点一致=True。
+- 覆盖：**3780 / 3780** 个 (字符×字号) 条目存在有效字形；缺失 **0**（应为空）。
 - 缺失列表为空 ✅。
 - 生成报告对照：`D:\Mosaico\token_dial\evidence\polish-v0.4\fonts\cjk-report.json`；font SHA 一致=True；strings SHA 一致=True；演练缺失数=0。
 

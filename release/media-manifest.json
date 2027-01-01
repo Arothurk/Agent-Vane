@@ -95,8 +95,8 @@
   "covers": [
     {
       "path": "media/00_cover_16x9.png",
-      "bytes": 258386,
-      "sha256": "54fa9d9ae8219f9c23c008c0d22e22d6eb1aab5f2558e6b3db0fb51d4cc4747c",
+      "bytes": 260937,
+      "sha256": "8eab3c43de69f2186583571c47de042efa279e43c4e5ea7949975e6e60c7888a",
       "size": [
         1920,
         1080
@@ -105,8 +105,8 @@
     },
     {
       "path": "media/00_cover_1x1.png",
-      "bytes": 391064,
-      "sha256": "706882bbe8b81f2c3b105743a96b01ea70cf05d4427b1c77c9c91832dc303c0c",
+      "bytes": 346875,
+      "sha256": "1be89dfb627c6c74bcfe8a6ba8505ed22e9c5f8612a1cdf0f6c168d42f5be9f5",
       "size": [
         1600,
         1600

@@ -26,11 +26,11 @@ OUT = ROOT / "release" / "device"
 PRESENTATIONS = {
     "zh-CN": {
         "name": "Token Dial · 配额罗盘",
-        "description": "放在桌边的 AI 编程配额小仪表：显示 Claude Code、Codex、OpenCode 还剩多少额度、何时重置。数据过期会明确提示；API 密钥只留在电脑上。",
+        "description": "放在桌边的 AI 编程配额小仪表：显示 Claude Code、Codex、OpenCode 还剩多少额度、何时重置。超过 15 秒没有新数据时，会保留上次读数并标明多久没更新；API 密钥只留在电脑上。",
     },
     "en": {
         "name": "Token Dial · Quota Compass",
-        "description": "A desk-side quota gauge for AI coding tools: shows how much Claude Code, Codex and OpenCode have left and when they reset. Stale data is labelled clearly; API keys stay on your computer.",
+        "description": "A desk-side quota gauge for AI coding tools: shows how much Claude Code, Codex and OpenCode have left and when they reset. If data stops for 15 seconds, it keeps the last reading and shows its age; API keys stay on your computer.",
     },
 }
 BLOCKS = (("name", 328, 84, 28, 600), ("description", 416, 176, 20, 500))

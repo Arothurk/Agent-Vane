@@ -1,6 +1,6 @@
 {
   "schema": "token-dial/v06-static-contract/v1",
-  "generated_at": "2027-01-01T19:03:30+08:00",
+  "generated_at": "2027-01-01T19:36:23+08:00",
   "tool": "verify_v06_contracts.py",
   "tool_version": "0.6.0",
   "paths": {

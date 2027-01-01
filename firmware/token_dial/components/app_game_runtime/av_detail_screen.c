@@ -122,15 +122,15 @@
 #define DT_ZH_SWIPE       "\xE4\xB8\x8B\xE6\xBB\x91" /* swipe down (xia hua) */
 #define DT_ZH_LOG_TITLE   "\xE8\xBF\x91 7 \xE5\xA4\xA9\xE4\xBD\xBF\xE7\x94\xA8\xE5\xB3\xB0\xE5\x80\xBC" /* 7-day peak used */
 #define DT_ZH_WORST       "\xE6\x9C\x80\xE9\xAB\x98" /* worst / highest */
-#define DT_ZH_LOCAL       "\xE6\x9C\xAC\xE6\x9C\xBA\xE8\xAE\xB0\xE5\xBD\x95" /* this device's records */
+#define DT_ZH_LOCAL       "\xE6\xBC\x94\xE7\xA4\xBA\xE6\x95\xB0\xE6\x8D\xAE" /* demo data */
 #define DT_ZH_NOT_LIVE    "\xE9\x9D\x9E\xE5\xAE\x9E\xE6\x97\xB6" /* not live (fei shi shi) */
-#define DT_ZH_PRIVACY     "\xE5\x8F\xAA\xE8\xAE\xB0\xE5\xBD\x95\xE6\xAF\x8F\xE6\x97\xA5\xE7\x94\xA8\xE9\x87\x8F " DT_MIDDOT " \xE4\xB8\x8D\xE4\xBF\x9D\xE5\xAD\x98\xE5\xAF\xB9\xE8\xAF\x9D\xE5\x86\x85\xE5\xAE\xB9" /* daily usage only, no chat content */
+#define DT_ZH_PRIVACY     "\xE4\xB8\x8D\xE4\xBF\x9D\xE5\xAD\x98\xE5\xAF\xB9\xE8\xAF\x9D\xE5\x86\x85\xE5\xAE\xB9 " DT_MIDDOT " \xE5\x8F\xAA\xE5\xAD\x98\xE8\xAE\xBE\xE7\xBD\xAE\xE5\x92\x8C\xE6\x9C\x80\xE8\xBF\x91\xE8\xAF\xBB\xE6\x95\xB0" /* no chat content; settings + last reading only */
 
 #define DT_HINT_EN "SWIPE " DT_MIDDOT " DECK"
 #define DT_ZH_HINT_DECK DT_ZH_SWIPE " " DT_MIDDOT " DECK"
 #define DT_NOT_LIVE_EN "NOT LIVE"
 #define DT_SAMPLE_NOT_LIVE_EN "SAMPLE " DT_MIDDOT " " DT_NOT_LIVE_EN
-#define DT_LOCAL_SAMPLE_NOT_LIVE_EN "LOCAL SAMPLE " DT_MIDDOT " " DT_NOT_LIVE_EN
+#define DT_SAMPLE_DATA_NOT_LIVE_EN "SAMPLE DATA " DT_MIDDOT " " DT_NOT_LIVE_EN
 #define DT_DEMO_LEDGER_NOT_LIVE_EN "DEMO LEDGER " DT_MIDDOT " " DT_NOT_LIVE_EN
 
 /* ------------------------------------------------------------------------- */
@@ -2101,7 +2101,7 @@ static void dt_draw_bar_hatch(float x, float y, float w, float h)
 static void dt_draw_log_summary(bool zh)
 {
     static const char *const parts_en[7] = {
-        "RESETS ", "4", " " DT_MIDDOT " ", "WORST ", "95%", " " DT_MIDDOT " ", "LOCAL"
+        "RESETS ", "4", " " DT_MIDDOT " ", "WORST ", "95%", " " DT_MIDDOT " ", "DEMO"
     };
     static const char *const parts_zh[7] = {
         DT_ZH_RESET " ", "4", " " DT_MIDDOT " ", DT_ZH_WORST " ", "95%",
@@ -2184,7 +2184,7 @@ static void dt_draw_privacy_panel(bool zh)
                     dt_alpha(DT_HAIRLINE, 54u));
 
     const char *text = zh ? DT_ZH_PRIVACY
-                          : "DAILY USAGE ONLY " DT_MIDDOT " NO CHAT CONTENT";
+                          : "NO CHAT CONTENT " DT_MIDDOT " SETTINGS + LAST READING";
     av_font_face_t face = zh ? AV_FACE_CJK : AV_FACE_MONO;
     const int px = 13;
     int tracking = zh ? 0 : 1;
@@ -2220,7 +2220,7 @@ static void dt_draw_log(const av_ui_state_t *ui)
         av_text_draw(AV_FACE_DISPLAY_BOLD, 36, 0, "7-DAY PEAK USED %", DT_CARD_X,
                      dt_y_top_cap_top(AV_FACE_DISPLAY_BOLD, 36, 116), AV_COL_BONE);
         if (ui->live) {
-            av_text_draw_right(AV_FACE_MONO, 12, 1, DT_LOCAL_SAMPLE_NOT_LIVE_EN,
+            av_text_draw_right(AV_FACE_MONO, 12, 1, DT_SAMPLE_DATA_NOT_LIVE_EN,
                                DT_CARD_RIGHT,
                                dt_y_top_cap_center(AV_FACE_MONO, 12, 150), AV_COL_ASH);
         }

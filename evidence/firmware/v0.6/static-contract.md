@@ -1,6 +1,6 @@
 # Token Dial v0.6 Static Contracts Report
 
-- Generated: `2027-01-01T19:03:30+08:00`
+- Generated: `2027-01-01T19:36:23+08:00`
 - Tool: `verify_v06_contracts.py` v0.6.0 (Python stdlib only; static-only)
 - Repo root: `D:\Mosaico\token_dial`
 - Firmware project: `D:\Mosaico\agent_vane_ws\projects\token_dial`

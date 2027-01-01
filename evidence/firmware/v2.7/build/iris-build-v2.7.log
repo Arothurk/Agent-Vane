@@ -1,38 +1,44 @@
 [+   0.0s] build: preparing D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project
-[+  10.2s] build: preparing build environment (10s elapsed)
-[+  20.3s] build: preparing build environment (20s elapsed)
-[+  21.9s] build: configuring (CMake)
-[+  21.9s] build: resolving 18 dependencies
-[+  32.4s] build: configuring (10s elapsed)
-[+  42.5s] build: configuring (20s elapsed)
-[+  52.6s] build: configuring (30s elapsed)
-[+  62.8s] build: configuring (40s elapsed)
-[+  73.0s] build: configuring (51s elapsed)
-[+  77.5s] build: configuration complete (67.6s)
-[+  87.6s] build: generating build files (10s elapsed)
-[+  89.0s] build: building 9% (1/11)
-[+  89.9s] build: building 18% (2/11)
-[+  90.2s] build: building 27% (3/11)
-[+  91.2s] build: building 36% (4/11)
-[+  91.2s] build: building 45% (5/11)
-[+  91.4s] build: building 54% (6/11)
-[+  91.5s] build: building 63% (7/11)
-[+ 101.7s] build: building (12s elapsed)
-[+ 103.7s] build: building 72% (8/11)
-[+ 105.5s] build: linking application
-[+ 105.5s] build: building 81% (9/11)
-[+ 106.2s] build: generating firmware image
-[+ 106.2s] build: building 90% (10/11)
-[+ 106.5s] build: checking firmware size
-[+ 106.5s] build: building 100% (11/11)
-[+ 106.6s] build: configuring (CMake)
-[+ 106.9s] build: complete in 106.7s, warnings: 1, firmware: 2.53 MiB
-[+ 190.5s] idf: building 14% (1/7)
-[+ 190.6s] idf: building 28% (2/7)
-[+ 202.2s] idf: building 42% (3/7)
-[+ 203.9s] idf: building 57% (4/7)
-[+ 204.4s] idf: building 71% (5/7)
-[+ 204.8s] idf: building 85% (6/7)
-[+ 206.0s] idf: building 100% (7/7)
-[+ 206.0s] idf: Executing action: system-update-bundle
-[+ 206.3s] system update bundle: D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project\build\token_dial-system-update.irisfw
+[+  10.3s] build: preparing build environment (10s elapsed)
+[+  20.5s] build: preparing build environment (20s elapsed)
+[+  30.6s] build: preparing build environment (30s elapsed)
+[+  36.2s] build: configuring (CMake)
+[+  36.2s] build: resolving 18 dependencies
+[+  46.3s] build: configuring (10s elapsed)
+[+  56.4s] build: configuring (20s elapsed)
+[+  66.5s] build: configuring (30s elapsed)
+[+  76.8s] build: configuring (40s elapsed)
+[+  87.0s] build: configuring (50s elapsed)
+[+  97.0s] build: configuring (60s elapsed)
+[+ 107.2s] build: configuring (71s elapsed)
+[+ 117.3s] build: configuring (81s elapsed)
+[+ 127.5s] build: configuring (91s elapsed)
+[+ 130.3s] build: configuration complete (117.2s)
+[+ 140.5s] build: generating build files (10s elapsed)
+[+ 147.4s] build: building 11% (1/9)
+[+ 151.9s] build: building 22% (2/9)
+[+ 158.7s] build: building 33% (3/9)
+[+ 160.9s] build: building 44% (4/9)
+[+ 161.6s] build: building 55% (5/9)
+[+ 171.8s] build: building (24s elapsed)
+[+ 182.0s] build: building (34s elapsed)
+[+ 192.2s] build: building (44s elapsed)
+[+ 202.4s] build: building (54s elapsed)
+[+ 210.0s] build: building 66% (6/9)
+[+ 214.3s] build: linking application
+[+ 214.3s] build: building 77% (7/9)
+[+ 215.6s] build: generating firmware image
+[+ 215.6s] build: building 88% (8/9)
+[+ 216.3s] build: checking firmware size
+[+ 216.3s] build: building 100% (9/9)
+[+ 216.3s] build: configuring (CMake)
+[+ 216.9s] build: complete in 216.7s, warnings: 1, firmware: 2.51 MiB
+[+ 325.8s] idf: building 14% (1/7)
+[+ 325.9s] idf: building 28% (2/7)
+[+ 341.1s] idf: building 42% (3/7)
+[+ 343.3s] idf: building 57% (4/7)
+[+ 344.1s] idf: building 71% (5/7)
+[+ 344.6s] idf: building 85% (6/7)
+[+ 346.0s] idf: building 100% (7/7)
+[+ 346.0s] idf: Executing action: system-update-bundle
+[+ 346.3s] system update bundle: D:\Mosaico\agent_vane_ws\.codex-runs\mosaico\raylib-iris\token_dial-bmgr-e2412caf0226\project\build\token_dial-system-update.irisfw

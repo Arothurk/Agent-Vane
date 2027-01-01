@@ -51,17 +51,17 @@ Title: 交互、性能与设计修正
     button-like bright outline.
   - AI capsule enlarged from 36×22 to 48×24 at (34,432), 13 px label, still
     inside the existing touch target.
-  - DETAIL PULSE/LOG bottom spacing: back pill moved down to y=432..460; LOG
-    privacy panel reduced to 30 px height, leaving clear separation from the pill.
+  - DETAIL bottom spacing: back pill moved down to y=432..460, keeping clear
+    separation from the source/OBS row and the content above.
   - NIGHT DIAL DND glyph enlarged to 16×16 in BONE, still inside the
     `dnd_ink` probe box.
-  - Plain-language and factual device copy: the LOG privacy panel now reads
-    `不保存对话内容 · 只存设置和最近读数` (English `NO CHAT CONTENT · SETTINGS + LAST READING`);
-    the LOG chart is explicitly marked `演示数据 · 非实时` / `SAMPLE DATA · NOT LIVE`
-    with a `演示数据` / `DEMO` summary because the seven-day chart is still built-in
-    sample data, not stored history; PULSE labels read `消耗速度` and `预计耗尽`;
-    the critical subtext now reads `留点余量，等重置。`; the CJK subset was rebuilt
-    (315 glyphs, 0 missing).
+  - Device copy and DETAIL third tab: the old LOG demo chart and its privacy
+    strip were removed; the third tab is now `WEEK`, a real-time weekly view
+    rendered from the current snapshot: large weekly remaining percentage,
+    10-segment bar, reset countdown and clock, real 5H and 30D context cards,
+    and source/OBS freshness row. PULSE labels read `消耗速度` and `预计耗尽`;
+    the critical subtext reads `留点余量，等重置。`; the CJK subset was rebuilt
+    (310 glyphs, 0 missing).
 - **Long-press haptics** differentiated from tap: 72% / 70 ms vs 60% / 40 ms.
 - **Performance instrumentation**: boot and standby now use separate frame
   accumulators and logs (`av_boot: perf frames=... avg_us=... max_us=...`,
@@ -78,14 +78,14 @@ Title: 交互、性能与设计修正
 - Host/static: `verify_v27` 17/17, `verify_firmware` 9/9 (495 model checks),
   `verify_boot_standby` 20/20, `verify_standby_frames` 15/15, contracts 22/22,
   UI assets 0 errors / 5 existing warnings, Bridge 322 tests OK.
-- Artifacts (final copy-refined v2.7.0 build): `.irisfw` 1,559,034 B SHA-256
-  `6FE3C9FEE4EA5E46320345FC0F3E4E3A3A06F888A8867E2B2628971D6EC241F2`;
-  app bin 2,649,072 B SHA-256
-  `8D27973846946A2607308A04FE5B5A64AD23B44B1C07277790161F0F7F1AE093`.
-- Copy-refined rebuild re-verified on device: app `2.7.0`, WebUI 2.7,
-  `crash_count=0`, preferences restored, updated PULSE/LOG screenshots checked;
-  host/static checks re-run (`verify_v27` 17/17, `verify_firmware` 9/9 with
-  495 checks, contracts 22/22, UI assets 0 errors / 5 existing warnings).
+- Artifacts (final WEEK build): `.irisfw` 1,548,356 B SHA-256
+  `26E24B67E6EE2A2370B9B027293F0F58A24E1CA5AE50FF5C4D54FD2A3AC2E419`;
+  app bin 2,631,776 B SHA-256
+  `F71791869DA755528F62C4FCE2552CFB17CE3FE22982A371029D3C8B841A782A`.
+- Final rebuild re-verified on device: app `2.7.0`, WebUI 2.7,
+  `crash_count=0`, preferences restored, updated PULSE and WEEK screenshots
+  checked; host/static checks re-run (`verify_v27` 17/17, `verify_firmware` 9/9
+  with 495 checks, contracts 22/22, UI assets 0 errors / 5 existing warnings).
 
 ### Known limits (unchanged)
 - NIGHT DIAL is software standby; panel-level CO5300 AOD (`0x39`), partial

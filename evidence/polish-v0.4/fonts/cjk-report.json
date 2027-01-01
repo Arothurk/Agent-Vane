@@ -1,11 +1,11 @@
 {
   "schema": "token-dial/cjk-font-report/v1",
-  "generated_at": "2027-01-01T11:26:29+00:00",
+  "generated_at": "2027-01-01T11:52:06+00:00",
   "generator": {
     "script": "D:\\Mosaico\\token_dial\\tools\\build_firmware_fonts.py",
     "version": 2,
-    "elapsed_seconds": 1.375,
-    "total_script_elapsed_seconds": 1.375,
+    "elapsed_seconds": 4.729,
+    "total_script_elapsed_seconds": 4.729,
     "pillow": "10.4.0",
     "freetype": "2.13.2",
     "variation": "Medium (wght=500; Noto Sans SC VF default instance is Thin wght=100)",
@@ -23,10 +23,10 @@
   "source_strings": {
     "file": "av_ui_cjk_strings.txt",
     "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_ui_cjk_strings.txt",
-    "bytes": 1590,
-    "sha256": "9116aca3e25fd529eaa3e0172f63cc52bcf8df555b474db7272b8bde84b1caf0",
-    "utf8_non_ascii_unique_codepoints": 214,
-    "additional_beyond_fixed_extras": 212
+    "bytes": 1550,
+    "sha256": "f823b0872da92d04d261eb72561c5ac3602aa22889e48cf1c61b2258dd2db34c",
+    "utf8_non_ascii_unique_codepoints": 209,
+    "additional_beyond_fixed_extras": 207
   },
   "supported_sizes": {
     "cjk": [
@@ -49,7 +49,7 @@
       "enum": "AV_FACE_CJK",
       "primary_font": "NotoSansSC-VF.ttf",
       "variation": "Medium",
-      "glyphs_per_size": 315
+      "glyphs_per_size": 310
     }
   },
   "characters": {
@@ -98,7 +98,7 @@
     ],
     "cjk_from_strings": {
       "source_file": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_ui_cjk_strings.txt",
-      "non_ascii_unique_count": 214,
+      "non_ascii_unique_count": 209,
       "non_ascii_codepoints": [
         "U+00B7",
         "U+2190",
@@ -106,7 +106,6 @@
         "U+4E00",
         "U+4E0A",
         "U+4E0B",
-        "U+4E0D",
         "U+4E13",
         "U+4E2D",
         "U+4E3B",
@@ -119,7 +118,6 @@
         "U+4F4F",
         "U+4F59",
         "U+4F7F",
-        "U+4FDD",
         "U+4FE1",
         "U+503C",
         "U+504F",
@@ -127,7 +125,6 @@
         "U+5149",
         "U+514D",
         "U+5173",
-        "U+5185",
         "U+51C6",
         "U+51CF",
         "U+51ED",
@@ -159,11 +156,9 @@
         "U+5931",
         "U+594F",
         "U+5B57",
-        "U+5B58",
         "U+5B8C",
         "U+5B98",
         "U+5B9E",
-        "U+5BB9",
         "U+5BF9",
         "U+5C06",
         "U+5C3D",
@@ -315,14 +310,13 @@
         "U+9ED8",
         "U+FF0C"
       ],
-      "non_ascii_chars": "·←。一上下不专中主于亮令任估低住余使保信值偏停光免关内准减凭出击分切别前剩力务动即反发口只周和唤回在地声备大天失奏字存完官实容对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段注测消清源滑演点版牌状用电留眠睡码示离私窗等签算系线统置耗自航舱色节行观觉触言计认记设证识话详语说请读调败账费超轻过运近返这送适选速配醒里重量钟长间除隐非面音顶项预题额馈高默，",
-      "additional_beyond_fixed_extras_count": 212,
+      "non_ascii_chars": "·←。一上下专中主于亮令任估低住余使信值偏停光免关准减凭出击分切别前剩力务动即反发口只周和唤回在地声备大天失奏字完官实对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段注测消清源滑演点版牌状用电留眠睡码示离私窗等签算系线统置耗自航舱色节行观觉触言计认记设证识话详语说请读调败账费超轻过运近返这送适选速配醒里重量钟长间除隐非面音顶项预题额馈高默，",
+      "additional_beyond_fixed_extras_count": 207,
       "additional_codepoints": [
         "U+3002",
         "U+4E00",
         "U+4E0A",
         "U+4E0B",
-        "U+4E0D",
         "U+4E13",
         "U+4E2D",
         "U+4E3B",
@@ -335,7 +329,6 @@
         "U+4F4F",
         "U+4F59",
         "U+4F7F",
-        "U+4FDD",
         "U+4FE1",
         "U+503C",
         "U+504F",
@@ -343,7 +336,6 @@
         "U+5149",
         "U+514D",
         "U+5173",
-        "U+5185",
         "U+51C6",
         "U+51CF",
         "U+51ED",
@@ -375,11 +367,9 @@
         "U+5931",
         "U+594F",
         "U+5B57",
-        "U+5B58",
         "U+5B8C",
         "U+5B98",
         "U+5B9E",
-        "U+5BB9",
         "U+5BF9",
         "U+5C06",
         "U+5C3D",
@@ -532,8 +522,8 @@
         "U+FF0C"
       ]
     },
-    "total_codepoints": 315,
-    "glyphs_per_face_size": 315
+    "total_codepoints": 310,
+    "glyphs_per_face_size": 310
   },
   "coverage": {
     "missing_glyphs": [],
@@ -551,10 +541,10 @@
       "ascent": 12,
       "descent": 3,
       "cap_height": 9,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 31522,
-      "raw_alpha_bytes": 35487,
-      "compression_ratio": 0.8883,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 30966,
+      "raw_alpha_bytes": 34789,
+      "compression_ratio": 0.8901,
       "fallback_fonts_used": []
     },
     {
@@ -565,10 +555,10 @@
       "ascent": 13,
       "descent": 3,
       "cap_height": 9,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 34041,
-      "raw_alpha_bytes": 39536,
-      "compression_ratio": 0.861,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 33418,
+      "raw_alpha_bytes": 38741,
+      "compression_ratio": 0.8626,
       "fallback_fonts_used": []
     },
     {
@@ -579,10 +569,10 @@
       "ascent": 14,
       "descent": 3,
       "cap_height": 10,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 38416,
-      "raw_alpha_bytes": 45734,
-      "compression_ratio": 0.84,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 37721,
+      "raw_alpha_bytes": 44836,
+      "compression_ratio": 0.8413,
       "fallback_fonts_used": []
     },
     {
@@ -593,10 +583,10 @@
       "ascent": 16,
       "descent": 4,
       "cap_height": 12,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 47575,
-      "raw_alpha_bytes": 59655,
-      "compression_ratio": 0.7975,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 46716,
+      "raw_alpha_bytes": 58469,
+      "compression_ratio": 0.799,
       "fallback_fonts_used": []
     },
     {
@@ -607,10 +597,10 @@
       "ascent": 18,
       "descent": 4,
       "cap_height": 13,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 55203,
-      "raw_alpha_bytes": 72571,
-      "compression_ratio": 0.7607,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 54210,
+      "raw_alpha_bytes": 71109,
+      "compression_ratio": 0.7624,
       "fallback_fonts_used": []
     },
     {
@@ -621,10 +611,10 @@
       "ascent": 20,
       "descent": 4,
       "cap_height": 14,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 66308,
-      "raw_alpha_bytes": 91086,
-      "compression_ratio": 0.728,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 65106,
+      "raw_alpha_bytes": 89244,
+      "compression_ratio": 0.7295,
       "fallback_fonts_used": []
     },
     {
@@ -635,10 +625,10 @@
       "ascent": 22,
       "descent": 5,
       "cap_height": 17,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 77101,
-      "raw_alpha_bytes": 110459,
-      "compression_ratio": 0.698,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 75714,
+      "raw_alpha_bytes": 108232,
+      "compression_ratio": 0.6996,
       "fallback_fonts_used": []
     },
     {
@@ -649,10 +639,10 @@
       "ascent": 24,
       "descent": 5,
       "cap_height": 18,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 87227,
-      "raw_alpha_bytes": 129996,
-      "compression_ratio": 0.671,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 85682,
+      "raw_alpha_bytes": 127421,
+      "compression_ratio": 0.6724,
       "fallback_fonts_used": []
     },
     {
@@ -663,10 +653,10 @@
       "ascent": 26,
       "descent": 6,
       "cap_height": 20,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 97447,
-      "raw_alpha_bytes": 150522,
-      "compression_ratio": 0.6474,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 95721,
+      "raw_alpha_bytes": 147518,
+      "compression_ratio": 0.6489,
       "fallback_fonts_used": []
     },
     {
@@ -677,10 +667,10 @@
       "ascent": 28,
       "descent": 6,
       "cap_height": 21,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 106524,
-      "raw_alpha_bytes": 172491,
-      "compression_ratio": 0.6176,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 104640,
+      "raw_alpha_bytes": 169084,
+      "compression_ratio": 0.6189,
       "fallback_fonts_used": []
     },
     {
@@ -691,10 +681,10 @@
       "ascent": 32,
       "descent": 7,
       "cap_height": 24,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 127724,
-      "raw_alpha_bytes": 226283,
-      "compression_ratio": 0.5644,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 125394,
+      "raw_alpha_bytes": 221661,
+      "compression_ratio": 0.5657,
       "fallback_fonts_used": []
     },
     {
@@ -705,45 +695,45 @@
       "ascent": 36,
       "descent": 8,
       "cap_height": 26,
-      "glyph_count": 315,
-      "packed_alpha_bytes": 149640,
-      "raw_alpha_bytes": 282643,
-      "compression_ratio": 0.5294,
+      "glyph_count": 310,
+      "packed_alpha_bytes": 146954,
+      "raw_alpha_bytes": 276965,
+      "compression_ratio": 0.5306,
       "fallback_fonts_used": []
     }
   ],
   "data_bytes": {
-    "packed_alpha_bytes_total": 918728,
-    "raw_alpha_bytes_total": 1416463,
-    "compression_ratio": 0.6486,
+    "packed_alpha_bytes_total": 902242,
+    "raw_alpha_bytes_total": 1388069,
+    "compression_ratio": 0.65,
     "packed_alpha_bytes_by_face": {
-      "cjk": 918728
+      "cjk": 902242
     },
     "raw_alpha_bytes_by_face": {
-      "cjk": 1416463
+      "cjk": 1388069
     },
-    "glyph_entries": 3780,
+    "glyph_entries": 3720,
     "size_tables": 12,
-    "codepoint_index_entries": 212,
-    "estimated_target_rodata_bytes": 965090,
+    "codepoint_index_entries": 207,
+    "estimated_target_rodata_bytes": 947864,
     "estimated_target_rodata_note": "packed alpha + 12 B/av_glyph_t on 32-bit target + size/face tables + 4 B/codepoint index entry",
     "generated_files": [
       {
         "file": "av_font_data_cjk.c",
         "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_font_data_cjk.c",
-        "bytes": 6011654,
-        "sha256": "ad775f136713216de809b20d2fde63e63127accda5c3cd99b54a7be87dcdb3cc"
+        "bytes": 5904360,
+        "sha256": "52d71c01bac584d2a6f140a2fdae8e339cbeea02c12d1cf6a90ad9fd69465bfa"
       }
     ],
-    "generated_c_files_total_bytes": 6011654
+    "generated_c_files_total_bytes": 5904360
   },
   "preview": {
     "file": "cjk-preview.png",
     "path": "D:\\Mosaico\\token_dial\\evidence\\polish-v0.4\\fonts\\cjk-preview.png",
     "width": 480,
     "height": 480,
-    "bytes": 43743,
-    "sha256": "5a90c913109f99cd19735f1e4a07e50dd8f1dc3f2978ac3e27f121296a2e6f10",
+    "bytes": 40462,
+    "sha256": "15b2e6626317f4b38765934acdd07bee078a6a5c4285e6c2a3a06871ac12017e",
     "note": "Font-only CJK typography sample drawn with the same generated glyph masks/metrics and integer layout math as av_font.c; not a firmware screenshot.",
     "samples": [
       {
@@ -810,11 +800,11 @@
         "y_top": 152
       },
       {
-        "label": "privacy-18",
+        "label": "demo-data-18",
         "face": "cjk",
         "px": 18,
         "tracking": 0,
-        "text": "不保存对话内容 · 只存设置和最近读数",
+        "text": "演示数据 · 非实时",
         "x": 40,
         "y_top": 188
       },

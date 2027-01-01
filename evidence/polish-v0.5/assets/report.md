@@ -1,6 +1,6 @@
 # Token Dial · UI Assets & Accessibility Audit (A10 · v0.5)
 
-- 生成时间：`2027-01-01T19:36:33+08:00`
+- 生成时间：`2027-01-01T20:23:03+08:00`
 - 工具：`tools/verify_ui_assets.py` v0.5.0（Python 标准库；无 Pillow 依赖）
 - Root：`D:\Mosaico\token_dial`
 - Runtime dir：`D:\Mosaico\agent_vane_ws\projects\token_dial\components\app_game_runtime`
@@ -40,13 +40,13 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 | `components/app_game_runtime/av_audio.h` | 1299 | no |
 | `components/app_game_runtime/av_boot.c` | 10864 | no |
 | `components/app_game_runtime/av_boot.h` | 4323 | no |
-| `components/app_game_runtime/av_detail_screen.c` | 91422 | no |
+| `components/app_game_runtime/av_detail_screen.c` | 95051 | no |
 | `components/app_game_runtime/av_detail_screen.h` | 1733 | no |
 | `components/app_game_runtime/av_draw.c` | 59193 | no |
 | `components/app_game_runtime/av_draw.h` | 4283 | no |
 | `components/app_game_runtime/av_font.c` | 15810 | no |
 | `components/app_game_runtime/av_font.h` | 1361 | no |
-| `components/app_game_runtime/av_font_data_cjk.c` | 6011654 | yes |
+| `components/app_game_runtime/av_font_data_cjk.c` | 5904360 | yes |
 | `components/app_game_runtime/av_font_data_display.c` | 1432452 | yes |
 | `components/app_game_runtime/av_font_data_display_bold.c` | 2595256 | yes |
 | `components/app_game_runtime/av_font_data_mono.c` | 318988 | yes |
@@ -70,8 +70,8 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 | `components/app_game_runtime/av_secondary.h` | 386 | no |
 | `components/app_game_runtime/av_standby_model.h` | 6223 | no |
 | `components/app_game_runtime/av_theme.h` | 3607 | no |
-| `components/app_game_runtime/av_ui_state.c` | 17240 | no |
-| `components/app_game_runtime/av_ui_state.h` | 4551 | no |
+| `components/app_game_runtime/av_ui_state.c` | 17241 | no |
+| `components/app_game_runtime/av_ui_state.h` | 4552 | no |
 | `components/app_game_runtime/av_voice.c` | 50940 | no |
 | `components/app_game_runtime/av_voice.h` | 5905 | no |
 
@@ -82,14 +82,14 @@ python -m py_compile D:\Mosaico\token_dial\tools\verify_ui_assets.py
 
 ## 1. CJK / 非 ASCII 白名单与 AV_FACE_CJK 字号
 
-- 白名单来源 `components/app_game_runtime/av_ui_cjk_strings.txt`：非 ASCII 唯一字符 **214** 个；固定符号 `·–—→←≈●•`（U+00B7, U+2013, U+2014, U+2192, U+2190, U+2248, U+25CF, U+2022）；白名单有效合计 220。
-- 扫描字面量 **702** 个（其中含非 ASCII 的字面量 129 个）；源码实际使用非 ASCII 唯一字符 164 个。
+- 白名单来源 `components/app_game_runtime/av_ui_cjk_strings.txt`：非 ASCII 唯一字符 **209** 个；固定符号 `·–—→←≈●•`（U+00B7, U+2013, U+2014, U+2192, U+2190, U+2248, U+25CF, U+2022）；白名单有效合计 215。
+- 扫描字面量 **686** 个（其中含非 ASCII 的字面量 124 个）；源码实际使用非 ASCII 唯一字符 148 个。
 - 表外字符违规：**0**
 - 未发现表外非 ASCII 字符。
 
 ### AV_FACE_CJK 字号检查（启发式，违规仅 WARN）
 
-- 允许烘焙字号：`[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；检测到调用点 **97** 个，数字字面量已校验 38 个，变量/符号解析 52 个，无法静态解析 7 个（已列入 `report.json`，不计 WARN）。
+- 允许烘焙字号：`[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；检测到调用点 **92** 个，数字字面量已校验 38 个，变量/符号解析 47 个，无法静态解析 7 个（已列入 `report.json`，不计 WARN）。
 - 字号警告：**1**
 
 | 文件:行 | 调用 | 字号 | 说明 |
@@ -100,10 +100,10 @@ CJK 字号 ladder 数组：`components/app_game_runtime/av_hub_screen.c:200` kSi
 
 ## 2. AV_FACE_CJK 字库覆盖
 
-- 字库文件 `components/app_game_runtime/av_font_data_cjk.c`；来源 `components/app_game_runtime/av_ui_cjk_strings.txt`；必需字符 = ASCII **95** + 固定符号 **8** + 字符串表非 ASCII **214** → 去重总计 **315**。
+- 字库文件 `components/app_game_runtime/av_font_data_cjk.c`；来源 `components/app_game_runtime/av_ui_cjk_strings.txt`；必需字符 = ASCII **95** + 固定符号 **8** + 字符串表非 ASCII **209** → 去重总计 **310**。
 - 字号表：期望 `[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；解析得到 `[12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]`；缺失字号 `[]`。
-- 码点索引表：声明 `212` / 解析 `212` / count 符号 `212`；升序=True；唯一=True；与字符串表额外码点一致=True。
-- 覆盖：**3780 / 3780** 个 (字符×字号) 条目存在有效字形；缺失 **0**（应为空）。
+- 码点索引表：声明 `207` / 解析 `207` / count 符号 `207`；升序=True；唯一=True；与字符串表额外码点一致=True。
+- 覆盖：**3720 / 3720** 个 (字符×字号) 条目存在有效字形；缺失 **0**（应为空）。
 - 缺失列表为空 ✅。
 - 生成报告对照：`D:\Mosaico\token_dial\evidence\polish-v0.4\fonts\cjk-report.json`；font SHA 一致=True；strings SHA 一致=True；演练缺失数=0。
 
@@ -174,30 +174,29 @@ CJK 字号 ladder 数组：`components/app_game_runtime/av_hub_screen.c:200` kSi
 
 ### 4.1 硬编码 Color 字面量（清单供审阅；不直接判错）
 
-- 共 **23** 条：`known_special` 0 条（允许特例，如 `av_power_view.c` DIM 黑遮罩），待审阅 `review` **23** 条。
+- 共 **22** 条：`known_special` 0 条（允许特例，如 `av_power_view.c` DIM 黑遮罩），待审阅 `review` **22** 条。
 
 | 文件:行 | 类型 | RGB / hex | alpha | 状态 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | `components/app_game_runtime/app_game_runtime.c:3050` | cast_literal | [0, 0, 0] `#000000` | (unsigned char)alpha | review | Screen-transfer black fade overlay with dynamic alpha (review; v0.5 transition). |
 | `components/app_game_runtime/app_game_runtime.c:3067` | cast_literal | [0, 0, 0] `#000000` | (unsigned char)alpha | review | Screen-transfer black fade overlay with dynamic alpha (review; v0.5 transition). |
 | `components/app_game_runtime/app_game_runtime.c:3083` | cast_literal | [0, 0, 0] `#000000` | (unsigned char)alpha | review | Screen-transfer black fade overlay with dynamic alpha (review; v0.5 transition). |
-| `components/app_game_runtime/av_detail_screen.c:213` | cast_literal | [17, 20, 23] `#111417` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:214` | cast_literal | [10, 12, 15] `#0A0C0F` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:215` | cast_literal | [19, 22, 26] `#13161A` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:216` | cast_literal | [11, 13, 16] `#0B0D10` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:218` | cast_literal | [12, 15, 18] `#0C0F12` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:219` | cast_literal | [214, 255, 98] `#D6FF62` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:220` | cast_literal | [180, 236, 42] `#B4EC2A` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:224` | cast_literal | [35, 39, 46] `#23272E` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:225` | cast_literal | [196, 193, 182] `#C4C1B6` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:227` | cast_literal | [38, 92, 104] `#265C68` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:1197` | cast_literal | [40, 44, 52] `#282C34` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:1198` | cast_literal | [30, 34, 40] `#1E2228` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:1487` | cast_literal | [40, 44, 52] `#282C34` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:1488` | cast_literal | [29, 33, 39] `#1D2127` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:2240` | cast_literal | [29, 33, 39] `#1D2127` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:2256` | cast_literal | [54, 60, 68] `#363C44` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
-| `components/app_game_runtime/av_detail_screen.c:2271` | cast_literal | [122, 100, 32] `#7A6420` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:205` | cast_literal | [17, 20, 23] `#111417` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:206` | cast_literal | [10, 12, 15] `#0A0C0F` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:207` | cast_literal | [19, 22, 26] `#13161A` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:208` | cast_literal | [11, 13, 16] `#0B0D10` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:210` | cast_literal | [12, 15, 18] `#0C0F12` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:211` | cast_literal | [214, 255, 98] `#D6FF62` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:212` | cast_literal | [180, 236, 42] `#B4EC2A` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:216` | cast_literal | [35, 39, 46] `#23272E` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:217` | cast_literal | [196, 193, 182] `#C4C1B6` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:219` | cast_literal | [38, 92, 104] `#265C68` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:1185` | cast_literal | [40, 44, 52] `#282C34` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:1186` | cast_literal | [30, 34, 40] `#1E2228` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:1475` | cast_literal | [40, 44, 52] `#282C34` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:1476` | cast_literal | [29, 33, 39] `#1D2127` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:2124` | cast_literal | [35, 39, 46] `#23272E` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
+| `components/app_game_runtime/av_detail_screen.c:2125` | cast_literal | [27, 30, 36] `#1B1E24` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
 | `components/app_game_runtime/av_main_screen.c:2291` | color_declaration | [32, 14, 18] `#200E12` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
 | `components/app_game_runtime/av_main_screen.c:2292` | color_declaration | [12, 8, 9] `#0C0809` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
 | `components/app_game_runtime/av_main_screen.c:2486` | cast_literal | [29, 33, 40] `#1D2128` | 255 | review | Hardcoded RGB literal; prefer av_theme.h token when applicable. |
@@ -225,9 +224,9 @@ CJK 字号 ladder 数组：`components/app_game_runtime/av_hub_screen.c:200` kSi
 | 常量 | 文件:行 | 值 | 约束 | 结果 | 说明 |
 | --- | --- | ---: | --- | --- | --- |
 | `MS_SAFE_SIDE` | `components/app_game_runtime/av_main_screen.c:113` | 24 | ≥ 24 | OK | left/right safe margin |
-| `DT_SAFE_X0` | `components/app_game_runtime/av_detail_screen.c:143` | 34 | ≥ 24 | OK | detail left safe x |
-| `DT_SAFE_X1` | `components/app_game_runtime/av_detail_screen.c:144` | 446 | ≤ 456 | OK | detail right safe x |
-| `DT_TOPBAR_Y` | `components/app_game_runtime/av_detail_screen.c:149` | 44 | ≥ 20 | OK | detail top bar y |
+| `DT_SAFE_X0` | `components/app_game_runtime/av_detail_screen.c:138` | 34 | ≥ 24 | OK | detail left safe x |
+| `DT_SAFE_X1` | `components/app_game_runtime/av_detail_screen.c:139` | 446 | ≤ 456 | OK | detail right safe x |
+| `DT_TOPBAR_Y` | `components/app_game_runtime/av_detail_screen.c:144` | 44 | ≥ 20 | OK | detail top bar y |
 | `HS_TOPBAR_X` | `components/app_game_runtime/av_hub_screen.c:86` | 56 | ≥ 24 | OK | hub top bar left x |
 | `HS_TOPBAR_RIGHT` | `components/app_game_runtime/av_hub_screen.c:87` | 440 | ≤ 456 | OK | hub top bar right x |
 | `HS_TOPBAR_Y` | `components/app_game_runtime/av_hub_screen.c:88` | 44 | ≥ 20 | OK | hub top bar y |
@@ -280,9 +279,9 @@ CJK 字号 ladder 数组：`components/app_game_runtime/av_hub_screen.c:200` kSi
 | --- | --- | --- | --- |
 | `cjk_size_not_baked` | `components/app_game_runtime/av_main_screen.c:981` | components/app_game_runtime/av_main_screen.c:981: av_text_measure(AV_FACE_CJK, cjk_px) resolves to non-baked CJK size(s) [11] (allowed: [12, 13, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36]) | Use only baked AV_FACE_CJK sizes 12,13,14,16,18,20,22,24,26,28,32,36. |
 | `contrast_pair_below_threshold` | `components/app_game_runtime/av_theme.h:11` | AV_COL_ASH on AV_COL_TRACK: 4.19:1 below 4.5:1 threshold (aux_text; TRACK is a progress-bar/ruler surface, not a text background in current sources; if used as text surface it fails normal-text 4.5:1.); observed sites: components/app_game_runtime/av_about_view.c:327, components/app_game_runtime/av_about_view.c:335, components/app_game_runtime/av_about_view.c:339, components/app_game_runtime/av_about_view.c:407, components/app_game_runtime/av_about_view.c:421, components/app_game_runtime/av_about_view.c:481, components/app_game_runtime/av_agent_screen.c:319, components/app_game_runtime/av_agent_screen.c:353 | Do not draw ASH text on TRACK (4.19:1 < 4.5:1); darken the track surface, or use AV_COL_BONE (11.72:1 on TRACK). If TRACK is only a bar/ruler fill, no text fix is needed. |
-| `contrast_pair_below_threshold` | `components/app_game_runtime/av_theme.h:18` | AV_COL_DIM_BONE on AV_COL_TRACK: 3.59:1 below 4.5:1 threshold (dim_text; TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.); observed sites: components/app_game_runtime/av_detail_screen.c:485, components/app_game_runtime/av_detail_screen.c:1673, components/app_game_runtime/av_detail_screen.c:1729, components/app_game_runtime/av_detail_screen.c:1902, components/app_game_runtime/av_detail_screen.c:1934, components/app_game_runtime/av_detail_screen.c:1936, components/app_game_runtime/av_main_screen.c:518, components/app_game_runtime/av_main_screen.c:519 | TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required. |
+| `contrast_pair_below_threshold` | `components/app_game_runtime/av_theme.h:18` | AV_COL_DIM_BONE on AV_COL_TRACK: 3.59:1 below 4.5:1 threshold (dim_text; TRACK is a non-text bar/ruler surface; dimmed text is not drawn on it. Passes 3.0:1 non-text threshold, fails 4.5:1 text threshold.); observed sites: components/app_game_runtime/av_detail_screen.c:473, components/app_game_runtime/av_detail_screen.c:1661, components/app_game_runtime/av_detail_screen.c:1717, components/app_game_runtime/av_detail_screen.c:1890, components/app_game_runtime/av_detail_screen.c:1922, components/app_game_runtime/av_detail_screen.c:1924, components/app_game_runtime/av_detail_screen.c:2189, components/app_game_runtime/av_detail_screen.c:2210 | TRACK is a bar/ruler surface, not a text surface; DIM_BONE on TRACK is 3.59:1 (passes 3.0:1 non-text threshold, fails 4.5:1 text). Do not place dimmed text on TRACK; use AV_COL_BONE (11.72:1) if text is required. |
 | `contrast_pair_below_threshold` | `components/app_game_runtime/av_theme.h:19` | AV_COL_WEEK_DIM on AV_COL_TRACK: 3.62:1 below 4.5:1 threshold (dim_text_plus_graphic; TRACK is a non-text bar/ruler surface; fails even the 3.0:1 non-text graphic threshold.); observed sites: components/app_game_runtime/av_main_screen.c:512, components/app_game_runtime/av_main_screen.c:524, components/app_game_runtime/av_secondary.c:255, components/app_game_runtime/av_secondary.c:372, components/app_game_runtime/av_secondary.c:667, components/app_game_runtime/av_secondary.c:703 | WEEK_DIM on TRACK is 2.32:1, below even the 3.0:1 non-text graphic threshold. Brighten WEEK_DIM for bar fills, or use AV_COL_ASH / AV_COL_BONE and darken TRACK. |
-| `hardcoded_color_literals_review` | `components/app_game_runtime/app_game_runtime.c, components/app_game_runtime/av_detail_screen.c, components/app_game_runtime/av_main_screen.c` | 23 hardcoded Color literal(s) outside av_theme.h need review (see report list): components/app_game_runtime/app_game_runtime.c:3050, components/app_game_runtime/app_game_runtime.c:3067, components/app_game_runtime/app_game_runtime.c:3083, components/app_game_runtime/av_detail_screen.c:1197, components/app_game_runtime/av_detail_screen.c:1198, components/app_game_runtime/av_detail_screen.c:1487, components/app_game_runtime/av_detail_screen.c:1488, components/app_game_runtime/av_detail_screen.c:213 ... | Prefer named av_theme.h tokens or document intentional gradient endpoints; not an error. |
+| `hardcoded_color_literals_review` | `components/app_game_runtime/app_game_runtime.c, components/app_game_runtime/av_detail_screen.c, components/app_game_runtime/av_main_screen.c` | 22 hardcoded Color literal(s) outside av_theme.h need review (see report list): components/app_game_runtime/app_game_runtime.c:3050, components/app_game_runtime/app_game_runtime.c:3067, components/app_game_runtime/app_game_runtime.c:3083, components/app_game_runtime/av_detail_screen.c:1185, components/app_game_runtime/av_detail_screen.c:1186, components/app_game_runtime/av_detail_screen.c:1475, components/app_game_runtime/av_detail_screen.c:1476, components/app_game_runtime/av_detail_screen.c:205 ... | Prefer named av_theme.h tokens or document intentional gradient endpoints; not an error. |
 
 ## 6. 修复建议汇总与复现
 

@@ -192,6 +192,7 @@ def main() -> int:
         "06_stale_retention.png": EV / "final" / "v2_stale_retention.png",
         "07_about.png": EV / "release-shots" / "v27_about.png",
         "08_system.png": EV / "release-shots" / "v27_system.png",
+        "09_week.png": EV / "release-shots" / "v27_week.png",
     }
     missing = [str(p) for p in sources.values() if not p.is_file()]
     if missing:

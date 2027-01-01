@@ -123,7 +123,7 @@ void av_ui_battery_demo_values(const av_ui_state_t *ui,
 /* If power preview is not ACTIVE, return to ACTIVE and return true. */
 bool av_ui_power_wake(av_ui_state_t *ui);
 
-/* Tab labels: PULSE / LEDGER / LOG (branded, same in both languages). */
+/* Tab labels: PULSE / LEDGER / WEEK (branded, same in both languages). */
 const char *av_ui_tab_label(av_ui_tab_t tab);
 
 #ifdef __cplusplus

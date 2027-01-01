@@ -84,8 +84,8 @@ Token Dial 是一块放在桌边的 480×480 触控小屏幕，用来显示 Clau
       <sub><b>关于与手势指南</b><br>隐私说明和触控手势速查，版本 v2.7.0</sub>
     </td>
     <td align="center" width="33%">
-      <img src="release/media/08_system.png" width="240" alt="SYSTEM 设置"><br>
-      <sub><b>系统设置</b><br>语言、演示电量、电源模式、默认窗口和版本信息</sub>
+      <img src="release/media/09_week.png" width="240" alt="WEEK 实时本周视图"><br>
+      <sub><b>WEEK · 实时本周视图</b><br>当前快照：本周剩余 92%、10 格分段条、重置倒计时；下方同时显示 5H 与 30D 当前剩余</sub>
     </td>
   </tr>
 </table>
@@ -134,7 +134,7 @@ Token Dial 是一块放在桌边的 480×480 触控小屏幕，用来显示 Clau
 - 轻点主屏进入 DETAIL 详情，包含三个标签页：
   - PULSE：当前消耗速度、预计耗尽时间、数据来源和最后更新时间。底部 `OFFICIAL` 表示官方来源，`OBS` 表示最后观测时间；没有可靠估算时显示 `—`。
   - LEDGER：用量账本和 5 小时 / 周 / 30 天窗口摘要。
-  - LOG：最近 7 天每日用量演示图表。当前使用内置示例数据，右上角会标注“演示数据 · 非实时”，每日历史尚未保存到设备。
+  - WEEK：实时本周视图。用当前快照显示本周剩余比例、10 格分段条、重置倒计时和重置时间；下方同时显示 5H 与 30D 的当前剩余和重置时间。所有数字都来自当前快照，页面不保存历史曲线。
 - 主屏下滑打开 COMMAND DECK 指令舱，六个设置入口为显示、声音、触觉、专注、系统、配对。
 - 支持中文和英文、5 套强调色、大字模式、减弱动效、亮度 20 到 100、触觉轻/标准、合成提示音、免打扰时段和面朝下免打扰。16 项设置保存在设备私有存储中。
 - v2.7 改进了动画和触控：切页后主屏不再持续重绘，LIVE 圆点和圆弧亮点恢复平缓的明暗变化，滑动和点击不容易误触，滑到头回弹和页面切换也更自然。技术细节见 `docs/polish-v2.7.md`。
@@ -194,7 +194,7 @@ python -m av_bridge.webui --project projects/token_dial --workspace <ESP-Mosaico
 
 | 操作 | 效果 |
 | --- | --- |
-| 轻点主屏表盘 | 打开 DETAIL 详情（PULSE / LEDGER / LOG） |
+| 轻点主屏表盘 | 打开 DETAIL 详情（PULSE / LEDGER / WEEK） |
 | 主屏左右滑动 | 切换窗口：5H / WK / 30D |
 | 主屏下滑 | 打开 COMMAND DECK 指令舱 |
 | 指令舱轻点磁贴 | 进入对应设置页；设置页点左上角返回 |
@@ -212,7 +212,7 @@ python -m av_bridge.webui --project projects/token_dial --workspace <ESP-Mosaico
 ## 隐私与安全
 
 - API 密钥只留在电脑上。OpenCode 的登录信息只在 Host Bridge 请求额度时使用，不打印、不写日志、不放进发送给设备的数据。不要把 `auth.json` 或 `OPENCODE_API_KEY` 发到截图、issue 或聊天记录里。
-- 设备不保存你输入给 AI 的内容、对话记录、项目名、邮箱、会话标题或原始接口响应，只保存 16 项设置和最近一次真实额度读数（用于重启后显示过期状态）。LOG 页的 7 天图表是内置演示数据，不会写入设备存储。ABOUT 页面上的说明是：`额度在这里，凭证留在主机。` 这里的“主机”指运行 Host Bridge 的电脑。
+- 设备不保存你输入给 AI 的内容、对话记录、项目名、邮箱、会话标题或原始接口响应，只保存 16 项设置和最近一次真实额度读数（用于重启后显示过期状态）。WEEK 页只使用当前快照和重置信息，不保存历史用量曲线。ABOUT 页面上的说明是：`额度在这里，凭证留在主机。` 这里的“主机”指运行 Host Bridge 的电脑。
 - 发往设备的数据只包含协议中列出的额度字段，不转发原始响应或未知字段。
 - Host Bridge 只在启用 OpenCode 数据源时访问本机 OpenCode 服务或 OpenCode Go 官方额度接口，不上传日志、截图或对话内容。
 - 本地 Web 控制台默认只监听 `127.0.0.1`，只提供离线资源，不加载外部脚本、字体或链接。使用 `--allow-remote` 对外开放时没有登录验证，不要暴露到不可信的网络。
@@ -247,7 +247,7 @@ Host Bridge 把数据整理成只包含显示所需额度字段的快照，通�
 - 需要电脑配合：设备不联网，实时显示依赖电脑通过 USB 连接并运行 Host Bridge；电脑休眠或断开后，屏幕会保留上次读数并标明已经停更多久。
 - 待机是软件方案：屏幕显示黑色画面并压低亮度，没有使用 CO5300 屏幕面板的硬件常亮显示（AOD，`0x39`）、局部刷新、硬件熄屏命令（`0x28 + 0x10`）或芯片睡眠（MCU sleep）。亮度通过屏幕调光命令（`0x51`）调到 0，不能证明硬件已经断电或达到最低功耗，因此不宣传续航、电流或防烧屏时长。
 - 部分自动待机流程只在电脑端模拟测试中覆盖，还没有在真机上完整等待 5 分钟或做翻面动作实测。真机已验证启动动画、手动 FULL/LITE/SLEEP 和日夜亮度、停止推送 18 秒后确认进入过期状态（超过 15 秒即判定过期）、AI 键唤醒、60 秒自动进入 FULL 和触摸唤醒。屏幕每 10 分钟移动 2 像素，是原有的屏幕保护规则，用来减少同一画面长时间停留。
-- LOG 页目前使用内置演示样例，不是真实历史：7 天柱状图、`重置 4` 和 `最高 95%` 都是固定示例；每日用量汇总还没有写入设备存储。
+- WEEK 页不保存历史曲线：只根据当前快照显示本周剩余、10 格分段条和重置时间，5H / 30D 小卡也来自同一份快照；7 天历史曲线留待后续版本增加存储功能后再做。
 - 实体 AI 按键的手感、去抖和长按录音还没有在实物上测试；真实语音识别（本机 Hex 命令行、Windows 自带语音识别 SAPI 或可选的云端转写）也没有完整测试。
 - BQ27220 电量计和充电状态没有接入固件。设置里的“演示电量”只会改变演示数值，不代表真实电池电量。
 - 配对页目前显示固定演示码 `123 456` 和等待状态，还没有接入 mosaico.ai 的真实账号配对与绑定流程。
@@ -276,7 +276,7 @@ Host Bridge 把数据整理成只包含显示所需额度字段的快照，通�
 | Bridge | 单元测试（Web 控制台、安全设置、静态资源） | 322 项通过 |
 
 - 设备状态：应用版本 `2.7.0`，Web 控制台版本 `2.7`，`crash_count=0`。
-- 固件文件：`token_dial-system-update.irisfw`，**1,559,034 B**，SHA-256 `6FE3C9FEE4EA5E46320345FC0F3E4E3A3A06F888A8867E2B2628971D6EC241F2`。
+- 固件文件：`token_dial-system-update.irisfw`，**1,548,356 B**，SHA-256 `26E24B67E6EE2A2370B9B027293F0F58A24E1CA5AE50FF5C4D54FD2A3AC2E419`。
 - 验证记录与证据：`evidence/firmware/v2.7/README.md`；实现说明：`docs/polish-v2.7.md`；发布准备说明：`docs/release-v2.7.md`。
 
 ### 发布产物
@@ -336,7 +336,7 @@ token_dial/
 
 **Token Dial · Quota Compass** is a desktop AI coding quota gauge for ESP-Mosaico (ESP32-S31, 480×480 AMOLED touch display). It shows remaining quota and reset time on a 300° open ring. The screen has 5-hour, weekly and 30-day windows; which windows can be shown depends on the tool: OpenCode Go provides all three, Claude Code provides 5-hour and 7-day data, and missing values show `—`. A small local Host Bridge (Python 3.12, standard library only) reads quota data on the PC and sends a 64-byte `AVL1` quota packet over USB using the official ESP-Iris channel (RPC service `0x2001`, method 1, 4-second heartbeat). The device does not access the network.
 
-The screen shows `● LIVE` when fresh data arrives. After 15 seconds without a new packet it shows `● STALE`, keeps the last real reading with a `~` prefix and age, and draws a dotted ring. `● DEMO` appears only before the device has ever received real data. The last real snapshot is stored on the device, so a reboot with the host offline still shows `STALE`; live updates return to `LIVE` automatically. API keys and login credentials stay on the PC and are never written to the device, logs or snapshots. The LOG tab is currently a built-in demo sample, not stored daily history.
+The screen shows `● LIVE` when fresh data arrives. After 15 seconds without a new packet it shows `● STALE`, keeps the last real reading with a `~` prefix and age, and draws a dotted ring. `● DEMO` appears only before the device has ever received real data. The last real snapshot is stored on the device, so a reboot with the host offline still shows `STALE`; live updates return to `LIVE` automatically. API keys and login credentials stay on the PC and are never written to the device, logs or snapshots. The DETAIL WEEK tab is a real-time weekly view computed from the current snapshot: weekly remaining percentage, a 10-segment bar, reset countdown and reset clock, plus 5H and 30D remaining context; it does not store historical daily curves.
 
 v2.7.0 (verified on device on 2027-01-01) fixes a main-screen animation state leak, separates static page backgrounds from dynamic overlays, restores smooth LIVE-dot and arc-cap breathing, rewrites touch gesture handling, adds distance-aware slide settling and unified fade transitions, and wakes from SLEEP on touch press. Boot timing averages 25.7 ms per frame with a 29.1 ms maximum over 30 frames. Device checks passed: boot/standby 24/24, `qa_v20` 20/20, `qa_v21` 8/8, hardware feedback 21/21, DND/sound 10/10, brightness stress 120/120. Host checks passed: `verify_v27` 17/17, `verify_firmware` 9/9 (495 model checks), `verify_boot_standby` 20/20, `verify_standby_frames` 15/15, contracts 22/22, UI assets 0 errors with 5 existing warnings, Bridge 322 tests OK.
 

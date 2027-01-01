@@ -17,8 +17,8 @@
     {
       "path": "media/02_detail_pulse.png",
       "source": "evidence/firmware/v2.7/release-shots/v27_detail_pulse.png",
-      "bytes": 21802,
-      "sha256": "60b5500c68d88fbc49f17dea1c189940b22ed7fff1bcc9ec269c52ec9ea7009c",
+      "bytes": 21998,
+      "sha256": "4feb59d197497c4b098ed02637fa1cfb9545de4bf5bdf2c2f27d1e7206a56449",
       "size": [
         480,
         480
@@ -90,6 +90,17 @@
         480
       ],
       "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/09_week.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_week.png",
+      "bytes": 21356,
+      "sha256": "5ed38edb283635685330206f6d7c6aeff34935fb8cd0310cf916d58520e8bd11",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
     }
   ],
   "covers": [
@@ -105,8 +116,8 @@
     },
     {
       "path": "media/00_cover_1x1.png",
-      "bytes": 346875,
-      "sha256": "1be89dfb627c6c74bcfe8a6ba8505ed22e9c5f8612a1cdf0f6c168d42f5be9f5",
+      "bytes": 347714,
+      "sha256": "136db7b2a910b38241962c75473cd7ff1520e8a9ae866cc26d9906ff9a51df29",
       "size": [
         1600,
         1600

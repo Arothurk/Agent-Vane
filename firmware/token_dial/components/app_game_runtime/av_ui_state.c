@@ -634,7 +634,7 @@ const char *av_ui_tab_label(av_ui_tab_t tab)
     case AV_TAB_LEDGER:
         return "LEDGER";
     case AV_TAB_LOG:
-        return "LOG";
+        return "WEEK";
     default:
         return "";
     }

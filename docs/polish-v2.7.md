@@ -67,14 +67,14 @@
 1. **MAIN lens 指示器**：pitch 8→10，激活段放大为 **9×5 px** 圆角胶囊，未激活点改为 4 px ASH（alpha 200）；仍落入 `qa_v09.lens_dots_probe` 3 点扫描与 active 分类。
 2. **MAIN 状态 chip 去按钮化**：NORMAL/PACE/STALE/UNPAIRED 改为填充式 surface/carbon chip（不再用亮描边，保留 WARN/CRIT/OVER 的语义填充）。
 3. **MAIN AI 胶囊**：视觉尺寸 36×22 → **48×24 @ (34,432)**，文字 12→13 px；仍在 `[26,92)×[430,468)` 热区内，保留 running accent 点。
-4. **DETAIL 页脚松绑**：PULSE/LOG 返回胶囊下移到 y=432..460（命中区仍 430..460，中心 446），与上方 source_obs 行（底部 429）/LOG 隐私条（394..424，h=30）留出清晰间距。
+4. **DETAIL 页脚松绑**：返回胶囊下移到 y=432..460（命中区仍 430..460，中心 446），与上方 source/OBS 行（底部 429）留出清晰间距。
 5. **AGENTS 危险动作语义**：STOP 描边/方块/glow 从选中绿改为 `AV_COL_OVER`；中文界面底部提示本地化为 `点击: 选择 · 长按 AI: S1`（全部使用既有字形）。
 6. **版本诚实性**：SYSTEM 关于行 `TOKEN DIAL v1.0` → `TOKEN DIAL v2.7.0`，与 ABOUT 版本标签一致；ABOUT 版本标签同步 v2.7.0。
 7. **NIGHT DIAL DND 图标**：14×12 → **16×16**，颜色 ASH→BONE，仍位于 `dnd_ink` 探针 (300..336,80..108) 内。
 8. **PAIR 提示准确化**：`COMMAND DECK → 配对设备` 底部提示改为 `配对: mosaico.ai · ←: 返回` / `PAIR AT MOSAICO.AI · ←: BACK`，不再是误导性的“点击调整”。
 9. **CJK 字符串**：新增配对提示、AGENTS 提示写入 `av_ui_cjk_strings.txt` 并重建 CJK 子集/报告；随后按文案审查结果把设备端生硬措辞改为
-   `不保存对话内容 · 只存设置和最近读数`、`演示数据 · 非实时`、`消耗速度`、`预计耗尽`、`留点余量，等重置。`，并再次重建 CJK 子集
-   （315 glyphs，0 missing glyphs）。
+   `本周剩余`、`消耗速度`、`预计耗尽`、`留点余量，等重置。`，移除不再使用的 LOG 演示/隐私文案并重建 CJK 子集
+   （310 glyphs，0 missing glyphs）。
 
 未实施（记录为后续设计迭代）：MAIN ETA 占位文案统一、ABOUT 增加 AGENTS 手势行、HAPTICS/PAIR 卡片内补上下文、12px 小字整体上移、电源模式预览提示、全站更多英文眉题中文化。
 
@@ -100,7 +100,7 @@
 
 设备 `4553502d49524953010030eda0f4609e`，官方 `.irisfw` 安装（`system-update: succeeded`），app **2.7.0**，
 `crash_count=0`，WebUI **2.7**。下列完整真机 QA、性能数据和重启验证在初始 v2.7.0 构建（boot `17909987019975627274`，qa_v21 重启后）采集；
-最终文案修订构建已重新安装（boot `17537153931860307210`）并复验 app/WebUI 版本、`crash_count=0`、偏好与 DETAIL 界面截图。
+最终 WEEK 构建已重新安装（boot `6968928796630610888`）并复验 app/WebUI 版本、`crash_count=0`、偏好与 DETAIL（PULSE/WEEK）界面截图。
 
 - **boot/standby 专项：24/24 PASS**（`verify_boot_standby_device.py`，v2.7 证据目录）：
   - 普通 boot 30 tick（1003 ms），boot 窗口无音频/触觉/亮度；reduce_motion 12 tick（静态铭牌硬切）；
@@ -117,34 +117,33 @@
   - ACTIVE 正常窗口：1 次/秒整页矢量仍存在（avg 12–23 ms，prewarm=0 窗口 avg 12.05 ms / max 53 ms），prewarm 仍带来 ~69–84 ms 峰值，列为 v2.8 性能候选。
 - 真机截图与 UI 校验：`evidence/firmware/v2.7/final/`、`device/`、`release-shots/`；
   SYSTEM 关于行显示 `TOKEN DIAL v2.7.0`，ABOUT 版本 `v2.7.0`，PAIR 提示更新，NIGHT DIAL DND glyph ink 122（位于 probe 框内）；
-  最终文案修订后的 LOG 显示 `演示数据 · 非实时`、`重置 4 · 最高 95% · 演示数据`、`不保存对话内容 · 只存设置和最近读数`，PULSE 显示 `消耗速度` / `预计耗尽`。
+  最终构建的 DETAIL 页签为 PULSE / LEDGER / WEEK；WEEK 页用当前快照实时显示本周剩余 92%、10 格分段条、重置 2d11h / MON 00:00，以及 5H 78% 和 30D 39% 实时小卡与来源/OBS；PULSE 显示 `消耗速度` / `预计耗尽`。
 - 最终状态：设备 ACTIVE MAIN 5H LIVE，push_service 运行中，WebUI 2.7；偏好已恢复
   `brightness=100 / lang=1(中文) / accent_theme=0(SIGNAL) / aod_enabled=false / default_lens=0 /
   reduce_motion=false / sound_on=false / haptics_on=true(strength=1) / dnd=true / face_dnd=true / show_30d=true`。
-- 构建产物（最终文案修订构建，2027-01-01 重新安装并复验，`evidence/firmware/v2.7/build/`）：
-  - `.irisfw` 1,559,034 B，SHA-256 `6FE3C9FEE4EA5E46320345FC0F3E4E3A3A06F888A8867E2B2628971D6EC241F2`；
-  - `token_dial.bin` 2,649,072 B，SHA-256 `8D27973846946A2607308A04FE5B5A64AD23B44B1C07277790161F0F7F1AE093`；
-  - `token_dial.elf` 17,033,976 B，SHA-256 `8382AD318F4B256F9CACF69A9D6B00E1DD79A8C596305B1FB73458CBD57B5652`；
-  - 安装 boot `17537153931860307210`，真机截图 `device/final_detail_pulse_copy.png`（PULSE 新标签）与
-    `device/final_detail_log_copy.png`（LOG 演示数据说明与隐私文案）确认显示正常；WebUI 2.7 / app 2.7.0 / crash 0。
+- 构建产物（最终 WEEK 构建，2027-01-01 重新安装并复验，`evidence/firmware/v2.7/build/`）：
+  - `.irisfw` 1,548,356 B，SHA-256 `26E24B67E6EE2A2370B9B027293F0F58A24E1CA5AE50FF5C4D54FD2A3AC2E419`；
+  - `token_dial.bin` 2,631,776 B，SHA-256 `F71791869DA755528F62C4FCE2552CFB17CE3FE22982A371029D3C8B841A782A`；
+  - `token_dial.elf` 17,018,696 B，SHA-256 `055356C65D20CD2B79C9812BEC15759A4554D7B73019EC661A5BB5C26C29601C`；
+  - 安装 boot `6968928796630610888`，真机截图 `device/v27_detail_week.png`（WEEK 实时本周视图）、`device/final_detail_pulse_copy.png` 与 `release-shots/v27_detail_pulse.png`（WEEK 页签）确认显示正常；WebUI 2.7 / app 2.7.0 / crash 0。
 
 ## 6.1 文案与发布素材修订（2027-01-01）
 
 - 公开文案改为面向普通用户：`README.md`、`release/website-body-zh.md` 与网站草稿简介均去掉堆砌的协议参数、内部实现术语和口号式表述，先说明“它是什么、怎么看、数据从哪来、怎么装、哪些还没验证”，技术细节留在开发与验证章节或链接文档。
-- 设备端文案同步改清楚并修正事实：DETAIL LOG 的 7 天图实际是内置演示样本，现明确标注 `演示数据 · 非实时`（English `SAMPLE DATA · NOT LIVE`）和摘要 `演示数据`（`DEMO`）；隐私条改为 `不保存对话内容 · 只存设置和最近读数`（English `NO CHAT CONTENT · SETTINGS + LAST READING`）；PULSE 标签 `消耗速度` / `预计耗尽`；严重提醒副文案改为 `留点余量，等重置。`。
-- 重新生成 CJK 字体子集（315 glyphs，0 missing）并重建固件；`verify_ui_assets.py` 仍为 0 errors / 5 既有 warnings，`verify_v06_contracts.py --strict --skip-ui-assets` 22/22，`verify_v27.py` 17/17，`verify_firmware.py` 9/9（495 checks）。
-- 重新安装到真机（boot `17537153931860307210`），app 2.7.0 / WebUI 2.7 / `crash_count=0`；捕获 `device/final_detail_pulse_copy.png` 与 `device/final_detail_log_copy.png` 确认新文案完整显示。
-- 发布素材更新：`release/media/02_detail_pulse.png` 使用新标签真机截图；16:9 封面改为“主屏 + 指令舱 + 夜间待机”并简化文案，1:1 封面把说明文字移到图下方；设备展示简介改为通俗说明；`CHANGELOG.md`、`README.md`、`release/website-body-zh.md` 中的 LOG 演示数据口径、15/18 秒说明、周分段条含义与来源字段说明同步修正。
-- 官网草稿：简介 108 字、正文 6,858 字符、9 张图片（含 `08_system.png`）与最终 `.irisfw` 附件同步更新并保存（`PATCH` 200）。
+- 用户反馈 LOG 演示数据没有实际用途后，移除 DETAIL 的 LOG 演示柱状图、演示标注和底部隐私条；第三页签改为 `WEEK`（英文页签，中文标题 `本周剩余`），完全基于当前快照绘制：本周剩余百分比、10 格分段条、重置倒计时与重置时间，下方两张小卡显示实时 5H 与 30D 剩余和重置时间，底部保留来源/OBS 行；不新增协议、NVS 或存储字段。
+- 保留 PULSE `消耗速度` / `预计耗尽` 与严重提醒 `留点余量，等重置。`；重新生成 CJK 字体子集（310 glyphs，0 missing）并重建固件；`verify_ui_assets.py` 仍为 0 errors / 5 既有 warnings，`verify_v06_contracts.py --strict --skip-ui-assets` 22/22，`verify_v27.py` 17/17，`verify_firmware.py` 9/9（495 checks）。
+- 重新安装到真机（boot `6968928796630610888`），app 2.7.0 / WebUI 2.7 / `crash_count=0`；捕获 `device/v27_detail_week.png`、`release-shots/v27_week.png` 与更新后的 `v27_detail_pulse.png` 确认新页面完整显示。
+- 发布素材更新：`release/media/02_detail_pulse.png` 更新为带 WEEK 页签的真机截图，新增 `release/media/09_week.png`；16:9 封面为主屏 + 指令舱 + 夜间待机，1:1 封面使用新 PULSE 截图重生成并把说明文字移到图下方；covers 清单从 `08_system.png` 换为 `09_week.png`（9 张），`08_system.png` 保留为仓库素材。
+- 官网草稿：简介 108 字、正文 6,939 字符、9 张图片（含 `09_week.png`，不含 `08_system.png`）与最终 `.irisfw`（1,548,356 B）同步更新并保存（`PATCH` 200，更新时间 2027-01-01T12:25:41）。
 
 ## 6.2 发布准备（离线部分）
 
 - 已生成并校验官方 Agent release ZIP：`release/token-dial-v2.7.0-release.zip`（见 `release/validation.json`）。
 - 网站软件发布页前期草稿已填写（登录用户 Arno）：
   - 标题 `Token Dial · 配额罗盘`；简介改为面向普通用户的说明；分类 `效率工具`；GitHub 链接；
-  - 正文更新为通俗说明（`release/website-body-zh.md`，6,858 字符）；上传 9 张 v2.7 真机/封面素材（首张 `00_cover_16x9.png` 为封面，已更新新版封面与 `02_detail_pulse.png`，并补齐 `08_system.png`）；
-  - 上传 `token_dial-system-update.irisfw` 软件附件（1,559,034 B，最终文案修订构建）；
-  - `POST /api/v1/projects` 201，草稿 `id=1072`，`public_id=VxC8ELVvND57`，`status=draft`；最终保存 `PATCH` 200（9 图 + 1 软件附件，简介 108 字、正文 6,858 字，两项同意仍为未勾选）。
+  - 正文更新为通俗说明（`release/website-body-zh.md`，6,939 字符）；上传 9 张 v2.7 真机/封面素材（首张 `00_cover_16x9.png` 为封面，含更新后的 `02_detail_pulse.png` 与新增 `09_week.png`）；
+  - 上传 `token_dial-system-update.irisfw` 软件附件（1,548,356 B，最终 WEEK 构建）；
+  - `POST /api/v1/projects` 201，草稿 `id=1072`，`public_id=VxC8ELVvND57`，`status=draft`；最终保存 `PATCH` 200（9 图 + 1 软件附件，简介 108 字、正文 6,939 字，两项同意仍为未勾选）。
 - 未由系统代填/勾选：两项授权/审核规则确认框、最终提交审核由用户在页面人工确认。
 
 ## 7. 边界（未变）

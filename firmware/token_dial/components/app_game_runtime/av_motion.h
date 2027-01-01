@@ -77,4 +77,82 @@ static inline uint32_t av_motion_fade_remaining_q8(uint32_t tick,
     return 256u - av_motion_ease_out_cubic_q8(t);
 }
 
+/* v2.7 shared veil alpha (transition, boot handoff, wake / skip). A nonzero
+ * remainder below 12 is quantized away: an RGB565 black veil at alpha 1..2
+ * drops dark channels by a full LSB and produces a visible tail bounce, so
+ * sub-threshold tails are simply not drawn. */
+static inline uint32_t av_motion_veil_alpha(uint32_t tick, uint32_t duration,
+                                            uint32_t max_alpha)
+{
+    if (duration == 0u || tick >= duration || max_alpha == 0u) {
+        return 0u;
+    }
+    uint32_t remain_q8 = av_motion_fade_remaining_q8(tick, duration);
+    uint32_t alpha = (max_alpha * remain_q8 + 128u) / 256u;
+    if (alpha < 12u) {
+        return 0u;
+    }
+    return alpha > 255u ? 255u : alpha;
+}
+
+/* v2.7 swipe settle duration: bounce always 4 ticks; commit scales with
+ * distance inside [4, 7] ticks (keeps the release+7-frame replay guarantee). */
+static inline uint32_t av_motion_swipe_settle_steps(uint32_t distance_px,
+                                                    int commit)
+{
+    if (!commit) {
+        return 4u;
+    }
+    uint32_t steps = 3u + (distance_px + 79u) / 80u;
+    if (steps < 4u) {
+        steps = 4u;
+    }
+    if (steps > 7u) {
+        steps = 7u;
+    }
+    return steps;
+}
+
+/* v2.7 swipe settle progress in Q16 (0..65536). Commit uses a cubic Hermite
+ * from the release offset to the target with a normalized initial slope
+ * m0_q8 (0..384 = 0..1.5 page-widths per settle); bounce uses a 4-tick
+ * smoothstep and ignores velocity. */
+static inline uint32_t av_motion_swipe_progress_q16(uint32_t elapsed,
+                                                    uint32_t steps,
+                                                    uint32_t m0_q8,
+                                                    int commit)
+{
+    if (steps < 2u) {
+        steps = 2u;
+    }
+    if (elapsed >= steps) {
+        return 65536u;
+    }
+    if (elapsed == 0u) {
+        return 0u;
+    }
+    uint64_t u = ((uint64_t)elapsed * 65536u) / steps;
+    uint64_t u2 = (u * u) >> 16;
+    uint64_t u3 = (u2 * u) >> 16;
+    int64_t s;
+    if (commit) {
+        int64_t h01 = 3 * (int64_t)u2 - 2 * (int64_t)u3;
+        int64_t h10 = (int64_t)u3 - 2 * (int64_t)u2 + (int64_t)u;
+        if (h10 < 0) {
+            h10 = 0;
+        }
+        s = h01 + ((int64_t)m0_q8 * h10) / 256;
+    } else {
+        uint64_t factor = 3u * 65536u - 2u * u;
+        s = (int64_t)((u2 * factor) >> 16);
+    }
+    if (s < 0) {
+        s = 0;
+    }
+    if (s > 65536) {
+        s = 65536;
+    }
+    return (uint32_t)s;
+}
+
 #endif /* AV_MOTION_H */

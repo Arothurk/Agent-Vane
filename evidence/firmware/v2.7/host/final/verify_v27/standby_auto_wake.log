@@ -1,0 +1,9 @@
+exit: 0
+--- stdout ---
+EV wake mode=auto event=asleep clock=1832 power=3 screen=0 auto=1 brightness=0
+EV wake mode=auto event=press clock=1833 drew=1 power=0 screen=0 brightness=60 pointer_down=0
+EV wake mode=auto event=release clock=1834 drew=1 power=0 screen=0
+EV wake mode=auto event=next_tap clock=1836 screen=1
+
+--- stderr ---
+

@@ -1,0 +1,7 @@
+exit: 0
+--- stdout ---
+EV preview event=long24 dx=24 preview_diff=1 lp_clock=-1 screen_during_hold=0 pointer_down=1
+EV preview event=long24_release screen=0
+
+--- stderr ---
+

@@ -1,0 +1,26 @@
+{
+  "events": [
+    {
+      "frame": 0,
+      "type": "action",
+      "code": "left",
+      "pressed": false
+    },
+    {
+      "frame": 500,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 501,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": false
+    }
+  ]
+}

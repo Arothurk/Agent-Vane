@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "frame": 0,
+      "type": "action",
+      "code": "left",
+      "pressed": false
+    }
+  ]
+}

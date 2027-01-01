@@ -1,0 +1,20 @@
+[PASS] breath_main_smooth_10hz: {'distinct': 12, 'changes': 50, 'samples': 151}
+[PASS] breath_detail_smooth_10hz: {'distinct': 12, 'changes': 51, 'samples': 151}
+[PASS] stuck_anim_bounded_idle_draws: {'drew_in_60_ticks': 20, 'samples': 60}
+[PASS] stuck_control_bounded_idle_draws: {'drew_in_60_ticks': 20, 'samples': 60}
+[PASS] gesture_hold_no_deadzone: {1: {'N': 1, 'scr0': 2, 'changed_at': -1, 'before_release': 2, 'after_release': 3, 'clock': 50}, 14: {'N': 14, 'scr0': 2, 'changed_at': -1, 'before_release': 2, 'after_release': 3, 'clock': 63}, 15: {'N': 15, 'scr0': 2, 'changed_at': -1, 'before_release': 2, 'after_release': 3, 'clock': 64}, 16: {'N': 16, 'scr0': 2, 'changed_at': -1, 'before_release': 2, 'after_release': 3, 'clock': 65}, 17: {'N': 17, 'scr0': 2, 'changed_at': -1, 'before_release': 2, 'after_release': 3, 'clock': 66}, 18: {'N': 18, 'scr0': 2, 'changed_at': 18, 'before_release': 0, 'after_release': 0, 'clock': 67}}
+[PASS] gesture_longpress_unchanged: {'N': 18, 'scr0': 2, 'changed_at': 18, 'before_release': 0, 'after_release': 0, 'clock': 67}
+[PASS] preview_threshold_is_drag_not_tap: {'event': 'after_release', 'clock': 40, 'screen': 0, 'pointer_down': 0}
+[PASS] preview_long_suppresses_longpress: {'hold': {'event': 'long', 'dx': 18, 'preview_diff': 1, 'lp_clock': -1, 'elapsed': -1, 'screen': 0, 'pointer_down': 1}, 'release': {'event': 'long_release', 'screen': 0}}
+[PASS] preview_dx24_no_longpress: {'event': 'long24', 'dx': 24, 'preview_diff': 1, 'lp_clock': -1, 'screen_during_hold': 0, 'pointer_down': 1}
+[PASS] biased_button_uses_press_anchor: {'drift': {'mode': 'drift', 'scr': 3, 'b0': 60, 'b1': 50, 'clock': 53}, 'control': {'mode': 'control', 'scr': 3, 'b0': 60, 'b1': 50, 'clock': 52}}
+[PASS] adjust_gutter_neutral_band: {'scr': 3, 'b0': 60, 'b1': 60, 'b2': 60}
+[PASS] swipe_settle_stable_within_7: {'dx-47': {'dx': -47, 'summary': 1, 'press_clock': 37, 'final_clock': 46, 'settle_draws': 4, 'final_eq_base': 1}, 'dx-48': {'dx': -48, 'summary': 1, 'press_clock': 37, 'final_clock': 46, 'settle_draws': 6, 'final_eq_base': 0}}
+[PASS] transition_fade_soft_no_tail: {'first_ratio': 0.537, 'first_luma': 9901556, 'final_luma': 18428868, 'post_lumas': [13970476, 15235200, 18428868, 18428868, 18428868, 18428868, 18428868, 18428868]}
+[PASS] main_lens_indicator_visible_reference: {'probe': {'count': 3, 'dots': [{'x0': 226, 'x1': 234, 'cx': 230.0, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 41, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 248, 'x1': 251, 'cx': 249.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}, 'widths': [9, 4, 4], 'peaks': [255, 115, 115]}
+[PASS] standby_manual_sleep_wakes_on_press: {'mode': 'touch', 'event': 'press', 'clock': 57, 'drew': 1, 'power': 0, 'screen': 3, 'brightness': 60, 'luma': 7964480, 'pointer_down': 0}
+[PASS] standby_ai_wake_consumed_no_record: {'mode': 'ai', 'event': 'release', 'wake_after': 3, 'clock': 64, 'power': 0, 'screen': 3, 'recording': 0}
+[PASS] standby_auto_wake_on_press: {'mode': 'auto', 'event': 'press', 'clock': 1833, 'drew': 1, 'power': 0, 'screen': 0, 'brightness': 60, 'pointer_down': 0}
+v27 verification: 17/17 checks passed
+
+--- stderr ---

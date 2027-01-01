@@ -89,7 +89,7 @@ except Exception:  # pragma: no cover - fallback when run as a script
         OpenCodeSessions = None  # type: ignore[assignment]
         OpenCodeAgentsError = None  # type: ignore[assignment]
 
-CONSOLE_VERSION = "2.6"
+CONSOLE_VERSION = "2.7"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 DEFAULT_OUT_DIR = push_device.DEFAULT_OUT_DIR
@@ -2652,7 +2652,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="av_bridge.webui",
         description=(
-            "Token Dial v0.9 local web console: offline control panel for "
+            "Token Dial v2.7 local web console: offline control panel for "
             "snapshots, device preferences (RPC 0x2001/2/3), remote actions "
             "(0x2001/4), screenshots and the resident push service. Binds "
             "127.0.0.1 by default."

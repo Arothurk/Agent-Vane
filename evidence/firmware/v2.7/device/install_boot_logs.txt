@@ -1,0 +1,3003 @@
+[+   0.3s] gateway: project=D:\Mosaico\agent_vane_ws\projects\token_dial reusing shared Gateway at http://127.0.0.1:64578
+[+   0.3s] gateway data: D:\Mosaico\agent_vane_ws\projects\token_dial\.gateway
+[+   0.3s] device: selected 4553502d49524953010030eda0f4609e endpoint=usb:location=win-0000.0014.0000.002.000.000.000.000.000:1.0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531101598) token_dial: logic=30.0 display=0.0 frame=15827100 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531101607) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531101614) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531101621) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531101628) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531101635) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531101642) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531101649) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531101656) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531101662) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531101668) token_dial: raster_path column_calls=0 column_pixels=0
+I (531101674) token_dial: raster_path rejected_draw_calls=0
+I (531101679) token_dial: raster_path span_calls=0 span_pixels=0
+I (531101685) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531101697) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531101708) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531101724) native_game: token_dial state=f0119ee3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531111665) token_dial: logic=30.0 display=0.0 frame=15827400 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531111674) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531111681) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531111688) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531111695) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531111702) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531111709) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531111716) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531111723) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531111729) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531111735) token_dial: raster_path column_calls=0 column_pixels=0
+I (531111741) token_dial: raster_path rejected_draw_calls=0
+I (531111746) token_dial: raster_path span_calls=0 span_pixels=0
+I (531111752) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531111764) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531111775) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531111791) native_game: token_dial state=00b15911
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531121731) token_dial: logic=30.0 display=0.0 frame=15827700 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=35us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531121740) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531121747) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531121754) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531121761) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531121768) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531121775) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+
+I (531121782) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531121789) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531121795) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531121801) token_dial: raster_path column_calls=0 column_pixels=0
+I (531121807) token_dial: raster_path rejected_draw_calls=0
+I (531121812) token_dial: raster_path span_calls=0 span_pixels=0
+I (531121818) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531121830) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531121841) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531121857) native_game: token_dial state=1151133f
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531131798) token_dial: logic=30.0 display=0.0 frame=15828000 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=71us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531131807) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531131814) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531131821) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531131828) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531131835) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531131842) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531131849) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531131856) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531131861) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531131868) token_dial: raster_path column_calls=0 column_pixels=0
+I (531131874) token_dial: raster_path rejected_draw_calls=0
+I (531131879) token_dial: raster_path span_calls=0 span_pixels=0
+I (531131885) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531131896) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531131908) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531131923) native_game: token_dial state=21f0cd6d
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531141865) token_dial: logic=30.0 display=0.0 frame=15828300 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531141874) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531141881) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531141888) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531141895) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531141902) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531141909) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531141916) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531141923) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531141929) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531141935) token_dial: raster_path column_calls=0 column_pixels=0
+I (531141941) token_dial: raster_path rejected_draw_calls=0
+I (531141946) token_dial: raster_path span_calls=0 span_pixels=0
+I (531141952) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531141964) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531141975) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531141991) native_game: token_dial state=3290879b
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531151931) token_dial: logic=30.0 display=0.0 frame=15828600 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531151940) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531151947) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531151954) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531151961) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531151968) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531151975) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531151982) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531151989) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531151995) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531152001) token_dial: raster_path column_calls=0 column_pixels=0
+I (531152007) token_dial: raster_path rejected_draw_calls=0
+I (531152012) token_dial: raster_path span_calls=0 span_pixels=0
+I (531152018) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531152030) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531152041) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531152057) native_game: token_dial state=433041c9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531161998) token_dial: logic=30.0 display=0.0 frame=15828900 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531162007) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531162014) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531162021) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531162028) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531162035) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531162042) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531162049) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531162056) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531162062) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531162068) token_dial: raster_path column_calls=0 column_pixels=0
+I (531162074) token_dial: raster_path rejected_draw_calls=0
+I (531162079) token_dial: raster_path span_calls=0 span_pixels=0
+I (531162085) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531162097) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531162108) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531162124) native_game: token_dial state=53cffbf7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531172065) token_dial: logic=30.0 display=0.0 frame=15829200 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531172074) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531172081) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531172088) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531172095) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531172102) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531172109) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531172116) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531172123) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531172129) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531172135) token_dial: raster_path column_calls=0 column_pixels=0
+I (531172141) token_dial: raster_path rejected_draw_calls=0
+I (531172146) token_dial: raster_path span_calls=0 span_pixels=0
+I (531172152) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531172164) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531172175) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531172191) native_game: token_dial state=646fb625
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531182131) token_dial: logic=30.0 display=0.0 frame=15829500 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531182140) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531182147) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531182154) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531182161) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531182168) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531182175) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531182182) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+
+I (531182189) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531182195) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531182201) token_dial: raster_path column_calls=0 column_pixels=0
+I (531182207) token_dial: raster_path rejected_draw_calls=0
+I (531182212) token_dial: raster_path span_calls=0 span_pixels=0
+I (531182218) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531182230) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531182241) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531182257) native_game: token_dial state=750f7053
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531192198) token_dial: logic=30.0 display=0.0 frame=15829800 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531192207) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531192214) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531192221) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531192228) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531192235) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531192242) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531192249) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531192256) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+
+I (531192262) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531192268) token_dial: raster_path column_calls=0 column_pixels=0
+I (531192274) token_dial: raster_path rejected_draw_calls=0
+I (531192279) token_dial: raster_path span_calls=0 span_pixels=0
+I (531192285) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531192297) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531192308) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531192324) native_game: token_dial state=85af2a81
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531202265) token_dial: logic=30.0 display=0.0 frame=15830100 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531202274) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531202281) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531202288) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531202295) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531202302) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531202309) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+
+I (531202316) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531202323) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531202329) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531202335) token_dial: raster_path column_calls=0 column_pixels=0
+I (531202341) token_dial: raster_path rejected_draw_calls=0
+I (531202346) token_dial: raster_path span_calls=0 span_pixels=0
+I (531202352) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531202364) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531202375) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531202391) native_game: token_dial state=964ee4af
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531212331) token_dial: logic=30.0 display=0.0 frame=15830400 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531212340) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531212347) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531212354) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+
+I (531212361) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531212368) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531212375) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531212382) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531212389) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531212395) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531212401) token_dial: raster_path column_calls=0 column_pixels=0
+I (531212407) token_dial: raster_path rejected_draw_calls=0
+I (531212412) token_dial: raster_path span_calls=0 span_pixels=0
+I (531212418) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531212430) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531212441) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531212457) native_game: token_dial state=a6ee9edd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531222398) token_dial: logic=30.0 display=0.0 frame=15830700 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=33us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531222407) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531222414) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531222421) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531222428) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531222435) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531222442) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531222449) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531222456) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531222461) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531222468) token_dial: raster_path column_calls=0 column_pixels=0
+I (531222474) token_dial: raster_path rejected_draw_calls=0
+I (531222479) token_dial: raster_path span_calls=0 span_pixels=0
+I (531222485) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531222496) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+
+I (531222508) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531222523) native_game: token_dial state=b78e590b
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531232465) token_dial: logic=30.0 display=0.0 frame=15831000 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+
+I (531232474) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531232481) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531232488) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531232495) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531232502) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531232509) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531232516) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531232523) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531232529) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531232535) token_dial: raster_path column_calls=0 column_pixels=0
+I (531232541) token_dial: raster_path rejected_draw_calls=0
+I (531232546) token_dial: raster_path span_calls=0 span_pixels=0
+I (531232552) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531232564) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531232575) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531232591) native_game: token_dial state=c82e1339
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531242531) token_dial: logic=30.0 display=0.0 frame=15831300 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531242540) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531242547) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531242554) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531242561) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531242568) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531242575) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531242582) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531242589) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531242595) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531242601) token_dial: raster_path column_calls=0 column_pixels=0
+I (531242607) token_dial: raster_path rejected_draw_calls=0
+I (531242612) token_dial: raster_path span_calls=0 span_pixels=0
+I (531242618) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531242630) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531242641) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531242657) native_game: token_dial state=d8cdcd67
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531252598) token_dial: logic=30.0 display=0.0 frame=15831600 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+
+I (531252607) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531252614) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531252621) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531252628) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531252635) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531252642) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531252649) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531252656) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531252662) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531252668) token_dial: raster_path column_calls=0 column_pixels=0
+I (531252674) token_dial: raster_path rejected_draw_calls=0
+I (531252679) token_dial: raster_path span_calls=0 span_pixels=0
+I (531252685) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531252697) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531252708) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531252724) native_game: token_dial state=e96d8795
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531262665) token_dial: logic=30.0 display=0.0 frame=15831900 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=34us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531262674) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531262681) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531262688) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531262695) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531262702) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531262709) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531262716) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531262723) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531262729) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531262735) token_dial: raster_path column_calls=0 column_pixels=0
+I (531262741) token_dial: raster_path rejected_draw_calls=0
+I (531262746) token_dial: raster_path span_calls=0 span_pixels=0
+I (531262752) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531262764) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531262775) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531262791) native_game: token_dial state=fa0d41c3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531272731) token_dial: logic=30.0 display=0.0 frame=15832200 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531272740) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531272747) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531272754) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531272761) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+
+I (531272768) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531272775) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531272782) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531272789) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531272795) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531272801) token_dial: raster_path column_calls=0 column_pixels=0
+I (531272807) token_dial: raster_path rejected_draw_calls=0
+I (531272812) token_dial: raster_path span_calls=0 span_pixels=0
+I (531272818) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531272830) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531272841) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531272857) native_game: token_dial state=0aacfbf1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531282798) token_dial: logic=30.0 display=0.0 frame=15832500 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531282807) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531282814) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531282821) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531282828) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531282835) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531282842) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531282849) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531282856) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531282862) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531282868) token_dial: raster_path column_calls=0 column_pixels=0
+I (531282874) token_dial: raster_path rejected_draw_calls=0
+I (531282879) token_dial: raster_path span_calls=0 span_pixels=0
+I (531282885) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531282897) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531282908) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531282924) native_game: token_dial state=1b4cb61f
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531292865) token_dial: logic=30.0 display=0.0 frame=15832800 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531292874) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531292881) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531292888) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531292895) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531292902) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531292909) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531292916) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531292923) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531292929) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531292935) token_dial: raster_path column_calls=0 column_pixels=0
+I (531292941) token_dial: raster_path rejected_draw_calls=0
+I (531292946) token_dial: raster_path span_calls=0 span_pixels=0
+I (531292952) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531292964) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531292975) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531292991) native_game: token_dial state=2bec704d
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531302931) token_dial: logic=30.0 display=0.0 frame=15833100 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531302940) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531302947) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531302954) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531302961) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531302968) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531302975) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531302982) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531302989) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531302995) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531303001) token_dial: raster_path column_calls=0 column_pixels=0
+I (531303007) token_dial: raster_path rejected_draw_calls=0
+I (531303012) token_dial: raster_path span_calls=0 span_pixels=0
+I (531303018) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531303030) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531303041) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531303057) native_game: token_dial state=3c8c2a7b
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531312998) token_dial: logic=30.0 display=0.0 frame=15833400 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=71us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531313007) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+
+I (531313014) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531313021) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531313028) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531313035) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531313042) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531313049) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531313056) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531313061) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531313068) token_dial: raster_path column_calls=0 column_pixels=0
+I (531313074) token_dial: raster_path rejected_draw_calls=0
+I (531313079) token_dial: raster_path span_calls=0 span_pixels=0
+I (531313085) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531313096) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+
+I (531313108) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531313123) native_game: token_dial state=4d2be4a9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531323065) token_dial: logic=30.0 display=0.0 frame=15833700 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531323074) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531323081) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531323088) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531323095) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531323102) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531323109) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531323116) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531323123) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531323129) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531323135) token_dial: raster_path column_calls=0 column_pixels=0
+I (531323141) token_dial: raster_path rejected_draw_calls=0
+I (531323146) token_dial: raster_path span_calls=0 span_pixels=0
+I (531323152) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531323164) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531323175) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531323191) native_game: token_dial state=5dcb9ed7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531333131) token_dial: logic=30.0 display=0.0 frame=15834000 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531333140) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531333147) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531333154) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531333161) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531333168) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531333175) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531333182) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531333189) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531333195) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531333201) token_dial: raster_path column_calls=0 column_pixels=0
+I (531333207) token_dial: raster_path rejected_draw_calls=0
+I (531333212) token_dial: raster_path span_calls=0 span_pixels=0
+
+I (531333218) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531333230) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531333241) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531333257) native_game: token_dial state=6e6b5905
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531343198) token_dial: logic=30.0 display=0.0 frame=15834300 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531343207) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531343214) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531343221) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+
+I (531343228) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531343235) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531343242) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531343249) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531343256) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531343262) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531343268) token_dial: raster_path column_calls=0 column_pixels=0
+I (531343274) token_dial: raster_path rejected_draw_calls=0
+I (531343279) token_dial: raster_path span_calls=0 span_pixels=0
+I (531343285) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531343297) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531343308) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531343324) native_game: token_dial state=7f0b1333
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531353265) token_dial: logic=30.0 display=0.0 frame=15834600 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=31us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531353274) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531353281) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531353288) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531353295) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531353302) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531353309) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531353316) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531353323) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531353329) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531353335) token_dial: raster_path column_calls=0 column_pixels=0
+I (531353341) token_dial: raster_path rejected_draw_calls=0
+I (531353346) token_dial: raster_path span_calls=0 span_pixels=0
+I (531353352) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+
+I (531353364) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531353375) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531353391) native_game: token_dial state=8faacd61
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531363331) token_dial: logic=30.0 display=0.0 frame=15834900 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=29us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531363340) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531363347) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531363354) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531363361) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531363368) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531363375) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531363382) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531363389) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531363395) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531363401) token_dial: raster_path column_calls=0 column_pixels=0
+I (531363407) token_dial: raster_path rejected_draw_calls=0
+I (531363412) token_dial: raster_path span_calls=0 span_pixels=0
+I (531363418) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+
+I (531363430) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531363441) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531363457) native_game: token_dial state=a04a878f
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531373398) token_dial: logic=30.0 display=0.0 frame=15835200 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531373407) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531373414) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531373421) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531373428) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531373435) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531373442) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531373449) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531373456) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531373462) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531373468) token_dial: raster_path column_calls=0 column_pixels=0
+I (531373474) token_dial: raster_path rejected_draw_calls=0
+I (531373479) token_dial: raster_path span_calls=0 span_pixels=0
+I (531373485) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531373497) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531373508) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531373524) native_game: token_dial state=b0ea41bd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531383465) token_dial: logic=30.0 display=0.0 frame=15835500 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531383474) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531383481) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531383488) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531383495) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531383502) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531383509) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531383516) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531383523) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531383529) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531383535) token_dial: raster_path column_calls=0 column_pixels=0
+I (531383541) token_dial: raster_path rejected_draw_calls=0
+I (531383546) token_dial: raster_path span_calls=0 span_pixels=0
+I (531383552) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531383564) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531383575) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531383591) native_game: token_dial state=c189fbeb
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531393531) token_dial: logic=30.0 display=0.0 frame=15835800 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531393540) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531393547) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531393554) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531393561) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531393568) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531393575) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531393582) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531393589) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531393595) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531393601) token_dial: raster_path column_calls=0 column_pixels=0
+I (531393607) token_dial: raster_path rejected_draw_calls=0
+I (531393612) token_dial: raster_path span_calls=0 span_pixels=0
+I (531393618) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531393630) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531393641) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531393657) native_game: token_dial state=d229b619
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531403598) token_dial: logic=30.0 display=0.0 frame=15836100 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=71us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531403607) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531403614) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531403621) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531403628) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531403635) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531403642) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531403649) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531403656) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531403661) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531403668) token_dial: raster_path column_calls=0 column_pixels=0
+I (531403674) token_dial: raster_path rejected_draw_calls=0
+I (531403679) token_dial: raster_path span_calls=0 span_pixels=0
+I (531403685) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531403696) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531403708) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531403723) native_game: token_dial state=e2c97047
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531413665) token_dial: logic=30.0 display=0.0 frame=15836400 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531413674) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531413681) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531413688) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531413695) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531413702) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531413709) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531413716) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531413723) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531413729) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531413735) token_dial: raster_path column_calls=0 column_pixels=0
+I (531413741) token_dial: raster_path rejected_draw_calls=0
+I (531413746) token_dial: raster_path span_calls=0 span_pixels=0
+I (531413752) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531413764) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+
+I (531413775) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531413791) native_game: token_dial state=f3692a75
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531423731) token_dial: logic=30.0 display=0.0 frame=15836700 dropped=18 busy=18 superseded=0 errors=0 overflow=0 input=0us update=30us acquire=6us render=0us submit=9us release=25564us inflight=1/2 heap=258123 psram=11204796
+I (531423740) token_dial: raster fb_runs=480 fb_pixels=230400 tris=0/0 quads=0/0
+I (531423747) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (531423754) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (531423761) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (531423768) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (531423775) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (531423782) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (531423789) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (531423795) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (531423801) token_dial: raster_path column_calls=0 column_pixels=0
+I (531423807) token_dial: raster_path rejected_draw_calls=0
+I (531423812) token_dial: raster_path span_calls=0 span_pixels=0
+I (531423818) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (531423830) token_dial: raster_path primitive_pixels=0 primitive_runs=0 clear_pixels=230400 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (531423841) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (531423857) native_game: token_dial state=0408e4a3
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (531427197) esp_image: segment 0: paddr=00020020 vaddr=50100020 size=903cch (590796) map
+I (531427235) esp_image: segment 1: paddr=000b03f4 vaddr=2e000000 size=00024h (    36) 
+I (531427235) esp_image: segment 2: paddr=000b0420 vaddr=2f000000 size=0fbf8h ( 64504) 
+I (531427243) esp_image: segment 3: paddr=000c0020 vaddr=50000020 size=f8560h (1017184) map
+I (531427311) esp_image: segment 4: paddr=001b8588 vaddr=2f00fbf8 size=08c04h ( 35844) 
+I (531427314) esp_image: segment 5: paddr=001c1194 vaddr=2f018800 size=0657ch ( 25980) 
+I (531427317) mosaico_boot: Vibe Mode image verified; recording boot intent
+I (531427323) mosaico_boot: Vibe Mode boot intent committed
+
+
+
+
+
+
+
+ESP-Iris: log buffer overflow; 5152 bytes lost
+W (1621) wifi:(phy)rate:0x11, mcs:0x1, pwr(bw20:20, bw40:19), txing:20
+W (1627) wifi:(phy)rate:0x12, mcs:0x2, pwr(bw20:20, bw40:19), txing:20
+W (1633) wifi:(phy)rate:0x13, mcs:0x3, pwr(bw20:20, bw40:19), txing:20
+W (1638) wifi:(phy)rate:0x14, mcs:0x4, pwr(bw20:19, bw40:18), txing:19
+W (1647) wifi:(phy)rate:0x15, mcs:0x5, pwr(bw20:19, bw40:18), txing:19
+W (1652) wifi:(phy)rate:0x16, mcs:0x6, pwr(bw20:18, bw40:17), txing:18
+W (1658) wifi:(phy)rate:0x17, mcs:0x7, pwr(bw20:18, bw40:17), txing:18
+W (1663) wifi:(phy)rate:0x18, mcs:0x8, pwr(bw20:16, bw40:16), txing:16
+W (1671) wifi:(phy)rate:0x19, mcs:0x9, pwr(bw20:15, bw40:15), txing:15
+I (1677) wifi:11ax coex: WDEVAX_PTI0(0x04000000), WDEVAX_PTI1(0x0000a0e0).
+
+I (1683) wifi:mode : sta (30:ed:a0:f4:60:9e)
+I (1688) wifi:enable tsf
+I (2111) S31-Mosaico: Mainboard I2C initialized: port=0 SDA=56 SCL=3
+I (2126) cst9220: Controller identified: chip=0x9220 project=0x6854 resolution=480x480 version=4 checkcode=0x0145d234
+I (2128) cst9220: CST9220 touch controller initialized with HYN212 protocol
+I (2129) S31-Mosaico-LCD: touch initialized: INT=6 reset=NC shared_I2C=0 rotation=0
+I (2135) iris_screen: Registered 480x480 RGB565 Vibe screen backend (PSRAM shadow retained, capture on demand)
+I (2136) present_target: target: mode=TE_SYNC panel=IO/GRAM gram=1 rotation=0 te=1 fb=0 drawbuf=34x1
+I (2137) present_target: pipeline: commit=te_push slot=34x1
+I (2142) present_te: TE blanking start auto-detected: gpio=43 idle=0 edge=rising
+I (2143) present_te: TE sync ready: gpio=43 blanking=rise..fall sync=rise irq=both
+I (2150) present_te: te_compose: logical=480x480 physical=480x480 rotate=0 ppa=0 buffers=1 pipeline=0 async_copy=0
+I (2161) presenter: presenter: contract=PARTITION endpoint=te_compose mode=te_compose areas=0 retain=0 previous=0 drawbuf=32640
+I (2197) display_present:hw: Initializing hardware resources
+I (2198) display_present:hw: Hardware resources initialized successfully
+I (2199) vibe_ui: Vibe lightweight UI ready at 480x480
+I (2203) i2c_bus: I2C Bus V2 uses the externally initialized bus handle
+I (2212) present_te: TE schedule=slow/end edge=fall Tf/Tb/Ta/Ttx=16720/537/16183/23040 phase=[0,9863] blank_reuse=0 required=138%
+I (2233) esp_image: segment 0: paddr=00002020 vaddr=2f0740e0 size=0100ch (  4108) 
+I (2235) esp_image: segment 1: paddr=00003034 vaddr=2f06a2b0 size=01be8h (  7144) 
+I (2236) esp_image: segment 2: paddr=00004c24 vaddr=2f06cfb0 size=02e04h ( 11780) 
+I (2237) bq27220: Firmware Version 2002
+I (2239) factory: Vibe boot: AI=1 intent=1 (ESP_OK) selected=main_app state=2 (ESP_OK)
+W (2239) spi_common: GPIO 25 is conflict with others and be overwritten
+I (2241) factory: ESP-Mosaico Vibe Mode firmware is ready
+I (2247) co5300_spi: set brightness to 80% (hardware value: 204)
+I (2252) S31-Mosaico-NAND: SPI NAND initialized: mode=4 requested_hz=80000000 actual_khz=80000
+I (2255) S31-Mosaico-LCD: CO5300 brightness set to 80%
+I (2264) mosaico_nand_storage: NAND logical read cache: page=2048 slots=64 psram_bytes=131072
+I (2251) main_task: Returned from app_main()
+
+I (2255) bq27220: Hardware Version 0004
+I (2336) bq27220: Battery profile readback verified (25 fields, learned_capacity=excluded)
+I (2338) bq27220: Skip battery profile update: verification=full
+I (2353) S31-Mosaico-Battery: BQ27220 online: address=0x55 SDA=56 SCL=3 4165 mV
+I (2353) S31-Mosaico-Battery: BQ27220 default profile active: 80 mAh EDV=3000/3410/3530 mV
+I (2391) mosaico_nand_storage: NAND LittleFS mounted read-write
+
+
+
+
+
+
+
+
+
+
+W (16843) factory_sysupdate: accepted unsigned system plan with 2 component(s)
+
+
+
+
+
+I (18049) factory_sysupdate: erasing application before receive: offset=0x00210000 size=2666496
+
+
+
+I (24630) factory_sysupdate: application erase complete
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (36071) factory_sysupdate: verifying main_app readback SHA-256
+I (36896) esp_image: segment 0: paddr=00210020 vaddr=500b0020 size=1c8f58h (1871704) map
+I (37301) esp_image: segment 1: paddr=003d8f80 vaddr=2e000000 size=00024h (    36) 
+I (37302) esp_image: segment 2: paddr=003d8fac vaddr=2f000000 size=0706ch ( 28780) 
+I (37309) esp_image: segment 3: paddr=003e0020 vaddr=50000020 size=a7760h (685920) map
+I (37459) esp_image: segment 4: paddr=00487788 vaddr=2f00706c size=0e180h ( 57728) 
+I (37472) esp_image: segment 5: paddr=00495910 vaddr=2f015200 size=05648h ( 22088) 
+I (37478) factory_sysupdate: application image and readback verified
+
+I (37483) factory_sysupdate: system update commit started
+I (37484) factory_sysupdate: committing partition table
+I (37485) factory_sysupdate: protected component already matches; skipping write: id=1
+I (37486) factory_sysupdate: partition table committed and verified
+
+I (37490) factory_sysupdate: selecting ota_0 for next boot: label=main_app offset=0x00210000
+I (37531) factory_sysupdate: configured boot partition: label=main_app offset=0x00210000
+I (37534) factory_sysupdate: system update committed; restart scheduled
+
+
+
+
+
+
+W (38) tusb_desc: No Qualifier descriptor provided, using default.
+I (38) tusb_desc: 
+┌─────────────────────────────────┐
+│  USB Device Descriptor Summary  │
+├───────────────────┬─────────────┤
+│bDeviceClass       │ 239         │
+├───────────────────┼─────────────┤
+│bDeviceSubClass    │ 2           │
+├───────────────────┼─────────────┤
+│bDeviceProtocol    │ 1           │
+├───────────────────┼─────────────┤
+│bMaxPacketSize0    │ 64          │
+├───────────────────┼─────────────┤
+│idVendor           │ 0x303a      │
+├───────────────────┼─────────────┤
+│idProduct          │ 0x4002      │
+├───────────────────┼─────────────┤
+│bcdDevice          │ 0x200       │
+├───────────────────┼─────────────┤
+│iManufacturer      │ 0x1         │
+├───────────────────┼─────────────┤
+│iProduct           │ 0x2         │
+├───────────────────┼─────────────┤
+│iSerialNumber      │ 0x3         │
+├───────────────────┼─────────────┤
+│bNumConfigurations │ 0x1         │
+└───────────────────┴─────────────┘
+I (200) TinyUSB: TinyUSB Driver installed on port 0
+I (754) app_recovery: boot state: running=main_app@0x00210000 configured=main_app@0x00210000
+I (760) mosaico_hardware: Board Manager hardware revision v1.2
+
+
+
+I (763) PERIPH_I2C: I2C master bus initialized successfully
+I (768) PERIPH_SPI: SPI-1 peripheral initialized successfully
+I (773) PERIPH_GPIO: Initialize success, pin: 60, set the default level: 0
+I (780) PERIPH_I2S: I2S[0] STD,  TX, ws: 49, bclk: 37, dout: 52, din: -1
+I (786) PERIPH_I2S: I2S[0] initialize success: 0x5027f1a0
+I (791) PERIPH_GPIO: Initialize success, pin: 45, set the default level: 0
+I (798) PERIPH_LEDC: LEDC initialized: speed_mode=0, channel=1, gpio=8, freq=20000Hz
+I (805) BOARD_MANAGER: All peripherals initialized
+I (810) DEV_POWER_CTRL_SUB_GPIO: Initializing GPIO power control: gpio_lcd_en
+I (817) BOARD_PERIPH: Reuse periph: gpio_lcd_en, ref_count=2
+I (822) DEV_POWER_CTRL_SUB_GPIO: GPIO power control initialized successfully
+I (829) DEV_POWER_CTRL: Power control device initialized successfully, sub_type: gpio
+I (837) BOARD_DEVICE: Device lcd_power_ctrl config found: 0x500d4f40 (size: 28)
+I (844) DEV_POWER_CTRL_SUB_GPIO: GPIO power control: ON, level: 0 for device: display_lcd
+I (851) BOARD_DEVICE: Device board_power already initialized, ref_count: 2
+I (858) DEV_DISPLAY_LCD: Initializing LCD display: display_lcd, chip: co5300, sub_type: spi
+I (866) DEV_DISPLAY_LCD_SUB_SPI: Initializing SPI LCD display: display_lcd, chip: co5300
+I (874) BOARD_PERIPH: Reuse periph: spi_display, ref_count=2
+I (879) co5300: version: 2.2.0
+I (882) co5300_spi: LCD panel create success, version: 2.2.0
+I (888) DEV_DISPLAY_LCD: Successfully initialized LCD display: display_lcd (sub_type: spi), panel: 0x2f035140, io: 0x2f034e1c
+
+I (898) BOARD_DEVICE: Device board_power already initialized, ref_count: 3
+I (905) BOARD_PERIPH: Reuse periph: i2c_master, ref_count=2
+I (924) cst9220: Controller identified: chip=0x9220 project=0x6854 resolution=480x480 version=4 checkcode=0x0145d234
+I (925) cst9220: CST9220 touch controller initialized with HYN212 protocol
+I (930) DEV_LCD_TOUCH_SUB_I2C: Successfully initialized LCD touch: lcd_touch, addr: 0xb4, touch:0x2f035234, io:0x2f0351f4
+I (941) DEV_LCD_TOUCH: Successfully initialized LCD touch: lcd_touch, chip: cst9220, sub_type: i2c
+I (950) BOARD_PERIPH: Peripheral ledc_vibration_motor config found: 0x500d5040 (size: 44)
+I (958) BOARD_PERIPH: Reuse periph: ledc_vibration_motor, ref_count=2
+I (964) DEV_LEDC_CTRL: LEDC control device vibration_motor initialized: channel=1, default_percent=0%, duty=0
+I (973) BOARD_MANAGER: Board manager initialized
+I (978) BOARD_DEVICE: Device handle board_power found, Handle: 0x2f022c3c TO: 0x2f022c3c
+I (986) BOARD_DEVICE: Device handle display_lcd found, Handle: 0x2f034e0c TO: 0x2f034e0c
+I (993) BOARD_DEVICE: Device handle lcd_touch found, Handle: 0x2f0351b0 TO: 0x2f0351b0
+I (1001) present_target: target: mode=NONE panel=IO/GRAM gram=1 rotation=0 te=0 fb=0 drawbuf=34x2
+I (1010) present_target: pipeline: commit=wait_inflight slot=34x2
+I (1015) present_gram: ready: 2 x 34-line GRAM drawbufs
+I (1020) presenter: presenter: contract=PARTITION endpoint=gram mode=gram_dma areas=0 retain=0 previous=0 drawbuf=32640
+I (1031) BOARD_DEVICE: Device board_power already initialized, ref_count: 4
+I (1038) BOARD_PERIPH: Reuse periph: i2c_master, ref_count=3
+I (1328) BOARD_MANAGER: Device imu_sensor initialized
+I (1328) BOARD_DEVICE: Device handle imu_sensor found, Handle: 0x2f045630 TO: 0x2f045630
+I (1330) video_present: DMA2D strip copy enabled
+I (1334) video_present: frames=3 producer_core=1 worker_core=0 worker_priority=4
+I (1341) BOARD_DEVICE: Device handle vibration_motor found, Handle: 0x2f034cd4 TO: 0x2f034cd4
+E (1349) ledc: Fade service not installed, call ledc_fade_func_install
+E (1356) ledc: ledc_set_duty_and_update(1655): LEDC fade channel init error, not enough memory or service not installed
+W (1366) av_hw: board haptic init failed (ESP_FAIL); trying vibration_motor LEDC
+I (1373) BOARD_DEVICE: Device handle vibration_motor found, Handle: 0x2f034cd4 TO: 0x2f034cd4
+I (1382) av_hw: haptic=ready (ledc ch=1)
+I (1385) BOARD_DEVICE: Device handle display_lcd found, Handle: 0x2f034e0c TO: 0x2f034e0c
+I (1393) co5300_spi: set brightness to 100% (hardware value: 255)
+I (1399) av_hw: brightness=100 applied
+I (1402) av_perf: swipe_cache=ready bytes=1382400
+I (1407) av_boot: start tick=0 mode=normal
+
+I (2445) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff
+I (2445) av_boot: perf frames=30 avg_us=25694 max_us=28887
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (6490) av_perf: render_perf normal frames=43 avg_us=24992 max_us=84086 prewarm=5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (11499) av_perf: render_perf normal frames=50 avg_us=21800 max_us=68902 prewarm=3
+I (11759) token_dial: logic=30.0 display=10.0 frame=300 dropped=0 busy=0 superseded=0 errors=0 overflow=0 input=0us update=31us acquire=6us render=13803us submit=11us release=25453us inflight=1/2 heap=264827 psram=11365456
+I (11768) token_dial: raster fb_runs=4282 fb_pixels=5405 tris=0/0 quads=0/0
+I (11774) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (11781) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (11788) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (11794) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (11801) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (11808) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (11814) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (11819) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (11825) token_dial: raster_path column_calls=0 column_pixels=0
+I (11831) token_dial: raster_path rejected_draw_calls=0
+I (11836) token_dial: raster_path span_calls=0 span_pixels=0
+I (11841) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (11852) token_dial: raster_path primitive_pixels=5405 primitive_runs=4282 clear_pixels=0 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (11864) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (11879) native_game: token_dial state=11025eb5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (16532) av_perf: render_perf normal frames=50 avg_us=20796 max_us=69020 prewarm=2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (21533) av_perf: render_perf normal frames=50 avg_us=20812 max_us=69227 prewarm=2
+
+I (21911) token_dial: logic=30.0 display=9.6 frame=600 dropped=0 busy=0 superseded=0 errors=0 overflow=0 input=0us update=39us acquire=6us render=0us submit=8us release=25606us inflight=1/2 heap=264827 psram=11365456
+I (21919) token_dial: raster fb_runs=4295 fb_pixels=5418 tris=0/0 quads=0/0
+I (21926) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (21932) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (21939) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (21946) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (21953) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (21959) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (21965) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (21971) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (21977) token_dial: raster_path column_calls=0 column_pixels=0
+I (21983) token_dial: raster_path rejected_draw_calls=0
+I (21988) token_dial: raster_path span_calls=0 span_pixels=0
+I (21993) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (22004) token_dial: raster_path primitive_pixels=5418 primitive_runs=4295 clear_pixels=0 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (22016) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (22031) native_game: token_dial state=21be47e5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (26533) av_perf: render_perf normal frames=49 avg_us=20959 max_us=69092 prewarm=2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (33157) video_present: frames=300 dma_copies=4500 cpu_copies=0
+
+
+
+
+
+
+
+
+
+
+
+I (35372) av_perf: render_perf normal frames=50 avg_us=20813 max_us=69001 prewarm=2
+
+
+
+
+I (35884) token_dial: logic=30.0 display=10.0 frame=900 dropped=0 busy=0 superseded=0 errors=0 overflow=0 input=0us update=31us acquire=5us render=0us submit=13us release=25391us inflight=1/2 heap=264827 psram=11365456
+I (35892) token_dial: raster fb_runs=4305 fb_pixels=5428 tris=0/0 quads=0/0
+I (35899) token_dial: raster_path opaque_copy_calls=0 opaque_copy_pixels=0
+I (35906) token_dial: raster_path opaque_scale_calls=0 opaque_scale_pixels=0
+I (35912) token_dial: raster_path binary_alpha_calls=0 binary_alpha_pixels=0
+I (35919) token_dial: raster_path binary_copy_calls=0 binary_copy_pixels=0
+I (35926) token_dial: raster_path binary_scale_calls=0 binary_scale_pixels=0
+I (35933) token_dial: raster_path tile_row_calls=0 tile_row_pixels=0
+I (35939) token_dial: raster_path alpha_calls=0 alpha_pixels=0
+I (35944) token_dial: raster_path rotated_calls=0 rotated_pixels=0
+I (35950) token_dial: raster_path column_calls=0 column_pixels=0
+I (35956) token_dial: raster_path rejected_draw_calls=0
+I (35961) token_dial: raster_path span_calls=0 span_pixels=0
+I (35966) token_dial: raster_path frame_lookup_hits=0 frame_lookup_misses=0 triangle_direct_pixels=0 triangle_mirror_pixels=0
+I (35977) token_dial: raster_path primitive_pixels=5428 primitive_runs=4305 clear_pixels=0 rgb_const_v_pixels=0 rgb_vary_v_pixels=0
+I (35989) token_dial: raster_path indexed_const_v_pixels=0 indexed_vary_v_pixels=0 indexed_magnify_pixels=0 indexed_minify_pixels=0 triangle_setup_us=0 triangle_raster_us=0
+I (36004) native_game: token_dial state=327a3115
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I (40372) av_perf: render_perf normal frames=49 avg_us=20923 max_us=68711 prewarm=2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

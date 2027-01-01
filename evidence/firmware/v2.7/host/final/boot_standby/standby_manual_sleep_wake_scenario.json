@@ -1,0 +1,148 @@
+{
+  "events": [
+    {
+      "frame": 34,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 170,
+      "pressed": true
+    },
+    {
+      "frame": 35,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 250,
+      "pressed": true
+    },
+    {
+      "frame": 36,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 330,
+      "pressed": true
+    },
+    {
+      "frame": 37,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 340,
+      "pressed": false
+    },
+    {
+      "frame": 40,
+      "type": "pointer",
+      "track": 0,
+      "x": 128,
+      "y": 371,
+      "pressed": true
+    },
+    {
+      "frame": 41,
+      "type": "pointer",
+      "track": 0,
+      "x": 128,
+      "y": 371,
+      "pressed": false
+    },
+    {
+      "frame": 45,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 46,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 271,
+      "pressed": false
+    },
+    {
+      "frame": 50,
+      "type": "pointer",
+      "track": 0,
+      "x": 180,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 51,
+      "type": "pointer",
+      "track": 0,
+      "x": 260,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 52,
+      "type": "pointer",
+      "track": 0,
+      "x": 340,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 53,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 271,
+      "pressed": false
+    },
+    {
+      "frame": 56,
+      "type": "pointer",
+      "track": 0,
+      "x": 180,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 57,
+      "type": "pointer",
+      "track": 0,
+      "x": 260,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 58,
+      "type": "pointer",
+      "track": 0,
+      "x": 340,
+      "y": 271,
+      "pressed": true
+    },
+    {
+      "frame": 59,
+      "type": "pointer",
+      "track": 0,
+      "x": 360,
+      "y": 271,
+      "pressed": false
+    },
+    {
+      "frame": 66,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": true
+    },
+    {
+      "frame": 67,
+      "type": "pointer",
+      "track": 0,
+      "x": 240,
+      "y": 240,
+      "pressed": false
+    }
+  ]
+}

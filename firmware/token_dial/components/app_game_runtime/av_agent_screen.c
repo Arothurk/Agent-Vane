@@ -386,16 +386,20 @@ static void as_draw_empty_state(Color accent)
                           AV_COL_ASH);
 }
 
-static void as_draw_footer(bool has_stop, Color accent, int selected)
+static void as_draw_footer(const av_ui_state_t *ui, bool has_stop, int selected)
 {
+    const bool zh = ui && ui->lang == AV_LANG_ZH;
     if (has_stop) {
+        /* STOP is destructive: use the semantic danger color, never the
+         * positive selection accent. */
+        const Color stop_col = AV_COL_OVER;
         av_draw_round_rect_gradient_v((float)AS_STOP_X, (float)AS_STOP_Y,
                                       (float)AS_STOP_W, (float)AS_STOP_H,
                                       (float)AS_STOP_RADIUS,
                                       AV_COL_CONTROL_TOP, AV_COL_CONTROL_BOT);
         av_draw_round_rect_stroke((float)AS_STOP_X, (float)AS_STOP_Y,
                                   (float)AS_STOP_W, (float)AS_STOP_H,
-                                  (float)AS_STOP_RADIUS, 1.8f, accent);
+                                  (float)AS_STOP_RADIUS, 1.8f, stop_col);
         float inset = (float)AS_STOP_RADIUS + 2.0f;
         av_draw_line_aa((float)AS_STOP_X + inset, (float)AS_STOP_Y + 2.2f,
                         (float)AS_STOP_X + (float)AS_STOP_W - inset,
@@ -409,28 +413,68 @@ static void as_draw_footer(bool has_stop, Color accent, int selected)
         int gx = AS_STOP_X + (AS_STOP_W - (sq + sq_gap + tw)) / 2;
         float stop_cy = (float)AS_STOP_Y + (float)AS_STOP_H * 0.5f;
         av_draw_circle_glow((float)gx + 4.0f, stop_cy, 4.0f, 10.0f,
-                            as_alpha(accent, 54u));
+                            as_alpha(stop_col, 54u));
         av_draw_round_rect_fill((float)gx, stop_cy - 4.0f, (float)sq,
-                                (float)sq, 1.6f, accent);
+                                (float)sq, 1.6f, stop_col);
         av_text_draw(AV_FACE_MONO, AS_STOP_PX, AS_STOP_TRACK, "STOP",
                      gx + sq + sq_gap, AS_STOP_TEXT_Y, AV_COL_BONE);
+
+        char target[16];
+        int n = snprintf(target, sizeof(target), "S%d", selected + 1);
+        if (zh) {
+            const char *lead = "点击: 选择 · 长按 AI: ";
+            int px = 13;
+            int lead_w = av_text_measure(AV_FACE_CJK, px, 0, lead);
+            int target_w = n > 0 ? av_text_measure(AV_FACE_CJK, px, 0, target) : 0;
+            int max_w = AS_STOP_X - 8 - AS_HINT_X;
+            if (lead_w + target_w > max_w) {
+                px = 12;
+                lead_w = av_text_measure(AV_FACE_CJK, px, 0, lead);
+                target_w = n > 0 ? av_text_measure(AV_FACE_CJK, px, 0, target) : 0;
+            }
+            int y = AS_HINT_Y;
+            int lh = av_font_line_height(AV_FACE_CJK, px);
+            if (y + lh > 459) {
+                y = 459 - lh;
+            }
+            av_text_draw(AV_FACE_CJK, px, 0, lead, AS_HINT_X, y,
+                         AV_COL_ASH);
+            if (n > 0) {
+                av_text_draw(AV_FACE_CJK, px, 0, target, AS_HINT_X + lead_w,
+                             y, AV_COL_BONE);
+            }
+            return;
+        }
         const char *lead = "TAP: SELECT " AS_MIDDOT " ";
-        char target[32];
-        int n = snprintf(target, sizeof(target), "HOLD AI -> S%d", selected + 1);
         int lead_w = av_text_measure(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK,
                                      lead);
         av_text_draw(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK, lead,
                      AS_HINT_X, AS_HINT_Y, AV_COL_ASH);
         if (n > 0) {
+            char en_target[32];
+            int en_n = snprintf(en_target, sizeof(en_target),
+                                "HOLD AI -> S%d", selected + 1);
             int max_w = AS_STOP_X - 8 - (AS_HINT_X + lead_w);
             int tracking = AS_HINT_TRACK;
-            if (av_text_measure(AV_FACE_MONO, AS_HINT_PX, tracking, target) >
+            if (av_text_measure(AV_FACE_MONO, AS_HINT_PX, tracking, en_target) >
                     max_w) {
                 tracking = 0;
             }
-            av_text_draw(AV_FACE_MONO, AS_HINT_PX, tracking, target,
-                         AS_HINT_X + lead_w, AS_HINT_Y, AV_COL_BONE);
+            if (en_n > 0) {
+                av_text_draw(AV_FACE_MONO, AS_HINT_PX, tracking, en_target,
+                             AS_HINT_X + lead_w, AS_HINT_Y, AV_COL_BONE);
+            }
         }
+        return;
+    }
+    if (zh) {
+        int y = AS_HINT_Y;
+        int lh = av_font_line_height(AV_FACE_CJK, 13);
+        if (y + lh > 459) {
+            y = 459 - lh;
+        }
+        av_text_draw(AV_FACE_CJK, 13, 0, "等待新读数", AS_HINT_X, y,
+                     AV_COL_ASH);
         return;
     }
     av_text_draw(AV_FACE_MONO, AS_HINT_PX, AS_HINT_TRACK,
@@ -547,7 +591,7 @@ void av_agent_screen_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         }
     }
 
-    as_draw_footer(count > 0, accent, selected);
+    as_draw_footer(ui, count > 0, selected);
 }
 
 /* ------------------------------------------------------------------------- */

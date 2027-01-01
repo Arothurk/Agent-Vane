@@ -1,0 +1,18 @@
+[PASS] harness_runs_clean
+[PASS] live_full_state
+[PASS] live_lite_state
+[PASS] live_night_brightness_and_dnd_glyph
+[PASS] live_frames_distinct
+[PASS] stale_45_and_130_distinct
+[PASS] unpaired_full_shows_sync_marker
+[PASS] auto_dim_live_enters_full
+[PASS] auto_lite_live_enters_lite_with_aod_enabled
+[PASS] auto_sleep_no_aod_black_zero_brightness
+[PASS] ai_key_skips_boot_swallow_and_hold
+[PASS] ai_key_wakes_standby_consumed_no_recording
+[PASS] frame_gating_and_sleep_zero_submissions
+[PASS] boot_reduce_motion_static_plate
+[PASS] boot_five_accents_use_theme_color
+RESULT: PASS 15/15
+
+--- stderr ---

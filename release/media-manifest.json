@@ -1,0 +1,117 @@
+{
+  "schema": "token-dial/release-media/1",
+  "version": "2.7.0",
+  "generated_from": "evidence/firmware/v2.7",
+  "gallery": [
+    {
+      "path": "media/01_main_live_5h.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_main_live_5h.png",
+      "bytes": 21203,
+      "sha256": "3b64e0ece0e90311d2fd19ef639baa5b23dc96cb43ee7b4d64f4aef1420cb46b",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/02_detail_pulse.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_detail_pulse.png",
+      "bytes": 21866,
+      "sha256": "aa68c6e7c2061167aa7256b78f0084b587d26f923dceb05f8d518c099fd132c4",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/03_hub.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_hub.png",
+      "bytes": 23238,
+      "sha256": "1b0c07321937a6734faae0805178f209a4d464cbcd5c6f4fdd7aa74a06cb4226",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/04_night_dial_full_day.png",
+      "source": "evidence/firmware/v2.7/device/standby_live_full_day.png",
+      "bytes": 10293,
+      "sha256": "eb172258633ada7031ab1a9bc2937975653563b436ee1ccf3f55d901e7ff1ae8",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/05_night_dial_lite_night.png",
+      "source": "evidence/firmware/v2.7/device/standby_live_lite_night.png",
+      "bytes": 8292,
+      "sha256": "a0b6191d03955cd94d9e399ec2c9729890ee1ab553b5fc254434ef14cd71dd1a",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/06_stale_retention.png",
+      "source": "evidence/firmware/v2.7/final/v2_stale_retention.png",
+      "bytes": 21761,
+      "sha256": "4061f772ea63ff2e9c1720241ce13b171ce31b4a05150f84444676b9152b5418",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/07_about.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_about.png",
+      "bytes": 25546,
+      "sha256": "f34788274318bff6efcb344a5629c8f54360531162b4cdc04f41d9e207326f25",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    },
+    {
+      "path": "media/08_system.png",
+      "source": "evidence/firmware/v2.7/release-shots/v27_system.png",
+      "bytes": 19890,
+      "sha256": "1a3647fa4f82aca0a9feb6140d99301469ef1ca0f30bb92b5935a72c3abda9be",
+      "size": [
+        480,
+        480
+      ],
+      "kind": "real_device_v2.7"
+    }
+  ],
+  "covers": [
+    {
+      "path": "media/00_cover_16x9.png",
+      "bytes": 256337,
+      "sha256": "519955c2542a6e2173f437d2c1ddcaa7644380867c43f7f16fe1ca2b14df707f",
+      "size": [
+        1920,
+        1080
+      ],
+      "kind": "composed_from_v2.7_device_shots"
+    },
+    {
+      "path": "media/00_cover_1x1.png",
+      "bytes": 386693,
+      "sha256": "b4dbac7366f9bdc3462fb689d6648faa0e410743537f33ce2eeca8edfc92322a",
+      "size": [
+        1600,
+        1600
+      ],
+      "kind": "composed_from_v2.7_device_shots"
+    }
+  ]
+}

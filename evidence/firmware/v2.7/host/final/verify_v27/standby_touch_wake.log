@@ -1,0 +1,14 @@
+exit: 0
+--- stdout ---
+EV wake mode=touch event=asleep clock=56 power=3 screen=3 brightness=0 luma=0 nonblack=0
+EV wake mode=touch event=press clock=57 drew=1 power=0 screen=3 brightness=60 luma=7964480 pointer_down=0
+EV wake mode=touch event=release clock=58 drew=1 power=0 screen=3 luma=12556404
+EV wake mode=touch event=post i=0 clock=59 drew=0 luma=12556404
+EV wake mode=touch event=post i=1 clock=60 drew=1 luma=12556324
+EV wake mode=touch event=post i=2 clock=61 drew=0 luma=12556324
+EV wake mode=touch event=post i=3 clock=62 drew=0 luma=12556324
+EV wake mode=touch event=post i=4 clock=63 drew=1 luma=12566932
+EV wake mode=touch event=post i=5 clock=64 drew=0 luma=12566932
+
+--- stderr ---
+

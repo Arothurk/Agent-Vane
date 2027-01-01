@@ -1,4 +1,4 @@
-/* Token Dial v0.9 local console frontend — vanilla JS, offline, no external resources. */
+/* Token Dial v2.7 local console frontend — vanilla JS, offline, no external resources. */
 (() => {
   'use strict';
 
@@ -849,7 +849,7 @@
     if (data.ok && meta) {
       const deviceText = data.device_id ? 'device ' + data.device_id : 'auto device';
       meta.textContent =
-        'v' + (data.version || '0.9') + ' · ' + deviceText + ' · ' +
+        'v' + (data.version || '2.7') + ' · ' + deviceText + ' · ' +
         (data.project || 'projects/token_dial') + ' · local';
     }
   }

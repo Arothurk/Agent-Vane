@@ -1,0 +1,39 @@
+PASS webui_online_version_2_6 {"device_id": "4553502d49524953010030eda0f4609e", "now": "2027-01-01T10:04:02Z", "ok": true, "project": "projects/token_dial", "version": "2.7", "workspace": "D:\\Mosaico\\agent_vane_ws"}
+PASS device_app_2_6_online {"app_version": "2.7.0", "boot_id": "14916567469155335944", "crash_count": 0, "online": true}
+PASS official_restart_normal_ok {"returncode": 0, "ok": true, "stdout_tail": "rue, \"app_version\": \"2.7.0\", \"boot_id\": 15810185901676911092, \"boot_id_text\": \"15810185901676911092\", \"delay_ms\": 250, \"previous_boot_id\": 14916567469155335944, \"previous_boot_id_text\": \"1491656746
+PASS boot_normal_tick_30_logs {"starts": ["I (1366) av_boot: start tick=0 mode=normal"], "handoffs": ["I (2368) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff"]}
+PASS boot_window_silent_no_brightness_haptic_audio {"window_lines": 0, "forbidden": [], "sample": []}
+shot boot_after_handoff_main.png: 480x480 21341B 5.63s top=live ring=86.7 dots={'count': 3, 'dots': [{'x0': 226, 'x1': 234, 'cx': 230.0, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 41, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 248, 'x1': 251, 'cx': 249.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS boot_handoff_screen_is_main {"topbar_mode": "live", "chevron_px": 0}
+PASS boot_reduce_motion_tick_12_logs {"prefs_resp": "00", "starts": ["I (1345) av_boot: start tick=0 mode=reduce_motion"], "handoffs": ["I (1767) av_boot: handoff tick=12 elapsed=12 mode=reduce_motion reason=handoff"], "window": []}
+shot boot_reduce_motion_after.png: 480x480 21257B 5.78s top=live ring=86.7 dots={'count': 3, 'dots': [{'x0': 226, 'x1': 234, 'cx': 230.0, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 41, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 248, 'x1': 251, 'cx': 249.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS test_prefs_applied "00"
+shot standby_start_main.png: 480x480 21215B 5.75s top=live ring=87.0 dots={'count': 3, 'dots': [{'x0': 226, 'x1': 234, 'cx': 230.0, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 41, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 248, 'x1': 251, 'cx': 249.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS inject_live_day_packet "00"
+shot standby_live_lite_day.png: 480x480 8088B 5.27s top=unknown ring=None dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_lite_day_enter_brightness_20 ["I (39913) av_standby: enter mode=lite auto=0 tick=1019", "I (39920) av_hw: brightness=20 applied", "I (39934) av_standby: frame mode=lite tick=1020 us=10147"]
+PASS manual_lite_day_frame {"ink": 7709, "signal": 59, "dnd_ink": 4}
+PASS inject_live_night_packet "00"
+shot standby_live_lite_night.png: 480x480 8292B 6.31s top=unknown ring=0.7 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_lite_night_glyph_brightness_15 {"brightness_logs": ["I (53850) av_hw: brightness=15 applied"], "dnd_ink": 122, "signal": 59}
+shot standby_live_full_night.png: 480x480 10516B 5.35s top=unknown ring=0.7 dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_full_night_glyph_brightness_20 {"ink": 9486, "lite_ink": 7709, "dnd_ink": 122, "logs": ["I (68580) av_standby: enter mode=full auto=0 tick=1879", "I (68588) av_hw: brightness=20 applied", "I (68603) av_standby: frame mode=full tick=1880 us=11628", "I (68894) av_standby: frame mode=full tick
+shot standby_live_full_day.png: 480x480 10293B 5.69s top=unknown ring=None dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_full_day_brightness_30_no_glyph {"ink": 9328, "dnd_ink": 4, "logs": ["I (81850) av_hw: brightness=30 applied"]}
+shot standby_sleep.png: 480x480 749B 5.47s top=unknown ring=None dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_sleep_black_brightness_0_one_frame {"ink": 0, "frames": 1, "logs": ["I (95780) av_standby: enter mode=sleep auto=0 tick=2695", "I (95788) av_hw: brightness=0 applied", "I (95795) av_standby: frame mode=sleep tick=2696 us=4059"]}
+PASS sleep_zero_additional_frames_while_data_arrives {"frames_before": 1, "frames_after": 1}
+shot standby_ai_wake_system.png: 480x480 19865B 5.61s top=live ring=4.0 dots={'count': 1, 'dots': [{'x0': 263, 'x1': 265, 'cx': 264.0, 'peak': 41, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': -1, 'active_class': None}
+PASS ai_tap_wakes_sleep_consumed_silent_brightness_restored {"bad": [], "ink": 117433, "logs": ["I (112913) av_standby: wake tick=3210", "I (112919) av_hw: brightness=100 applied"]}
+shot standby_stale_full.png: 480x480 11024B 6.98s top=unknown ring=None dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS manual_full_stale_after_timeout {"ink": 9362, "signal": 0, "cyan": 0}
+shot standby_auto_dim_stale.png: 480x480 11079B 5.31s top=unknown ring=None dots={'count': 0, 'dots': [], 'active_index': -1, 'active_class': None}
+PASS auto_idle_60s_enters_dim {"ink": 9442, "logs": ["I (235680) av_standby: enter mode=full auto=1 tick=6889", "I (235688) av_hw: brightness=30 applied", "I (235705) av_standby: frame mode=full tick=6889 us=13540", "I (242626) av_standby: frame mode=full tick=7097 us=13462"]}
+shot standby_auto_wake_main.png: 480x480 21558B 5.39s top=unknown ring=3.3 dots={'count': 3, 'dots': [{'x0': 226, 'x1': 234, 'cx': 230.0, 'peak': 255, 'accent_class': 'signal', 'accent_counts': {'signal': 41, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 238, 'x1': 241, 'cx': 239.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}, {'x0': 248, 'x1': 251, 'cx': 249.5, 'peak': 115, 'accent_class': None, 'accent_counts': {'signal': 0, 'cyan': 0, 'amber': 0, 'violet': 0, 'coral': 0}}], 'active_index': 0, 'active_class': 'signal'}
+PASS auto_dim_touch_wakes_active_restores_brightness {"ink": 35244, "logs": ["I (264413) av_standby: wake tick=7750", "I (264419) av_hw: brightness=100 applied"]}
+PASS restored_orig_prefs {"resp": "00", "readback": {"accent_theme": 0, "adaptive_chime": false, "aod_enabled": false, "brightness": 100, "default_lens": 0, "dnd": true, "face_dnd": true, "haptics_on": true, "haptics_strength": 1, "lang": 1, "large_type": false, "reduce_motion": false
+PASS device_end_online_crash0 {"app_version": "2.7.0", "boot_id": "10435440429364046023", "crash_count": 0, "online": true}
+PASS push_service_resumed "ource=opencode seq=1798798150 provider=opencode state=normal hero=85 week=94 sent=ok\r\n2027-01-01T10:09:16Z source=opencode seq=1798798156 provider=opencode state=normal hero=85 week=94 sent=ok\r\n2027-01-01T10:09:20Z source=opencode seq=1798798160 provider=
+BOOT_STANDBY_DEVICE_CHECK ok=True 24/24
+
+--- stderr ---

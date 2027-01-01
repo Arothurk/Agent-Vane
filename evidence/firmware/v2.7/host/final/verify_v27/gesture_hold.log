@@ -1,0 +1,11 @@
+exit: 0
+--- stdout ---
+EV hold N=1 scr0=2 changed_at=-1 before_release=2 after_release=3 clock=50
+EV hold N=14 scr0=2 changed_at=-1 before_release=2 after_release=3 clock=63
+EV hold N=15 scr0=2 changed_at=-1 before_release=2 after_release=3 clock=64
+EV hold N=16 scr0=2 changed_at=-1 before_release=2 after_release=3 clock=65
+EV hold N=17 scr0=2 changed_at=-1 before_release=2 after_release=3 clock=66
+EV hold N=18 scr0=2 changed_at=18 before_release=0 after_release=0 clock=67
+
+--- stderr ---
+

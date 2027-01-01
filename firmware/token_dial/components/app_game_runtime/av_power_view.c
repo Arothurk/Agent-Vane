@@ -332,21 +332,18 @@ static void pw_polar(const pw_scene_t *s, float deg, float radius, float *x,
     *y = (float)(PW_CY + s->oy) + sinf(a) * radius;
 }
 
-/* 14x12 speaker + slash glyph for quiet hours (ASH). */
+/* 16x16 speaker + slash glyph for quiet hours (BONE for night legibility). */
 static void pw_draw_dnd_glyph(float x, float cy)
 {
-    float top = cy - 6.0f;
-    av_draw_rect_aa(x + 1.0f, top + 4.0f, 4.0f, 4.0f, AV_COL_ASH);
-    av_draw_line_aa(x + 5.0f, top + 4.0f, x + 9.0f, top + 1.0f, 1.6f,
-                    AV_COL_ASH);
-    av_draw_line_aa(x + 9.0f, top + 1.0f, x + 9.0f, top + 11.0f, 1.6f,
-                    AV_COL_ASH);
-    av_draw_line_aa(x + 9.0f, top + 11.0f, x + 5.0f, top + 8.0f, 1.6f,
-                    AV_COL_ASH);
-    av_draw_line_aa(x + 0.5f, top + 11.5f, x + 13.5f, top + 0.5f, 3.2f,
+    const float top = cy - 8.0f;
+    const Color col = AV_COL_BONE;
+    av_draw_rect_aa(x + 2.0f, top + 5.0f, 4.0f, 6.0f, col);
+    av_draw_line_aa(x + 6.0f, top + 5.0f, x + 11.0f, top + 1.5f, 1.8f, col);
+    av_draw_line_aa(x + 11.0f, top + 1.5f, x + 11.0f, top + 14.5f, 1.8f, col);
+    av_draw_line_aa(x + 11.0f, top + 14.5f, x + 6.0f, top + 11.0f, 1.8f, col);
+    av_draw_line_aa(x + 1.0f, top + 15.0f, x + 15.0f, top + 1.0f, 3.6f,
                     AV_COL_VOID);
-    av_draw_line_aa(x + 0.5f, top + 11.5f, x + 13.5f, top + 0.5f, 1.4f,
-                    AV_COL_ASH);
+    av_draw_line_aa(x + 1.0f, top + 15.0f, x + 15.0f, top + 1.0f, 1.8f, col);
 }
 
 /* Top-left provider + window, right-aligned status (+ DND glyph). */
@@ -425,8 +422,8 @@ static void pw_draw_top_row(const pw_scene_t *s)
     float status_left = dot_cx - dot_r -
                         (dot_solid ? 0.0f : dot_stroke * 0.5f);
     if (s->night) {
-        float glyph_right = status_left - 12.0f;
-        pw_draw_dnd_glyph(glyph_right - 14.0f, (float)row_cy);
+        float glyph_right = status_left - 10.0f;
+        pw_draw_dnd_glyph(glyph_right - 16.0f, (float)row_cy);
     }
 }
 

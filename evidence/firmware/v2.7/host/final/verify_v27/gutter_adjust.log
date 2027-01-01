@@ -1,0 +1,6 @@
+exit: 0
+--- stdout ---
+EV gutter scr=3 b0=60 b1=60 b2=60
+
+--- stderr ---
+

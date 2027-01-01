@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * Token Dial v2.6 verification harness (host-only, not part of firmware).
+ * Token Dial v2.7 verification harness (host-only, not part of firmware).
  *
  * Drives the real app_game_runtime module through the Host renderer,
  * injecting AVL1 packets / AI-key events / pointer navigation to exercise

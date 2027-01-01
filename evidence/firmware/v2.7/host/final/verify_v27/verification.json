@@ -1,0 +1,344 @@
+{
+  "suite": "v27-host",
+  "ok": true,
+  "checks": [
+    {
+      "id": "breath_main_smooth_10hz",
+      "ok": true,
+      "detail": {
+        "distinct": 12,
+        "changes": 50,
+        "samples": 151
+      }
+    },
+    {
+      "id": "breath_detail_smooth_10hz",
+      "ok": true,
+      "detail": {
+        "distinct": 12,
+        "changes": 51,
+        "samples": 151
+      }
+    },
+    {
+      "id": "stuck_anim_bounded_idle_draws",
+      "ok": true,
+      "detail": {
+        "drew_in_60_ticks": 20,
+        "samples": 60
+      }
+    },
+    {
+      "id": "stuck_control_bounded_idle_draws",
+      "ok": true,
+      "detail": {
+        "drew_in_60_ticks": 20,
+        "samples": 60
+      }
+    },
+    {
+      "id": "gesture_hold_no_deadzone",
+      "ok": true,
+      "detail": {
+        "1": {
+          "N": 1,
+          "scr0": 2,
+          "changed_at": -1,
+          "before_release": 2,
+          "after_release": 3,
+          "clock": 50
+        },
+        "14": {
+          "N": 14,
+          "scr0": 2,
+          "changed_at": -1,
+          "before_release": 2,
+          "after_release": 3,
+          "clock": 63
+        },
+        "15": {
+          "N": 15,
+          "scr0": 2,
+          "changed_at": -1,
+          "before_release": 2,
+          "after_release": 3,
+          "clock": 64
+        },
+        "16": {
+          "N": 16,
+          "scr0": 2,
+          "changed_at": -1,
+          "before_release": 2,
+          "after_release": 3,
+          "clock": 65
+        },
+        "17": {
+          "N": 17,
+          "scr0": 2,
+          "changed_at": -1,
+          "before_release": 2,
+          "after_release": 3,
+          "clock": 66
+        },
+        "18": {
+          "N": 18,
+          "scr0": 2,
+          "changed_at": 18,
+          "before_release": 0,
+          "after_release": 0,
+          "clock": 67
+        }
+      }
+    },
+    {
+      "id": "gesture_longpress_unchanged",
+      "ok": true,
+      "detail": {
+        "N": 18,
+        "scr0": 2,
+        "changed_at": 18,
+        "before_release": 0,
+        "after_release": 0,
+        "clock": 67
+      }
+    },
+    {
+      "id": "preview_threshold_is_drag_not_tap",
+      "ok": true,
+      "detail": {
+        "event": "after_release",
+        "clock": 40,
+        "screen": 0,
+        "pointer_down": 0
+      }
+    },
+    {
+      "id": "preview_long_suppresses_longpress",
+      "ok": true,
+      "detail": {
+        "hold": {
+          "event": "long",
+          "dx": 18,
+          "preview_diff": 1,
+          "lp_clock": -1,
+          "elapsed": -1,
+          "screen": 0,
+          "pointer_down": 1
+        },
+        "release": {
+          "event": "long_release",
+          "screen": 0
+        }
+      }
+    },
+    {
+      "id": "preview_dx24_no_longpress",
+      "ok": true,
+      "detail": {
+        "event": "long24",
+        "dx": 24,
+        "preview_diff": 1,
+        "lp_clock": -1,
+        "screen_during_hold": 0,
+        "pointer_down": 1
+      }
+    },
+    {
+      "id": "biased_button_uses_press_anchor",
+      "ok": true,
+      "detail": {
+        "drift": {
+          "mode": "drift",
+          "scr": 3,
+          "b0": 60,
+          "b1": 50,
+          "clock": 53
+        },
+        "control": {
+          "mode": "control",
+          "scr": 3,
+          "b0": 60,
+          "b1": 50,
+          "clock": 52
+        }
+      }
+    },
+    {
+      "id": "adjust_gutter_neutral_band",
+      "ok": true,
+      "detail": {
+        "scr": 3,
+        "b0": 60,
+        "b1": 60,
+        "b2": 60
+      }
+    },
+    {
+      "id": "swipe_settle_stable_within_7",
+      "ok": true,
+      "detail": {
+        "dx-47": {
+          "dx": -47,
+          "summary": 1,
+          "press_clock": 37,
+          "final_clock": 46,
+          "settle_draws": 4,
+          "final_eq_base": 1
+        },
+        "dx-48": {
+          "dx": -48,
+          "summary": 1,
+          "press_clock": 37,
+          "final_clock": 46,
+          "settle_draws": 6,
+          "final_eq_base": 0
+        }
+      }
+    },
+    {
+      "id": "transition_fade_soft_no_tail",
+      "ok": true,
+      "detail": {
+        "first_ratio": 0.537,
+        "first_luma": 9901556,
+        "final_luma": 18428868,
+        "post_lumas": [
+          13970476,
+          15235200,
+          18428868,
+          18428868,
+          18428868,
+          18428868,
+          18428868,
+          18428868
+        ]
+      }
+    },
+    {
+      "id": "main_lens_indicator_visible_reference",
+      "ok": true,
+      "detail": {
+        "probe": {
+          "count": 3,
+          "dots": [
+            {
+              "x0": 226,
+              "x1": 234,
+              "cx": 230.0,
+              "peak": 255,
+              "accent_class": "signal",
+              "accent_counts": {
+                "signal": 41,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 238,
+              "x1": 241,
+              "cx": 239.5,
+              "peak": 115,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            },
+            {
+              "x0": 248,
+              "x1": 251,
+              "cx": 249.5,
+              "peak": 115,
+              "accent_class": null,
+              "accent_counts": {
+                "signal": 0,
+                "cyan": 0,
+                "amber": 0,
+                "violet": 0,
+                "coral": 0
+              }
+            }
+          ],
+          "active_index": 0,
+          "active_class": "signal"
+        },
+        "widths": [
+          9,
+          4,
+          4
+        ],
+        "peaks": [
+          255,
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "id": "standby_manual_sleep_wakes_on_press",
+      "ok": true,
+      "detail": {
+        "mode": "touch",
+        "event": "press",
+        "clock": 57,
+        "drew": 1,
+        "power": 0,
+        "screen": 3,
+        "brightness": 60,
+        "luma": 7964480,
+        "pointer_down": 0
+      }
+    },
+    {
+      "id": "standby_ai_wake_consumed_no_record",
+      "ok": true,
+      "detail": {
+        "mode": "ai",
+        "event": "release",
+        "wake_after": 3,
+        "clock": 64,
+        "power": 0,
+        "screen": 3,
+        "recording": 0
+      }
+    },
+    {
+      "id": "standby_auto_wake_on_press",
+      "ok": true,
+      "detail": {
+        "mode": "auto",
+        "event": "press",
+        "clock": 1833,
+        "drew": 1,
+        "power": 0,
+        "screen": 0,
+        "brightness": 60,
+        "pointer_down": 0
+      }
+    }
+  ],
+  "scenarios": {
+    "breath_main": 151,
+    "breath_detail": 151,
+    "stuck_anim": 92,
+    "stuck_control": 92,
+    "gesture_hold": 6,
+    "preview_threshold": 2,
+    "preview_long": 2,
+    "preview_long24": 2,
+    "drift_adjust": 2,
+    "gutter_adjust": 1,
+    "frame_main": 0,
+    "swipe_settle": 21,
+    "transition_fade": 11,
+    "hub_swipe": 1,
+    "standby_touch_wake": 9,
+    "standby_ai_wake": 6,
+    "standby_auto_wake": 4
+  }
+}

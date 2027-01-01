@@ -1,0 +1,8 @@
+{
+  "command": "project validate",
+  "files": 22,
+  "ok": true,
+  "sha256": "399e4300f7c6242527a637239516d84e990b955b12b5ca095dded5dca3320183",
+  "status": "valid",
+  "version": "2.7.0"
+}

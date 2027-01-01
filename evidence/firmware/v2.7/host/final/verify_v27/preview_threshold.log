@@ -1,0 +1,7 @@
+exit: 0
+--- stdout ---
+EV preview event=threshold clock=39 dx9_same=0 dx10_same=0
+EV preview event=after_release clock=40 screen=0 pointer_down=0
+
+--- stderr ---
+

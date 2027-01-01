@@ -1,0 +1,11 @@
+exit: 0
+--- stdout ---
+EV wake mode=ai event=asleep clock=56 power=3 screen=3 brightness=0
+EV wake mode=ai event=hold i=1 clock=57 drew=0 power=3 screen=3 brightness=0 luma=0
+EV wake mode=ai event=hold i=2 clock=58 drew=0 power=3 screen=3 brightness=0 luma=0
+EV wake mode=ai event=hold i=3 clock=59 drew=1 power=0 screen=3 brightness=60 luma=7964008
+EV wake mode=ai event=hold i=4 clock=60 drew=1 power=0 screen=3 brightness=60 luma=12556324
+EV wake mode=ai event=release wake_after=3 clock=64 power=0 screen=3 recording=0
+
+--- stderr ---
+

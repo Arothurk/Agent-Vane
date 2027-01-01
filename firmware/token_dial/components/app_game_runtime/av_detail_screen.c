@@ -166,10 +166,10 @@ enum {
     DT_PULSE_CHIP_X = 220,    /* fixed 30D chip rect 220..356 x 411..429 */
     DT_PULSE_CHIP_W = 136,
     DT_PULSE_BACK_X = 28,
-    DT_PULSE_BACK_Y = 430,
+    DT_PULSE_BACK_Y = 432,
     DT_PULSE_BACK_W = 88,
     DT_PULSE_BACK_H = 28,
-    DT_PULSE_FOOT_CY = 444,
+    DT_PULSE_FOOT_CY = 446,
     DT_PULSE_OBS_RIGHT = 452,
     DT_PULSE_BURN_SPARK_X0 = 192,
     DT_PULSE_BURN_SPARK_BAR_W = 8,
@@ -193,8 +193,8 @@ enum {
     DT_LOG_DAY_Y = 350,
     DT_LOG_DIVIDER_Y = 362,
     DT_LOG_SUMMARY_Y = 380,
-    DT_LOG_PRIVACY_Y = 394, /* raised 2 px to clear the back pill (430) */
-    DT_LOG_PRIVACY_H = 36,
+    DT_LOG_PRIVACY_Y = 394, /* 30 px card leaves 6 px clear of back pill (430) */
+    DT_LOG_PRIVACY_H = 30,
     DT_LIVE_BREATH_TICKS = 60,   /* 2 s @30 Hz LIVE dot breathing */
     DT_LIVE_BREATH_HALF = 30,
     DT_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
@@ -873,8 +873,20 @@ static unsigned dt_live_dot_alpha(uint32_t tick, bool reduce_motion)
         (uint32_t)DT_LIVE_DOT_ALPHA_MAX);
 }
 
-static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
-                            uint32_t tick)
+typedef struct {
+    int px;
+    int tracking;
+    int lh;
+    int y;
+    int rx;
+    float dot_cx;
+    float dot_cy;
+    float dot_r;
+} dt_topbar_geom_t;
+
+static void dt_top_bar_geom(const av_ui_state_t *ui,
+                            const av_game_view_t *view,
+                            dt_topbar_geom_t *g)
 {
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 56;
@@ -884,14 +896,9 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
     char left[40];
     dt_build_brand(ui, view, left, sizeof(left));
     const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
-    const Color dot_base = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
     const int right_gap = 18;
     const int dot_gap = 12;
-    const float dot_r = 5.5f;
-
-    /* Unified v0.8 back chevron: 2 px vector polyline, BONE. */
-    av_draw_line_aa(42.0f, 45.0f, 34.0f, 53.0f, 2.0f, AV_COL_BONE);
-    av_draw_line_aa(34.0f, 53.0f, 42.0f, 61.0f, 2.0f, AV_COL_BONE);
+    g->dot_r = 5.5f;
 
     int px = sizes[0];
     int lw = 0, rw = 0;
@@ -901,34 +908,39 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
         lw = av_text_measure(AV_FACE_MONO, cand, tr, left);
         rw = av_text_measure(AV_FACE_MONO, cand, tr, right);
         px = cand;
-        int total = left_x + lw + right_gap + (int)(dot_r * 2.0f) + 4 + rw;
+        int total = left_x + lw + right_gap + (int)(g->dot_r * 2.0f) + 4 + rw;
         if (total <= right_x) {
             break;
         }
     }
-    int tracking = (px >= 14) ? 1 : 0;
-    int lh = dt_line_height(AV_FACE_MONO, px);
-    int y = DT_TOPBAR_Y;
-    if (y + lh > 62) {
-        y = 62 - lh;
+    g->px = px;
+    g->tracking = (px >= 14) ? 1 : 0;
+    g->lh = dt_line_height(AV_FACE_MONO, px);
+    g->y = DT_TOPBAR_Y;
+    if (g->y + g->lh > 62) {
+        g->y = 62 - g->lh;
     }
-    if (y < 4) {
-        y = 4;
+    if (g->y < 4) {
+        g->y = 4;
     }
-
-    int rx = right_x - rw;
+    g->rx = right_x - rw;
     int min_rx = left_x + lw + right_gap;
-    if (rx < min_rx) {
-        rx = min_rx;
+    if (g->rx < min_rx) {
+        g->rx = min_rx;
     }
-    float dot_cx = (float)rx - (float)dot_gap;
-    if (dot_cx - dot_r < (float)(left_x + lw + 6)) {
-        dot_cx = (float)(left_x + lw + 6) + dot_r;
+    g->dot_cx = (float)g->rx - (float)dot_gap;
+    if (g->dot_cx - g->dot_r < (float)(left_x + lw + 6)) {
+        g->dot_cx = (float)(left_x + lw + 6) + g->dot_r;
     }
-    float dot_cy = (float)y + (float)lh * 0.5f;
+    g->dot_cy = (float)g->y + (float)g->lh * 0.5f;
+}
 
-    av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
+static void dt_draw_top_bar_dot(const av_ui_state_t *ui,
+                                const dt_topbar_geom_t *g, uint32_t tick)
+{
+    const bool live = ui->live;
+    const bool stale = ui->stale;
+    const Color dot_base = stale ? AV_COL_CAUTION : (live ? AV_COL_SIGNAL : AV_COL_SYNC);
     Color dot_col = dot_base;
     unsigned halo_alpha = 44u;
     if (live && !stale) {
@@ -937,9 +949,34 @@ static void dt_draw_top_bar(const av_ui_state_t *ui, const av_game_view_t *view,
         halo_alpha = 34u + (dot_a - (unsigned)DT_LIVE_DOT_ALPHA_MIN) * 18u /
                         (unsigned)(DT_LIVE_DOT_ALPHA_MAX - DT_LIVE_DOT_ALPHA_MIN);
     }
-    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 6.0f,
+    av_draw_circle_glow(g->dot_cx, g->dot_cy, g->dot_r, g->dot_r + 6.0f,
                         dt_alpha(dot_base, halo_alpha));
-    av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
+    av_draw_disc(g->dot_cx, g->dot_cy, g->dot_r, dot_col);
+}
+
+static void dt_draw_top_bar_ex(const av_ui_state_t *ui,
+                               const av_game_view_t *view, uint32_t tick,
+                               bool include_live_dot)
+{
+    const int left_x = 56;
+    const bool live = ui->live;
+    const bool stale = ui->stale;
+    char left[40];
+    dt_build_brand(ui, view, left, sizeof(left));
+    const char *right = stale ? "STALE" : (live ? "LIVE" : "DEMO");
+
+    /* Unified v0.8 back chevron: 2 px vector polyline, BONE. */
+    av_draw_line_aa(42.0f, 45.0f, 34.0f, 53.0f, 2.0f, AV_COL_BONE);
+    av_draw_line_aa(34.0f, 53.0f, 42.0f, 61.0f, 2.0f, AV_COL_BONE);
+
+    dt_topbar_geom_t g;
+    dt_top_bar_geom(ui, view, &g);
+    av_text_draw(AV_FACE_MONO, g.px, g.tracking, left, left_x, g.y, AV_COL_BONE);
+    av_text_draw(AV_FACE_MONO, g.px, g.tracking, right, g.rx, g.y, AV_COL_BONE);
+    const bool live_dynamic = live && !stale;
+    if (!live_dynamic || include_live_dot) {
+        dt_draw_top_bar_dot(ui, &g, tick);
+    }
 }
 
 static void dt_tab_sel_colors(int theme, Color *top, Color *bottom)
@@ -2270,7 +2307,9 @@ static void dt_draw_log(const av_ui_state_t *ui)
 /* ------------------------------------------------------------------------- */
 /* Public entry point                                                        */
 /* ------------------------------------------------------------------------- */
-void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick)
+static void detail_draw_content(const av_ui_state_t *ui,
+                                const av_game_view_t *view, uint32_t tick,
+                                bool include_live_dot)
 {
     av_ui_state_t fallback_ui = { 0 };
     if (!ui) {
@@ -2281,7 +2320,7 @@ void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view, u
         view = &DT_EMPTY_VIEW;
     }
 
-    dt_draw_top_bar(ui, view, tick);
+    dt_draw_top_bar_ex(ui, view, tick, include_live_dot);
     dt_draw_tabs(ui);
 
     switch (ui->tab) {
@@ -2298,6 +2337,37 @@ void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view, u
     }
 
     dt_draw_footer(ui);
+}
+
+void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view,
+                          uint32_t tick)
+{
+    detail_draw_content(ui, view, tick, true);
+}
+
+void av_detail_draw_layer_base(const av_ui_state_t *ui,
+                               const av_game_view_t *view, uint32_t tick)
+{
+    detail_draw_content(ui, view, tick, false);
+}
+
+void av_detail_draw_live_overlay(const av_ui_state_t *ui,
+                                 const av_game_view_t *view, uint32_t tick)
+{
+    av_ui_state_t fallback_ui = { 0 };
+    if (!ui) {
+        av_ui_state_init(&fallback_ui);
+        ui = &fallback_ui;
+    }
+    if (!view) {
+        view = &DT_EMPTY_VIEW;
+    }
+    if (!(ui->live && !ui->stale)) {
+        return;
+    }
+    dt_topbar_geom_t g;
+    dt_top_bar_geom(ui, view, &g);
+    dt_draw_top_bar_dot(ui, &g, tick);
 }
 
 void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_t tick)

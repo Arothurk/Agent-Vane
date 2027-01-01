@@ -1,5 +1,5 @@
 /* Token Dial Design Study — offline canvas visualizations.
- * Design simulation matching firmware v2.6 (no network, no storage, no dependencies).
+ * Design simulation matching firmware v2.7 (no network, no storage, no dependencies).
  */
 (() => {
   'use strict';

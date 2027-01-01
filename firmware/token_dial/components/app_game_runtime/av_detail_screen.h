@@ -21,6 +21,13 @@ void av_detail_draw(const av_ui_state_t *ui, const av_game_view_t *view, uint32_
 void av_detail_draw_layer(const av_ui_state_t *ui, const av_game_view_t *view,
                           uint32_t tick);
 
+/* v2.7 cache split: static base omits the breathing LIVE dot; the overlay
+ * restores it on cached blits. */
+void av_detail_draw_layer_base(const av_ui_state_t *ui,
+                               const av_game_view_t *view, uint32_t tick);
+void av_detail_draw_live_overlay(const av_ui_state_t *ui,
+                                 const av_game_view_t *view, uint32_t tick);
+
 /* v0.8 direct-touch hit tests (480x480 integer coordinates, >=4 px tolerance
  * around the drawn tab strip / PULSE window cards). Return -1 when outside. */
 int av_detail_hit_tab(int x, int y);     /* 0=PULSE, 1=LEDGER, 2=LOG, -1 */

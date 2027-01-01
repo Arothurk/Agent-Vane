@@ -1,0 +1,16 @@
+exit: 0
+--- stdout ---
+EV fade event=before clock=36 screen=0 luma=15819376
+EV fade event=press clock=37 screen=0 luma=15819108
+EV fade event=release clock=38 screen=1 luma=9901556
+EV fade event=post i=0 clock=39 drew=1 screen=1 luma=13970476
+EV fade event=post i=1 clock=40 drew=1 screen=1 luma=15235200
+EV fade event=post i=2 clock=41 drew=1 screen=1 luma=18428868
+EV fade event=post i=3 clock=42 drew=1 screen=1 luma=18428868
+EV fade event=post i=4 clock=43 drew=0 screen=1 luma=18428868
+EV fade event=post i=5 clock=44 drew=0 screen=1 luma=18428868
+EV fade event=post i=6 clock=45 drew=1 screen=1 luma=18428868
+EV fade event=post i=7 clock=46 drew=0 screen=1 luma=18428868
+
+--- stderr ---
+

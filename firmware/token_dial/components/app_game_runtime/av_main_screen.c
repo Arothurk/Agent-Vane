@@ -105,10 +105,10 @@ enum {
     MS_LOW_BATT_H = 24,
     MS_TOPBAR_Y = 44,
     MS_PROVIDER_Y = 108,
-    MS_AI_PILL_X = 32,
-    MS_AI_PILL_Y = 436,
-    MS_AI_PILL_W = 36,
-    MS_AI_PILL_H = 22,
+    MS_AI_PILL_X = 34,
+    MS_AI_PILL_Y = 432,
+    MS_AI_PILL_W = 48,
+    MS_AI_PILL_H = 24,
     MS_RING_INNER_R = AV_RING_R - AV_RING_W / 2, /* 140 */
     MS_SAFE_SIDE = 24,
     MS_WEEK_SEGMENTS = 10,
@@ -124,8 +124,8 @@ enum {
     MS_LIVE_DOT_ALPHA_MIN = 200, /* ~0.78 */
     MS_LIVE_DOT_ALPHA_MAX = 255,
     MS_LENS_DOT_CY = 133,        /* lens indicator row, between provider/hero */
-    MS_LENS_DOT_R = 2,           /* 2 px radius dots */
-    MS_LENS_DOT_PITCH = 8        /* center-to-center spacing */
+    MS_LENS_DOT_R = 2,           /* 4 px diameter quiet beads */
+    MS_LENS_DOT_PITCH = 10       /* center-to-center spacing */
 };
 
 typedef enum {
@@ -471,11 +471,12 @@ static ms_style_t style_for(ms_state_t state)
         return (ms_style_t) {
             .arc = AV_COL_BONE, .cap = AV_COL_SIGNAL, .digit = AV_COL_BONE,
             .percent = AV_COL_CAUTION, .eta_value = AV_COL_CAUTION,
-            .chip_fill = AV_COL_CARBON, .chip_stroke = AV_COL_CAUTION, .chip_text = AV_COL_CAUTION,
+            .chip_fill = AV_COL_CARBON, .chip_fill_top = AV_COL_SURFACE_TOP,
+            .chip_stroke = AV_COL_CAUTION, .chip_text = AV_COL_CAUTION,
             .subtext = AV_COL_CAUTION,
             .tick_minor = AV_COL_TICK_MINOR, .tick_major = AV_COL_TICK_MAJOR,
             .week_fill = AV_COL_BONE, .week_pct = AV_COL_BONE, .week_clock = AV_COL_ASH,
-            .cap_enabled = true, .ticks = true
+            .cap_enabled = true, .ticks = true, .chip_filled = true
         };
     case MS_WARN80:
         return (ms_style_t) {
@@ -516,32 +517,35 @@ static ms_style_t style_for(ms_state_t state)
         return (ms_style_t) {
             .arc = AV_COL_ASH, .cap = AV_COL_ASH, .digit = AV_COL_DIM_BONE,
             .percent = AV_COL_DIM_BONE, .eta_value = AV_COL_ASH,
-            .chip_fill = AV_COL_CARBON, .chip_stroke = AV_COL_ASH, .chip_text = AV_COL_ASH,
+            .chip_fill = AV_COL_CARBON, .chip_fill_top = AV_COL_SURFACE_TOP,
+            .chip_stroke = AV_COL_ASH, .chip_text = AV_COL_ASH,
             .subtext = AV_COL_ASH,
             .tick_minor = AV_COL_TICK_DIM_MINOR, .tick_major = AV_COL_TICK_DIM_MAJOR,
             .week_fill = AV_COL_WEEK_DIM, .week_pct = AV_COL_ASH, .week_clock = AV_COL_ASH,
-            .ticks = true, .dashed = true
+            .ticks = true, .dashed = true, .chip_filled = true
         };
     case MS_UNPAIRED:
         return (ms_style_t) {
             .arc = AV_COL_SYNC, .cap = AV_COL_SYNC, .digit = AV_COL_ASH,
             .percent = AV_COL_ASH, .eta_value = AV_COL_ASH,
-            .chip_fill = AV_COL_CARBON, .chip_stroke = AV_COL_SYNC, .chip_text = AV_COL_SYNC,
+            .chip_fill = AV_COL_CARBON, .chip_fill_top = AV_COL_SURFACE_TOP,
+            .chip_stroke = AV_COL_SYNC, .chip_text = AV_COL_SYNC,
             .subtext = AV_COL_ASH,
             .tick_minor = AV_COL_TICK_DIM_MINOR, .tick_major = AV_COL_TICK_DIM_MAJOR,
             .week_fill = AV_COL_DIM_BONE, .week_pct = AV_COL_ASH, .week_clock = AV_COL_ASH,
-            .dashed = true
+            .dashed = true, .chip_filled = true
         };
     case MS_NORMAL:
     default:
         return (ms_style_t) {
             .arc = AV_COL_BONE, .cap = AV_COL_SIGNAL, .digit = AV_COL_BONE,
             .percent = AV_COL_BONE, .eta_value = AV_COL_BONE,
-            .chip_fill = AV_COL_CARBON, .chip_stroke = AV_COL_BONE, .chip_text = AV_COL_BONE,
+            .chip_fill = AV_COL_CARBON, .chip_fill_top = AV_COL_SURFACE_TOP,
+            .chip_stroke = AV_COL_BONE, .chip_text = AV_COL_BONE,
             .subtext = AV_COL_SIGNAL,
             .tick_minor = AV_COL_TICK_MINOR, .tick_major = AV_COL_TICK_MAJOR,
             .week_fill = AV_COL_BONE, .week_pct = AV_COL_BONE, .week_clock = AV_COL_BONE,
-            .cap_enabled = true, .ticks = true
+            .cap_enabled = true, .ticks = true, .chip_filled = true
         };
     }
 }
@@ -588,6 +592,15 @@ static float anim_value(const ms_anim_t *a, uint32_t tick)
     return a->from_pct + (a->to_pct - a->from_pct) * ease_out_cubic(t);
 }
 
+static float arc_target_pct(ms_state_t state, const av_game_view_t *view)
+{
+    if (!state_has_arc(state)) {
+        return 0.0f;
+    }
+    return (state == MS_OVER) ? 100.0f
+                              : (float)clamp_int(view->hero_left_pct, 0, 100);
+}
+
 /* Returns the arc fill percentage (0..100) to draw this frame. When commit is
  * false (neighbor carousel layer), the animation state is read-only: matching
  * views report the current animated value and any other view reports its
@@ -596,10 +609,7 @@ static float anim_update_ex(const av_game_view_t *view, ms_state_t state, uint32
                             bool reduce_motion, bool commit)
 {
     bool arc = state_has_arc(state);
-    float target = 0.0f;
-    if (arc) {
-        target = (state == MS_OVER) ? 100.0f : (float)clamp_int(view->hero_left_pct, 0, 100);
-    }
+    float target = arc_target_pct(state, view);
 
     if (!commit) {
         if (!s_anim.initialized) {
@@ -671,6 +681,28 @@ static float anim_update_ex(const av_game_view_t *view, ms_state_t state, uint32
 bool av_main_screen_animating(void)
 {
     return s_anim.animating;
+}
+
+/* v2.7: time-bounded predicate so a MAIN sweep interrupted by a screen change
+ * cannot disable caching / force 30 Hz redraws elsewhere. */
+bool av_main_screen_animating_at(uint32_t tick)
+{
+    return s_anim.animating &&
+           (uint32_t)(tick - s_anim.start_tick) < (uint32_t)MS_ARC_STEPS;
+}
+
+/* Finish a due sweep once its 8-tick window elapsed; returns true only when
+ * the state actually transitioned so the runtime can repaint the exact
+ * target value and refresh the page cache. */
+bool av_main_screen_anim_finish_if_due(uint32_t tick)
+{
+    if (!s_anim.animating ||
+        (uint32_t)(tick - s_anim.start_tick) < (uint32_t)MS_ARC_STEPS) {
+        return false;
+    }
+    s_anim.animating = false;
+    s_anim.from_pct = s_anim.to_pct;
+    return true;
 }
 
 void av_main_screen_reset(void)
@@ -1307,7 +1339,20 @@ static unsigned live_dot_alpha(uint32_t tick, bool reduce_motion)
         (uint32_t)MS_LIVE_DOT_ALPHA_MAX);
 }
 
-static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
+typedef struct {
+    int px;
+    int tracking;
+    int lh;
+    int y;
+    int lw;
+    int rw;
+    int rx;
+    float dot_cx;
+    float dot_cy;
+    float dot_r;
+} ms_topbar_geom_t;
+
+static void top_bar_geom(const ms_ui_t *U, ms_topbar_geom_t *g)
 {
     static const int sizes[] = { 16, 14, 12 };
     const int left_x = 40;
@@ -1316,11 +1361,9 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
      * independent of the selected provider/lens. */
     const char *left = "TOKEN DIAL // 01";
     const char *right = U->stale ? "STALE" : (U->live ? "LIVE" : "DEMO");
-    const Color dot_base = U->stale ? AV_COL_CAUTION
-                                    : (U->live ? AV_COL_SIGNAL : AV_COL_SYNC);
     const int right_gap = 18; /* gap between left text and right group */
     const int dot_gap = 12;   /* dot center to right text */
-    const float dot_r = 5.5f;
+    g->dot_r = 5.5f;
 
     int px = sizes[0];
     int lw = 0, rw = 0;
@@ -1330,34 +1373,42 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
         lw = av_text_measure(AV_FACE_MONO, cand, tr, left);
         rw = av_text_measure(AV_FACE_MONO, cand, tr, right);
         px = cand;
-        int total = left_x + lw + right_gap + (int)(dot_r * 2.0f) + 4 + rw;
+        int total = left_x + lw + right_gap + (int)(g->dot_r * 2.0f) + 4 + rw;
         if (total <= right_x) {
             break;
         }
     }
-    int tracking = (px >= 14) ? 1 : 0;
-    int lh = av_font_line_height(AV_FACE_MONO, px);
-    int y = MS_TOPBAR_Y;
-    if (y + lh > 62) {
-        y = 62 - lh;
+    g->px = px;
+    g->tracking = (px >= 14) ? 1 : 0;
+    g->lh = av_font_line_height(AV_FACE_MONO, px);
+    g->y = MS_TOPBAR_Y;
+    if (g->y + g->lh > 62) {
+        g->y = 62 - g->lh;
     }
-    if (y < 4) {
-        y = 4;
+    if (g->y < 4) {
+        g->y = 4;
     }
-
-    int rx = right_x - rw;
+    g->rx = right_x - rw;
     int min_rx = left_x + lw + right_gap;
-    if (rx < min_rx) {
-        rx = min_rx;
+    if (g->rx < min_rx) {
+        g->rx = min_rx;
     }
-    float dot_cx = (float)rx - (float)dot_gap;
-    if (dot_cx - dot_r < (float)(left_x + lw + 6)) {
-        dot_cx = (float)(left_x + lw + 6) + dot_r;
+    g->dot_cx = (float)g->rx - (float)dot_gap;
+    if (g->dot_cx - g->dot_r < (float)(left_x + lw + 6)) {
+        g->dot_cx = (float)(left_x + lw + 6) + g->dot_r;
     }
-    float dot_cy = (float)y + (float)lh * 0.5f;
+    g->dot_cy = (float)g->y + (float)g->lh * 0.5f;
+    g->lw = lw;
+    g->rw = rw;
+}
 
-    av_text_draw(AV_FACE_MONO, px, tracking, left, left_x, y, AV_COL_BONE);
-    av_text_draw(AV_FACE_MONO, px, tracking, right, rx, y, AV_COL_BONE);
+/* Draw only the topbar semantic dot (+halo); separated so cached pages can
+ * overlay the breathing LIVE dot over a static snapshot. */
+static void draw_top_bar_dot(const ms_ui_t *U, const ms_topbar_geom_t *g,
+                             uint32_t tick)
+{
+    const Color dot_base = U->stale ? AV_COL_CAUTION
+                                    : (U->live ? AV_COL_SIGNAL : AV_COL_SYNC);
     Color dot_col = dot_base;
     unsigned halo_alpha = 44u;
     if (U->live && !U->stale) {
@@ -1369,14 +1420,29 @@ static void draw_top_bar(const ms_ui_t *U, uint32_t tick)
     /* Soft halo keeps the fixed semantic dot legible without changing its
      * classification color (the core disc keeps the full semantic alpha);
      * the LIVE halo breathes in step with the core. */
-    av_draw_circle_glow(dot_cx, dot_cy, dot_r, dot_r + 6.0f,
+    av_draw_circle_glow(g->dot_cx, g->dot_cy, g->dot_r, g->dot_r + 6.0f,
                         color_set_alpha(dot_base, halo_alpha));
-    av_draw_disc(dot_cx, dot_cy, dot_r, dot_col);
+    av_draw_disc(g->dot_cx, g->dot_cy, g->dot_r, dot_col);
+}
 
+static void draw_top_bar(const ms_ui_t *U, uint32_t tick, bool include_live_dot)
+{
+    const int left_x = 40;
+    const char *left = "TOKEN DIAL // 01";
+    const char *right = U->stale ? "STALE" : (U->live ? "LIVE" : "DEMO");
+    ms_topbar_geom_t g;
+    top_bar_geom(U, &g);
+
+    av_text_draw(AV_FACE_MONO, g.px, g.tracking, left, left_x, g.y, AV_COL_BONE);
+    av_text_draw(AV_FACE_MONO, g.px, g.tracking, right, g.rx, g.y, AV_COL_BONE);
+    const bool live_dynamic = U->live && !U->stale;
+    if (!live_dynamic || include_live_dot) {
+        draw_top_bar_dot(U, &g, tick);
+    }
     if (U->on_battery) {
-        int min_left = left_x + lw + 10;
-        float right_limit = dot_cx - dot_r - 12.0f;
-        draw_battery_glyph(U, right_limit, dot_cy, min_left);
+        int min_left = left_x + g.lw + 10;
+        float right_limit = g.dot_cx - g.dot_r - 12.0f;
+        draw_battery_glyph(U, right_limit, g.dot_cy, min_left);
     }
 }
 
@@ -1467,7 +1533,8 @@ static unsigned anim_cap_flare(uint32_t tick)
     return (unsigned)((remain * remain * 24u + 32768u) / 65536u);
 }
 
-static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base)
+static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base,
+                               bool allow_flare)
 {
     uint32_t a = base;
     if (!U->reduce_motion) {
@@ -1475,7 +1542,9 @@ static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base)
          * short sweep flare when the main arc is animating. */
         const uint32_t lo = base > 12u ? base - 12u : 0u;
         a = av_motion_breath_span(tick, lo, base + 12u);
-        a += anim_cap_flare(tick);
+        if (allow_flare) {
+            a += anim_cap_flare(tick);
+        }
     }
     if (a < 48u) {
         a = 48u;
@@ -1486,8 +1555,40 @@ static unsigned glow_alpha_for(const ms_ui_t *U, uint32_t tick, unsigned base)
     return (unsigned)a;
 }
 
+static void draw_dial_cap(ms_state_t state, const ms_style_t *style,
+                          float active_pct, const ms_ui_t *U, uint32_t tick,
+                          bool allow_flare)
+{
+    if (!style->cap_enabled || style->dashed) {
+        return;
+    }
+    const float r = (float)AV_RING_R;
+    float pct = clamp_float(active_pct, 0.0f, 100.0f);
+    float sweep = pct * (AV_RING_SWEEP_DEG / 100.0f);
+    if (sweep <= 0.05f) {
+        return;
+    }
+    float x, y;
+    polar_point(AV_RING_START_DEG + sweep, r, &x, &y);
+    Color base_glow = cap_glow_color(state, style);
+    unsigned glow_a = glow_alpha_for(U, tick, 72u, allow_flare);
+    /* Two-pass halo: a wide, low-alpha outer falloff plus the tighter inner
+     * bloom keeps the cap luminous and soft at 1x pixel density. */
+    av_draw_circle_glow(x, y, 10.5f, 34.0f,
+                        color_set_alpha(base_glow, glow_a * 40u / 100u + 4u));
+    av_draw_circle_glow(x, y, 10.5f, 22.5f, color_set_alpha(base_glow, glow_a));
+    av_draw_disc(x, y, 10.5f, style->cap);
+    /* Lit-lens core: a warm centre + small specular pin make the cap read as
+     * a glassy hardware LED instead of a flat vector disc. */
+    Color core = color_mix(style->cap, AV_COL_BONE, 0.42f);
+    av_draw_disc(x, y, 3.9f, color_set_alpha(core, 225u));
+    Color spec = color_mix(style->cap, AV_COL_BONE, 0.88f);
+    av_draw_disc(x - 1.7f, y - 1.7f, 1.5f, color_set_alpha(spec, 190u));
+}
+
 static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float active_pct,
-                           const ms_ui_t *U, uint32_t tick)
+                           const ms_ui_t *U, uint32_t tick, bool include_cap,
+                           bool allow_flare)
 {
     const float cx = (float)AV_CX;
     const float cy = (float)AV_CY;
@@ -1528,28 +1629,8 @@ static void draw_dial_ring(ms_state_t state, const ms_style_t *style, float acti
     if (style->ticks) {
         draw_ticks(style);
     }
-
-    if (style->cap_enabled && !style->dashed) {
-        float pct = clamp_float(active_pct, 0.0f, 100.0f);
-        float sweep = pct * (AV_RING_SWEEP_DEG / 100.0f);
-        if (sweep > 0.05f) {
-            float x, y;
-            polar_point(AV_RING_START_DEG + sweep, r, &x, &y);
-            Color base_glow = cap_glow_color(state, style);
-            unsigned glow_a = glow_alpha_for(U, tick, 72u);
-            /* Two-pass halo: a wide, low-alpha outer falloff plus the tighter
-             * inner bloom keeps the cap luminous and soft at 1x pixel density. */
-            av_draw_circle_glow(x, y, 10.5f, 34.0f,
-                                color_set_alpha(base_glow, glow_a * 40u / 100u + 4u));
-            av_draw_circle_glow(x, y, 10.5f, 22.5f, color_set_alpha(base_glow, glow_a));
-            av_draw_disc(x, y, 10.5f, style->cap);
-            /* Lit-lens core: a warm centre + small specular pin make the cap
-             * read as a glassy hardware LED instead of a flat vector disc. */
-            Color core = color_mix(style->cap, AV_COL_BONE, 0.42f);
-            av_draw_disc(x, y, 3.9f, color_set_alpha(core, 225u));
-            Color spec = color_mix(style->cap, AV_COL_BONE, 0.88f);
-            av_draw_disc(x - 1.7f, y - 1.7f, 1.5f, color_set_alpha(spec, 190u));
-        }
+    if (include_cap) {
+        draw_dial_cap(state, style, active_pct, U, tick, allow_flare);
     }
 }
 
@@ -1614,12 +1695,12 @@ static void draw_lens_indicator(int lens, bool extra_available, const ms_ui_t *U
     const float pitch = (float)MS_LENS_DOT_PITCH;
     const float cy = (float)MS_LENS_DOT_CY;
     float x0 = (float)AV_CX - pitch * (float)(count - 1) * 0.5f;
-    Color bead = color_mix(AV_COL_TICK_MINOR, AV_COL_ASH, 0.30f);
+    Color bead = color_set_alpha(AV_COL_ASH, 200u);
     for (int i = 0; i < count; ++i) {
         float cx = x0 + pitch * (float)i;
         if (i == lens) {
-            av_draw_round_rect_fill(cx - 4.0f, cy - 1.5f, 8.0f, 3.0f,
-                                    1.5f, U->accent);
+            av_draw_round_rect_fill(cx - 4.0f, cy - 2.0f, 9.0f, 5.0f,
+                                    2.5f, U->accent);
         } else {
             av_draw_disc(cx, cy, (float)MS_LENS_DOT_R, bead);
         }
@@ -2288,13 +2369,12 @@ static void draw_low_battery_bar(const ms_ui_t *U)
 
 static void draw_ai_pill(const ms_ui_t *U)
 {
-    /* v2.3: compact 36x22 capsule silhouette (inside the [26,92)x[430,468)
-     * hot zone) with shared chip material and a simple "AI" label. A tiny
-     * accent dot + accent stroke signal running sessions without changing the
-     * hit zone or adding count text. */
+    /* v2.7: 48x24 capsule silhouette at (34,432), still entirely inside the
+     * [26,92)x[430,468) hit zone, with 13 px "AI" label. A tiny accent dot +
+     * accent stroke signal running sessions without changing the hit zone. */
     const bool running = U->agent_running > 0;
     const char *label = "AI";
-    const int px = 12;
+    const int px = 13;
     const int tr = 1;
     const int lh = av_font_line_height(AV_FACE_MONO, px);
     const int tw = av_text_measure(AV_FACE_MONO, px, tr, label);
@@ -2302,7 +2382,7 @@ static void draw_ai_pill(const ms_ui_t *U)
     const int y = MS_AI_PILL_Y;
     const int w = MS_AI_PILL_W;
     const int h = MS_AI_PILL_H;
-    const float r = 7.0f;
+    const float r = (float)h * 0.5f;
     av_draw_round_rect_gradient_v((float)x, (float)y, (float)w, (float)h, r,
                                   AV_COL_CHIP_TOP, AV_COL_CHIP_BOT);
     av_draw_round_rect_stroke((float)x, (float)y, (float)w, (float)h, r,
@@ -2312,7 +2392,7 @@ static void draw_ai_pill(const ms_ui_t *U)
                     (float)x + (float)w - 9.0f, (float)y + 2.0f, 1.0f,
                     av_with_alpha(AV_COL_HAIRLINE_BASE, running ? 84 : 58));
     int ty = y + (h - lh) / 2;
-    const float dot_space = running ? 7.5f : 0.0f;
+    const float dot_space = running ? 8.0f : 0.0f;
     int tx = x + (int)(((float)w - ((float)tw + dot_space)) * 0.5f);
     if (running) {
         float dx = (float)tx + 2.4f;
@@ -2328,8 +2408,9 @@ static void draw_ai_pill(const ms_ui_t *U)
 /* ------------------------------------------------------------------------- */
 /* Public draw                                                               */
 /* ------------------------------------------------------------------------- */
-void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t *view,
-                                  uint32_t tick, bool animate)
+static void main_draw_content(const av_ui_state_t *ui,
+                              const av_game_view_t *view, uint32_t tick,
+                              bool animate, bool base_only)
 {
     if (!view) {
         return;
@@ -2355,7 +2436,14 @@ void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t 
     if (state == MS_NORMAL || state == MS_PACE) {
         style.cap = U.accent;
     }
-    float active_pct = anim_update_ex(&v, state, tick, U.reduce_motion, animate);
+    float active_pct;
+    if (base_only && !animate) {
+        /* Static cache base always bakes the final target value; live cap
+         * breathing/flare is supplied by av_main_screen_draw_live_overlay(). */
+        active_pct = arc_target_pct(state, &v);
+    } else {
+        active_pct = anim_update_ex(&v, state, tick, U.reduce_motion, animate);
+    }
 
     char num_text[8];
     if (state == MS_UNPAIRED) {
@@ -2376,8 +2464,8 @@ void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t 
     ms_layout_t L;
     compute_layout(state, &U, num_text, eta_prefix, eta_value, chip_text, &L);
 
-    draw_top_bar(&U, tick);
-    draw_dial_ring(state, &style, active_pct, &U, tick);
+    draw_top_bar(&U, tick, !base_only);
+    draw_dial_ring(state, &style, active_pct, &U, tick, !base_only, true);
     draw_provider(&v, lens);
     draw_lens_indicator(lens, U.show_30d && view->extra_left_pct >= 0, &U);
     draw_hero(state, &style, &L, num_text);
@@ -2405,6 +2493,65 @@ void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t 
     }
     if (!U.large) {
         draw_ai_pill(&U);
+    }
+}
+
+void av_main_screen_draw_ui_layer(const av_ui_state_t *ui, const av_game_view_t *view,
+                                  uint32_t tick, bool animate)
+{
+    main_draw_content(ui, view, tick, animate, false);
+}
+
+void av_main_screen_draw_ui_layer_base(const av_ui_state_t *ui,
+                                       const av_game_view_t *view,
+                                       uint32_t tick, bool animate)
+{
+    main_draw_content(ui, view, tick, animate, true);
+}
+
+/* v2.7 dynamic overlay for cached MAIN pages: draws only the breathing LIVE
+ * dot and the ring end-cap (+glow). follow_animation is true immediately after
+ * a live vector base draw; cached blits pass false so the cap uses the static
+ * target baked into the cache base. */
+void av_main_screen_draw_live_overlay(const av_ui_state_t *ui,
+                                      const av_game_view_t *view,
+                                      uint32_t tick, bool follow_animation)
+{
+    if (!view) {
+        return;
+    }
+    ms_ui_t U;
+    ms_ui_init(ui, &U);
+    const int lens = ms_resolve_lens(ui, view);
+    av_game_view_t v;
+    ms_apply_lens_view(view, lens, &v);
+    {
+        const char *label = av_source_label(v.provider);
+        if (label && label[0] != '\0') {
+            U.provider = label;
+        }
+    }
+    ms_state_t state = classify_view(&v);
+    ms_style_t style = style_for(state);
+    if (state == MS_NORMAL || state == MS_PACE) {
+        style.cap = U.accent;
+    }
+    if (U.live && !U.stale) {
+        ms_topbar_geom_t g;
+        top_bar_geom(&U, &g);
+        draw_top_bar_dot(&U, &g, tick);
+    }
+    if (style.cap_enabled && !style.dashed) {
+        float active_pct = arc_target_pct(state, &v);
+        if (follow_animation && s_anim.initialized && state_has_arc(state) &&
+            !U.reduce_motion &&
+            (int)v.provider == s_anim.last_provider &&
+            (int)v.phase == s_anim.last_phase &&
+            v.hero_left_pct == s_anim.last_hero_pct) {
+            active_pct = clamp_float(anim_value(&s_anim, tick), 0.0f, 100.0f);
+        }
+        draw_dial_cap(state, &style, active_pct, &U, tick,
+                      follow_animation);
     }
 }
 

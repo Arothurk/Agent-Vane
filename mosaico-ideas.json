@@ -1,0 +1,61 @@
+{
+  "schema": "mosaico-ideas/project-release/1",
+  "project": {
+    "title": "Token Dial · 配额罗盘",
+    "content_type": "software",
+    "category_id": 30,
+    "boards": [],
+    "tags": [
+      "ESP-Mosaico",
+      "ESP32-S31",
+      "Token Dial",
+      "配额罗盘",
+      "Claude Code",
+      "Codex",
+      "OpenCode",
+      "Host Bridge",
+      "桌面仪表",
+      "效率工具"
+    ],
+    "external_links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Arothurk/Agent-Vane",
+        "platform": "github"
+      }
+    ]
+  },
+  "firmware": "evidence/firmware/v2.7/build/token_dial-system-update.irisfw",
+  "website": {
+    "readme": "README.md",
+    "changelog": "CHANGELOG.md",
+    "covers": [
+      "release/media/00_cover_16x9.png",
+      "release/media/01_main_live_5h.png",
+      "release/media/02_detail_pulse.png",
+      "release/media/03_hub.png",
+      "release/media/04_night_dial_full_day.png",
+      "release/media/05_night_dial_lite_night.png",
+      "release/media/06_stale_retention.png",
+      "release/media/07_about.png",
+      "release/media/08_system.png"
+    ],
+    "resources": [],
+    "attachments": [
+      "release/SHA256SUMS.txt"
+    ]
+  },
+  "device": {
+    "default_locale": "zh-CN",
+    "presentations": {
+      "zh-CN": {
+        "mode": "prebuilt",
+        "display": "release/device/zh-CN/display.json"
+      },
+      "en": {
+        "mode": "prebuilt",
+        "display": "release/device/en/display.json"
+      }
+    }
+  }
+}

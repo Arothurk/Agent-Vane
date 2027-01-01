@@ -1,0 +1,13 @@
+[OK] v2.7 gate accepts 2.7 and 2.7.x, rejects 2.6/None
+[OK] stale predicate accepts caution-only hero frame
+[OK] stale predicate rejects green/cyan/demo/no-hero
+[OK] wait_device_online retries errors and waits for a new boot_id
+[OK] wait_device_online times out when boot_id never changes
+[OK] run_restart success parses last JSON line and passes restart --json
+[OK] run_restart non-zero returncode fails
+[OK] run_restart JSON ok=false fails
+[OK] run_restart tolerates non-JSON stdout
+[OK] cleanup removes supervisor.hold even if wait_service fails
+qa_v21 self-test: PASS (10/10)
+
+--- stderr ---

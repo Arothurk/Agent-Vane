@@ -171,8 +171,9 @@ enum {
     HS_SUB_GAP2 = 18,
 
     /* Subpage control geometry (must match av_subpage_hit_adjust zones). */
-    HS_SUB_ADJ_DEC_X = 250, /* [250,300) = -1 */
-    HS_SUB_ADJ_INC_X = 300, /* [300,inf) = +1 */
+    HS_SUB_ADJ_DEC_X = 250, /* [250,297) = -1 */
+    HS_SUB_ADJ_INC_X = 300, /* [303,inf) = +1 */
+    HS_SUB_ADJ_GUTTER = 6,  /* 6 px neutral band around the boundary */
     HS_SUB_CTRL_RIGHT = 436,
     HS_SUB_BTN_CX_LEFT = 275, /* centre of the [250,300) decrement zone */
     HS_SUB_BTN_W_SMALL = 26,
@@ -1391,9 +1392,15 @@ void av_subpage_draw_ui(const av_ui_state_t *ui, uint32_t tick)
         }
     }
 
-    hs_draw_hint(ui->lang,
-                 "TAP: OPEN · SWIPE: ROW · ←: BACK",
-                 "点击: 调整 · 横滑: 行 · ←: 返回");
+    if (page == AV_SUB_PAIR) {
+        hs_draw_hint(ui->lang,
+                     "PAIR AT MOSAICO.AI · ←: BACK",
+                     "配对: mosaico.ai · ←: 返回");
+    } else {
+        hs_draw_hint(ui->lang,
+                     "TAP: OPEN · SWIPE: ROW · ←: BACK",
+                     "点击: 调整 · 横滑: 行 · ←: 返回");
+    }
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1454,6 +1461,10 @@ int av_subpage_hit_adjust(int x, int y, av_ui_subpage_t page)
         return 1;
     case HS_ROW_SLIDER:
     case HS_ROW_ENUM:
+        if (x >= HS_SUB_ADJ_INC_X - HS_SUB_ADJ_GUTTER / 2 &&
+            x < HS_SUB_ADJ_INC_X + HS_SUB_ADJ_GUTTER / 2) {
+            return 0;
+        }
         if (x >= HS_SUB_ADJ_INC_X) {
             return 1;
         }

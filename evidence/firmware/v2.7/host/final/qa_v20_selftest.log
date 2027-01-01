@@ -1,0 +1,27 @@
+[OK] topbar colors classify green/caution/cyan in probe rect
+[OK] topbar colors reject non-480x480 buffer
+[OK] region_bright counts pixels at/above threshold inside rect
+[OK] strip_diff counts changed pixels >= threshold in bottom strip
+[OK] strip_diff ignores sub-threshold delta and wrong length
+[OK] left_values maps 5H/WK/30D from left_pct/used_pct
+[OK] left_values maps by window id fallback
+[OK] left_values tolerates missing/bad windows
+[OK] version check accepts 2.x / 2.1.x and rejects 1.x/None
+[OK] tap gesture payload has begin=end normalized and no moves
+[OK] swipe gesture payload begin/moves/end normalized 0..10000
+[OK] ACTION payload shapes: MAIN=2, SET_LENS=1
+[OK] ACTION pack rejects bool/non-int/out-of-range
+[OK] ACTION accepted only status byte 0x00
+[OK] reset helper sends MAIN then SET_LENS 0 and succeeds first try
+[OK] reset helper retries after rejected RPC status
+[OK] reset helper retries after RPC exception
+[OK] reset helper reports failure after all attempts rejected
+[OK] reset helper retries until screenshot verify passes
+[OK] ensure_main_lens0 verifies via screenshot and retries wrong lens
+[OK] voice_pcm_stats records clipped count/ratio at S16 rails
+[OK] voice_pcm_stats empty PCM is zeroed
+[OK] expected_left_for_frame follows active lens dot index
+[OK] cleanup_hold removes supervisor.hold and waits service restart
+qa_v20 self-test: PASS (24/24)
+
+--- stderr ---

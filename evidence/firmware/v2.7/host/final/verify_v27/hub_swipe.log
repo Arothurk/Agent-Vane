@@ -1,0 +1,6 @@
+exit: 0
+--- stdout ---
+EV hubswipe screen=2 drag_same=0 rel_diff=1 next_drew=0 next_same_rel=1
+
+--- stderr ---
+

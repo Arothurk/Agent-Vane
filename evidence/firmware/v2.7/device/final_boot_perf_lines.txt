@@ -1,0 +1,12 @@
+I (1356) av_boot: start tick=0 mode=normal
+I (2358) av_boot: handoff tick=30 elapsed=30 mode=normal reason=handoff
+I (2358) av_boot: perf frames=30 avg_us=25687 max_us=29149
+I (6411) av_perf: render_perf normal frames=42 avg_us=16904 max_us=84148 prewarm=2
+I (11411) av_perf: render_perf normal frames=50 avg_us=12052 max_us=53130 prewarm=0
+I (16426) av_perf: render_perf normal frames=50 avg_us=16370 max_us=68528 prewarm=2
+I (21403) av_perf: render_perf normal frames=50 avg_us=22865 max_us=68805 prewarm=4
+I (26413) av_perf: render_perf normal frames=49 avg_us=18115 max_us=54432 prewarm=0
+I (35183) av_perf: render_perf normal frames=51 avg_us=23505 max_us=70512 prewarm=4
+I (40227) av_perf: render_perf normal frames=50 avg_us=20696 max_us=69285 prewarm=2
+I (45226) av_perf: render_perf normal frames=51 avg_us=22844 max_us=70094 prewarm=4
+I (50260) av_perf: render_perf normal frames=50 avg_us=20761 max_us=68975 prewarm=2

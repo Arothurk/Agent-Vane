@@ -103,23 +103,28 @@ typedef enum {
 /* Gesture recognition (runtime-owned, small and allocation-free)            */
 /* ------------------------------------------------------------------------- */
 enum {
-    TAP_SLOP_PX = 24,        /* release/movement below this is a tap */
+    TAP_SLOP_PX = 16,        /* release/movement below this is a tap */
     SWIPE_MIN_PX = 48,       /* minimum travel to count as a swipe */
     DRAG_PREVIEW_MIN_PX = 10,/* start finger-following preview above this travel */
     DRAG_OFFSET_LIMIT_PX = 480,
     IDLE_RENDER_DIV = 3,     /* idle screens redraw at 10 Hz (30 Hz while interacting) */
-    TAP_MAX_TICKS = 15,      /* ~500 ms at 30 Hz fixed tick */
     LONG_PRESS_TICKS = 18,   /* ~600 ms still hold at 30 Hz fixed tick */
-    FADE_TICKS = 6,          /* ~200 ms transition fade at 30 Hz fixed tick */
-    FADE_ALPHA_MAX = 150,    /* first-frame black overlay alpha */
+    FADE_TICKS = 4,          /* ~133 ms transition fade at 30 Hz fixed tick */
+    FADE_ALPHA_MAX = 100,    /* first-frame black overlay alpha */
     BOOT_SKIP_FADE_TICKS = 2,
     BOOT_SKIP_FADE_ALPHA = 72,
+    WAKE_FADE_TICKS = 2,
+    WAKE_FADE_ALPHA = 72,
     STANDBY_VALUE_HOLD_TICKS = 1800, /* 60 s numeric-only coalescing window */
-    SWIPE_SETTLE_TICKS = 5,  /* ~167 ms swipe release settle at 30 Hz */
+    SWIPE_VEL_WINDOW_TICKS = 3,      /* release velocity is dropped after ~100 ms rest */
+    SWIPE_VEL_MAX_Q8 = 48 * 256,     /* clamp tracked finger velocity (px/tick) */
+    SWIPE_M0_MAX_Q8 = 384,           /* Hermite initial slope <= 1.5x distance */
     FACE_DOWN_TICKS = 24,    /* ~0.8 s face-down debounce at 30 Hz */
     FACE_UP_TICKS = 9,       /* ~0.3 s face-up wake debounce at 30 Hz */
     HAPTIC_TAP_STANDARD_PCT = 60,
     HAPTIC_TAP_MS = 40,
+    HAPTIC_LONG_PCT = 72,
+    HAPTIC_LONG_MS = 70,
     HAPTIC_SETTING_PCT = 30,
     HAPTIC_SETTING_MS = 30,
     /* Haptics-page preview pulses (turning haptics on / changing strength):
@@ -184,12 +189,16 @@ typedef struct {
     /* Single-finger gesture state (track 0 only). */
     bool pointer_down;
     bool gesture_fired;      /* one gesture per press; blocks duplicates */
-    bool moved_far;          /* left the 24 px tap slop since press */
+    bool moved_far;          /* left the 16 px tap slop since press */
+    bool preview_started;    /* page follow began; release can never become a tap */
     int32_t press_x;
     int32_t press_y;
     int32_t last_x;
     int32_t last_y;
     uint32_t press_tick;
+    uint32_t last_move_tick;
+    int32_t last_move_x;
+    int32_t pointer_vel_q8;  /* smoothed last move velocity, px/tick * 256 */
 
     /* v0.6 IMU face-down sleep / face-up wake tracking. */
     uint32_t face_down_since_tick;
@@ -238,7 +247,14 @@ typedef struct {
     uint32_t swipe_settle_elapsed;
     int32_t swipe_settle_from;
     int32_t swipe_settle_to;
+    uint8_t swipe_settle_steps;
+    int32_t swipe_settle_m0_q8;
     av_ui_state_t swipe_settle_prev_ui;
+
+    /* v2.7 soft wake veil (RAM only; standby exits only). */
+    uint8_t wake_fade_left;
+    uint8_t wake_fade_total;
+    uint8_t wake_fade_max;
 
     /* v2.2 swipe page cache: 3 full-screen RGB565 snapshots in PSRAM (or host
      * heap), plus per-slot render keys. NULL when allocation failed; every
@@ -265,6 +281,14 @@ typedef struct {
     uint64_t perf_normal_sum_us;
     uint32_t perf_normal_max_us;
     uint32_t perf_normal_window_tick;
+    /* v2.7: boot / standby are measured separately so they never pollute
+     * the 5 s ACTIVE normal-frame window. */
+    uint32_t perf_boot_frames;
+    uint32_t perf_boot_sum_us;
+    uint32_t perf_boot_max_us;
+    uint32_t perf_standby_frames;
+    uint32_t perf_standby_sum_us;
+    uint32_t perf_standby_max_us;
 #endif
 } host_state_t;
 
@@ -282,6 +306,12 @@ static void perf_state_reset(host_state_t *state)
     state->perf_normal_sum_us = 0;
     state->perf_normal_max_us = 0;
     state->perf_normal_window_tick = state->clock_ticks;
+    state->perf_boot_frames = 0;
+    state->perf_boot_sum_us = 0;
+    state->perf_boot_max_us = 0;
+    state->perf_standby_frames = 0;
+    state->perf_standby_sum_us = 0;
+    state->perf_standby_max_us = 0;
 }
 
 static void perf_log_gesture(host_state_t *state)
@@ -371,17 +401,39 @@ static void swipe_settle_clear(host_state_t *state)
     state->swipe_settle_elapsed = 0;
     state->swipe_settle_from = 0;
     state->swipe_settle_to = 0;
+    state->swipe_settle_steps = 0;
+    state->swipe_settle_m0_q8 = 0;
 }
 
 static void swipe_settle_begin(host_state_t *state, int32_t from_dx,
-                               int32_t dir, bool commit, int32_t to_dx)
+                               int32_t dir, bool commit, int32_t to_dx,
+                               int32_t velocity_q8)
 {
+    const int32_t delta = to_dx - from_dx;
+    const int32_t abs_delta = delta < 0 ? -delta : delta;
+    const uint32_t steps = av_motion_swipe_settle_steps((uint32_t)abs_delta,
+                                                        commit ? 1 : 0);
+    int32_t m0_q8 = 0;
+    if (commit && abs_delta > 0 && velocity_q8 != 0 &&
+        ((delta > 0 && velocity_q8 > 0) || (delta < 0 && velocity_q8 < 0))) {
+        const int32_t v = velocity_q8 < 0 ? -velocity_q8 : velocity_q8;
+        int64_t m = ((int64_t)v * (int64_t)steps) / (int64_t)abs_delta;
+        if (m < 0) {
+            m = 0;
+        }
+        if (m > (int64_t)SWIPE_M0_MAX_Q8) {
+            m = (int64_t)SWIPE_M0_MAX_Q8;
+        }
+        m0_q8 = (int32_t)m;
+    }
     state->swipe_settling = true;
     state->swipe_settle_commit = commit;
     state->swipe_settle_dir = (int8_t)(dir < 0 ? -1 : 1);
     state->swipe_settle_elapsed = 0;
     state->swipe_settle_from = from_dx;
     state->swipe_settle_to = to_dx;
+    state->swipe_settle_steps = (uint8_t)steps;
+    state->swipe_settle_m0_q8 = m0_q8;
 }
 
 static void gesture_clear(host_state_t *state)
@@ -389,11 +441,15 @@ static void gesture_clear(host_state_t *state)
     state->pointer_down = false;
     state->gesture_fired = false;
     state->moved_far = false;
+    state->preview_started = false;
     state->press_x = 0;
     state->press_y = 0;
     state->last_x = 0;
     state->last_y = 0;
     state->press_tick = state->clock_ticks;
+    state->last_move_tick = state->clock_ticks;
+    state->last_move_x = 0;
+    state->pointer_vel_q8 = 0;
     swipe_settle_clear(state);
 }
 
@@ -403,19 +459,39 @@ static void gesture_begin(host_state_t *state, int32_t x, int32_t y)
     state->pointer_down = true;
     state->gesture_fired = false;
     state->moved_far = false;
+    state->preview_started = false;
     state->press_x = x;
     state->press_y = y;
     state->last_x = x;
     state->last_y = y;
     state->press_tick = state->clock_ticks;
+    state->last_move_tick = state->clock_ticks;
+    state->last_move_x = x;
+    state->pointer_vel_q8 = 0;
 }
 
 /* Track the latest position while pressed and remember whether the finger
- * ever left the 24 px tap slop. Host event streams send moves as repeated
+ * ever left the 16 px tap slop. Host event streams send moves as repeated
  * pressed pointer events, and the final release event may carry the last
  * recorded coordinates rather than a new position. */
 static void gesture_observe(host_state_t *state, int32_t x, int32_t y)
 {
+    if (x != state->last_move_x) {
+        uint32_t dt = state->clock_ticks - state->last_move_tick;
+        if (dt < 1u) {
+            dt = 1u;
+        }
+        int32_t v = (int32_t)((int64_t)(x - state->last_move_x) * 256 /
+                              (int64_t)dt);
+        if (v > SWIPE_VEL_MAX_Q8) {
+            v = SWIPE_VEL_MAX_Q8;
+        } else if (v < -SWIPE_VEL_MAX_Q8) {
+            v = -SWIPE_VEL_MAX_Q8;
+        }
+        state->pointer_vel_q8 = v;
+        state->last_move_tick = state->clock_ticks;
+        state->last_move_x = x;
+    }
     state->last_x = x;
     state->last_y = y;
     int32_t dx = x - state->press_x;
@@ -423,6 +499,18 @@ static void gesture_observe(host_state_t *state, int32_t x, int32_t y)
     if (dx * dx + dy * dy >= TAP_SLOP_PX * TAP_SLOP_PX) {
         state->moved_far = true;
     }
+}
+
+static int32_t gesture_release_velocity(const host_state_t *state)
+{
+    if (state->pointer_vel_q8 == 0) {
+        return 0;
+    }
+    if ((uint32_t)(state->clock_ticks - state->last_move_tick) >
+        (uint32_t)SWIPE_VEL_WINDOW_TICKS) {
+        return 0;
+    }
+    return state->pointer_vel_q8;
 }
 
 static bool ui_state_equal(const av_ui_state_t *a, const av_ui_state_t *b)
@@ -451,6 +539,7 @@ static int current_extra_left_pct(host_state_t *state);
 static bool lens_30d_available(host_state_t *state);
 static void clamp_lens_if_unavailable(host_state_t *state);
 static void transition_sync(host_state_t *state);
+static bool horizontal_drag_preview(const host_state_t *state, int32_t *dx_out);
 
 #if defined(ESP_PLATFORM)
 static const char *power_log_name(av_ui_power_t power)
@@ -494,6 +583,16 @@ static void boot_finish(host_state_t *state, uint8_t fade_ticks,
              (unsigned long)elapsed, (unsigned long)elapsed,
              state->ui.reduce_motion ? "reduce_motion" : "normal",
              reason ? reason : "handoff");
+    if (state->perf_boot_frames > 0u) {
+        ESP_LOGI("av_boot", "perf frames=%u avg_us=%u max_us=%u",
+                 (unsigned)state->perf_boot_frames,
+                 (unsigned)(state->perf_boot_sum_us /
+                            state->perf_boot_frames),
+                 (unsigned)state->perf_boot_max_us);
+    }
+    state->perf_boot_frames = 0;
+    state->perf_boot_sum_us = 0;
+    state->perf_boot_max_us = 0;
 #else
     (void)elapsed;
     (void)reason;
@@ -515,6 +614,9 @@ static void power_transition(host_state_t *state, av_ui_power_t prev,
     state->boot_fade_left = 0;
     state->boot_fade_total = 0;
     if (next != AV_POWER_ACTIVE) {
+        state->wake_fade_left = 0;
+        state->wake_fade_total = 0;
+        state->wake_fade_max = 0;
         state->standby_auto = auto_standby;
         state->pointer_swallowed = false;
         if (state->swipe_settling) {
@@ -531,6 +633,15 @@ static void power_transition(host_state_t *state, av_ui_power_t prev,
     } else {
         state->standby_auto = false;
         if (prev != next) {
+            if (state->ui.reduce_motion) {
+                state->wake_fade_left = 0;
+                state->wake_fade_total = 0;
+                state->wake_fade_max = 0;
+            } else {
+                state->wake_fade_left = (uint8_t)WAKE_FADE_TICKS;
+                state->wake_fade_total = (uint8_t)WAKE_FADE_TICKS;
+                state->wake_fade_max = (uint8_t)WAKE_FADE_ALPHA;
+            }
             state->last_input_tick = state->clock_ticks;
 #if defined(ESP_PLATFORM)
             ESP_LOGI("av_standby", "wake tick=%lu",
@@ -662,6 +773,12 @@ static void haptic_tap(host_state_t *state)
 {
     haptics_pulse(state, (uint8_t)HAPTIC_TAP_STANDARD_PCT,
                   (uint16_t)HAPTIC_TAP_MS);
+}
+
+static void haptic_long_press(host_state_t *state)
+{
+    haptics_pulse(state, (uint8_t)HAPTIC_LONG_PCT,
+                  (uint16_t)HAPTIC_LONG_MS);
 }
 
 static void haptic_setting_adjust(host_state_t *state)
@@ -1125,7 +1242,9 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
         end_x = state->last_x;
         end_y = state->last_y;
     }
-    gesture_observe(state, x, y);
+    const int32_t fling_vel = gesture_release_velocity(state);
+    state->last_x = end_x;
+    state->last_y = end_y;
     int32_t dx = end_x - state->press_x;
     int32_t dy = end_y - state->press_y;
     if (dx * dx + dy * dy >= TAP_SLOP_PX * TAP_SLOP_PX) {
@@ -1159,14 +1278,15 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
     if (!state->gesture_fired) {
         int32_t adx = dx < 0 ? -dx : dx;
         int32_t ady = dy < 0 ? -dy : dy;
-        uint32_t held = state->clock_ticks - state->press_tick;
-        bool horizontal_swipe = adx >= SWIPE_MIN_PX && adx * 5 > ady * 6;
-        bool vertical_swipe = ady >= SWIPE_MIN_PX && ady * 5 > adx * 6;
+        bool horizontal_swipe = adx >= SWIPE_MIN_PX && adx >= ady;
+        bool vertical_swipe = ady >= SWIPE_MIN_PX && ady > adx;
         bool preview_screen =
             state->ui.power == AV_POWER_ACTIVE &&
             (state->ui.screen == AV_UI_MAIN || state->ui.screen == AV_UI_DETAIL);
-        bool preview_active = preview_screen && dx != 0 &&
-            adx >= DRAG_PREVIEW_MIN_PX && adx * 5 > ady * 6;
+        bool preview_now = preview_screen && dx != 0 &&
+            adx >= DRAG_PREVIEW_MIN_PX && adx >= ady;
+        bool preview_active = preview_screen &&
+            (state->preview_started || preview_now);
         int32_t drag_dx = dx < 0 ? -DRAG_OFFSET_LIMIT_PX : DRAG_OFFSET_LIMIT_PX;
         if (adx <= DRAG_OFFSET_LIMIT_PX) {
             drag_dx = dx;
@@ -1184,7 +1304,8 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
             transition_sync(state);
             state->fade_ticks = 0;
             if (!state->ui.reduce_motion && drag_dx != to_dx) {
-                swipe_settle_begin(state, drag_dx, drag_dir, true, to_dx);
+                swipe_settle_begin(state, drag_dx, drag_dir, true, to_dx,
+                                   fling_vel);
             }
         } else if (horizontal_swipe) {
             state->gesture_fired = true;
@@ -1192,19 +1313,23 @@ static void gesture_finish(host_state_t *state, int32_t x, int32_t y)
         } else if (vertical_swipe) {
             state->gesture_fired = true;
             handle_vertical_swipe(state, dy > 0);
-        } else if (!state->moved_far && held <= TAP_MAX_TICKS) {
-            state->gesture_fired = true;
-            if (handle_tap(state, end_x, end_y)) {
-                haptic_tap(state);
-            }
         } else if (preview_active) {
-            /* Below the 48 px swipe threshold: spring back to rest. */
-            if (!state->ui.reduce_motion) {
-                swipe_settle_begin(state, drag_dx, drag_dir, false, 0);
+            /* Preview began: never reinterpret the release as a tap. Below
+             * the 48 px swipe threshold, spring back to rest. */
+            if (!state->ui.reduce_motion && drag_dx != 0) {
+                swipe_settle_begin(state, drag_dx, drag_dir, false, 0, 0);
+            }
+        } else if (!state->moved_far) {
+            /* Tap anchors to the PRESS position; no duration ceiling beyond
+             * the long-press threshold (which fires in update()). */
+            state->gesture_fired = true;
+            if (handle_tap(state, state->press_x, state->press_y)) {
+                haptic_tap(state);
             }
         }
     }
     state->pointer_down = false;
+    state->preview_started = false;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1351,7 +1476,7 @@ static bool horizontal_drag_preview(const host_state_t *state, int32_t *dx_out)
     int32_t dy = state->last_y - state->press_y;
     int32_t adx = dx < 0 ? -dx : dx;
     int32_t ady = dy < 0 ? -dy : dy;
-    if (adx < DRAG_PREVIEW_MIN_PX || adx * 5 <= ady * 6) {
+    if (adx < DRAG_PREVIEW_MIN_PX || adx < ady) {
         return false;
     }
     if (adx > DRAG_OFFSET_LIMIT_PX) {
@@ -1404,6 +1529,39 @@ static bool draw_layer_visible(
     EndMode2D();
     EndScissorMode();
     return true;
+}
+
+/* v2.7 dynamic overlay for a cached MAIN/DETAIL page at a horizontal offset.
+ * Drawn after the static cache blit (pair cache or active cache blit). */
+static void draw_live_overlay_at(const av_ui_state_t *ui_slot,
+                                 const av_game_view_t *view, uint32_t tick,
+                                 int32_t offset_x, bool follow_animation)
+{
+    if (ui_slot == NULL || ui_slot->power != AV_POWER_ACTIVE) {
+        return;
+    }
+    if (ui_slot->screen != AV_UI_MAIN && ui_slot->screen != AV_UI_DETAIL) {
+        return;
+    }
+    const int32_t width = (int32_t)GAME_WIDTH;
+    int32_t x0 = offset_x < 0 ? 0 : offset_x;
+    int32_t x1 = offset_x + width > width ? width : offset_x + width;
+    if (x0 >= x1) {
+        return;
+    }
+    BeginScissorMode(x0, 0, x1 - x0, GAME_HEIGHT);
+    Camera2D camera = (Camera2D){ 0 };
+    camera.offset.x = (float)offset_x;
+    camera.zoom = 1.0f;
+    BeginMode2D(camera);
+    if (ui_slot->screen == AV_UI_MAIN) {
+        av_main_screen_draw_live_overlay(ui_slot, view, tick,
+                                         follow_animation);
+    } else {
+        av_detail_draw_live_overlay(ui_slot, view, tick);
+    }
+    EndMode2D();
+    EndScissorMode();
 }
 
 /* Resolve current + adjacent page UI copies for a horizontal swipe.
@@ -1678,7 +1836,8 @@ static bool page_cache_try_blit_normal(host_state_t *state,
                                        uint16_t *fb, size_t stride)
 {
     if (!page_cache_screen_ok(&state->ui) ||
-            av_main_screen_animating()) {
+            (state->ui.screen == AV_UI_MAIN &&
+             av_main_screen_animating_at(state->clock_ticks))) {
         return false;
     }
     const int slot = page_cache_slot_for_ui(&state->ui);
@@ -1820,9 +1979,10 @@ static bool page_cache_render_page(host_state_t *state,
     }
     ClearBackground(AV_COL_VOID);
     if (ui_slot->screen == AV_UI_MAIN) {
-        av_main_screen_draw_ui_layer(ui_slot, view, state->clock_ticks, false);
+        av_main_screen_draw_ui_layer_base(ui_slot, view, state->clock_ticks,
+                                          false);
     } else {
-        av_detail_draw_layer(ui_slot, view, state->clock_ticks);
+        av_detail_draw_layer_base(ui_slot, view, state->clock_ticks);
     }
     page_cache_snapshot(state, slot, fb, stride);
     av_page_cache_key_t key;
@@ -1841,6 +2001,12 @@ static void page_cache_refresh_active(host_state_t *state,
                                       bool force)
 {
     if (!page_cache_screen_ok(&state->ui)) {
+        return;
+    }
+    /* Never bake an intermediate arc-sweep frame into the static cache; the
+     * post-sweep final frame refreshes it with the exact target value. */
+    if (state->ui.screen == AV_UI_MAIN &&
+        av_main_screen_animating_at(state->clock_ticks)) {
         return;
     }
     const int slot = page_cache_slot_for_ui(&state->ui);
@@ -1980,6 +2146,12 @@ static av_swipe_draw_t draw_swipe_pair_cached(host_state_t *state,
     page_cache_blit_pair(page_cache_slot_pixels(state, s1), first_offset,
                          page_cache_slot_pixels(state, s2), second_offset,
                          fb, stride);
+    /* Both pages are static base snapshots; restore their breathing LIVE
+     * layers at the matching translated offsets. */
+    draw_live_overlay_at(first_ui, view, state->clock_ticks, first_offset,
+                         false);
+    draw_live_overlay_at(second_ui, view, state->clock_ticks, second_offset,
+                         false);
 #if defined(ESP_PLATFORM)
     static bool s_cache_blit_logged;
     if (!s_cache_blit_logged) {
@@ -2062,23 +2234,27 @@ static av_swipe_draw_t draw_drag_preview(host_state_t *state,
                            dx + dir * width);
 }
 
-/* Cubic ease-out progress offset: 0 at the release offset, target at tick
- * SWIPE_SETTLE_TICKS. Integer math keeps host replays deterministic. */
+/* v2.7 distance-adaptive, velocity-aware swipe settle: 4..7 ticks with a
+ * cubic Hermite commit or 4-tick smoothstep bounce. Integer math keeps host
+ * replays deterministic. */
 static int32_t swipe_settle_offset(const host_state_t *state)
 {
     if (!state->swipe_settling) {
         return 0;
     }
-    if (state->swipe_settle_elapsed >= (uint32_t)SWIPE_SETTLE_TICKS) {
+    const uint32_t steps = state->swipe_settle_steps > 0u
+                               ? (uint32_t)state->swipe_settle_steps
+                               : 4u;
+    if (state->swipe_settle_elapsed >= steps) {
         return state->swipe_settle_to;
     }
-    const int32_t n = (int32_t)SWIPE_SETTLE_TICKS;
-    const int32_t inv = n - (int32_t)state->swipe_settle_elapsed;
-    const int32_t denom = n * n * n;
-    const int32_t eased = denom - inv * inv * inv;
+    const uint32_t progress = av_motion_swipe_progress_q16(
+        state->swipe_settle_elapsed, steps,
+        (uint32_t)state->swipe_settle_m0_q8,
+        state->swipe_settle_commit ? 1 : 0);
     const int32_t delta = state->swipe_settle_to - state->swipe_settle_from;
     return state->swipe_settle_from +
-           (int32_t)(((int64_t)delta * (int64_t)eased) / (int64_t)denom);
+           (int32_t)(((int64_t)delta * (int64_t)progress) / 65536);
 }
 
 static av_swipe_draw_t draw_swipe_settle(host_state_t *state,
@@ -2249,6 +2425,9 @@ static int initialize(void *value, const char *asset_root)
     state->boot_fade_left = 0;
     state->boot_fade_total = 0;
     state->boot_fade_max = 0;
+    state->wake_fade_left = 0;
+    state->wake_fade_total = 0;
+    state->wake_fade_max = 0;
     state->pointer_swallowed = false;
     state->last_input_tick = state->clock_ticks;
 #if defined(ESP_PLATFORM)
@@ -2307,10 +2486,21 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
             }
             return;
         }
+        if (pressed && state->ui.power == AV_POWER_SLEEP) {
+            /* SLEEP (auto, face-down or manual preview) wakes on the press
+             * itself and swallows the whole gesture. AOD/DIM manual preview
+             * keeps its power-row release semantics. */
+            runtime_power_wake(state);
+            state->face_sleep_latched = false;
+            face_tracking_clear(state);
+            state->last_input_tick = state->clock_ticks;
+            state->pointer_swallowed = true;
+            return;
+        }
         if (pressed && state->ui.power != AV_POWER_ACTIVE &&
             state->standby_auto) {
-            /* Auto standby: any touch wakes and is consumed; the wake frame
-             * restores the previous page without a tap or swipe. */
+            /* Auto AOD/DIM standby: any touch wakes and is consumed; the wake
+             * frame restores the previous page without a tap or swipe. */
             runtime_power_wake(state);
             state->face_sleep_latched = false;
             face_tracking_clear(state);
@@ -2345,6 +2535,10 @@ static void input(void *value, const raylib_lite_game_input_v1_t *event)
                 }
             } else {
                 gesture_observe(state, x, y);
+                int32_t preview_dx = 0;
+                if (horizontal_drag_preview(state, &preview_dx)) {
+                    state->preview_started = true;
+                }
             }
         } else if (state->pointer_down) {
             gesture_finish(state, x, y);
@@ -2392,10 +2586,17 @@ static void update(void *value)
         return;
     }
     state->clock_ticks++;
+    if (av_main_screen_anim_finish_if_due(state->clock_ticks) &&
+        state->ui.screen == AV_UI_MAIN) {
+        state->render_dirty = true;
+    }
     if (state->swipe_settling) {
         state->swipe_settle_elapsed++;
         state->render_dirty = true;
-        if (state->swipe_settle_elapsed >= (uint32_t)SWIPE_SETTLE_TICKS) {
+        const uint32_t steps = state->swipe_settle_steps > 0u
+                                   ? (uint32_t)state->swipe_settle_steps
+                                   : 4u;
+        if (state->swipe_settle_elapsed >= steps) {
             state->swipe_settling = false;
             state->swipe_settle_commit = false;
         }
@@ -2568,14 +2769,16 @@ static void update(void *value)
     }
 
     /* Long press fires once at the threshold while the finger stays inside the
-     * tap slop; gesture_fired blocks the release handler afterwards. */
+     * tap slop and no drag preview has started; gesture_fired blocks the
+     * release handler afterwards. */
     if (state->pointer_down && !state->gesture_fired && !state->moved_far &&
+        !state->preview_started &&
         state->ui.power == AV_POWER_ACTIVE && !state->boot_active &&
         state->clock_ticks - state->press_tick >= LONG_PRESS_TICKS) {
         state->gesture_fired = true;
         state->render_dirty = true;
         handle_long_press(state);
-        haptic_tap(state);
+        haptic_long_press(state);
     }
 }
 
@@ -2618,7 +2821,11 @@ static int render(void *value)
         if (boot_elapsed > 0) {
             boot_us = (uint32_t)boot_elapsed;
         }
-        perf_note_frame(state, false, false, false, boot_us);
+        state->perf_boot_frames++;
+        state->perf_boot_sum_us += boot_us;
+        if (boot_us > state->perf_boot_max_us) {
+            state->perf_boot_max_us = boot_us;
+        }
 #endif
         state->render_dirty = false;
         return 0;
@@ -2672,10 +2879,14 @@ static int render(void *value)
         if (standby_elapsed > 0) {
             standby_us = (uint32_t)standby_elapsed;
         }
-        perf_note_frame(state, false, false, false, standby_us);
-        ESP_LOGI("av_standby", "frame mode=%s tick=%lu",
+        state->perf_standby_frames++;
+        state->perf_standby_sum_us += standby_us;
+        if (standby_us > state->perf_standby_max_us) {
+            state->perf_standby_max_us = standby_us;
+        }
+        ESP_LOGI("av_standby", "frame mode=%s tick=%lu us=%u",
                  power_log_name(state->ui.power),
-                 (unsigned long)state->clock_ticks);
+                 (unsigned long)state->clock_ticks, (unsigned)standby_us);
 #endif
         state->standby_imm_key = imm_key;
         state->standby_val_key = val_key;
@@ -2700,8 +2911,10 @@ static int render(void *value)
     const bool full_rate = state->render_dirty || state->pointer_down ||
                            state->swipe_settling || state->fade_ticks > 0u ||
                            state->boot_fade_left > 0u ||
+                           state->wake_fade_left > 0u ||
                            av_voice_recording() || av_voice_clip_ready() ||
-                           av_main_screen_animating();
+                           (state->ui.screen == AV_UI_MAIN &&
+                            av_main_screen_animating_at(state->clock_ticks));
     if (!full_rate &&
         (state->clock_ticks % (uint32_t)IDLE_RENDER_DIV) != 0u) {
         return 0;
@@ -2737,6 +2950,8 @@ static int render(void *value)
     bool prewarmed = false;
     bool cached_touch_frame = false;
     bool cached_normal_frame = false;
+    bool overlay_needed = false;
+    bool overlay_follow_anim = false;
     if (state->swipe_settling) {
         /* Cached composition covers the full surface; vector fallback clears. */
         swipe_draw = draw_swipe_settle(state, &view);
@@ -2756,6 +2971,9 @@ static int render(void *value)
                         fstride >= (size_t)GAME_WIDTH) {
                     cached_touch_frame = page_cache_blit_active_if_fresh(
                         state, &view, fb, fstride);
+                    if (cached_touch_frame) {
+                        overlay_needed = true;
+                    }
                 }
             }
             if (!cached_touch_frame && !state->pointer_down &&
@@ -2771,6 +2989,7 @@ static int render(void *value)
                     cached_normal_frame = page_cache_try_blit_normal(
                         state, &view, fb, fstride);
                     if (cached_normal_frame) {
+                        overlay_needed = true;
                         /* One neighbour per idle frame keeps the opposite
                          * page warm; active page is restored before overlay. */
                         prewarmed = page_cache_prewarm(state, &view, fb,
@@ -2779,10 +2998,22 @@ static int render(void *value)
                 }
             }
             if (!cached_touch_frame && !cached_normal_frame) {
-                DrawCurrentScreen(state, &view);
-                /* v2.2: keep PSRAM page snapshots warm for instant swipe blits. */
-                if (state->page_cache_pixels != NULL &&
-                        page_cache_screen_ok(&state->ui)) {
+                const bool cacheable =
+                    state->page_cache_pixels != NULL &&
+                    page_cache_screen_ok(&state->ui);
+                if (cacheable) {
+                    /* v2.7: draw the static base into the framebuffer so the
+                     * PSRAM snapshot never bakes the breathing LIVE layer. */
+                    ClearBackground(AV_COL_VOID);
+                    if (state->ui.screen == AV_UI_MAIN) {
+                        av_main_screen_draw_ui_layer_base(
+                            &state->ui, &view, state->clock_ticks, true);
+                    } else {
+                        av_detail_draw_layer_base(&state->ui, &view,
+                                                  state->clock_ticks);
+                    }
+                    overlay_needed = true;
+                    overlay_follow_anim = true;
                     int fw = 0;
                     int fh = 0;
                     size_t fstride = 0;
@@ -2796,29 +3027,32 @@ static int render(void *value)
                         page_cache_refresh_active(state, &view, fb, fstride,
                                                   state->pointer_down);
                     }
+                } else {
+                    DrawCurrentScreen(state, &view);
                 }
             }
         }
     }
+    if (overlay_needed) {
+        draw_live_overlay_at(&state->ui, &view, state->clock_ticks, 0,
+                             overlay_follow_anim);
+    }
     av_voice_draw_ui(&state->ui, state->clock_ticks);
     if (state->fade_ticks > 0) {
-        /* v2.5: ease-out decay of the transition veil instead of a linear
-         * ramp; quick first response, long soft tail, same 6-tick budget. */
+        /* v2.7: shared 4-tick transition veil (alpha 100) with the sub-12
+         * quantization cutoff so no RGB565 tail frame bounces. */
         const uint32_t fade_elapsed =
             (uint32_t)FADE_TICKS - state->fade_ticks;
-        const uint32_t remain_q8 = av_motion_fade_remaining_q8(
-            fade_elapsed, (uint32_t)FADE_TICKS);
-        const unsigned char alpha = (unsigned char)(
-            ((uint32_t)FADE_ALPHA_MAX * remain_q8 + 128u) / 256u);
+        const uint32_t alpha = av_motion_veil_alpha(
+            fade_elapsed, (uint32_t)FADE_TICKS, (uint32_t)FADE_ALPHA_MAX);
         if (alpha > 0u) {
             DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
-                          (Color){ 0, 0, 0, alpha });
+                          (Color){ 0, 0, 0, (unsigned char)alpha });
         }
         state->fade_ticks--;
     }
     if (state->boot_fade_left > 0) {
-        /* v2.6 boot handoff veil: 4 ticks, alpha 100 -> 0 (ease-out); skipped
-         * entirely under reduce_motion (hard cut). */
+        /* Boot handoff / skip veil; skipped entirely under reduce_motion. */
         const uint32_t total = state->boot_fade_total > 0
                                    ? (uint32_t)state->boot_fade_total
                                    : 1u;
@@ -2826,15 +3060,29 @@ static int render(void *value)
             total > (uint32_t)state->boot_fade_left
                 ? total - (uint32_t)state->boot_fade_left
                 : 0u;
-        const uint32_t remain_q8 =
-            av_motion_fade_remaining_q8(elapsed_f, total);
-        const unsigned alpha =
-            ((uint32_t)state->boot_fade_max * remain_q8 + 128u) / 256u;
+        const uint32_t alpha = av_motion_veil_alpha(
+            elapsed_f, total, (uint32_t)state->boot_fade_max);
         if (alpha > 0u) {
             DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
-                          (Color){ 0, 0, 0, alpha });
+                          (Color){ 0, 0, 0, (unsigned char)alpha });
         }
         state->boot_fade_left--;
+    }
+    if (state->wake_fade_left > 0) {
+        const uint32_t total = state->wake_fade_total > 0
+                                   ? (uint32_t)state->wake_fade_total
+                                   : 1u;
+        const uint32_t elapsed_f =
+            total > (uint32_t)state->wake_fade_left
+                ? total - (uint32_t)state->wake_fade_left
+                : 0u;
+        const uint32_t alpha = av_motion_veil_alpha(
+            elapsed_f, total, (uint32_t)state->wake_fade_max);
+        if (alpha > 0u) {
+            DrawRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT,
+                          (Color){ 0, 0, 0, (unsigned char)alpha });
+        }
+        state->wake_fade_left--;
     }
     EndDrawing();
 #if defined(ESP_PLATFORM)

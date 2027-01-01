@@ -462,7 +462,7 @@ void av_ui_setting_text(const av_ui_state_t *ui, av_ui_subpage_t page, int row,
             break;
         case 4:
             lbl = zh ? "关于" : "About";
-            val = "TOKEN DIAL v1.0";
+            val = "TOKEN DIAL v2.7.0";
             break;
         default:
             break;

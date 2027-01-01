@@ -1,11 +1,11 @@
 {
   "schema": "token-dial/cjk-font-report/v1",
-  "generated_at": "2026-12-22T14:10:32+00:00",
+  "generated_at": "2027-01-01T10:30:55+00:00",
   "generator": {
     "script": "D:\\Mosaico\\token_dial\\tools\\build_firmware_fonts.py",
     "version": 2,
-    "elapsed_seconds": 1.559,
-    "total_script_elapsed_seconds": 1.559,
+    "elapsed_seconds": 0.905,
+    "total_script_elapsed_seconds": 0.905,
     "pillow": "10.4.0",
     "freetype": "2.13.2",
     "variation": "Medium (wght=500; Noto Sans SC VF default instance is Thin wght=100)",
@@ -23,9 +23,9 @@
   "source_strings": {
     "file": "av_ui_cjk_strings.txt",
     "path": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_ui_cjk_strings.txt",
-    "bytes": 1594,
-    "sha256": "99926fc0af0276ead12d0790702f793a90d374731d6e5523198e9a9c96dff897",
-    "utf8_non_ascii_unique_codepoints": 216,
+    "bytes": 1527,
+    "sha256": "a556ff91b0d3727367a783bdc6683d8ac9433647318a3789f52bae35bb4a81cf",
+    "utf8_non_ascii_unique_codepoints": 217,
     "additional_beyond_fixed_extras": 215
   },
   "supported_sizes": {
@@ -98,9 +98,10 @@
     ],
     "cjk_from_strings": {
       "source_file": "D:\\Mosaico\\agent_vane_ws\\projects\\token_dial\\components\\app_game_runtime\\av_ui_cjk_strings.txt",
-      "non_ascii_unique_count": 216,
+      "non_ascii_unique_count": 217,
       "non_ascii_codepoints": [
         "U+00B7",
+        "U+2190",
         "U+3002",
         "U+4E00",
         "U+4E0A",
@@ -317,7 +318,7 @@
         "U+9ED8",
         "U+FF0C"
       ],
-      "non_ascii_chars": "·。一上下不专中主于亮仅令任估低住余使信值偏停光免关准减凭出击分切别前剩力务动劲即反发口合周和唤回在地声备大天失奏字存完官对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰把择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段每注测清源滑演点烧燃版牌状率用电留眠睡码示离私窗等签算簿系线统置耗聚自航舱色节行观觉触言计认记设证识词话详语说请读调败账费超轻过运近返这送适选配醒里重量钟长间除隐面音顶项预题额馈高默，",
+      "non_ascii_chars": "·←。一上下不专中主于亮仅令任估低住余使信值偏停光免关准减凭出击分切别前剩力务动劲即反发口合周和唤回在地声备大天失奏字存完官对将尽屏峰巡已常应度开式弱强当录待微志快态总息情成打扰把择指按换据接提插效数整文断新方无日时显暂更最朝期本机来柔标模横次止正段每注测清源滑演点烧燃版牌状率用电留眠睡码示离私窗等签算簿系线统置耗聚自航舱色节行观觉触言计认记设证识词话详语说请读调败账费超轻过运近返这送适选配醒里重量钟长间除隐面音顶项预题额馈高默，",
       "additional_beyond_fixed_extras_count": 215,
       "additional_codepoints": [
         "U+3002",

@@ -1,4 +1,4 @@
-"""Unit tests for the Token Dial v0.9 local web console (av_bridge.webui).
+"""Unit tests for the Token Dial v2.7 local web console (av_bridge.webui).
 
 Run from the bridge directory:
     python -m unittest discover -s tests
@@ -978,7 +978,7 @@ class StaticAndRoutingTests(WebUIServerTestBase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", headers["content-type"])
         self.assertTrue(data["ok"])
-        self.assertEqual(data["version"], "2.6")
+        self.assertEqual(data["version"], "2.7")
         self.assertEqual(data["device_id"], "dev-123")
         self.assertEqual(data["project"], "projects/token_dial")
         self.assertEqual(data["workspace"], str(self.workspace))

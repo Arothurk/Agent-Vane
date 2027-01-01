@@ -1,0 +1,7 @@
+exit: 0
+--- stdout ---
+EV drift mode=control scr=3 b0=60 b1=50 clock=52
+EV drift mode=drift scr=3 b0=60 b1=50 clock=53
+
+--- stderr ---
+

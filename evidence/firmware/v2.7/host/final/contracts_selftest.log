@@ -1,0 +1,43 @@
+PASS python packet format <4sHBBhhhhhHiBB8s16sII6s> is 64 bytes / aligned with expected table
+PASS compliant fixture: all checks PASS (0 FAIL / 0 PENDING, strict_ok)
+PASS compliant fixture: packet layout 64 bytes / fields match / static assert ok
+PASS runtime comment mentioning LIVE and strings OLIVE/live do not false-positive
+PASS ui assets stub exit 0 / 0 ERROR summarized as PASS
+PASS ui assets invocation uses --json and an external temp --out directory
+PASS runtime `"LIVE"` string literal -> FAIL / exit 1
+PASS runtime standalone uppercase LIVE word -> FAIL
+PASS runtime LIVE only in comment -> PASS (no false positive)
+PASS runtime partial integration missing IMU -> FAIL
+PASS runtime without any v0.6 symbols -> PENDING (ok non-strict, fails strict)
+PASS runtime missing uppercase DEMO literal -> FAIL
+PASS av_live.h missing packet field -> FAIL
+PASS av_live.h wrong sizeof static assertion -> FAIL
+PASS av_live.h wrong AV_LIVE_STALE_TICKS -> FAIL
+PASS av_live.h wrong AV_LIVE_SERVICE_ID -> FAIL
+PASS av_live.h missing -> PENDING (not crash; strict would fail)
+PASS av_live.c missing av_live_get_view definition -> FAIL
+PASS av_live.c host-visible esp_iris include -> FAIL
+PASS av_live.c device branch missing esp_iris_rpc_register -> FAIL
+PASS av_live.c missing -> PENDING files/functions/game.sim source; strict fails
+PASS av_hw.c host-visible board include/symbol -> FAIL
+PASS av_hw.c missing av_hw_haptic_stop -> FAIL
+PASS av_hw.c device branch missing board haptic set hook -> FAIL
+PASS av_hw.c missing -> PENDING (strict would fail)
+PASS av_ui_state_t missing bool live -> FAIL
+PASS av_ui_state_init live=true -> FAIL
+PASS CMakeLists missing av_live.c source -> FAIL
+PASS CMakeLists without any v0.6 SRCS/deps -> PENDING (strict fails)
+PASS game.sim.json missing av_live.c (partial sources) -> FAIL
+PASS game.sim.json without v0.6 sources -> PENDING (strict fails)
+PASS game.sim.json referencing missing non-v0.6 source -> FAIL
+PASS game.sim.json invalid JSON -> FAIL (no crash)
+PASS one screen missing LIVE topbar while others have it -> FAIL
+PASS all 4 screens without D3 LIVE logic -> PENDING (strict fails)
+PASS missing docs/polish-v0.6.md -> PENDING (strict fails)
+PASS verify_ui_assets exit != 0 / errors > 0 -> FAIL recorded
+PASS missing verify_ui_assets.py -> PENDING
+PASS CLI compliant fixture: exit 0, JSON+MD+log written
+PASS CLI pending-only fixture: default exit 0 (records pending), --strict exit 1
+SELF-TEST PASS (40/40)
+
+--- stderr ---

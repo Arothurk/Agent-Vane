@@ -156,6 +156,7 @@ MODEL_TEST_C = r"""/* Token Dial model contract test.
 
 #include "app_game.h"
 #include "av_boot.h"
+#include "av_motion.h"
 #include "av_standby_model.h"
 
 static int g_checks;
@@ -415,12 +416,56 @@ static void check_boot_standby_model(void)
     CHECK(av_standby_auto_target(2, true, true, false, false, false, 2000) == 3);
 }
 
+/* v2.7 pure motion contracts: speed-aware swipe settle + shared fade veil. */
+static void check_motion_v27(void)
+{
+    printf("MOTION_V27\n");
+    /* Bounce: 4-tick smoothstep, velocity ignored. */
+    CHECK(av_motion_swipe_progress_q16(0, 4, 200, 0) == 0u);
+    CHECK(av_motion_swipe_progress_q16(1, 4, 200, 0) >= 10100u);
+    CHECK(av_motion_swipe_progress_q16(1, 4, 200, 0) <= 10400u);
+    CHECK(av_motion_swipe_progress_q16(2, 4, 200, 0) == 32768u);
+    CHECK(av_motion_swipe_progress_q16(3, 4, 200, 0) >= 55100u);
+    CHECK(av_motion_swipe_progress_q16(3, 4, 200, 0) <= 55500u);
+    CHECK(av_motion_swipe_progress_q16(4, 4, 200, 0) == 65536u);
+    CHECK(av_motion_swipe_progress_q16(9, 4, 200, 0) == 65536u);
+
+    /* Commit: 7-tick Hermite, slower initial step than the old fixed 3rd
+     * ease-out (49% of distance) and faster when flinging. */
+    uint32_t slow1 = av_motion_swipe_progress_q16(1, 7, 0, 1);
+    uint32_t fast1 = av_motion_swipe_progress_q16(1, 7, 166, 1);
+    CHECK(slow1 >= 3550u && slow1 <= 3750u);
+    CHECK(fast1 > slow1 && fast1 >= 7900u && fast1 <= 8300u);
+    CHECK(av_motion_swipe_progress_q16(0, 7, 0, 1) == 0u);
+    CHECK(av_motion_swipe_progress_q16(7, 7, 166, 1) == 65536u);
+    CHECK(av_motion_swipe_progress_q16(8, 7, 166, 1) == 65536u);
+    uint32_t prev = 0u;
+    for (uint32_t e = 1u; e <= 7u; ++e) {
+        uint32_t p = av_motion_swipe_progress_q16(e, 7, 100u, 1);
+        CHECK(p >= prev);
+        CHECK(p <= 65536u);
+        prev = p;
+    }
+
+    /* Shared fade veil: 4-tick / alpha-100 transition and 2-tick / alpha-72
+     * boot skip cutoff below 12. */
+    CHECK(av_motion_veil_alpha(0, 4, 100) == 100u);
+    CHECK(av_motion_veil_alpha(1, 4, 100) == 42u);
+    CHECK(av_motion_veil_alpha(2, 4, 100) == 13u);
+    CHECK(av_motion_veil_alpha(3, 4, 100) == 0u);
+    CHECK(av_motion_veil_alpha(4, 4, 100) == 0u);
+    CHECK(av_motion_veil_alpha(0, 2, 72) == 72u);
+    CHECK(av_motion_veil_alpha(1, 2, 72) == 0u);
+    CHECK(av_motion_veil_alpha(0, 0, 100) == 0u);
+}
+
 int main(void)
 {
     app_game_handle_t game = NULL;
     const app_game_config_t config = {480, 480};
 
     check_boot_standby_model();
+    check_motion_v27();
 
     /* --- NULL safety --- */
     av_game_next_phase(NULL);

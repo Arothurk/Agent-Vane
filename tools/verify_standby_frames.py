@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token Dial v2.6 NIGHT DIAL host frame + state verification.
+"""Token Dial v2.7 NIGHT DIAL host frame + state verification.
 
 Compiles tools/standby_harness.c against the workspace firmware sources and
 the pinned Raylib Lite Engine host renderer, runs scripted module scenarios
@@ -22,7 +22,7 @@ from PIL import Image
 
 DEFAULT_WORKSPACE = Path(r"D:\Mosaico\agent_vane_ws")
 DEFAULT_PROJECT = DEFAULT_WORKSPACE / "projects" / "token_dial"
-DEFAULT_OUT = Path(r"D:\Mosaico\token_dial\evidence\firmware\v2.6\host\frames")
+DEFAULT_OUT = Path(r"D:\Mosaico\token_dial\evidence\firmware\v2.7\host\frames")
 HOST_CC_BIN = DEFAULT_WORKSPACE / ".tools" / "host-cc" / "bin"
 ENGINE_HOST_SOURCES = [
     "host/host_video_backend.c",
@@ -123,7 +123,7 @@ def color_count(rgb: bytes, pred) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Token Dial v2.6 standby frame verification")
+    ap = argparse.ArgumentParser(description="Token Dial v2.7 standby frame verification")
     ap.add_argument("--workspace", type=Path, default=DEFAULT_WORKSPACE)
     ap.add_argument("--project", type=Path, default=DEFAULT_PROJECT)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -303,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     (args.out / "verification.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["# Token Dial v2.6 NIGHT DIAL host frames verification",
+    lines = ["# Token Dial v2.7 NIGHT DIAL host frames verification",
              f"PASS {summary['passed']}/{summary['total']}", ""]
     for c in checks:
         lines.append(f"- {'PASS' if c['ok'] else 'FAIL'} `{c['id']}` — "

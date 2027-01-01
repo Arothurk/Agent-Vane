@@ -1,0 +1,26 @@
+exit: 0
+--- stdout ---
+EV settle label=base clock=46 hash=8fd0f07a luma=15812648
+EV settle dx=-47 event=drag clock=38 drew=1 dragged_hash_diff=1
+EV settle dx=-47 event=release clock=39 drew=1 hash=fe117eb2
+EV settle dx=-47 event=post i=0 clock=40 drew=1 screen=0 hash=c0784f2f eq_base=0
+EV settle dx=-47 event=post i=1 clock=41 drew=1 screen=0 hash=eeba4abd eq_base=0
+EV settle dx=-47 event=post i=2 clock=42 drew=1 screen=0 hash=6a568704 eq_base=0
+EV settle dx=-47 event=post i=3 clock=43 drew=0 screen=0 hash=6a568704 eq_base=0
+EV settle dx=-47 event=post i=4 clock=44 drew=0 screen=0 hash=6a568704 eq_base=0
+EV settle dx=-47 event=post i=5 clock=45 drew=1 screen=0 hash=8fd0f07a eq_base=1
+EV settle dx=-47 event=post i=6 clock=46 drew=0 screen=0 hash=8fd0f07a eq_base=1
+EV settle dx=-47 summary press_clock=37 final_clock=46 settle_draws=4 final_eq_base=1
+EV settle dx=-48 event=drag clock=38 drew=1 dragged_hash_diff=1
+EV settle dx=-48 event=release clock=39 drew=1 hash=af8628f2
+EV settle dx=-48 event=post i=0 clock=40 drew=1 screen=0 hash=626ce9ac eq_base=0
+EV settle dx=-48 event=post i=1 clock=41 drew=1 screen=0 hash=ef851d0a eq_base=0
+EV settle dx=-48 event=post i=2 clock=42 drew=1 screen=0 hash=7ba9a263 eq_base=0
+EV settle dx=-48 event=post i=3 clock=43 drew=1 screen=0 hash=d184d8f4 eq_base=0
+EV settle dx=-48 event=post i=4 clock=44 drew=1 screen=0 hash=13294f29 eq_base=0
+EV settle dx=-48 event=post i=5 clock=45 drew=1 screen=0 hash=55524356 eq_base=0
+EV settle dx=-48 event=post i=6 clock=46 drew=0 screen=0 hash=55524356 eq_base=0
+EV settle dx=-48 summary press_clock=37 final_clock=46 settle_draws=6 final_eq_base=0
+
+--- stderr ---
+

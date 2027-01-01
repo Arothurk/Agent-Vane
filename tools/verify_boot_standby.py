@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token Dial v2.6 host verification: ZERO SWEEP boot + NIGHT DIAL standby.
+"""Token Dial v2.7 host verification: ZERO SWEEP boot + NIGHT DIAL standby.
 
 Runs deterministic headless Host frames through the official workspace CLI
 (`python mosaico.py game sim ...`) and asserts boot timing, skip/swallow,
@@ -25,7 +25,7 @@ from PIL import Image
 
 DEFAULT_WORKSPACE = Path(r"D:\Mosaico\agent_vane_ws")
 DEFAULT_PROJECT = DEFAULT_WORKSPACE / "projects" / "token_dial"
-DEFAULT_OUT = Path(r"D:\Mosaico\token_dial\evidence\firmware\v2.6\host")
+DEFAULT_OUT = Path(r"D:\Mosaico\token_dial\evidence\firmware\v2.7\host")
 HOST_CC_BIN = DEFAULT_WORKSPACE / ".tools" / "host-cc" / "bin"
 NO_RESET_EVENT = {"frame": 0, "type": "action", "code": "left", "pressed": False}
 
@@ -152,7 +152,7 @@ def swipe_right(frame: int, y: int = 271) -> list[dict[str, Any]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Token Dial v2.6 host boot/standby verification")
+    ap = argparse.ArgumentParser(description="Token Dial v2.7 host boot/standby verification")
     ap.add_argument("--workspace", type=Path, default=DEFAULT_WORKSPACE)
     ap.add_argument("--project", type=Path, default=DEFAULT_PROJECT)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -327,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     (args.out / "verification.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = [f"# Token Dial v2.6 host boot/standby verification",
+    lines = [f"# Token Dial v2.7 host boot/standby verification",
              f"PASS {summary['passed']}/{summary['total']} · host sim runs {runner.runs}", ""]
     for c in checks:
         lines.append(f"- {'PASS' if c['ok'] else 'FAIL'} `{c['id']}` — {json.dumps(c['detail'], ensure_ascii=False)[:300]}")
